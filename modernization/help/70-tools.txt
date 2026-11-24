@@ -1,14 +1,16 @@
-; The Tools menu: macros, library, spell check, thesaurus, autosort, count.
+; The Tools menu: macros, library, spell check, thesaurus, autosort, writing.
 = Tools Menu
 ~ Menu:Tools
 ~ Menu:Tools:Find
-The Tools menu holds Macros, Library, Spell, Thesaurus, Autosort, Count,
-Undo, Redo, Find and Math.
+The Tools menu holds Macros, Library, Spell, Thesaurus, Autosort, Undo, Redo,
+Find, Math and Writing.
 
 - [[Macros]] record keystrokes that run again on {Alt} and a key.
 - [[Library]] keeps named pieces of text that you can paste into any document.
 - [[Spell Check]] checks the spelling; [[Thesaurus]] finds other words.
-- [[Autosort]] sorts blocks or sections; [[Word Count]] counts the words.
+- [[Autosort]] sorts blocks or sections.
+- [[Writing Aids]] report on the style of the text and count the words
+  ([[Word Count]]).
 - Find has Search ({F9}), Replace ({Alt-F9}), Again ({Ctrl-F9}) and Go To
   ({Alt-F7}); Math ({Ctrl-F2}) does arithmetic on highlighted numbers.  See
   [[Search]], [[Replace]], [[Go To]], [[Math]].
@@ -175,3 +177,64 @@ panel at the top or the bottom of the screen.
 Autosort puts things in order.  Section sorts the subsections of the current
 section.  Table sorts the blocks that you highlight; press {+} or {-} while the
 blocks are highlighted to choose ascending or descending order.
+
+= Writing Aids
+~ Menu:Tools:Writing
+Writing, on the Tools menu, reports on the style of the document.  Report,
+Grades, Phrases, Sentences and Doubled ask what to read: the Document, the
+Block or the Section that holds the cursor.  The report opens in a second
+window, as a new document that is not saved until you save it, and the
+document that was read is not changed.  Count is [[Word Count]].
+
+- [[Writing Report]] is the whole report.
+- [[Writing Grades]] gives the counts and the readability grades.
+- [[Writing Phrases]] lists wordy and misused phrases.
+- [[Writing Sentences]] lists long sentences, expletive openers and passives.
+- [[Writing Doubled]] lists doubled words.
+
+A line of the report that begins with Pos names a place of the document that
+was read.  In the window of the report choose Go To ({Alt-F7}), Finding of this
+line: the other window goes to that place.  The counts and the lists are made
+for English text.  The passives, the nominalizations and the syllables are
+estimates.
+
+= Writing Report
+~ Menu:Tools:Writing:Report
+Report makes the whole report: a Summary with the counts and the grades, then
+the sections Phrases, Sentences and Doubled words.  Every grade is printed with
+its formula.  Print the report with the Print menu as any document.  See
+[[Writing Aids]].
+
+= Writing Grades
+~ Menu:Tools:Writing:Grades
+Grades makes the Summary of the report only: the number of paragraphs,
+sentences, words, letters and syllables, the average lengths, the longest and
+the shortest sentence, the Kincaid grade, the Automated Readability Index, the
+Coleman-Liau grade and the Flesch reading ease.  The grades compare drafts of
+one kind of text; they do not judge a text.  See [[Writing Aids]].
+
+= Writing Phrases
+~ Menu:Tools:Writing:Phrases
+Phrases lists the wordy and misused phrases of the text, each with advice, as a
+line "Pos 12  Sect 1  ... [in order to] ... -> to".  The list is built in.  Put
+your own phrases in the file strata.phrases, in the working directory or in
+the settings folder: one phrase on a line, and after a bar the replacement.  A
+line !phrase keeps that phrase from being listed; the line +notes lists the
+notes on single words as well.  See [[Writing Aids]].
+
+= Writing Sentences
+~ Menu:Tools:Writing:Sentences
+Sentences lists the sentences of more than 40 words, the sentences that open
+with There is, There are or It is ... that, and the sentences that seem to
+have a passive verb (a form of to be and a participle: an estimate).  A
+sentence ends at a full stop, a question mark or an exclamation mark that is
+followed by a capital letter, a digit or the end of the paragraph.  A line end
+goes on with the sentence only when the next line begins with a lower case
+letter; the lines of a list or of an address are sentences of their own.  The
+legend of a keycap is read as words.  See [[Writing Aids]].
+
+= Writing Doubled
+~ Menu:Tools:Writing:Doubled
+Doubled lists the words that are written twice in a row, as in the the, also
+when the second one is at the start of the next line.  That that and had had
+are left out.  See [[Writing Aids]].

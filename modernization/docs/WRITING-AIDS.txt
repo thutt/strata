@@ -1,0 +1,258 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
+THE WRITING AIDS (STAGE 1 OF THE WRITER'S WORKBENCH, WORKLIST W68)
+==================================================================
+
+Built on the branch development-2.wwb.  The research is the report of task 60
+(what the Writer's Workbench of Bell Laboratories was, what exists on Debian
+and Ubuntu, what can be made); this file says what stage 1 of it is, the
+decisions that were taken and the limits.  The user's description is in the
+manual (chapter 8) and in the help (Writing Aids).
+
+1. What is built
+----------------
+
+F12, Tools, Writing is a submenu with six entries.  Report, Grades, Phrases,
+Sentences and Doubled each ask what to read (Document, Block or Section: the
+block and the section are the ones that the cursor is in, as the entries of
+Print, Preview are), make a report and show it as a new unnamed document in a
+second window.  Count is the old Tools, Count (the word count box); it moved
+into this submenu.
+
+  Report     the Summary and the lists of phrases, sentences and doubled words
+  Grades     the Summary only: the counts, the averages, the longest and the
+             shortest sentence, the four grades with their formulas
+  Phrases    the wordy and misused phrases, each with advice
+  Sentences  the long sentences, the expletive openers, the estimated passives
+  Doubled    the doubled words
+
+The code is src/wwb.c (the text, the syllables, the sentences, the grades and
+the findings), src/wwbrep.c (the lines of the report, the report document, the
+place that a position names), src/wwbphr.c (the phrase list, generated), and
+the part of src/ui.c that has the menu, the window of the report and Go To.
+The tests are tests/wwbtest.c (the counts and the findings on small texts, the
+text read from a document, the report), tests/wwbtui.py (the menu, the report
+window, the scope, Go To, the phrase file) and the menu tests (tests/
+menuwidth.py, menutext.py, keymap.py, keymap_check.py and the counts of
+tests/smoke.py).
+
+Stage 2 (a tagger in C with its data file: sentence types, word usage, real
+passives, split infinitives) and stage 3 (proselint, link-parser and a
+LanguageTool server as optional external programs) are NOT built.  See
+docs/NOT-IMPLEMENTED.txt.
+
+2. The decisions
+----------------
+
+ 1. The menu.  The first row of the bar holds 69 columns of names beside the
+    label MENU-TOOLS, and the names of Tools filled 66 of them, so a name of
+    Writing Aids (12 columns) did not fit and tests/menuwidth.py refuses a
+    name that is pushed to a second row.  Count moved into the new submenu
+    (it is a writing aid: a count) and the entry is called Writing.  The
+    submenu is Report, Grades, Phrases, Sentences, Doubled and Count: the
+    first letters differ, so the letter of an entry chooses it (the name
+    Readability of the plan would have had the letter of Report).  The depth
+    is three: the bar, Tools, Writing.
+ 2. The scope.  A highlight cannot be open while the F12 menu is (the keys
+    of the highlight mode do not include F12), so "the marked block" cannot
+    be had.  Each entry asks, in a box titled Writing Aids, for Document,
+    Block or Section, the last two being the block and the section of the
+    cursor.  Esc leaves with nothing done.  The positions and the section
+    numbers of a part are those of the whole document.
+ 3. The text.  Words, sentences, letters, syllables and paragraphs are
+    counted in the text of the blocks only.  Notes and their text,
+    pictures, equations, dates and the other markers, borders, tab fill and
+    attributes are not text.  ONE KIND OF MARKER IS READ: a keycap prints its
+    legend, and a reader reads it as the words of the sentence ("Ctrl-H
+    sets a hanging indent"); the legend is counted as words (Ctrl-H is one
+    word, Page Down two).  The audit of task 65 found that a keycap at the
+    start of a sentence lost the subject and the start of the sentence.  A
+    paragraph that holds nothing but keycaps (a cell of a table of keys) is a
+    label and is no sentence.  The legend has no character number of its own:
+    its words take the number of the character after the marker, and Go To
+    puts the cursor on the keycap when the sentence begins with it.  A cell
+    of a table is a paragraph of its own and is counted.  The headline of a
+    section of a structured document (the first block after a Section item)
+    is not a sentence and not counted.  A line end ends the paragraph when
+    the line ends a sentence (the last character is . ! ? or a closing quote
+    or bracket after one), when the line is empty, or when the next line does
+    not begin with a lower case letter: the lines of a list, of a listing
+    and of an address are lines of their own (a reader does not run them
+    together), and a sentence goes on across a line end only where the next
+    line continues it in lower case.  A line that wraps before a capital
+    (a name) is read as two sentences: a known limit.  A block of a title
+    page is read like the others.
+ 4. The sentence end.  A sentence ends at a word that ends in . ! or ? (and
+    closing quotes and brackets) when the next word begins with a capital
+    letter, a digit or an opening double quote, or when the paragraph ends.
+    The mark must be the LAST character of the word once the closing quotes
+    and brackets are left out: a comma, colon or semicolon after it
+    ("Sided?," "...," "?";) means that the sentence goes on.  The dot ends
+    nothing after an initial (J.), after dotted letters (e.g., i.e., p.m.,
+    U.S.), after a name of a list of abbreviations (Mr, Mrs, Dr, Prof, St,
+    vs, Fig, Eq, Sec, Vol, pp, Jan to Dec, and others, see abbrev[] in
+    wwb.c), and after "no" when a digit follows; but only when the dot
+    follows the word at once: "REV)." and "[C]." end a sentence (the dot is
+    after a bracket), and an initial is a capital letter alone ("J.", not
+    "^M.").  A number such as 3.14 has its dot inside the word.  A sentence
+    that holds no letter (a number in a table) is dropped.  A quoted
+    sentence that is followed by a lower case word goes on ("Why?" she asked
+    is one sentence).  A full stop, question mark or exclamation mark that
+    stands alone after a marker (the reference to a section is a marker, so
+    the text of "see 1.2." holds the stop alone) ends the sentence when a
+    capital letter or a digit follows or the paragraph ends; in a list of
+    signs (. ' |) a sign alone before a quote is only a sign.
+ 5. The words.  A word is a run without a space, cut of the signs at its
+    ends; a hyphenated word is one word (well-known), an apostrophe is inside
+    the word (don't), two hyphens or more cut a word (run--they is two
+    words), a number is a word.  The letters are the letters and digits.
+ 6. The syllables.  Rules and a table of exceptions, not hyphenation patterns
+    (the research showed that the patterns undercount short words): a group
+    of vowels is a syllable; y is a vowel unless it begins the word or a vowel
+    follows; the silent e at the end, es and ed lose one (not after t, d, s,
+    x, z, c, g, or after a consonant and l); ia, io (not before n), ua, uo and
+    eo add one in most places; ism adds one; ious adds one after most
+    letters; a table of 61 words that the rules count wrongly (every, people,
+    business, create, quiet ...); a number is one syllable; the parts of a
+    hyphenated word are added.  The count is an ESTIMATE and the report says
+    so.
+ 7. The grades (the formulas of the research, printed in the report): Kincaid
+    11.8*S/W + 0.39*W/N - 15.59; ARI 4.71*L/W + 0.5*W/N - 21.43;
+    Coleman-Liau 5.88*L/W - 29.5*N/W - 15.8; Flesch 206.835 - 84.6*S/W -
+    1.015*W/N (W words, N sentences, S syllables, L letters and digits).
+ 8. The phrases.  The list is the English phrase file of GNU diction (GPL-3+;
+    see section 4) in src/wwbphr.c, made by tools/wwbphrases.py: 700 entries,
+    whole words, lower case; the references of the form "= other" followed;
+    24 exceptions (about which and similar: the words that an exception
+    covers begin no match); the entries of one word (288) are USAGE NOTES and
+    are OFF, because they are most of the matches on a normal text (the
+    research measured it); the 92 entries without advice get "Consider
+    omitting it.".  Where two entries begin at one word the longer one is
+    taken, and a match is not overlapped by the next.
+ 9. The user phrase file strata.phrases: the settings folder ($STRATA_HOME or
+    ~/.strata) and the working directory are both read, in that order.  A line
+    is "phrase" or "phrase | replacement"; "!phrase" dismisses that phrase for
+    good (a phrase of the built-in list or of the file itself, in any case of
+    letters); "+notes" lists the usage notes; a line that begins with # is a
+    comment.  A phrase of the user is always on, also a single word.  No
+    panel: the settings of this stage are in this file and in the report.
+10. The sentence checks.  Long: more than 40 words (the limit is in the
+    report, not in a panel).  Expletive: There is, There are, There was,
+    There were, There's, There will be and the like at the start of the
+    sentence, and It is, It was, It's followed within five words by that or
+    who.  Passive (ESTIMATE): a form of to be (is, are, was, were, be, been,
+    being, am), one adverb at most (not, never, also, ... or a word in ly),
+    and a participle: a word of four letters or more that ends in ed (except
+    need, indeed, speed, hundred, ahead and a short list) or a word of the
+    list of the irregular participles (done, made, given, written, ...; the
+    words in en are taken from this list only).  One passive is counted for
+    a sentence.  Nominalizations (ESTIMATE): words of six letters or more
+    that end in tion, ment, ness or ity, except a short list of nouns that
+    are no nominalization (moment, document, nation, section ...).  Doubled
+    words: two equal words in a row in one sentence (not that that and had
+    had, not numbers), also across a line end that does not end a paragraph.
+11. The report.  A new unnamed document, structured, one section for each
+    heading (Summary, Phrases, Sentences, Doubled words) and the lines of a
+    section as the lines of one block, so that the screen does not rule
+    between lines.  It opens in a second window (a window of an earlier
+    report is used again); the document of the analysis stays in the other.
+    It is not marked as changed, prints with Print as any document, and can be
+    saved as any document.  The analysis only reads: tests/wwbtest.c proves
+    that the bytes of the document are the same afterwards, and a mutation
+    that writes the report into the document fails it.
+12. Go To.  A finding is a line of the form "Pos 1234  Sect 1.2.3  text".  Pos
+    is the number of the first character of the finding, counting every
+    character of the text (the letters, digits, spaces and signs of the
+    blocks and the columns, in the order of the document, from 1; the
+    markers and the line ends are not counted).  Sect is the number that the
+    status line shows.  Go To (Alt-F7) has two entries for it: Position
+    number (every document: type the number; the cursor goes there, a fold
+    that hides it is opened) and, in the window of a report, Finding of this
+    line (the other window goes to the Pos of the line under the cursor and
+    the cursor goes to that window).  The place is found again from the
+    number each time, so the finding is right after an edit that did not move
+    the text before it and the nearest character after one that did.
+13. English only.  The report says it: "Language: English.  The counts, the
+    grades and the lists are made for English text only."  When the setting
+    Dictionary Language of Setup names another language it says "the
+    dictionary language is de_DE".  A document has no language of its own.
+
+14. The audit of the long sentences (task 65).  The owner found a sentence
+    reported with 46 words that had 25.  To know how many of the long
+    sentences are real, a second program (a Python checker that reads the
+    bytes of the file, makes the text as a reader sees it and splits it into
+    sentences with rules of its own, no code of wwb.c) was compared with the
+    analysis on the Reference Manual, the Getting Started manual, the other
+    manuals, the story, the samples of the tests and letters.  wwb_sentences
+    lists every sentence (position, section, words, text) and wwbtest
+    --sentences FILE prints them, so that a comparison is exact.  What the
+    audit found and fixed, each with a check in tests/wwbtest.c (test_audit):
+      - a keycap at the start of a sentence lost the start ("also opens the
+        Block Format Editor ..." was "F6 (also Ctrl-E) opens ...");
+      - "Sided?," "...," and "?"; ended a sentence before a capital;
+      - "(DATE, TIME, REV)." and "[C]." and "^M." were read as the
+        abbreviation Rev., an initial C and an initial M;
+      - a lone full stop in a list of signs before a quote ended a sentence;
+      - the lines of a listing or a list without full stops ran together
+        into sentences of 40 to 112 words.
+    After the fixes the analysis and the checker agree on the paragraphs,
+    the sentences and the words of every document, and on the place of
+    every sentence.  A sentence that is long in the text (the longest is 109
+    words) is not a defect and is left in the report.
+
+3. The limits and the defects that are known
+--------------------------------------------
+
+  - The sentence splitter works on the text only.  A list item or a caption
+    without a full stop is a sentence of its own when the next line begins
+    with a capital letter or a digit, and runs into the next line when that
+    begins in lower case.  A title in the body that is no headline is read as
+    the start of a sentence.
+  - An abbreviation that is not in the list ends a sentence when a capital
+    follows (Prof is in it; "approx. The" is not told from the end).  A
+    sentence that begins with a number after the abbreviation of a month is
+    not told from a date.
+  - Syllables: the count of a rare word is a guess; the table is a start.
+    The grades of a short text vary with one word.
+  - Passives: "get" passives are missed, an adjective in ed after to be
+    ("is tired") is counted, and the verb of a question ("Was it written?")
+    is missed.  The en words are found only when they are in the list.
+  - Nominalizations: a noun of the list of suffixes that is no nominalization
+    is counted unless it is in the short list.
+  - The phrase list is advice of 1997 and is wrong in many places; the
+    notes (single words) are off for that reason; !phrase dismisses an entry.
+  - A phrase across a sentence end or across a paragraph end is not found
+    (the match is within one sentence).
+  - The text of footnotes and of the nested text of markers is not read.
+    Of the markers only the keycap is read; a cross-reference, a date or a
+    LaTeX marker that prints a word or a number is not counted (a sentence
+    that begins with one starts at its next word).
+  - The cap of the lists: 200 findings of a kind are listed and the rest is
+    counted ("N more are not listed").
+  - A highlighted block cannot be read (the menu and the highlight exclude
+    each other): the block of the cursor is read instead.
+
+4. Third-party data and its licence
+-----------------------------------
+
+The phrase list (src/wwbphr.c) is derived from the English phrase file of GNU
+diction, version 1.14 (Debian package diction, /usr/share/diction/en).  That
+file is licensed under the GNU General Public License, version 3 or later,
+Copyright 1997-2017 Michael Haardt <michael@moria.de>.  The English file
+holds contributions by Wil Baden, Kimberly Hanks, Gary D. Kline, Greg
+Lindahl, Beth Morris and Jeremy C. Reed.  Strata is under the same licence,
+so the derived list is free to use, change and give on under it.  The notice
+is kept in the head of src/wwbphr.c (the generator writes it again), in
+README.txt (which the install puts in share/doc/strata) and here.  The
+program diction itself is not used.  tools/wwbphrases.py describes the
+changes made to the entries.
+
+Nothing is installed for the Writing Aids: the list is built into the
+program, and there is no data file (so docs/INSTALL-POLICY.txt and the
+install script are not changed).  The file strata.phrases is the user's own.

@@ -24,8 +24,8 @@ SCENES = [
     ("edit-b-options", "stred", ["@/report.doc"],
      "F12 Right Return Right Right Right Right Return", (0, 0, 800, 720)),
     ("edit-b-count", "stred", ["@/report.doc"],
-     "F12 Right Right Right Right Return Right Right Right Right Right "
-     "Return", (0, 0, 800, 560)),
+     "F12 Right Right Right Right Return End Return Right Right Right Right "
+     "Right Return", (0, 0, 800, 560)),
     ("edit-b-split", "stred", ["@/report.doc"], "Down F2",
      (0, 0, 800, 560)),
     ("edit-b-quit", "stred", ["@/report.doc"], "x F12 End Return",

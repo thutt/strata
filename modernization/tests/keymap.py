@@ -371,7 +371,10 @@ LEAF_KEYS = {
     'Tools:Spell:Section': None, 'Tools:Spell:Word': 'Ctrl-C',
     'Tools:Thesaurus': 'Ctrl-T',
     'Tools:Autosort:Section': None, 'Tools:Autosort:Table': None,
-    'Tools:Count': None, 'Tools:Undo': 'Ctrl-F10', 'Tools:Redo': 'Ctrl-F11',
+    'Tools:Writing:Report': None, 'Tools:Writing:Grades': None,
+    'Tools:Writing:Phrases': None, 'Tools:Writing:Sentences': None,
+    'Tools:Writing:Doubled': None, 'Tools:Writing:Count': None,
+    'Tools:Undo': 'Ctrl-F10', 'Tools:Redo': 'Ctrl-F11',
     'Help': 'F1', 'Quit': 'Ctrl-Q',
 }
 

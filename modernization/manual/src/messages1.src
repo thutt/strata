@@ -39,6 +39,9 @@ Cannot take the whole document as a section | A section highlight that starts
  | at the first section (the root).  Highlight a part of the document.
 Capitalized: N characters changed | Case, Capitalize.  {c:1 character} for
  | one.  Upper case: and Lower case: are the same for those choices.
+Close a window first: the report needs one | Tools, Writing: two windows are
+ | open and the second holds a document that is not a report.  Close a window
+ | and choose the entry again.
 Collapse/expand works in structured documents | Expand, Contract or a fold key
  | in an unstructured document.  There are no sections to fold.
 Copied | Copy finished.  The area is in the clipboard.
@@ -82,6 +85,8 @@ Moving: the cursor keys move it, Enter accepts, Esc cancels | Move: a key that i
 No following peer section | Join Section on the last section of its level.
 No letter was changed | Case: the text that was highlighted had no letter to
  | change (or all of them were in that case).
+No position {i:NUMBER} | Go To, Position number: the document has no
+ | character with that number.  Use a number of a line of a report.
 No previous peer section | Demote ({k:Alt-]}) found that the section before
  | has another level.  Move the section first.
 No previous section to become a subsection of | Demote on the first section.
@@ -115,6 +120,12 @@ Picture drawn as Short: REASON | The same for a Picture whose file cannot be
 Press Ins to Save Changes or Esc to Restore Previous Version | The editing
  | window of a note or footnote, or of another text of a marker, is open.  Same
  | keys.
+Report: Go To, Finding goes to the place of the line in the other window |
+ | A report of the Writing Aids is open.  Put the cursor on a line that
+ | begins with Pos, choose Go To and then Finding of this line.
+Run the Writing Aids in the document, not in a report | Tools, Writing was
+ | chosen in the window of a report.  Move to the other window and choose it
+ | again.
 Section selection must cover peer sections | The highlight of a section
  | command begins and ends in different levels or cuts a section in half.
  | Highlight whole sections of one level.
@@ -133,9 +144,17 @@ Text selection must stay within one column | A text highlight that crosses
 The block cannot move farther | Move Block: the block is at the first or the last place of its section.
 The block has one column only | Move Column: a block with one column has nothing to move to.
 The column cannot move farther | Move Column: the column is the first or the last one.
-The cursor is not in a block | Spell Check Block or Section, Autosort or
- | Preview Block when the cursor is on a section tag or a heading.  Move into
- | the text of a block.
+The cursor is not in a block | Spell Check Block or Section, Autosort,
+ | Preview Block or Tools, Writing, Block when the cursor is on a section tag or
+ | a heading.  Move into the text of a block.
+The cursor is not on a line that names a position | Go To, Finding of this
+ | line was chosen on a line of the report that does not begin with Pos.  Move
+ | to a line that does.
+The document has no position {i:NUMBER} any more | Go To, Finding of this
+ | line: the other window holds a document that is shorter than it was when the
+ | report was made.  Make the report again.
+The document of the report is not in the other window | Go To, Finding of this
+ | line was chosen but the other window is closed or holds another report.
 The file has no named block settings | Retrieve, with the option Retrieve Named Block Settings Only: the file has no named block format.
 The headline of a section cannot move | Move Block: the headline is the first block of its section and stays there.
 The section cannot move | Move Section: the section is not inside another section.

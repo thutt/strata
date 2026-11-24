@@ -115,7 +115,8 @@ LIBOBJ   = $(BIN)/color.o $(BIN)/msdoc.o $(BIN)/readfile.o $(BIN)/layout.o $(BIN
 EDOBJ    = $(BIN)/editor.o $(BIN)/view.o $(BIN)/move.o $(BIN)/fileops.o \
            $(BIN)/tplfind.o \
            $(BIN)/markereval.o $(BIN)/note.o $(BIN)/spell.o \
-           $(BIN)/thesaurus.o $(BIN)/perr.o $(BIN)/undo.o $(BIN)/search.o
+           $(BIN)/thesaurus.o $(BIN)/perr.o $(BIN)/undo.o $(BIN)/search.o \
+           $(BIN)/wwb.o $(BIN)/wwbrep.o $(BIN)/wwbphr.o
 
 # The default target builds everything: the terminal version and the X11
 # version.
@@ -273,6 +274,12 @@ $(BIN)/tabcheck: tests/tabcheck.c $(LIBOBJ) | $(BIN)
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
 $(BIN)/edtest: tests/edtest.c $(LIBOBJ) $(EDOBJ) $(BIN)/$(TERMO).o \
+        $(BIN)/termbuf.o $(BIN)/export.o $(BIN)/png.o $(BIN)/eqrender.o \
+        $(BIN)/config.o $(BIN)/fonts.o | $(BIN)
+	$(Q)echo "  LD   $@"
+	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
+	    $(filter %.c %.o,$^) $(LDLIBS)
+$(BIN)/wwbtest: tests/wwbtest.c $(LIBOBJ) $(EDOBJ) $(BIN)/$(TERMO).o \
         $(BIN)/termbuf.o $(BIN)/export.o $(BIN)/png.o $(BIN)/eqrender.o \
         $(BIN)/config.o $(BIN)/fonts.o | $(BIN)
 	$(Q)echo "  LD   $@"
@@ -457,7 +464,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
         $(BIN)/cmptest $(BIN)/colortest $(BIN)/undotest $(BIN)/listtest \
         $(BIN)/backuptest \
         $(BIN)/calctest $(BIN)/bordertest $(BIN)/recovertest \
-        $(BIN)/lmtest $(BIN)/dicttest \
+        $(BIN)/lmtest $(BIN)/dicttest $(BIN)/wwbtest \
         $(BIN)/searchtest $(BIN)/pngtest $(BIN)/loadtest $(BIN)/vertest \
         $(O)/strata.hlp
 	rm -rf $(O)/testhome
@@ -473,6 +480,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	$(BIN)/bordertest
 	$(BIN)/recovertest tests/data
 	$(BIN)/dicttest
+	$(BIN)/wwbtest
 	$(BIN)/searchtest
 	$(BIN)/pngtest tests/data
 	$(BIN)/loadtest tests/data $(DOCSRC)

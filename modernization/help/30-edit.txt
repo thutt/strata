@@ -201,8 +201,15 @@ replaces every place at once.  The message line shows how many were replaced.
 ~ Go To (Alt-F7)
 ~ Menu:Tools:Find:Go To
 {Alt-F7} jumps to a place: Document start, Document end, Section number (you
-are asked for the number), Next section and Previous section.  See
-[[Go To Section]].
+are asked for the number), Next section, Previous section and Position
+number.  In the report of the Writing Aids it also has Finding of this line.
+See [[Go To Section]], [[Go To Position]].
+
+= Go To Position
+Type the number after Pos in a line of a report of the Writing Aids, and press
+{Enter}: the cursor goes to that character of the document.  The characters
+are counted from the start of the document, one for every letter, digit, space
+and sign of the text.  See [[Writing Aids]].
 
 = Go To Section
 Type the number of a section, such as 2.1, and press {Enter}.  If there is no
@@ -249,10 +256,10 @@ Choose Title on the Edit menu to edit it.  See [[Page Layout]] for how it is
 printed.
 
 = Word Count
-~ Menu:Tools:Count
+~ Menu:Tools:Writing:Count
 ~ Count
 Count tells you how many words the document has, in a small box.  It is on the
-Tools menu.
+Tools menu, in Writing.
 
 = Nonbreaking Spaces
 ~ Nonbreaking space

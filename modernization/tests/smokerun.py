@@ -55,7 +55,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'strataname.py', 'namedwind.py', 'lmsmark.py', 'termcheck.py',
            'setuppages.py',
            'gsdoc.py', 'tplfield.py', 'inslist.py', 'cursorpos.py',
-           'deepsect.py',
+           'deepsect.py', 'wwbtui.py', 'wwbprint.py',
            'letters.py', 'envsamples.py', 'story.py', 'keymap_check.py',
            'keypart.py', 'longnames.py', 'picturecursor.py',
            'markerdefault.py', 'tableedge.py', 'papernames.py',

@@ -181,6 +181,26 @@ look for the next Print Error and Ctrl-F9 repeats the search.  You cannot
 make a Print Error yourself, and it is never printed.  The Document
 Manager's Print and Preview write the errors as text at the end.
 
+The Writing Aids
+----------------
+
+F12, Tools, Writing reports on the style of a document: Report (everything),
+Grades (the counts and the readability grades), Phrases (wordy and misused
+phrases), Sentences (long sentences, expletive openers, estimated passives)
+and Doubled (doubled words); Count is the word count.  The report opens in a
+second window as a new document with lines of the form "Pos 1234  Sect 1.2.3
+text"; Go To (Alt-F7), Finding of this line, moves the other window to that
+place.  The analysis only reads the document.  It is made for English text,
+needs no package and no file, and calls no program.  Your own phrases and the
+phrases that you do not want listed are in the file strata.phrases (the
+settings folder, or the working directory); see docs/WRITING-AIDS.txt.
+
+The list of phrases is derived from the English phrase file of GNU diction
+(the Debian package diction), which is licensed under the GNU General Public
+License, version 3 or later, Copyright 1997-2017 Michael Haardt
+<michael@moria.de>, with contributions by Wil Baden, Kimberly Hanks, Gary D.
+Kline, Greg Lindahl, Beth Morris and Jeremy C. Reed.
+
 X11 frontend
 ------------
 

@@ -610,7 +610,6 @@ The menu as the program has it (the bar; Edit varies with the document):
     Autosort
       Section
       Table
-    Count
     Undo   [Ctrl-F10]
     Redo   [Ctrl-F11]
     Find
@@ -619,6 +618,13 @@ The menu as the program has it (the bar; Edit varies with the document):
       Again   [Ctrl-F9]
       Go To   [Alt-F7]
     Math   [Ctrl-F2]
+    Writing
+      Report
+      Grades
+      Phrases
+      Sentences
+      Doubled
+      Count
   Help   [F1]
   Quit   [Ctrl-Q]
 
@@ -632,7 +638,9 @@ The menu as the program has it (the bar; Edit varies with the document):
   Macros Edit, Tools Macros Delete, Tools Macros Save, Tools Macros Retrieve,
   Tools Library Edit, Tools Library Delete, Tools Library Save, Tools Library
   Retrieve, Tools Spell Document, Tools Spell Block, Tools Spell Section,
-  Tools Autosort Section, Tools Autosort Table, Tools Count.
+  Tools Autosort Section, Tools Autosort Table, Tools Writing Report, Tools
+  Writing Grades, Tools Writing Phrases, Tools Writing Sentences, Tools
+  Writing Doubled, Tools Writing Count.
 
   The original: the repository documents say that its menus hold only the
   entries of docs/EDIT-MENU.txt and docs/TOOLS-MENU.txt (Edit: Title,

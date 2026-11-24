@@ -13,7 +13,9 @@ This chapter describes the two word tools of the Editor: the spell check
 ({k:F12}, Tools, Spell, and the key {k:Ctrl-C}) and the thesaurus ({k:F12}, Tools,
 Thesaurus, and the key {k:Ctrl-T}).  Both look and behave the same in the
 terminal version and in
-the X11 version.
+the X11 version.  The last section describes a third group of tools for
+words and sentences, the Writing Aids ({k:F12}, Tools, Writing), which report
+on the style of a document.
 
 The chapter describes the tools one after the other: what the tools need,
 then the spell check, then the thesaurus, then an example and a summary of
@@ -32,6 +34,8 @@ Where | What it does
 {k:Ctrl-C} | The same as Spell, Word.
 {k:F12}, Tools, Thesaurus | Shows synonyms of the word at the cursor.
 {k:Ctrl-T} | The same as Tools, Thesaurus.
+{k:F12}, Tools, Writing | Reports on the style of the document
+ | ({n:spell-writing}).
 .end
 
 .h2 Requirements and files [spell-requirements]
@@ -538,6 +542,253 @@ Word length | A word is cut at 63 letters; there is no "too long" error.
 Panel on a screen of another height | Half the rows of the screen under 25
  | rows.
 .end
+
+.h2 Writing Aids [spell-writing]
+.ix Writing Aids
+.ix Tools, Writing
+.ix F12, Tools, Writing
+.ix Readability grades
+.ix Report of the Writing Aids
+.ix strata.phrases
+.ix Wordy phrases
+.ix Doubled words
+.ix Long sentences
+.ix Passive voice
+.ix Expletive openers
+The Writing Aids report on the style of a document: how long its sentences
+and words are, how easy it is to read, which phrases are wordy, which
+sentences are long, and which words are written twice.  They are on the Tools
+menu: {k:F12}, Tools, Writing (the letter {k:W} chooses it; it is the last of
+the ten entries of Tools).  The Writing Aids read the document and change
+nothing in it.  They are for English text.  They need no program and no file.
+.pic pictures/spell-writing-menu.png 5.0 The Tools menu with Writing: the entries of the submenu are on the bar.
+.table 22 38
+Entry | What it makes
+Writing, Report | The whole report: the Summary and the lists of phrases, of
+ | sentences and of doubled words.
+Writing, Grades | The Summary only: the counts, the average lengths, the
+ | longest and the shortest sentence, and the readability grades with their
+ | formulas.
+Writing, Phrases | The wordy and misused phrases, each with advice.
+Writing, Sentences | The long sentences, the sentences that open with an
+ | expletive and the sentences with a passive verb.
+Writing, Doubled | The words that are written twice in a row.
+Writing, Count | The number of words, in a box ({n:edit-b-words}).
+.end
+There is no key for the Writing Aids.
+
+.h3 What is read [spell-writing-read]
+.ix Writing Aids, scope
+Every entry but Count opens a box titled Writing Aids with three lines:
+Document, Block and Section.  Document reads the whole document.  Block reads
+the block that holds the cursor, and Section the section that holds the cursor,
+as the entries of Print, Preview do.  {k:Esc} closes the box and nothing is
+done.  A part that is read keeps the position and the section number that it
+has in the whole document, so that the lines of the report are the same as in
+a report of the whole document.
+.table 22 38
+What | How it is read
+The text | The words of the blocks, and of every cell of a table.  The legend
+ | of a keycap is read as words.
+Not text | Markers (notes and their text, pictures, equations, dates and
+ | the like) other than the keycap, borders and the headline of a section.
+A keycap | The legend is words of the sentence: {k:Ctrl-H} is one word, and
+ | a sentence that begins with a keycap begins there.  A cell that holds
+ | only keycaps is a label, not a sentence.
+The end of a sentence | A full stop, question mark or exclamation mark
+ | that is followed by a capital letter, a digit or the end of the
+ | paragraph.  A comma, colon or semicolon after the mark means that the
+ | sentence goes on, and so does the full stop of an abbreviation (Mr.,
+ | Fig., e.g.) or of an initial.
+A line end | The sentence goes on only when the next line begins with a lower
+ | case letter.  The lines of a list, of a listing or of an address are
+ | sentences of their own.
+A table | A cell is a paragraph of its own.  A cell that holds only numbers
+ | is not a sentence and is not counted.
+Language | English.  The report says "Language: English" and that the
+ | counts, the grades and the lists are for English text only.  When
+ | the Dictionary Language of Setup names another language, the report
+ | gives its name.
+.end
+
+.h3 The window of the report [spell-writing-window]
+.ix Report window
+The report opens as a new document without a name in a second window, below
+the window of the document that was read ({k:Edit}, Window, in the Edit menu).
+It is a structured document with one section for each heading: Summary,
+Phrases, Sentences and Doubled words (the entries Grades, Phrases, Sentences
+and Doubled make one of these sections).  The status line of its window says
+REPORT.  A report that is open is replaced when another report is made; when
+the second window holds another document, the message line shows that the
+window must be closed first.  The Writing Aids cannot be run in the window of a report.  A report
+is not marked as changed: it can be closed at once, printed with Print as any
+document, or saved with a name.  The document that was read is not changed and
+is not marked as changed.
+
+.pic pictures/spell-writing-report.png 5.5 The report of the Writing Aids in a second window, below the document that was read.
+
+.h3 The Summary [spell-writing-summary]
+.ix Summary of the report
+.ix Longest sentence
+.ix Shortest sentence
+The Summary has these lines:
+.table 24 36
+Line | Meaning
+Paragraphs, Sentences, Words | The number of each.  A paragraph is the text
+ | up to a line end that ends a sentence, follows an empty line or comes
+ | before a line that does not begin with a lower case letter.
+Letters, Syllables | The letters and digits, and the syllables.  The
+ | syllables are an ESTIMATE: they are counted by rules and a short
+ | list of exceptions, and some words come out wrong.
+Average word length | Letters and syllables for each word.
+Average sentence length | Words for each sentence.
+Longest sentence, Shortest sentence | The number of words, and the place
+ | of the sentence: Pos and Sect ({n:spell-writing-goto}).
+Short sentences, Long sentences | The sentences of fewer than 14 words
+ | and those of more than 40 words.
+Nominalizations | An ESTIMATE: the words of six letters or more that end in
+ | tion, ment, ness or ity, and their share of the words.
+Passive sentences | An ESTIMATE: the sentences with a passive verb, and
+ | their share of the sentences.
+Expletive openers, Doubled words, Phrases | The number of findings in the
+ | other sections.
+Usage notes | Whether the notes on single words are off
+ | ({n:spell-writing-phrases}).
+.end
+.h4 The readability grades [spell-writing-grades]
+.ix Kincaid grade
+.ix Automated Readability Index
+.ix Coleman-Liau grade
+.ix Flesch reading ease
+.ix Readability formulas
+The four grades are calculated from the number of words (W), sentences (N),
+syllables (S) and letters (L) of the text that was read.  Each grade is
+printed in the report with its formula.
+.table 24 36
+Grade | Formula
+Kincaid grade | 11.8*S/W + 0.39*W/N - 15.59
+Automated Readability Index | 4.71*L/W + 0.5*W/N - 21.43
+Coleman-Liau grade | 5.88*L/W - 29.5*N/W - 15.8
+Flesch reading ease | 206.835 - 84.6*S/W - 1.015*W/N
+.end
+The first three give a school grade: a higher number is a text that is harder
+to read.  The Flesch reading ease is the other way round: a higher number is
+easier, and a number from 60 to 70 is plain English.  The grades are crude.
+They are made for texts of some length, they compare drafts of one kind of
+text with each other, and they do not judge a text.  They change with one
+word in a short text, and a text with many numbers, names or short lines gives
+a number that means little.
+
+.h3 Phrases [spell-writing-phrases]
+.ix Phrases, wordy
+.ix Advice of the Writing Aids
+.ix Usage notes
+The section Phrases lists the wordy and misused phrases of the text.  A line
+looks like this:
+.code
+Pos 25  Sect 1  ... win we need [a lot of] luck -> Often obsolete, should ...
+.end
+Pos and Sect give the place ({n:spell-writing-goto}).  The words of the
+phrase are in square brackets, with a few words before and after them, and
+the advice follows the arrow.  The advice is a suggestion: a phrase is not an
+error, and many of them are right where they stand.  The list is part of the
+Editor.  It has about four hundred phrases ("in order to", "due to the fact
+that", "a lot of") and a few places where a phrase is left alone.  A longer
+phrase is taken in place of a shorter one that begins at the same word.
+
+The list also has about three hundred notes on single words ("actually",
+"utilize", "which").  They are right so seldom that they are OFF.  The Summary
+says how many were found.  The line +notes in the phrase file (below) lists
+them.
+
+.h4 The phrase file [spell-writing-file]
+.ix Phrase file
+.ix Dismissing a phrase
+Your own phrases, and the phrases that you do not want to see, are in the file
+{c:strata.phrases}.  Two places are read, in this order, and both when both are
+there: the directory of the settings of the user ({c:~/.strata}, or the
+directory that {c:STRATA_HOME} names), and the working directory of the Editor.
+It is a text file with one entry on a line:
+.table 24 36
+Line | Meaning
+{c:phrase} | A phrase of your own.  The advice is "A phrase of your own list."
+{c:phrase | replacement} | A phrase of your own, with the words that it should be
+ | replaced by.
+{c:!phrase} | Dismiss the phrase: it is no longer listed, whether it is in the
+ | built-in list or in your own.  The line stays in the file for good.
+{c:+notes} | List the notes on single words too.
+{c:# text} | A comment.  An empty line is left out.
+.end
+Capital letters do not matter and the words are separated by blanks as in the
+text.  A phrase of your own is listed also when it is one word.  The file is
+read each time a report is made.  To dismiss a phrase of a report, copy its
+words after the arrow into a line that begins with an exclamation mark.
+
+.h3 Sentences [spell-writing-sentences]
+.ix Sentences, long
+.ix Expletive
+.ix Passive voice, estimate
+The section Sentences has three lists.  Each line has Pos and Sect, and the
+first words of the sentence.
+.table 22 38
+List | What it holds
+Long sentences | The sentences of more than 40 words, with their number of
+ | words.
+Expletive openers | The sentences that open with There is, There are, There
+ | was, There were or the like, or with It is or It was and, within
+ | five words, that or who: "It is clear that the plan works."
+Passive verbs | An ESTIMATE.  The sentences with a form of to be (is, are,
+ | was, were, be, been, being, am), then at most one adverb, then a
+ | word that ends in ed or a known participle such as written or made:
+ | "The report was written." The form that was found is in square
+ | brackets.  A sentence is listed once.
+.end
+The estimate takes a verb that is no passive, such as "is tired", and misses
+the passive of a question and the passive with get.  A long sentence or a
+passive is not always wrong.
+
+.h3 Doubled words [spell-writing-doubled]
+.ix Doubled words, report
+The section Doubled words lists the words that are written twice in a row, as
+in "the the", in one sentence.  A pair across the end of a line is found as
+well.  "That that" and "had had" are left out, and so are numbers.  The pair
+is in square brackets in the line.
+
+.h3 Go to the place of a line [spell-writing-goto]
+.ix Pos
+.ix Go To, Finding
+.ix Go To, Position number
+A line of the report that begins with Pos names a place of the document that
+was read.  Pos is the number of the first character of the finding.  The
+characters of the document are counted from 1, every letter, digit, blank and
+sign of the text of the blocks and the columns, in the order of the document.
+Sect is the section number as the status line shows it.
+
+Put the cursor on such a line in the window of the report and choose {k:Alt-F7}
+(Go To), Finding of this line.  The other window shows the place, and the
+cursor goes to that window.  In every document, {k:Alt-F7}, Position number
+asks for a number and goes to that character; a section that hides it is
+opened.  The place is found again from the number each time: after an edit it
+is right when the text before it has not changed in length.  A report that was
+made before the edit may point a little off, and a new report is right.
+
+.h3 What the Writing Aids do not do [spell-writing-limits]
+.ix Writing Aids, limits
+.ix ESTIMATE
+- They are for English text.  The words ESTIMATE in the report mark the
+  numbers that are guesses: the syllables, the nominalizations and the
+  passives.
+- The end of a sentence is a full stop, a question mark or an exclamation
+  mark followed by a capital letter, a digit or a quote.  A full stop after
+  an initial, after letters with dots (e.g., i.e., p.m.), after a title or an
+  abbreviation of a list (Mr, Dr, Prof, Fig, vs, etc.) and in a number such as
+  3.14 does not end a sentence.  An abbreviation that is not in the list
+  ends a sentence when a capital follows it.  A list of items or captions
+  without full stops, in one block, is read as one sentence.
+- The text of notes and other markers is not read.
+- Each list shows at most 200 lines, and the report says how many more
+  there are.
+- The Writing Aids do not mark the text and do not correct it.
 
 .h2 A session step by step [spell-example]
 .ix Example, spell check

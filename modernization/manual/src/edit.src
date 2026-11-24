@@ -1312,7 +1312,7 @@ Print, Errors.  The keys that contract and expand are {k:Alt--}, {k:Alt-+} and
 {k:Alt-*}; the other commands, and where to reach them, are:
 .table 23 8 27
 Command | Menu | Keys
-Count | Tools, Count | none
+Count | Tools, Writing, Count | none
 Options | Global, Options | none
 Outlines | None | {k:Alt-1} to {k:Alt-9}, {k:Alt-0}
 Quit | Quit | {k:Ctrl-Q}

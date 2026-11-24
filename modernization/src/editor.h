@@ -157,6 +157,7 @@ typedef struct {
     int rep_follow; /* Replace: 1 gives the replacement the case found. */
     int rep_ask; /* Replace: 1 asks at each place, 0 replaces them all. */
     struct Undo *undo; /* The shadow and the patches of Undo, or NULL. */
+    int is_report; /* 1: the document is the report of the Writing Aids. */
 } Editor;
 
 
