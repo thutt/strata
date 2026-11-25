@@ -149,7 +149,7 @@ cache (fingerprint ...)".  The warnings of the cache are in section 3.
 
 6. TESTS
 
-tests/pvcache.py (smoke list, 53 checks): a stand-in Printer
+tests/pvcache.py (smoke list, 55 checks): a stand-in Printer
 (tests/fakeprinter.sh: logs a run and the SHA-256 of the part, makes a DVI of
 PVDVI_BYTES bytes, writes an empty error file with status PVPR_STATUS) and a
 stand-in Viewer that logs its runs and calls tests/fakeview.sh.  The second

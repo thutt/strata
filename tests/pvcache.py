@@ -325,6 +325,14 @@ open(fpf, 'wb').write(b'garbage\n')
 c.go()
 check('a fingerprint file that is no entry: the Printer runs again',
       counts(c)[0] == 5, counts(c))
+c.go()
+data = open(fpf, 'rb').read()
+check('the entry that was made again has the line end last',
+      data.endswith(b'\nend\n'), data[-30:])
+open(fpf, 'wb').write(data[:-4])
+c.go()
+check('a fingerprint file with no line end: the Printer runs again',
+      counts(c)[0] == 6, counts(c))
 
 # ---- a run with print errors is not cached ----
 c = Ctx(flat([b'Hello world.']), PVPR_STATUS='4')
