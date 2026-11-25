@@ -853,6 +853,9 @@ printmenu_preview(Editor *e, PreviewKind kind)
     char perr[128];
     int r = 0;
     int error_log = 1;
+    int title_sel = 0;
+    char from_val[64] = "";
+    char to_val[64] = "";
 
     if (kind == PV_DOCUMENT) {
         WField f[4];
@@ -870,6 +873,9 @@ printmenu_preview(Editor *e, PreviewKind kind)
         }
 
         error_log = f[3].sel;
+        title_sel = f[0].sel;
+        str_copy(from_val, sizeof from_val, f[1].val);
+        str_copy(to_val, sizeof to_val, f[2].val);
 
         r = print_part(e->doc, 0, 0, f[0].sel, f[1].val, f[2].val, &part,
                        perr, sizeof perr);
@@ -888,7 +894,23 @@ printmenu_preview(Editor *e, PreviewKind kind)
         return;
     }
 
+    {
+        char key[256];
+
+        if (kind == PV_DOCUMENT) {
+            snprintf(key, sizeof key, "document title=%d from=%s to=%s "
+                     "error-log=%d", title_sel, from_val, to_val, error_log);
+        } else if (kind == PV_BLOCK) {
+            snprintf(key, sizeof key, "block");
+        } else {
+            snprintf(key, sizeof key, "section item=%d", e->cur.item);
+        }
+
+        preview_set_key(key);
+    }
+
     preview_run(e, &part, error_log, NULL);
+    preview_set_key("");
 
     doc_part_free(&part);
 }

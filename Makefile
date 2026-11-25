@@ -218,6 +218,7 @@ UIOBJ    = $(BIN)/help.o $(BIN)/widgets.o $(BIN)/ui.o $(BIN)/export.o \
         $(BIN)/globalmenu.o $(BIN)/library.o $(BIN)/macro.o \
         $(BIN)/bordermenu.o $(BIN)/recoverui.o \
         $(BIN)/png.o $(BIN)/eqrender.o $(BIN)/pvcore.o $(BIN)/preview.o \
+        $(BIN)/pvcache.o \
         $(BIN)/printjob.o $(BIN)/printcli.o \
         $(BIN)/latex.o $(BIN)/cond.o $(BIN)/include.o $(BIN)/logodata.o \
         $(BIN)/latexmark.o \
