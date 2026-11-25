@@ -91,6 +91,9 @@ dictionary | Document Manager, Editor | The personal word list of the spell
  | | check, one word to a line ({n:spell}).  It is not a setting.
 log | Document Manager | A directory that holds the log of each run of Strata
  | | (see {n:appcfg-log}).
+preview-cache | Editor | A directory with the pages of the last Preview of
+ | | each document, so that an unchanged document is not typeset again
+ | | ({n:print-preview-cache}).  It can be deleted at any time.
 .end
 These are all the files and directories that stay in the directory.  The other
 programs of Strata make no file there, and neither do the Macro and Library

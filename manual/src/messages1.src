@@ -219,6 +219,9 @@ Not included in the library | Copy to Library with Include in Library? set to
  | No: nothing was stored.
 Preview cancelled | {k:Esc} was pressed while the preview was prepared.
 Preview done | The Viewer was closed after a good preview.
+Preview done: nothing changed since the last preview, no print errors | The
+ | document is the same as at the last Preview: LaTeX did not run and the
+ | kept pages were shown ({n:print-preview-cache}).
 Preview done: PRINT FAILED, N print errors (Ctrl-F8 finds the next) | The
  | Viewer was closed after a preview that had errors ({n:print-failed}).
 Preview done; the viewer could not show N things: TEXT | The Viewer left

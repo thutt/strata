@@ -188,7 +188,7 @@ check('the cache folder and the entry are private (mode 700, files 600)',
 s = c.go()
 check('a second preview of the unchanged document does not run the Printer '
       'and still runs the Viewer', counts(c) == (1, 2), counts(c))
-check('the message line says that nothing changed since the last preview',
+check('the message line reports that nothing changed since the last preview',
       'nothing changed since the last preview' in s, s)
 check('the Viewer was given the DVI file of the cache',
       c.views()[-1].endswith('preview-cache/' + c.cache()[0] +

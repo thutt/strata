@@ -177,6 +177,9 @@ Preview: cannot run the viewer PATH | The Viewer exists and cannot run.
 Preview: cannot start <Printer>: REASON | As for a print.
 Preview: cannot write in DIR | The working directory cannot be written.
 Preview done | The Viewer was closed after a good preview.
+Preview done: nothing changed since the last preview, no print errors | The
+ | document is the same as at the last Preview: LaTeX did not run and the
+ | kept pages were shown ({n:print-preview-cache}).
 Preview done: PRINT FAILED, N print errors (Ctrl-F8 finds the next) | The
  | Viewer was closed after a preview that had errors; its pages and the
  | Viewer's red area said PRINT FAILED ({n:print-failed}).

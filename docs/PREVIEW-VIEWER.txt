@@ -1,0 +1,176 @@
+PREVIEW AND THE CACHE OF ITS PAGES (W89)
+========================================
+
+Files: src/preview.c (preview_run), src/pvcache.c and src/pvcache.h (the
+fingerprint and the cache), src/printmenu.c (the key of the panel),
+tests/pvcache.py, tests/fakeprinter.sh.  The older design of Preview, the
+Printer and the Viewer is in docs/PRINT-LATEX.txt.
+
+Owner (2026-11-23): "If the document has been recently previewed, and it has
+not changed, and then preview is requested again, there should be no reason to
+run LaTeX again."
+
+1. WHAT PREVIEW DID, AND DOES
+
+Before: every Preview wrote the part to be shown to part.doc in a private
+directory (pv_mkdtemp, strpv.XXXXXX under TMPDIR), ran the Printer (strprint
+--dvi, which runs latex) and then the Viewer (dviview) on preview.dvi, and
+removed the directory at the end, on every error and at a signal.  The
+Printer copies the picture files of the pages next to the DVI file (flat, by
+their extension), because the Viewer looks for a picture in the directory of
+the DVI file first.
+
+Now: preview_run makes the fingerprint (section 2) before it starts the
+Printer.  When the entry of the document (section 3) is complete and has that
+fingerprint, the Printer is not run, the panel and the message line say that
+nothing changed, and the Viewer runs on preview.dvi of the entry; the report
+file of the Viewer is still written in the temporary directory.  Otherwise the
+Printer runs as before and, when it ended with status 0 and no print errors
+(the error file is complete and empty), its files are kept as the entry.  A
+cached preview does the same for the Print Error markers as a run with no
+errors: they are cleared.  Print and Print to PDF are not changed.
+
+2. THE FINGERPRINT
+
+SHA-256 (src/pvcache.c: the project had no hash and no library is added).
+Every input is written with a tag and a length, so that no two inputs run
+together.
+
+  (a) The bytes of the part document as written for the Printer
+      (doc_serialize of the part: text, header records of Global, markers).
+  (b) The key of the panel: for Document the Preview Title Page? choice, the
+      two sections and Error Log?; for Block "block"; for Section the item of
+      the cursor.  (printmenu_preview calls preview_set_key.)  The document
+      manager's Preview (preview_file) gives the empty key.
+  (c) The options and settings that reach the output of the Printer:
+      the document directory (--docdir), the working directory
+      (--workingdir), the real path of the document (--source-path, for the
+      Filename and Pathname markers), the Error Log choice, the banner choice,
+      the variables of the run (the --var arguments), the value of the
+      environment variables TEXINPUTS TEXFONTS TFMFONTS TEXMF TEXMFHOME
+      TEXMFLOCAL TEXMFVAR TEXMFCNF TEXMFDIST TEXMFSYSVAR SOURCE_DATE_EPOCH
+      FORCE_SOURCE_DATE TZ STRATA_PROGRAM_DIRS and STRATA_PVCACHE_VERSION, the
+      setting latex_markers_off (the one setting that strprint reads), and the
+      files hyphenation and fonts of the settings directory (name, size, time
+      and contents).  The paper, the margins and the other layout settings
+      are in the header records of the document, that is, in (a).  Preview
+      passes no option of the Print panel; none of them reaches a Preview.
+  (d) The files that markers name: every Picture marker (type 25), by the
+      path that latex_find_picture finds (the same search as the Printer:
+      directory of the document, then the working directory), and every
+      Include marker (type 16), also in the parts that are included (down to
+      INCLUDE_DEPTH_MAX): the path, the size, the time of change (seconds and
+      nanoseconds) and, for a picture of at most 1 MB and an included part of
+      at most 64 MB, the SHA-256 of the contents.  A file that is not found is
+      hashed as missing, so that its appearing changes the fingerprint.
+      Markers that print the day (Date, Time) add the local day, and the
+      minute with a Time marker; File Date and File Time add the time of
+      change of the document file.
+  (e) strata_version (the branch and the SHA of the build), the path, size and
+      time of the Printer (strprint) and of the latex program (sp_find).
+
+STRATA_PVCACHE_VERSION is read as an input in every build: a test sets it to
+make "another version" (the real version string is that of the build).
+
+Not in the fingerprint (stated in the manual): a change of the TeX
+installation that does not change the file of the latex program (a package, a
+class or a font of the system trees, a format file); files that LaTeX reads
+for a LaTeX marker (an \input or \includegraphics of the marker text, by a
+path of its own); the picture files that a LaTeX marker makes; the fonts that
+the user installed in TEXMFHOME (only the variable is in); a marker that makes
+the Printer read anything not listed.  After such a change the old pages are
+shown until the document or another input changes, or STRATA_NO_PREVIEW_CACHE
+or the removal of the directory forces a run.  Equations are in (a): they are
+text of the markers.
+
+3. THE CACHE
+
+  <settings directory>/preview-cache/                    mode 0700
+      <first 32 hex digits of SHA-256 of the full path>/ mode 0700
+          fingerprint       mode 0600
+          preview.dvi       mode 0600
+          pic*.png ...      the files that the Printer left next to the DVI
+
+A document with no path has the entry "(no name)".  The settings directory is
+config_directory (STRATA_HOME, or .strata in the home).
+
+The fingerprint file is text:
+    strata-preview-cache 1
+    fingerprint <64 hex digits>
+    status 0
+    faults 0
+    file <size> <name>          (one line for each file of the entry)
+    end
+An entry is used only when every line is there and understood, the
+fingerprint is the new one, the status and the faults are 0, every named file
+exists with that size, preview.dvi is among them, and "end" is the last line.
+A cut-short file is therefore no entry.  The entry is made in a directory
+.new.XXXXXX of the cache and put in place with rename after the old entry was
+removed, so that a reader never sees half an entry.  Directories whose names
+begin with a dot are removed by the next trim.
+
+Bounds (src/pvcache.h): PVC_MAX_ENTRIES 20 documents, PVC_MAX_BYTES 200 MB
+(200 * 1024 * 1024), PVC_MAX_AGE_DAYS 0 (no limit: the entries older than N
+days go; 0 turns it off).  The time of last use is the time of change of the
+entry directory: a store makes it, a use sets it to now (utimes).  The trim
+runs after every store: the entries over the number go first (the oldest by
+the time of last use), then the oldest until the total size is within the
+bound; the entry just made is kept.  An entry larger than the bound alone is
+not stored.  The tests set smaller bounds through STRATA_PVCACHE_MAX_ENTRIES
+and STRATA_PVCACHE_MAX_BYTES (read in every build).
+
+"Recently" is decided by the fingerprint, not the clock: the entry is valid as
+long as the fingerprint is the same and its files exist.  PVC_MAX_AGE_DAYS is
+the place to add a limit.
+
+The cache never makes a Preview fail: a folder that cannot be made or
+written, a file that cannot be copied or a rename that fails is a warning in
+the log (it says that the preview goes on without the cache) and the Preview
+is the one of before.  STRATA_NO_PREVIEW_CACHE=1 reads and writes nothing.
+There is no Setup field and no setting in this stage.
+
+4. THE VIEWER AND THE ENTRY
+
+The Viewer is run on the DVI file in the entry directory.  It looks for the
+pictures in that directory first (dvi_dir), where the Printer's copies are
+kept.  It writes its report to the temporary directory (--report), never to
+the entry.  The page and position that the Viewer reports are those of the
+report file, handled as before; the Viewer of this stage reports notes and
+failures only, and they are read in both cases.
+
+5. MESSAGES AND THE LOG
+
+Message line: "Preview done: nothing changed since the last preview, no print
+errors".  Panel (last stage): "Nothing changed: the pages are shown at once."
+Log (note): "stred: nothing changed since the last preview of PATH
+(fingerprint 12 digits): the Printer was not run and the pages come from DIR",
+and, after a store, "stred: the pages of the preview of PATH were kept in the
+cache (fingerprint ...)".  The warnings of the cache are in section 3.
+
+6. TESTS
+
+tests/pvcache.py (smoke list, 53 checks): a stand-in Printer
+(tests/fakeprinter.sh: logs a run and the SHA-256 of the part, makes a DVI of
+PVDVI_BYTES bytes, writes an empty error file with status PVPR_STATUS) and a
+stand-in Viewer that logs its runs and calls tests/fakeview.sh.  The second
+Preview of an unchanged document runs the Viewer and not the Printer; a change
+of the text, of a header setting, of the title page choice, of the Error Log
+choice, of the version (STRATA_PVCACHE_VERSION), of the kind of part, of the
+size and of the time of a picture file, of a picture that is gone, of an
+included document and of a document included by it run the Printer again; a
+missing DVI file, a cut fingerprint, a DVI of another size and a file that is
+no entry run it again and the entry is made again; a run with print errors
+(status 4) is not cached; STRATA_NO_PREVIEW_CACHE; a cache folder that is a
+file; an unwritable settings directory; the bound of the entries (2 of 3, the
+oldest goes), of the bytes and the one of the program (22 documents, 20
+entries); and, with latex installed, the real strprint (through a wrapper that
+counts its runs) on tests/data/print_panels.doc: the second Preview does not
+run it, and the picture file is in the entry.  The kinds Document and Block
+have other bytes, so the key of the panel is covered by the field tests
+(Error Log? has the same bytes with a different key flag).
+
+Decisions: the hash is SHA-256 written for the project; the cache is by the
+document path; only an error-free run is stored; a run with warnings is not
+(the person is correcting them); the Viewer reads the entry in place (no
+copy); the unit of the bounds is a document; pictures and parts are hashed by
+contents only when small, else by size and time; the clock has no part.

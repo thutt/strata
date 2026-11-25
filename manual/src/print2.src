@@ -9,7 +9,9 @@
 .ix Document, Block, Section, Preview
 .ix Preview, wait panel
 Preview shows the pages of a part of the document on the screen, in the Viewer.
-Nothing that you keep is written.
+Nothing that you keep is written.  When the document has not changed since the
+last Preview of it, LaTeX does not run again: the pages of that Preview are
+shown at once ({n:print-preview-cache}).
 
 .h3 How to reach it
 Preview is the third entry of the Print menu and opens a menu of three
@@ -56,7 +58,8 @@ a structured document has sections", "Cannot find section number NUMBER" and
  that are not saved.  The file of the document is not touched and the
  document is not marked as saved.
 3. Typesetting.  The wait panel shows the stage and the pages
- ({n:print-progress}); {k:Esc} cancels.
+ ({n:print-progress}); {k:Esc} cancels.  When nothing changed since the last
+ Preview of the document, this step is left out ({n:print-preview-cache}).
 4. The Viewer.  When the pages are made the panel shows "Starting viewer" and
  "Close the viewer to return.", and the Viewer opens on them.  The Editor
  waits until the Viewer ends.  In the X11 version of the Editor the Viewer
@@ -64,9 +67,68 @@ a structured document has sections", "Cannot find section number NUMBER" and
  terminal version the Editor gives the terminal back (as for a shell) while
  the Viewer runs and takes it again afterwards; keys typed in the meantime
  are dropped.
-5. Whatever the end is, nothing of the Preview is left on the disk.
+5. Whatever the end is, nothing of the Preview is left in the directory of the
+ document or in any directory that you named.  Only the pages of the last
+ Preview of each document are kept, in the directory of the settings
+ ({n:print-preview-cache}).
 
 Close the Viewer ({k:Q} or {k:Esc} in it) to return to the Editor.
+
+.h3 When LaTeX does not run again [print-preview-cache]
+.ix Preview, pages kept
+.ix Preview, unchanged document
+.ix STRATA_NO_PREVIEW_CACHE
+.ix preview-cache
+Typesetting is the slow part of a Preview.  When a document has been previewed
+and has not changed, a new Preview of it shows the same pages again, so they
+are kept: after a Preview that ended with no errors and no print errors, the
+pages are put in the directory {c:preview-cache} of the directory of the
+settings ({n:appcfg}), one entry for each document.  The next Preview of that
+document makes a fingerprint of everything that goes into its pages and
+compares it with the one of the entry.  When they are the same, the Printer
+and LaTeX do not run, the message line reads "Preview done: nothing changed
+since the last preview, no print errors", and the Viewer opens on the kept
+pages at once.  Otherwise the Preview runs as always and replaces the entry.
+The Error Log, the Preview of a block and of a section, and the markers of the
+print errors are the same in both cases.  Print and Print to a PDF file never
+use the kept pages.
+.table 22 38
+The fingerprint covers | What it means
+The part that is shown | The whole text of the part, with the settings of the
+ | document (Global) and the markers, as they are in the Editor, saved or
+ | not.
+The Preview panel | Preview Title Page?, the sections of the range, Error Log?,
+ | and whether the part is the document, a block or a section.
+Settings and variables | The settings that the Printer reads (LaTeX markers
+ | allowed or not, the hyphenation list, the font list), the variables of the
+ | run, the names and values of the environment variables that LaTeX reads
+ | (such as {c:TEXINPUTS}, {c:TEXMFHOME} and {c:TZ}) and the day, and the minute
+ | when the document has a Time marker.
+Files that the markers name | Every picture, and every document that an Include
+ | marker names (also the parts that they include): the name, the size, the
+ | time of the last change and, for a file of at most a megabyte, the contents.
+ | A file that is not there counts too.
+The programs | The version of Strata, and the Printer and the LaTeX program that
+ | are run: the name, the size and the time of the last change of each.
+.end
+Not covered: a change of the TeX installation that does not change the file of
+the LaTeX program (a package or a font of the system that is updated), and a
+file that LaTeX reads on its own account, which no marker names.  After such a
+change the old pages are shown.  Two ways make a new run:
+- Set the environment variable {c:STRATA_NO_PREVIEW_CACHE} to 1 when the Editor
+  starts.  No entry is read and none is written.
+- Delete the directory {c:preview-cache} in the directory of the settings,
+  or one entry in it.  It can be deleted at any time; the next Preview makes
+  it again.
+The pages are kept as long as the fingerprint is the same and the files of the
+entry are there: no time limit applies, the fingerprint decides, not the clock.
+The cache keeps at most 20 documents, the one that was used longest ago going
+first, and at most 200 MB in all.  An entry that cannot be read, is not
+complete or has another fingerprint is not used and is replaced by the next
+Preview.  A Preview that ended with print errors is not kept, so that the next
+one runs again, because the document is being corrected.  A directory that
+cannot be written is no error: the Preview runs as always.  There is no field of
+Setup and no setting for the cache.
 
 .h3 The wait panel
 The panel is titled {b:Preview} and is the one of {x:print-progress}: the stage ("Writing", "Running LaTeX (pass N)",
@@ -87,6 +149,9 @@ Preview cancelled | {k:Esc} in the wait panel.
 Preview done | The Viewer ended, and the run told nothing about the errors of
  the
  document (see the next row).
+Preview done: nothing changed since the last preview, no print errors | The
+ document is the same as at the last Preview, so LaTeX did not run and the
+ kept pages were shown ({n:print-preview-cache}).
 Preview done: PRINT FAILED, N print errors (Ctrl-F8 finds the next) | The
  Viewer ended and the document has errors; markers were put in the text
  ({n:print-errmarks}).  With warnings only the words "PRINT FAILED, " are not

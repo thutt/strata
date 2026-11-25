@@ -5564,3 +5564,20 @@ The VT100 character set of the terminal programs (task 66, 2026-11-24)
     plain signs in xterm, so the triangles and arrows are > < ^ v.
   - Not done: the box shapes of a document text are drawn as lines in
     vt100, not as the ASCII look-alike; the keys of xterm were not rechecked.
+
+W89: a preview of an unchanged document does not run LaTeX again (task 67,
+2026-11-25)
+  -- DONE (see PREVIEW-VIEWER.txt).
+  - preview_run makes a SHA-256 fingerprint over the part as written, the
+    panel, the options and settings that reach the Printer, the files that
+    Picture and Include markers name, the day and time for the markers that
+    print them, the version of Strata and the Printer and LaTeX programs.
+    The pages of a run with no errors and no print errors are kept in
+    preview-cache of the settings directory (20 documents, 200 MB, no time
+    limit); the next Preview with the same fingerprint runs the Viewer on
+    them and not the Printer.  STRATA_NO_PREVIEW_CACHE=1 or deleting the
+    directory forces a run.  No Setup field.
+  - Tests: tests/pvcache.py (stand-ins and the real Printer).
+  - Left: a change of the TeX installation that leaves the latex program file
+    alone is not noticed; files that a LaTeX marker names are not in the
+    fingerprint; no limit of days (PVC_MAX_AGE_DAYS is 0).

@@ -115,9 +115,10 @@ sections.
 ~ Menu:Print:Preview:Section
 ~ Preview Document
 ~ Preview Document:Preview Title Page?
-Preview shows the pages on the screen, in the Viewer, and keeps nothing.  Choose
-Document, Block or Section.  The panel for Document asks for the Preview Title
-Page?, the Preview from Section, to Section, and the Error Log?.
+Preview shows the pages on the screen, in the Viewer, and writes no file that
+you keep.  Choose Document, Block or Section.  The panel for Document asks for
+the Preview Title Page?, the Preview from Section, to Section, and the Error
+Log?.
 
 The Viewer needs an X display.  In the Viewer: {N}, {Space} or {PgDn} for the
 next
@@ -128,6 +129,12 @@ and shows the keys.
 
 If the print found errors the pages carry a banner, and the Viewer shows a
 red line: PRINT FAILED.  See [[Print Errors]].
+
+When the document is the same as at the last Preview, LaTeX does not run
+again: the message line reads "nothing changed since the last preview" and the
+Viewer shows the kept pages at once.  The pages are kept in the directory
+preview-cache of the settings directory, at most 20 documents and 200 MB.  To
+make a new run, set STRATA_NO_PREVIEW_CACHE to 1 or delete that directory.
 
 = Printers
 Choose a printer from the list of the queues of the system.  The list always
