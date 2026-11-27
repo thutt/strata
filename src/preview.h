@@ -42,6 +42,15 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults);
 
 
 /*
+ * Names the kind of part and the fields of the panel of the next preview
+ * (for example "document title=1 from=2 to=3"); the text is part of the
+ * fingerprint of the preview cache (pvcache.h).
+ */
+void
+preview_set_key(const char *key);
+
+
+/*
  * 0 leaves the PRINT FAILED banner out of the pages of the next previews
  * (the marks stay); 1 puts it in (the default).
  */

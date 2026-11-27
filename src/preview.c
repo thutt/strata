@@ -21,6 +21,7 @@
 #include "latex.h"
 #include "perr.h"
 #include "pvcore.h"
+#include "pvcache.h"
 #include "term.h"
 #include "ui.h"
 #include "filemenu.h"
@@ -177,24 +178,19 @@ preview_docdir(const Editor *e, char *out, size_t cap)
 }
 
 
-/* Write the part of the document as a .DOC file, for strprint. */
+/* Write the bytes of the part of the document as a .DOC file, for strprint. */
 static int
-write_part(Doc *part, const char *path)
+write_part(const uint8_t *buf, size_t len, const char *path)
 {
-    size_t len;
-    uint8_t *buf = doc_serialize(part, &len);
     FILE *f = fopen(path, "wb");
     int ok;
 
     if (f == NULL) {
-        free(buf);
-
         return -1;
     }
 
     ok = fwrite(buf, 1, len, f) == len;
     ok = fclose(f) == 0 && ok != 0;
-    free(buf);
 
     return ok != 0 ? 0 : -1;
 }
@@ -540,6 +536,25 @@ preview_set_banner(int on)
 }
 
 
+/* The kind of part and the fields of the panel, for the fingerprint. */
+static char part_key[256];
+
+
+void
+preview_set_key(const char *key)
+{
+    str_copy(part_key, sizeof part_key, key != NULL ? key : "");
+}
+
+
+/*
+ * The names that the Printer leaves in the work directory and that are not
+ * pages of the preview.
+ */
+static const char *const not_pages[] = {"part.doc", "errors.txt",
+                                        "viewer.txt"};
+
+
 void
 preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
 {
@@ -573,6 +588,13 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     int viewer_status;
     char report[1200];
     ViewerReport vr;
+    uint8_t *bytes;
+    size_t nbytes;
+    int nfixed;
+    int cached = 0;
+    char fp[PVC_HEX];
+    char cdir[PATH_MAX];
+    const char *docpath;
 
     memset(&r, 0, sizeof r);
     r.job.fd = -1;
@@ -624,7 +646,10 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     pv_prog_init(&prog, estimate);
     draw_panel(&prog, NULL);
 
-    if (write_part(part, partdoc) != 0) {
+    bytes = doc_serialize(part, &nbytes);
+
+    if (write_part(bytes, nbytes, partdoc) != 0) {
+        free(bytes);
         ed_msg(e, "Preview: cannot write in %s", r.dir);
         finish(&r);
 
@@ -663,94 +688,163 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
         argv[n++] = a_nobanner;
     }
 
+    nfixed = n;
     n = vars_args(vars_process(), argv, n, 19 + VARS_ARGC);
     argv[n] = NULL;
 
-    if (pv_job_start(&r.job, argv, r.dir) != 0) {
-        ed_msg(e, "Preview: cannot start strprint: %s", strerror(errno));
-        finish(&r);
+    /*
+     * The fingerprint decides whether the pages of the last preview of the
+     * document are still the pages of this one.  A cache that cannot be read
+     * or written is never an error of the preview.
+     */
+    docpath = e->doc->path != NULL ? srcpath : NULL;
+    fp[0] = '\0';
 
-        return;
+    if (pvc_enabled() != 0) {
+        PvcInput in;
+        const char *extra[VARS_ARGC + 1];
+
+        memset(&in, 0, sizeof in);
+        in.bytes = bytes;
+        in.len = nbytes;
+        in.part = part;
+        in.docpath = docpath;
+        in.docdir = docdir;
+        in.workdir = workdir;
+        in.srcpath = srcpath;
+        in.key = part_key;
+        in.strprint = strprint;
+        in.error_log = error_log;
+        in.banner = banner_on;
+
+        for (int i = nfixed; i < n; i++) {
+            extra[i - nfixed] = argv[i];
+        }
+
+        in.extra = extra;
+        in.nextra = n - nfixed;
+        pvc_fingerprint(&in, fp);
+        cached = pvc_lookup(docpath, fp, cdir, sizeof cdir);
     }
 
-    pv_sig_set(r.job.pid, 0);
+    free(bytes);
 
-    for (;;) {
-        int changed = 0;
-        long got;
-        int k;
+    if (cached != 0) {
+        /* The same fingerprint: the pages are those of the last preview. */
+        path_join(dvi, sizeof dvi, cdir, "preview.dvi");
+        log_note("stred: nothing changed since the last preview of %s "
+                 "(fingerprint %.12s): the Printer was not run and the "
+                 "pages come from %s", docpath != NULL ? docpath :
+                 "the document with no name", fp, cdir);
 
-        if (pv_sig_caught() != 0) {
+        if (faults != NULL) {
+            diag_list_free(faults);
+        } else {
+            perr_apply(e, PERR_RUN_PREVIEW, NULL, 0, part);
+        }
+    }
+
+    if (cached == 0) {
+        if (pv_job_start(&r.job, argv, r.dir) != 0) {
+            ed_msg(e, "Preview: cannot start strprint: %s", strerror(errno));
             finish(&r);
 
             return;
         }
 
-        while ((got = pv_job_read(&r.job, buf, sizeof buf)) > 0) {
-            changed |= pv_prog_feed(&prog, buf, usz(isz(lsz(got))));
-        }
+        pv_sig_set(r.job.pid, 0);
 
-        /*
-         * The end: strprint has ended (and with it whatever it started).
-         * What it wrote last is still in the pipe.
-         */
-        if (pv_job_done(&r.job) != 0) {
-            while ((got = pv_job_read(&r.job, buf, sizeof buf)) > 0) {
-                pv_prog_feed(&prog, buf, usz(isz(lsz(got))));
+        for (;;) {
+            int changed = 0;
+            long got;
+            int k;
+
+            if (pv_sig_caught() != 0) {
+                finish(&r);
+
+                return;
             }
 
-            status = r.job.status;
-            break;
+            while ((got = pv_job_read(&r.job, buf, sizeof buf)) > 0) {
+                changed |= pv_prog_feed(&prog, buf, usz(isz(lsz(got))));
+            }
+
+            /*
+             * The end: strprint has ended (and with it whatever it started).
+             * What it wrote last is still in the pipe.
+             */
+            if (pv_job_done(&r.job) != 0) {
+                while ((got = pv_job_read(&r.job, buf, sizeof buf)) > 0) {
+                    pv_prog_feed(&prog, buf, usz(isz(lsz(got))));
+                }
+
+                status = r.job.status;
+                break;
+            }
+
+            if (changed != 0) {
+                draw_panel(&prog, NULL);
+            }
+
+            k = term_getkey(50);
+
+            if (k == K_ESC) {
+                cancelled = 1;
+                break;
+            }
+
+            if (k == K_RESIZE) {
+                draw_panel(&prog, NULL);
+            }
         }
 
-        if (changed != 0) {
-            draw_panel(&prog, NULL);
+        if (cancelled != 0) {
+            ed_msg(e, "Preview cancelled");
+            finish(&r);
+
+            return;
         }
 
-        k = term_getkey(50);
+        status = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 
-        if (k == K_ESC) {
-            cancelled = 1;
-            break;
-        }
+        /*
+         * The errors of the document come in the file that strprint wrote (the
+         * lines of the progress channel are the second choice).  They are
+         * kept whether or not a file was made, but a run that did not get as
+         * far as the document changes nothing.
+         */
+        nfaults = take_faults(e, errfile, &prog, part, faults, PERR_RUN_PREVIEW,
+                              &nerrors);
 
-        if (k == K_RESIZE) {
-            draw_panel(&prog, NULL);
+        /* 3: made in spite of errors of LaTeX; 4: made, with diagnostics. */
+        if ((status != 0 && status != 3 && status != 4) ||
+            access(dvi, R_OK) != 0) {
+            log_error("stred: the preview cannot be shown: the Printer ended "
+                      "with status %d and the DVI file %s is %s", status, dvi,
+                      access(dvi, R_OK) == 0 ? "there" : "missing");
+            say_failure(e, &prog, status);
+            finish(&r);
+
+            return;
         }
     }
-
-    if (cancelled != 0) {
-        ed_msg(e, "Preview cancelled");
-        finish(&r);
-
-        return;
-    }
-
-    status = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 
     /*
-     * The errors of the document come in the file that strprint wrote (the
-     * lines of the progress channel are the second choice).  They are
-     * kept whether or not a file was made, but a run that did not get as
-     * far as the document changes nothing.
+     * A run of the Printer that ended without errors and without print
+     * errors is kept for the next preview of the same document.
      */
-    nfaults = take_faults(e, errfile, &prog, part, faults, PERR_RUN_PREVIEW,
-                          &nerrors);
-
-    /* 3: made in spite of errors of LaTeX; 4: made, with diagnostics. */
-    if ((status != 0 && status != 3 && status != 4) ||
-        access(dvi, R_OK) != 0) {
-        log_error("stred: the preview cannot be shown: the Printer ended "
-                  "with status %d and the DVI file %s is %s", status, dvi,
-                  access(dvi, R_OK) == 0 ? "there" : "missing");
-        say_failure(e, &prog, status);
-        finish(&r);
-
-        return;
+    if (cached == 0 && fp[0] != '\0' && status == 0 && nfaults == 0) {
+        pvc_store(docpath, fp, r.dir, "preview.dvi", not_pages,
+                  isz(sizeof not_pages / sizeof not_pages[0]), nfaults);
+        log_note("stred: the pages of the preview of %s were kept in the "
+                 "cache (fingerprint %.12s)", docpath != NULL ? docpath :
+                 "the document with no name", fp);
     }
 
     prog.stage = PV_VIEWER;
-    draw_panel(&prog, "Close the viewer to return.");
+    draw_panel(&prog, cached != 0 ? "Nothing changed: the pages are shown at "
+                                    "once." :
+                                    "Close the viewer to return.");
     path_join(report, sizeof report, r.dir, "viewer.txt");
     viewer_status = run_viewer(&r, viewer, dvi, report);
     read_viewer_report(report, &vr);
@@ -773,6 +867,9 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
         ed_msg(e, "PRINT FAILED: Preview shown in spite of errors of "
                "LaTeX: %s %s",
                prog.err1, prog.err2);
+    } else if (cached != 0) {
+        ed_msg(e, "Preview done: nothing changed since the last preview, no "
+               "print errors");
     } else {
         ed_msg(e, "Preview done");
     }

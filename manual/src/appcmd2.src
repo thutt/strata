@@ -13,7 +13,8 @@ set.  One that is set and empty counts as not set, except where noted.
 .ix STRATA_COLORS
 .ix STRATA_DEFAULT_COLORS
 .ix STRATA_ASCII
-.table 17 12 30
+.ix STRATA_NO_PREVIEW_CACHE
+.table 20 12 28
 Name | Read by | Effect
 {c:STRATA_HELP} | Document Manager, Editor | The help file, used after the option
  | | {c:-H} ({n:str-help-search}).
@@ -27,6 +28,8 @@ Name | Read by | Effect
  | | 0 with UTF-8, whatever the terminal reports ({n:appterm-charset}).  The
  | | field Terminal Characters of Setup has the choices Automatic, ASCII, VT100 (the
  | | default) and UTF-8.
+{c:STRATA_NO_PREVIEW_CACHE} | Editor | When it is 1, Preview neither reads nor writes
+ | | the kept pages and so runs LaTeX every time ({n:print-preview-cache}).
 {c:STRATA_HOME} | Document Manager, Editor | The directory of the settings, instead
  | | of .strata in the home directory.  When it is set, the older settings
  | | file is not read ({n:appcfg}).
