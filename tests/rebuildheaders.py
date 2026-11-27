@@ -135,6 +135,25 @@ check('it makes the X11 frontend again',
 check('the X11 program is no longer linked with Xft', not has_xft(stred))
 check('the closing lines warn again', WARNING in out, out)
 
+# 5. The check for Xft in the closing lines does not pipe into grep -q: grep
+# ends at the first match, ldd may still write, and under pipefail the status
+# 141 of ldd is taken for "no Xft" (found on a busy machine: a false warning
+# in the second build of this test, 68 times in 1500 with six busy processes).
+
+
+def pipes_into_grep_q(text):
+    return re.search(r'\|\s*grep\s+-q', text) is not None
+
+
+with open(os.path.join(root, 'scripts', 'strata-build')) as f:
+    script = f.read()
+
+check('strata-build has pipefail', 'pipefail' in script)
+check('strata-build does not pipe into grep -q', not pipes_into_grep_q(script))
+check('a pipe of ldd into grep -q is found by that check',
+      pipes_into_grep_q('set -o pipefail\nif ! ldd x 2>/dev/null | grep -q '
+                        'libXft; then\n'))
+
 shutil.rmtree(tmp, ignore_errors=True)
 print('rebuildheaders: %s' % ('all passed' if fails == 0 else
                               '%d FAILURES' % fails))
