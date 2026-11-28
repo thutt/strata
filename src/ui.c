@@ -5889,20 +5889,53 @@ mouse_wheel(int dir, int ctrl)
 
 
 /*
- * A click in the text of this window puts the cursor on the character under
- * the pointer.  In the highlight mode it moves the end of the highlight, as
- * the cursor keys do, but only inside the text that the highlight is in.  A
- * click anywhere else (the status line, the other window, the rows of the
- * keys) does nothing.
+ * A click in the other of two windows gives that window the focus, as
+ * Ctrl-W does, and the click then goes on in it.  The windows are the
+ * document and its report or finding pane.  A window does not change while
+ * the columns, blocks or sections are moving or a highlight is open, as
+ * Ctrl-W does not switch then.  Returns 1 when the focus changed.
+ */
+static int
+mouse_focus(int r)
+{
+    int top;
+    int rows;
+
+    if (two_windows() == 0 || A->moving != 0 || ED->sel.kind != SEL_NONE) {
+        return 0;
+    }
+
+    win_region(A->wcur ^ 1, &top, &rows);
+
+    if (r < top || r >= top + rows) {
+        return 0;
+    }
+
+    window_switch();
+
+    return 1;
+}
+
+
+/*
+ * A click in the text of a window puts the cursor on the character under
+ * the pointer, and a click in the other window first gives that window the
+ * focus.  In the highlight mode it moves the end of the highlight, as the
+ * cursor keys do, but only inside the text that the highlight is in.  A
+ * click anywhere else (the status line, the rows of the keys) does nothing,
+ * except that a click on the status line of the other window gives it the
+ * focus.
  */
 static void
 mouse_click(void)
 {
     int r;
     int c;
-    int y0 = text_y0();
 
     term_mouse_cell(&r, &c);
+    mouse_focus(r);
+
+    int y0 = text_y0();
 
     if (A->moving != 0 || r < y0 || r >= y0 + text_rows()) {
         return;

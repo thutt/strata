@@ -20,8 +20,11 @@ Status (branch development-2.mouse)
       cell, the end of the row after the text, the tab for a cell inside a
       tab, the marker of a picture (on the row that was clicked), the end of
       the text of a column below its last row.  A click on a rule line, a
-      border, the status line, the key strip, the other window or in a
-      menu does nothing.  In the highlight mode the click moves the end like
+      border, the status line, the key strip or in a menu does nothing.
+      A click in the other of two windows (W124) gives that window the
+      focus, as Ctrl-W does, unless text is highlighted or Move is active,
+      and a click in its text then puts the cursor there; a click on its
+      status line only gives the focus.  Test: tests/xpane.py.  In the highlight mode the click moves the end like
       the cursor keys, but a Text or Column highlight takes it only inside
       its own block (and column).
     - The mouse keys are not recorded in a macro.  The terminal version
