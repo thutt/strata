@@ -225,7 +225,12 @@ case "${1}" in
             echo "  Terminal: ${build}/term/stred and ${build}/term/str"
             echo "  X11:      ${build}/x11/stred and ${build}/x11/str"
 
-            if ! ldd "${build}/x11/stred" 2>/dev/null | grep -q libXft; then
+            # A pipe into grep -q is not used: grep ends at the first match,
+            # ldd may still write, and under pipefail the status 141 of ldd
+            # would be taken for "no Xft" on a machine that is busy.
+            ldd_out="$(ldd "${build}/x11/stred" 2>/dev/null || true)"
+
+            if [[ "${ldd_out}" != *libXft* ]]; then
                 echo "strata-build: WARNING: the X11 version was built" \
                      "without Xft: its text uses the fonts of the X server" \
                      "(install libxft-dev, libfontconfig-dev and" \
