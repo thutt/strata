@@ -364,17 +364,27 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
     gone = None
     pump(0.6)
     settle()
+    # True while the last step was a waitfor: the screen has then the text
+    # that was waited for, and a step that is only on the screen for a short
+    # time must be read at once, not after the program has come to rest.
+    on_event = False
+    def settle_read():
+        if not on_event:
+            settle()
     for line in steps:
         line = line.rstrip('\n')
         if not line or line.startswith('#'): continue
+        if not (line in ('show', 'rev', 'gfx') or line.startswith('cell:') or
+                line.startswith('waitfor:')):
+            on_event = False
         if line.startswith('text:'):
             os.write(fd, line[5:].encode('utf-8')); pump(0.15)
-        elif line == 'show': settle(); dumps.append(scr.dump())
-        elif line == 'rev': settle(); dumps.append(scr.dump_rev())
+        elif line == 'show': settle_read(); dumps.append(scr.dump())
+        elif line == 'rev': settle_read(); dumps.append(scr.dump_rev())
         elif line.startswith('bytes:'):
             # Bytes that a terminal sends by itself, in hex: an answer.
             os.write(fd, bytes.fromhex(line[6:])); pump(0.3)
-        elif line == 'gfx': settle(); dumps.append(scr.dump_gfx())
+        elif line == 'gfx': settle_read(); dumps.append(scr.dump_gfx())
         elif line.startswith('signal:'):
             os.kill(pid, getattr(signal, 'SIG' + line[7:])); pump(0.5)
         elif line == 'alive':
@@ -390,7 +400,7 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             dumps.append(repr(scr.dm[row][col]))
         elif line.startswith('cell:'):
             row, col = [int(v) for v in line[5:].split(',')]
-            settle()
+            settle_read()
             dumps.append(repr((scr.g[row][col], scr.fgc[row][col],
                                scr.bgc[row][col], scr.a[row][col])))
         elif line == 'wait': pump(0.5)
@@ -409,6 +419,7 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             while want not in scr.dump() and time.time() < end:
                 if not pump(0.25):
                     break
+            on_event = True
         elif line.startswith('size:'):
             # Change the size of the terminal: size:ROWS,COLS.  The screen
             # model starts empty, as the program must draw every cell.
