@@ -1128,7 +1128,8 @@ an_paragraph(An *a, int pi, int *paras_real)
 
 /* ----------------------------------------------------------- the lists */
 static void
-list_add(WwbList *l, long pos, const char *sect, int words, const char *text)
+list_add(WwbList *l, long pos, long end, int kind, const char *sect,
+         int words, const char *text)
 {
     if (l->n == l->cap) {
         l->cap = l->cap == 0 ? 16 : l->cap * 2;
@@ -1136,6 +1137,8 @@ list_add(WwbList *l, long pos, const char *sect, int words, const char *text)
     }
 
     l->v[l->n].pos = pos;
+    l->v[l->n].end = end;
+    l->v[l->n].kind = kind;
     l->v[l->n].sect = xstrdup(sect);
     l->v[l->n].words = words;
     l->v[l->n].text = xstrdup(text);
@@ -1773,14 +1776,34 @@ find_expletive(const An *a, int w0, int nw)
 
 /* ------------------------------------------------------------ analyse */
 static void
-add_finding_text(WwbList *l, int *count, long pos, const char *sect,
-                 int words, const char *text)
+add_finding_text(WwbList *l, int *count, long pos, long end, int kind,
+                 const char *sect, int words, const char *text)
 {
     (*count)++;
 
     if (l->n < WWB_LIST_MAX) {
-        list_add(l, pos, sect, words, text);
+        list_add(l, pos, end, kind, sect, words, text);
     }
+}
+
+
+/*
+ * The number of the last character of word i: the position of the last byte
+ * of the word that has one (a byte of a keycap's legend has the position of
+ * the character after the keycap).
+ */
+static long
+word_end(const An *a, int i)
+{
+    const WwbText *t = a->t;
+
+    for (int b = a->w[i].off + a->w[i].len - 1; b >= a->w[i].off; b--) {
+        if (t->pos[b] > 0) {
+            return t->pos[b];
+        }
+    }
+
+    return t->pos[a->w[i].off];
 }
 
 
@@ -1886,8 +1909,9 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
         if (s->nw > r->long_words) {
             words_text(&a, s->w0, s->w0 + 12, -1, -1, ctx, sizeof ctx);
             snprintf(text, sizeof text, "%d words: %s ...", s->nw, ctx);
-            add_finding_text(&r->long_list, &r->long_sentences, spos, sect,
-                             s->nw, text);
+            add_finding_text(&r->long_list, &r->long_sentences, spos,
+                             word_end(&a, s->w0 + s->nw - 1), WWB_K_LONG,
+                             sect, s->nw, text);
         }
 
         /* The expletive openers. */
@@ -1897,8 +1921,9 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
             words_text(&a, s->w0, e, -1, -1, ctx, sizeof ctx);
             snprintf(text, sizeof text, "%s%s", ctx,
                      s->nw > 10 ? " ..." : "");
-            add_finding_text(&r->expletive_list, &r->expletives, spos, sect,
-                             0, text);
+            add_finding_text(&r->expletive_list, &r->expletives, spos,
+                             word_end(&a, s->w0 + s->nw - 1),
+                             WWB_K_EXPLETIVE, sect, 0, text);
         }
 
         /* The passives, as an estimate. */
@@ -1913,7 +1938,8 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
             snprintf(text, sizeof text, "%s%s%s", b > s->w0 ? "... " : "",
                      ctx, e < s->w0 + s->nw ? " ..." : "");
             add_finding_text(&r->passive_list, &r->passives,
-                             t->pos[a.w[pw].off], sect, 0, text);
+                             t->pos[a.w[pw].off], word_end(&a, part),
+                             WWB_K_PASSIVE, sect, 0, text);
         }
 
         /* The doubled words. */
@@ -1933,7 +1959,8 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
             snprintf(text, sizeof text, "%s%s%s", b > s->w0 ? "... " : "",
                      ctx, e < s->w0 + s->nw ? " ..." : "");
             add_finding_text(&r->doubled_list, &r->doubled,
-                             t->pos[a.w[i - 1].off], sect, 0, text);
+                             t->pos[a.w[i - 1].off], word_end(&a, i),
+                             WWB_K_DOUBLED, sect, 0, text);
         }
 
         /* The phrases. */
@@ -1968,7 +1995,8 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
                      b > s->w0 ? "... " : "", ctx,
                      f < s->w0 + s->nw ? " ..." : "", e->advice);
             add_finding_text(&r->phrase_list, &r->phrases, t->pos[a.w[i].off],
-                             sect, 0, text);
+                             word_end(&a, i + e->nt - 1), WWB_K_PHRASE, sect,
+                             0, text);
             i += e->nt - 1;
         }
     }

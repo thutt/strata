@@ -45,6 +45,7 @@
 #include "latex.h"
 #include "latexmark.h"
 #include "wwb.h"
+#include "wwbmark.h"
 #include "spell.h"
 #include <limits.h>
 #include <stdlib.h>
@@ -345,6 +346,12 @@ draw_windows(void)
         ed_scroll_to_cursor(e, trows);
         ed_draw(e, 0, top + hdr, W, trows);
         ed_status_at(e, W, top, w == A->wcur);
+
+        /* The window that has the focus has an arrow at the start of its
+           status line. */
+        if (w == A->wcur) {
+            term_put(0, top, 0x10, TA_BOLD);
+        }
     }
 
     layout_stale = 0;
@@ -1029,6 +1036,132 @@ wwb_show(Doc *rd)
 }
 
 
+/* The window that holds the finding of a marker, or -1. */
+static int
+finding_pane(void)
+{
+    if (A->nwin != 2) {
+        return -1;
+    }
+
+    for (int w = 0; w < 2; w++) {
+        if (A->win[w]->is_report == 2) {
+            return w;
+        }
+    }
+
+    return -1;
+}
+
+
+/* Esc: the lower pane of a finding goes, and the text has the whole screen. */
+static void
+close_finding_pane(void)
+{
+    int w = finding_pane();
+    Editor *gone;
+    Editor *keep;
+
+    if (w < 0) {
+        return;
+    }
+
+    gone = A->win[w];
+    keep = A->win[w ^ 1];
+    A->win[0] = keep;
+    A->win[1] = NULL;
+    A->nwin = 1;
+    A->wcur = 0;
+    A->wzoom = 0;
+    A->ed = keep;
+    doc_free(gone->doc);
+    ed_free(gone);
+    layout_stale = 1;
+    ed_msg(keep, "Finding closed");
+}
+
+
+/*
+ * The keys that the pane of a finding takes: the movement keys, Esc, Ctrl-W
+ * and the keys of Help and of the menu.  The finding is read only.
+ */
+static int
+pane_key_ok(int k)
+{
+    int base = K_BASE(k);
+
+    if (k == 23 || k == K_F(1) || k == K_F(12)) {
+        return 1;
+    }
+
+    return base == K_ESC || base == K_UP || base == K_DOWN ||
+           base == K_LEFT || base == K_RIGHT || base == K_HOME ||
+           base == K_END || base == K_PGUP || base == K_PGDN;
+}
+
+
+/*
+ * Opens the finding of the marker k: the screen is split, the lower pane
+ * shows the rule, the measure and the advice and cannot be changed, and the
+ * text stays in the upper window with the cursor.  A pane that is open is
+ * replaced.
+ */
+static void
+open_finding(const Tok *k)
+{
+    WwbLines lines;
+    Editor *src = ED;
+    Editor *ne;
+    Doc *rd;
+
+    if (src->is_report != 0) {
+        ed_msg(src, "Open a finding in the document, not in a report");
+
+        return;
+    }
+
+    if (A->nwin == 2 && finding_pane() < 0 &&
+        A->win[A->wcur ^ 1]->is_report == 0) {
+        ed_msg(src, "Close a window first: the finding needs one");
+
+        return;
+    }
+
+    wwbm_pane_lines(k, &lines);
+    rd = wwb_report_doc(&lines);
+    wwb_lines_free(&lines);
+    ne = ed_new(rd);
+    ne->is_report = 2;
+    ne->mode = "FINDING";
+    ne->opt_expanded = src->opt_expanded;
+    ne->opt_ruler = src->opt_ruler;
+    ne->opt_keys = src->opt_keys;
+    ne->text_width = src->text_width;
+    ne->hide_title = src->hide_title;
+
+    if (A->nwin == 1) {
+        A->win[0] = src;
+        A->win[1] = ne;
+        A->nwin = 2;
+        A->wcur = 0;
+        A->wzoom = 0;
+        A->wsplit = (term_rows() - bottom_rows()) * 2 / 3;
+        A->ed = src;
+    } else {
+        int other = A->wcur ^ 1;
+        Editor *old = A->win[other];
+
+        A->win[other] = ne;
+        doc_free(old->doc);
+        ed_free(old);
+    }
+
+    ed_fix_cursor(ne);
+    layout_stale = 1;
+    ed_msg(src, "Finding: Ctrl-W goes to the pane, Esc closes it");
+}
+
+
 /* Tools, Writing: make the report of kind what (one of WWB_FULL ...). */
 static void
 wwb_run(int what)
@@ -1079,6 +1212,115 @@ wwb_run(int what)
 
     wwb_lines_free(&lines);
     wwb_show(rd);
+}
+
+
+/*
+ * Tools, Writing, Mark: the findings of the Writing Aids become markers in
+ * the text, and the markers of the last run go.
+ */
+static void
+wwb_mark(void)
+{
+    int lo;
+    int hi;
+    char scope[64];
+    WwbOptions o;
+
+    if (ED->is_report != 0) {
+        ed_msg(ED, "Run the Writing Aids in the document, not in a report");
+
+        return;
+    }
+
+    const char *part[] = {"Document", "Block", "Section"};
+    int c = popup_menu("Mark Findings", part, 3, 0);
+
+    if (c < 0 || wwb_scope(c, &lo, &hi, scope, sizeof scope) != 0) {
+        return;
+    }
+
+    char *user = wwb_user_text();
+
+    memset(&o, 0, sizeof o);
+    o.long_words = WWB_LONG_WORDS;
+    o.user = user;
+
+    WwbText *t = wwb_text_from_doc(ED->doc, lo, hi);
+    WwbResult *r = wwb_analyse(t, &o);
+    int unmarked = 0;
+    int n = wwbm_apply(ED, r, WWB_LONG_WORDS, &unmarked);
+
+    wwb_result_free(r);
+    wwb_text_free(t);
+    free(user);
+
+    if (n == 0) {
+        ed_msg(ED, "No findings in %s; the old markers are gone", scope);
+    } else if (unmarked > 0) {
+        ed_msg(ED, "%d findings marked; %d more are not marked", n,
+               unmarked);
+    } else {
+        ed_msg(ED, "%d finding%s marked in the text", n, n == 1 ? "" : "s");
+    }
+}
+
+
+/* Tools, Writing, Clear Mark: the finding marker under the cursor goes. */
+static void
+wwb_clear_here(void)
+{
+    if (wwbm_remove_here(ED) != 0) {
+        ed_msg(ED, "Finding removed");
+    } else {
+        ed_msg(ED, "The cursor is not on a finding");
+    }
+}
+
+
+/* Tools, Writing, Clear All Marks: every finding marker goes. */
+static void
+wwb_clear_all(void)
+{
+    int n = wwbm_remove_all(ED);
+
+    if (n == 0) {
+        ed_msg(ED, "No Writing Aids findings in the text");
+    } else {
+        ed_msg(ED, "%d finding%s removed", n, n == 1 ? "" : "s");
+    }
+}
+
+
+/* The entries of the menu that Marks opens. */
+enum {
+    MRK_MARK,
+    MRK_NEXT,
+    MRK_PREV,
+    MRK_CLEAR,
+    MRK_CLEAR_ALL,
+    MRK_COUNT
+};
+
+
+/* Tools, Writing, Marks: the commands of the findings in the text. */
+static void
+wwb_marks_menu(void)
+{
+    const char *it[MRK_COUNT] = {"Mark the findings", "Next finding",
+                                 "Previous finding", "Clear this finding",
+                                 "Clear all findings"};
+    int c = popup_menu("Findings in the Text", it, MRK_COUNT, 0);
+
+    if (c == MRK_MARK) {
+        wwb_mark();
+    } else if (c == MRK_NEXT || c == MRK_PREV) {
+        wwbm_find(ED, c == MRK_NEXT);
+    } else if (c == MRK_CLEAR) {
+        wwb_clear_here();
+    } else if (c == MRK_CLEAR_ALL) {
+        wwb_clear_all();
+    }
 }
 
 
@@ -2296,6 +2538,12 @@ cmd_marker(void)
 
         if (tok_mtype(k) == MT_PRINT_ERROR) {
             show_print_error(k);
+
+            return;
+        }
+
+        if (wwbm_is(k) != 0) {
+            open_finding(k);
 
             return;
         }
@@ -4009,8 +4257,10 @@ enum {
     WRI_PHRASES,
     WRI_SENTENCES,
     WRI_DOUBLED,
-    WRI_COUNT
+    WRI_COUNT,
+    WRI_MARKS
 };
+
 
 static const MenuItem writing_items[] = {
     MI("Report", "The full report of the document or the highlighted blocks",
@@ -4020,7 +4270,8 @@ static const MenuItem writing_items[] = {
     MI("Sentences", "Long sentences, expletive openers, estimated passives",
        1),
     MI("Doubled", "Doubled words", 1),
-    MI("Count", "Display word count", 1)};
+    MI("Count", "Display word count", 1),
+    MI("Marks", "The findings as markers in the text: mark, next, clear", 1)};
 
 static const MenuItem tools_items[] = {
     MSUB("Macros", "Edit, Delete, Learn, Save, Retrieve", 1, macro_items),
@@ -4032,8 +4283,8 @@ static const MenuItem tools_items[] = {
     MI("Redo", "Do again what was undone [Alt-/]", 1),
     MSUB("Find", "Search, Replace, Again, Go To", 1, find_items),
     MI("Math", "Do arithmetic on the highlighted numbers [Ctrl-F2]", 1),
-    MSUB("Writing", "Report, Grades, Phrases, Sentences, Doubled, Count", 1,
-         writing_items)};
+    MSUB("Writing", "Report, Grades, Phrases, Sentences, Doubled, Count, Marks",
+         1, writing_items)};
 
 static const MenuItem top_items[] = {
     MSUB("File", "Save, Retrieve, New, Delete, Import, Export", 1,
@@ -4426,6 +4677,8 @@ menu_bar(void)
             } else if (path[1] == TOOLS_WRITING) {
                 if (path[2] == WRI_COUNT) {
                     do_count();
+                } else if (path[2] == WRI_MARKS) {
+                    wwb_marks_menu();
                 } else {
                     wwb_run(path[2]);
                 }
@@ -5044,6 +5297,13 @@ handle_key_inner(int k)
     str_copy(last_msg, sizeof last_msg, ED->msg);
     ED->msg[0] = 0;
 
+    /* The pane of a finding is read only: it takes the keys of movement. */
+    if (ED->is_report == 2 && pane_key_ok(k) == 0) {
+        ed_msg(ED, "The finding cannot be changed; Esc closes the pane");
+
+        return;
+    }
+
     /* A macro runs when Alt and its key are pressed. */
     if (macro_play(k) != 0) {
         return;
@@ -5271,6 +5531,8 @@ handle_key_inner(int k)
     }
 
     if (base == K_ESC) {
+        close_finding_pane();
+
         return;
     }
 
@@ -5395,9 +5657,11 @@ handle_key_inner(int k)
                 if (ED->mode != NULL &&
                     strcmp(ED->mode, "EQUATION EDIT") == 0) {
                     equation_view();
+                } else {
+                    window_switch();
                 }
 
-                return; /* Ctrl-W in the equation editor */
+                return; /* Ctrl-W: the equation view, or switch windows */
 
             /* Ctrl-X */
             case 24:

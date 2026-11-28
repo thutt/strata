@@ -69,6 +69,13 @@ wl_add(WwbLines *l, int headline, const char *s)
 }
 
 
+void
+wwb_lines_add(WwbLines *l, int headline, const char *s)
+{
+    wl_add(l, headline, s);
+}
+
+
 static void
 wl_addf(WwbLines *l, int headline, const char *fmt, ...)
     __attribute__((format(printf, 3, 4)));

@@ -116,7 +116,7 @@ EDOBJ    = $(BIN)/editor.o $(BIN)/view.o $(BIN)/move.o $(BIN)/fileops.o \
            $(BIN)/tplfind.o \
            $(BIN)/markereval.o $(BIN)/note.o $(BIN)/spell.o \
            $(BIN)/thesaurus.o $(BIN)/perr.o $(BIN)/undo.o $(BIN)/search.o \
-           $(BIN)/wwb.o $(BIN)/wwbrep.o $(BIN)/wwbphr.o
+           $(BIN)/wwb.o $(BIN)/wwbrep.o $(BIN)/wwbphr.o $(BIN)/wwbmark.o
 
 # The default target builds everything: the terminal version and the X11
 # version.

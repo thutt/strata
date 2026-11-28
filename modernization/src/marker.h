@@ -124,6 +124,16 @@ mp_free(MPayload *p);
 
 
 /*
+ * 1 when the token is a Comment marker that the Writing Aids made: its record
+ * 3 begins with "wwb-" (docs/WWB-MARKERS.txt).  The spell check, the print and
+ * the Writing Aids themselves treat such a marker apart from the comments of
+ * people.
+ */
+int
+marker_is_finding(const Tok *k);
+
+
+/*
  * Nested text.  The text of a note, comment or equation can be edited as one
  * plain line when it is a single block of ordinary characters.  Returns 1
  * and the text in buf when it is, 0 when it is not.

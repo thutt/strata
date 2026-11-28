@@ -114,9 +114,25 @@ typedef struct {
     const char *user; /* the text of the user phrase file, or NULL */
 } WwbOptions;
 
-/* A finding: where it is, and the text that the report shows. */
+/* The kinds of finding (the list that a finding is in). */
+enum {
+    WWB_K_LONG,
+    WWB_K_EXPLETIVE,
+    WWB_K_PASSIVE,
+    WWB_K_DOUBLED,
+    WWB_K_PHRASE,
+    WWB_K_COUNT
+};
+
+/*
+ * A finding: where it is, and the text that the report shows.  pos is the
+ * number of its first character and end the number of its last one (the end
+ * of the sentence, the word or the phrase), where a marker is put.
+ */
 typedef struct {
     long pos;
+    long end;
+    int kind;
     char *sect; /* the section number of the finding */
     int words; /* the length of a sentence, or 0 */
     char *text;
@@ -206,6 +222,10 @@ wwb_report(const WwbResult *r, int what, const char *scope, const char *lang,
 
 void
 wwb_lines_free(WwbLines *l);
+
+/* Adds a line to the lines (a headline when headline is 1). */
+void
+wwb_lines_add(WwbLines *l, int headline, const char *s);
 
 /* The report as a new unnamed document: a section for each headline. */
 Doc *

@@ -235,7 +235,7 @@ CTRL = {
     20: ('Ctrl-T', 'Thesaurus, current word', 'B', 'Tools'),
     21: ('Ctrl-U', 'Underscore on and off', 'B', 'Format and attributes'),
     22: ('Ctrl-V', 'Split the block', 'B', 'Blocks, columns and sections'),
-    23: ('Ctrl-W', 'Equation view (EQUATION EDIT)', 'B', 'Tools'),
+    23: ('Ctrl-W', 'Switch windows; Equation view', 'B', 'Tools'),
     24: ('Ctrl-X', 'Cut text (highlight first)', 'B',
          'Highlight, copy, cut and paste'),
     25: ('Ctrl-Y', 'Split the section', 'S', 'Blocks, columns and sections'),
@@ -374,6 +374,7 @@ LEAF_KEYS = {
     'Tools:Writing:Report': None, 'Tools:Writing:Grades': None,
     'Tools:Writing:Phrases': None, 'Tools:Writing:Sentences': None,
     'Tools:Writing:Doubled': None, 'Tools:Writing:Count': None,
+    'Tools:Writing:Marks': None,
     'Tools:Undo': 'Ctrl-F10', 'Tools:Redo': 'Ctrl-F11',
     'Help': 'F1', 'Quit': 'Ctrl-Q',
 }

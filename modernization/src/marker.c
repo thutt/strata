@@ -2056,3 +2056,23 @@ block_only_keep(const Block *b)
 
     return found;
 }
+
+
+int
+marker_is_finding(const Tok *k)
+{
+    MPayload p;
+    const char *v;
+    int yes;
+
+    if (k->kind != TK_MARKER || tok_mtype(k) != 6) {
+        return 0;
+    }
+
+    mp_parse(&p, marker_info(6), tok_mdata(k), tok_mlen(k));
+    v = mp_get(&p, "3");
+    yes = v != NULL && strncmp(v, "wwb-", 4) == 0;
+    mp_free(&p);
+
+    return yes;
+}
