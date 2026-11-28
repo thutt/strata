@@ -135,18 +135,33 @@ def state(s):
             (int(cur.group(1)) if cur else -1))
 
 
-def settle(env, prev):
-    """Wait for the screen to change after a key and then to stay as it is."""
-    end = time.time() + 1.2
-    s = screen()
-    while s == prev and time.time() < end:
-        time.sleep(0.05)
-        s = screen()
+def quiet(s):
+    """Wait until the screen stays as it is for a quarter of a second."""
     last = None
     while s != last:
         last = s
         time.sleep(0.25)
         s = screen()
+    return s
+
+
+def settle(env, prev):
+    """Wait for the screen to change after a key and then to stay as it is,
+    and then for the pictures in view to be drawn: a picture is made by
+    LaTeX in the background and shows as its label, [PIC name], until it is
+    ready, which a slow or loaded machine does late.  The wait ends when no
+    label is left on the screen (a picture that is never made ends it after
+    a minute, and the checks of the test fail, as they must)."""
+    end = time.time() + 1.2
+    s = screen()
+    while s == prev and time.time() < end:
+        time.sleep(0.05)
+        s = screen()
+    s = quiet(s)
+    end = time.time() + 60
+    while '[PIC ' in s.split('\x01')[0] and time.time() < end:
+        time.sleep(0.1)
+        s = quiet(screen())
     return s
 
 
