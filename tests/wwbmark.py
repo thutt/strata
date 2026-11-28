@@ -233,8 +233,11 @@ check('in the pane the finding cannot be changed',
 d = run(orig, OPEN + ['show', 'C-w', 'show', 'C-w', 'show'])
 
 
+# The UTF-8 mode writes the angle quotation mark U+00BB for the arrow
+# U+25BA of the code page (src/term.c, utf8_mark_of), so the arrow of the
+# focus is seen on the screen as that mark.
 def arrow_row(s):
-    rows = [i for i, l in enumerate(s.split('\n')) if l.startswith('►')]
+    rows = [i for i, l in enumerate(s.split('\n')) if l.startswith('\u00bb')]
     return rows[0] if rows else -1
 
 
