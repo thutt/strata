@@ -1007,6 +1007,18 @@ space on each side), and a text printout has [legend].  The modes Short, Long
 and Name show [Key: legend] and KEY.  The Foreground, Background, Scale and
 Font of the marker, or else of the Keycap Format, are used by the picture.
 
+Update (W120): in the X11 version a keycap of the standard look is no longer
+a picture made by LaTeX.  A keycap has the standard look when it has no
+Foreground, Background, Scale or Font of its own and the Keycap Format of the
+document is the standard one (marker_keycap_native in marker.c).  Such a keycap
+is drawn by the window from the cells of the line, as its legend in a box of
+rounded corners (draw_keycap_box in term_x11.c), so that no job of pdflatex
+and pdftoppm is run for it and a screen of keycaps is complete at once, at
+any load of the machine.  The font of the legend is the font of the window.
+A keycap that has a value of its own, or a document whose Keycap Format is
+not the standard one, is still the picture that LaTeX makes, as described
+above.
+
 To implement: in LaTeX a box of the proportions above (for example a
 \fboxrule of 0.4pt with the rounded corners of tikz or tcolorbox, the height
 of the line, the legend in the roman font, padding of 0.23 of the box height
