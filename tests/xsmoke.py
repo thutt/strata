@@ -526,7 +526,7 @@ try:
             '\ue000' in s and '[PIC' not in s, s)
         p.terminate(); p.wait(5)
 
-        # a Keycap marker is typeset to a box by pdflatex like a picture
+        # A Keycap marker of the standard look is drawn by the window itself.
         env['XDG_CACHE_HOME'] = os.path.join(tmp, 'cache3')
         kdoc = os.path.join(tmp, 'k.doc')
         d1 = re.sub(rb'\x139\(.*?\x13\)', lambda m: b'Press \x1337(1PrtScr'
@@ -534,26 +534,28 @@ try:
         open(kdoc, 'wb').write(d1)
         p = start([os.path.join(bindir, 'stred'), '-H', helpf, kdoc])
         w = win('stred')
-        s = wait(lambda s: '\ue000' in s and 'PrtScr' not in s, 60.0)
-        check('x11: a keycap is typeset to a picture in the line of text',
-            '\ue000' in s and 'Press' in s and 'now' in s, s)
+        s = wait(lambda s: ' PrtScr ' in s, 60.0)
+        check('x11: a keycap is its legend in a box in the line of text',
+            ' PrtScr ' in s and 'Press' in s and 'now' in s, s)
         p.terminate(); p.wait(5)
 
         # The Scale of the Keycap Format is the scale of a keycap that has
-        # none of its own: with OKS2000 the picture is wider (more cells).
-        def keycap_cells(data, name):
+        # none of its own: with OKS2000 the keycap is a picture made by
+        # LaTeX (more cells), while the standard keycap is drawn by the
+        # window and has no picture cell.
+        def keycap_cells(data, name, pic):
             kp = os.path.join(tmp, name)
             open(kp, 'wb').write(data)
             kproc = start([os.path.join(bindir, 'stred'), '-H', helpf, kp])
-            ks = wait(lambda s: s.count('\ue000') > 0 and 'PrtScr' not in s,
-                60.0)
+            ks = wait(lambda s: (s.count('\ue000') > 0 and 'PrtScr' not in s)
+                if pic else ' PrtScr ' in s, 60.0)
             kproc.terminate(); kproc.wait(5)
             return ks.count('\ue000'), ks
-        n1, s1 = keycap_cells(d1, 'k1.doc')
+        n1, s1 = keycap_cells(d1, 'k1.doc', False)
         n2, s2 = keycap_cells(d1.replace(b'YIWN2\r\n', b'YIWN2\r\nOKS2000\r\n',
-            1), 'k2.doc')
+            1), 'k2.doc', True)
         check('x11: a keycap takes the Scale of the Keycap Format (%d, %d '
-            'cells wide)' % (n1, n2), n1 > 0 and n2 > n1, s2)
+            'cells wide)' % (n1, n2), n2 > n1, s2)
         del env['XDG_CACHE_HOME']
     else:
         print('skip: pdflatex or pdftoppm is not installed')

@@ -790,7 +790,11 @@ seg_width(const Text *t, int i, int dec)
 static int
 is_image_marker(const Tok *k)
 {
-    return tok_mtype(k) == 9 || tok_mtype(k) == 25 || tok_mtype(k) == 37 ||
+    if (tok_mtype(k) == 37) {
+        return marker_keycap_native(k) == 0;
+    }
+
+    return tok_mtype(k) == 9 || tok_mtype(k) == 25 ||
            tok_mtype(k) == MT_LATEX;
 }
 

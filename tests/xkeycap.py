@@ -13,22 +13,26 @@
 # with Strata.  If not, see <https://www.gnu.org/licenses/>.
 # Copyright (c) 2026 Logic Magicians Software
 
-"""The keycap images of the X11 version have no bar.  The picture of a
-keycap is made by LaTeX and pdftoppm; a page that ends inside a pixel left
-one pixel column (and sometimes one row) in the paper color, white, at the
-right of the key: a thin bar after the key.  The test opens a document with
-keycaps of different widths under Xvfb, at several sizes of the screen font
-(the sizes change the fractions of a pixel), takes a picture of the window
-and looks for white pixels inside the cells of every image.  The window
-colors have no white: the text is yellow on blue, and the cursor is on the
-first character.  With KEYCAP_SHOTS set to a directory the pictures are kept
-there as PNG files, so that a person can look at them."""
+"""The keycaps of the X11 version are drawn by the window itself.  A keycap
+of the standard look is its legend in a box with rounded corners, drawn from
+the cells of the line: no LaTeX job is run for it, so that a screen with many
+keycaps is complete at once, whatever the load of the machine (a job for
+each keycap, one after the other, made a page of keycaps take minutes).  The
+test opens a document with keycaps under Xvfb, with a PATH that has no
+program at all (so that no picture can be made), and checks that no cell of
+the screen is left for a picture, that every legend is on the screen and that
+the box of every keycap is drawn: the pixel of the top line of the box is not
+of the color of the pixel above it.  A document whose Keycap Format has a
+Scale of its own still has pictures (made by LaTeX), which the second part
+checks when pdflatex and pdftoppm are installed.  With KEYCAP_SHOTS set to a
+directory the pictures of the window are kept there as PNG files, so that a
+person can look at them."""
 import sys as _s; _s.dont_write_bytecode = True
 import os, re, sys, time, shutil, struct, subprocess, tempfile
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bindir = os.environ.get('XBIN', os.path.join(os.environ.get('STRATA_BUILD_DIR',
     ''), 'x11'))
-for tool in ('Xvfb', 'xdotool', 'xwd', 'pdflatex', 'pdftoppm'):
+for tool in ('Xvfb', 'xdotool', 'xwd'):
     if not shutil.which(tool):
         print('SKIP: %s not installed' % tool)
         sys.exit(0)
@@ -77,14 +81,14 @@ def keycap(legend):
     return b'\x1337(1' + legend.encode() + b'\x00' + CRLF + b'\x13)'
 
 
-def document():
+def document(opts=b''):
     """One block, one line per keycap, the first character is plain text."""
     text = b''
     for leg in LEGENDS:
         text += (b'Press ' + keycap(leg) + b' to continue, then ' +
                  keycap(leg) + b' again.' + EOL)
-    return (HEADER + b'*B0' + CRLF + b'S' + CRLF + b'T' + text + b'\x00' +
-            CRLF + b'*E' + CRLF)
+    return (HEADER + opts + b'*B0' + CRLF + b'S' + CRLF + b'T' + text +
+            b'\x00' + CRLF + b'*E' + CRLF)
 
 
 def screen():
@@ -133,19 +137,22 @@ class Pic:
         return tuple(self.data[i:i + 3])
 
 
-def run(size):
-    """Start the Editor on the document and wait until every keycap image is
-    on the screen; return the process, the window and the screen text."""
+def run(size, opts=b'', bare=True, want_images=False):
+    """Start the Editor on the document and wait until the last legend is on
+    the screen (and, for pictures, every keycap image); return the process,
+    the window, the environment and the screen text.  With bare set the
+    Editor has an empty PATH."""
     if os.path.exists(dump):
         os.remove(dump)
     doc = os.path.join(tmp, 'k.doc')
-    open(doc, 'wb').write(document())
+    open(doc, 'wb').write(document(opts))
     env = dict(os.environ, DISPLAY=disp, STRATA_X11_DUMP=dump,
         STRATA_X11_SIZE=str(size), STRATA_HOME=os.path.join(tmp, 'home'),
         XDG_CONFIG_HOME=os.path.join(tmp, 'cfg'),
-        XDG_CACHE_HOME=os.path.join(tmp, 'cache' + str(size)),
-        SHELL='/bin/true')
-    p = subprocess.Popen([os.path.join(bindir, 'stred'), doc], env=env,
+        XDG_CACHE_HOME=os.path.join(tmp, 'cache' + str(size) +
+        ('b' if bare else 'p')), SHELL='/bin/true')
+    penv = dict(env, PATH='/nonexistent') if bare else env
+    p = subprocess.Popen([os.path.join(bindir, 'stred'), doc], env=penv,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     procs.append(p)
     w = None
@@ -157,11 +164,12 @@ def run(size):
         time.sleep(0.1)
     end = time.time() + 240
     s = ''
-    want = 2 * len(LEGENDS)  # runs: at least one for every keycap
     while time.time() < end:
         s = screen()
-        if s and len(components(image_cells(s))) >= want:
-            break
+        if s and LEGENDS[-1] in s:
+            if not want_images or len(components(image_cells(s))) >= \
+                    2 * len(LEGENDS):
+                break
         time.sleep(0.3)
     time.sleep(1.0)
     return p, (w[0] if w else None), env, screen()
@@ -179,24 +187,38 @@ def shot(w, env, name):
 try:
     for size in (12, 16, 20):
         p, w, env, s = run(size)
-        comps = components(image_cells(s))
-        check('size %d: every keycap is an image on the screen (%d runs)' %
-            (size, len(comps)), len(comps) >= 2 * len(LEGENDS), s)
+        text = s.split('\x01')[0]
+        check('size %d: no cell of the screen is left for a picture' % size,
+            not image_cells(s), s)
+        check('size %d: every legend is on the screen' % size,
+            all(('Press  %s  to' % leg) in text for leg in LEGENDS), text)
         m = re.search(r'\x01grid (\d+) (\d+) (\d+) (\d+)', s)
         cw, chh = int(m.group(3)), int(m.group(4))
         pic = Pic(shot(w, env, 'keycap-%d' % size))
+        rows = text.split('\n')
         bad = []
-        for g in comps:
-            ys = [y for y, x in g]
-            xs = [x for y, x in g]
-            x0, x1 = min(xs) * cw, (max(xs) + 1) * cw
-            y0, y1 = min(ys) * chh, (max(ys) + 1) * chh
-            white = [(x, y) for y in range(y0, y1) for x in range(x0, x1)
-                     if pic.px(x, y) == (255, 255, 255)]
-            if white:
-                bad.append((x0, y0, x1, y1, white[:3], len(white)))
-        check('size %d: no white pixel in the cells of any keycap image' %
-            size, not bad, bad)
+        n = 0
+        for y, r in enumerate(rows):
+            for leg in LEGENDS:
+                at = 0
+                while True:
+                    at = r.find(' %s ' % leg, at)
+                    if at < 0:
+                        break
+                    n += 1
+                    xm = (at + 1) * cw + cw // 2
+                    if pic.px(xm, y * chh + 1) == pic.px(xm, y * chh):
+                        bad.append((leg, y, at))
+                    at += 1
+        check('size %d: the box of every keycap is drawn (%d keycaps)' %
+            (size, n), n == 2 * len(LEGENDS) and not bad, (n, bad))
+        p.terminate()
+        p.wait()
+    if shutil.which('pdflatex') and shutil.which('pdftoppm'):
+        p, w, env, s = run(16, b'OKS1500' + CRLF, bare=False,
+            want_images=True)
+        check('a Keycap Format with a Scale of its own has pictures',
+            len(components(image_cells(s))) >= 2 * len(LEGENDS), s)
         p.terminate()
         p.wait()
 finally:

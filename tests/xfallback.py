@@ -261,8 +261,11 @@ def eqm(text):
 
 
 def doc_of(blocks, extra=b''):
-    """A document: each block is a list of parts (bytes)."""
-    out = HEADER + extra + b'*B0' + CRLF
+    """A document: each block is a list of parts (bytes).  The Scale of the
+    Keycap Format is 1.001, so that the keycaps are not of the standard look
+    (which the window draws itself, with no picture) but pictures made by
+    LaTeX, which this test is about."""
+    out = HEADER + b'OKS1001' + CRLF + extra + b'*B0' + CRLF
     for parts in blocks:
         out += b'S' + CRLF + b'T' + b''.join(parts) + EOL + b'\x00' + CRLF
     return out + b'*E' + CRLF

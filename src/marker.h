@@ -426,6 +426,15 @@ marker_length_unit(const Tok *k);
 
 
 /*
+ * Is the keycap drawn by the window itself?  A keycap that has the standard
+ * look (no values of its own and the standard Keycap Format in the document)
+ * is drawn as its legend in a box, with no picture made by LaTeX.
+ */
+int
+marker_keycap_native(const Tok *k);
+
+
+/*
  * The number that a Note marker got in the last marker_prepare (1 and up,
  * counted for the kind of the note), or 0.
  */

@@ -1345,7 +1345,9 @@ ed_draw(Editor *e, int x0, int y0, int w, int h)
                     t->v[c->tok].kind == TK_MARKER) {
                     int mt = tok_mtype(&t->v[c->tok]);
 
-                    if (mt == 9 || mt == 25 || mt == 37 || mt == MT_LATEX) {
+                    if (mt == 9 || mt == 25 || mt == MT_LATEX ||
+                        (mt == 37 &&
+                         marker_keycap_native(&t->v[c->tok]) == 0)) {
                         layout_eq_want(t, c->tok,
                                        eqn_is_display(t, c->tok));
                     }

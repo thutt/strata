@@ -16,23 +16,24 @@
 """Every keycap of a table is drawn in the X11 version.  The table is the
 one of the section xfce4-terminal of Getting Started (the sources of the
 manual), which has a keycap at the start of its first column and another one
-at the start of its third column in the same lines.  The window gives a
-picture to the display once for each picture, and it used to tell the
-pictures apart by the line and the token only, so that the keycap of the third
+at the start of its third column in the same lines.  The keycaps are drawn
+by the window from the cells of the lines (a box around the legend), with no
+picture and no LaTeX job.  The window used to give the pictures to the
+display once for each line and token only, so that the keycap of the third
 column, which has the same token number as the one of the first column, was
-taken for the same picture and left out: the cells stayed empty, except for
-the keycaps that are later in their text.  The test makes the document with
-the generator of the manual, opens it under Xvfb, waits until the pictures
-have been made, and looks at the pixels of every picture: a picture whose
-cells are all of the color of the window is missing.  It also counts the
-keycaps that are drawn as labels when LaTeX cannot be run (a debug build
-only, which reads STRATA_PROGRAM_DIRS)."""
+taken for the same picture and left out.  The test makes the document with
+the generator of the manual, opens it under Xvfb with a PATH that has no
+program at all (no picture can be made), and checks that every legend of the
+table is on the screen with the box of a keycap around it (the pixel of the
+top line of the box differs from the pixel above it).  The word Strata of the
+header of the table is a picture, which cannot be made without LaTeX, and is
+not looked at."""
 import sys as _s; _s.dont_write_bytecode = True
 import os, re, sys, time, shutil, struct, subprocess, tempfile
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bindir = os.environ.get('XBIN', os.path.join(os.environ.get('STRATA_BUILD_DIR',
     ''), 'x11'))
-for tool in ('Xvfb', 'xdotool', 'xwd', 'pdflatex', 'pdftoppm'):
+for tool in ('Xvfb', 'xdotool', 'xwd'):
     if not shutil.which(tool):
         print('SKIP: %s not installed' % tool)
         sys.exit(0)
@@ -77,7 +78,8 @@ def make_document(path):
     r = subprocess.run([sys.executable, '-I', '-B',
                         os.path.join(root, 'manual', 'mkmanual.py'), src, path],
                        capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr, text.count('{k:')
+    return (r.returncode, r.stdout + r.stderr,
+            re.findall(r'\{k:([^}]*)\}', text))
 
 
 def screen():
@@ -85,44 +87,6 @@ def screen():
         return open(dump, encoding='utf-8').read()
     except OSError:
         return ''
-
-
-def image_cells(s):
-    rows = s.split('\x01')[0].split('\n')
-    return {(y, x) for y, r in enumerate(rows) for x, c in enumerate(r)
-            if c == ''}
-
-
-def pictures(cells):
-    """The cells of each picture: the runs of one row that touch a run of the
-    next row (a keycap that is higher than a row) are one picture."""
-    runs = []
-    for y in sorted({y for y, x in cells}):
-        xs = sorted(x for yy, x in cells if yy == y)
-        run = [xs[0]]
-        for x in xs[1:]:
-            if x == run[-1] + 1:
-                run.append(x)
-            else:
-                runs.append((y, run[0], run[-1]))
-                run = [x]
-        runs.append((y, run[0], run[-1]))
-    parent = list(range(len(runs)))
-
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    for i, (y, a, b) in enumerate(runs):
-        for j, (y2, a2, b2) in enumerate(runs):
-            if y2 == y + 1 and a2 <= b and a <= b2:
-                parent[find(j)] = find(i)
-    groups = {}
-    for i, r in enumerate(runs):
-        groups.setdefault(find(i), []).append(r)
-    return list(groups.values())
 
 
 class Pic:
@@ -163,7 +127,8 @@ def start(doc, path_dirs=None):
         SHELL='/bin/true')
     if path_dirs is not None:
         env['STRATA_PROGRAM_DIRS'] = path_dirs
-    p = subprocess.Popen([os.path.join(bindir, 'stred'), doc], env=env,
+    p = subprocess.Popen([os.path.join(bindir, 'stred'), doc],
+        env=dict(env, PATH='/nonexistent'),
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     procs.append(p)
     w = []
@@ -187,87 +152,45 @@ def shot(w, env, name):
     return data
 
 
-def blank_pictures(pic, comps, cw, chh):
-    """The pictures whose cells hold no pixel that differs from the color of
-    the window."""
-    bg = {}
-    for y in range(0, pic.h, 7):
-        for x in range(0, pic.w, 7):
-            c = pic.px(x, y)
-            bg[c] = bg.get(c, 0) + 1
-    window = max(bg, key=bg.get)
-    bad = []
-    for g in comps:
-        y0 = min(y for y, a, b in g) * chh
-        y1 = (max(y for y, a, b in g) + 1) * chh
-        x0 = min(a for y, a, b in g) * cw
-        x1 = (max(b for y, a, b in g) + 1) * cw
-        ink = 0
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                if pic.px(x, y) != window:
-                    ink += 1
-        if ink < 40:
-            bad.append((x0, y0, x1, y1, ink))
-
-    return bad
-
-
 try:
     doc = os.path.join(tmp, 'table.doc')
-    code, out, nkeys = make_document(doc)
+    code, out, legends = make_document(doc)
+    nkeys = len(legends)
     check('the generator makes the document of the table', code == 0 and
           os.path.exists(doc) and nkeys >= 20, out)
     p, w, env = start(doc)
     check('the window opens', w is not None)
-    last_bad = None
-    quiet = time.time()
+    s = ''
     end = time.time() + 240
-    comps = []
-    bad = []
-    pic = None
-    cw = chh = 0
     while w is not None and time.time() < end:
-        time.sleep(2.0)
         s = screen()
-        m = re.search(r'\x01grid (\d+) (\d+) (\d+) (\d+)', s)
-        if not s or m is None:
-            continue
-        cw, chh = int(m.group(3)), int(m.group(4))
-        comps = pictures(image_cells(s))
-        if len(comps) < nkeys:
-            continue
-        pic = Pic(shot(w, env, 'keytable'))
-        bad = blank_pictures(pic, comps, cw, chh)
-        if not bad:
+        if s and re.search(r'\x01grid ', s) and \
+                all((' %s ' % l) in s.split('\x01')[0] for l in legends):
             break
-        if last_bad != len(bad):
-            last_bad = len(bad)
-            quiet = time.time()
-        elif time.time() - quiet > 25:
-            break
-    check('every keycap of the table is a picture on the screen (%d of %d)' %
-          (len(comps), nkeys), len(comps) >= nkeys, screen())
-    check('every picture of the table has pixels: no keycap is left empty '
-          '(%d empty of %d)' % (len(bad), len(comps)), not bad, bad)
-    if p is not None:
-        p.terminate()
-        p.wait()
-
-    # LaTeX cannot be run: the keycaps are drawn as labels, every one.
-    empty = os.path.join(tmp, 'empty')
-    os.makedirs(empty, exist_ok=True)
-    p, w, env = start(doc, empty)
-    time.sleep(8)
+        time.sleep(0.5)
+    time.sleep(1.0)
     s = screen()
-    if image_cells(s):
-        print('SKIP: the program ignores STRATA_PROGRAM_DIRS (a release '
-              'build): the keycaps are pictures, not labels')
-    else:
-        rows = s.split('\x01')[0]
-        shown = rows.count('[Key:')
-        check('LaTeX missing: the keycaps are labels, none is left out (%d of '
-              '%d)' % (shown, nkeys), shown >= nkeys, rows)
+    text = s.split('\x01')[0]
+    m = re.search(r'\x01grid (\d+) (\d+) (\d+) (\d+)', s)
+    cw, chh = int(m.group(3)), int(m.group(4))
+    pic = Pic(shot(w, env, 'keytable'))
+    missing = []
+    flat = []
+    for l in legends:
+        found = 0
+        for y, r in enumerate(text.split('\n')):
+            at = r.find(' %s ' % l)
+            while at >= 0:
+                xm = (at + 1) * cw + cw // 2
+                found += 1
+                if pic.px(xm, y * chh + 1) == pic.px(xm, y * chh):
+                    flat.append((l, y, at))
+                at = r.find(' %s ' % l, at + 1)
+        if found == 0:
+            missing.append(l)
+    check('every keycap of the table is on the screen (%d legends)' % nkeys,
+          not missing, missing)
+    check('the box of every keycap of the table is drawn', not flat, flat)
     if p is not None:
         p.terminate()
         p.wait()

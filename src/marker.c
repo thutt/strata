@@ -1853,6 +1853,34 @@ marker_picture_in_text(const Tok *k)
 }
 
 
+int
+marker_keycap_native(const Tok *k)
+{
+    MPayload p;
+    KeycapFmt g;
+    int r;
+
+    if (k->kind != TK_MARKER || tok_mtype(k) != 37) {
+        return 0;
+    }
+
+    keycap_format_get(cur_doc, &g);
+
+    if (g.fg != 0 || g.bg != 1000 || g.scale != 1000 || g.font != 2) {
+        return 0;
+    }
+
+    mp_parse(&p, marker_info(37), tok_mdata(k), tok_mlen(k));
+    r = field_or(&p, "2", "")[0] == '\0' &&
+        field_or(&p, "3", "")[0] == '\0' &&
+        field_or(&p, "4", "")[0] == '\0' &&
+        field_or(&p, "5", "")[0] == '\0';
+    mp_free(&p);
+
+    return r;
+}
+
+
 const char *
 marker_length_unit(const Tok *k)
 {
