@@ -93,7 +93,7 @@ check('the hint of Undo names Ctrl-/', 'Undo the last change [Ctrl-/]' in
 # ---- The Ctrl-F list --------------------------------------------------------
 table = [l.split('\t') for l in subprocess.run([stred, '--fkey-table'],
     capture_output=True, text=True).stdout.split('\n') if l]
-check('the table has 31 commands with a function key', len(table) == 31 and
+check('the table has 33 commands with a function key', len(table) == 33 and
     all(len(t) == 2 for t in table), table)
 EXPECT = ('Help F1;Split F2;Copy F3;Cut F4;Paste F5;Format F6;Move F7;Table F8;'
     'Search F9;Menu F12;Learn Ctrl-F1;Math Ctrl-F2;Lib Copy Ctrl-F3;Lib Cut '
@@ -101,14 +101,14 @@ EXPECT = ('Help F1;Split F2;Copy F3;Cut F4;Paste F5;Format F6;Move F7;Table F8;'
     'Ctrl-F8;Search Again Ctrl-F9;Undo Ctrl-F10;Redo Ctrl-F11;Marker '
     'Ctrl-F12;Append Alt-F2;Join Alt-F3;Delete Alt-F4;Overtype Alt-F5;Set '
     'Attribute Alt-F6;Go To Alt-F7;Border Alt-F8;Replace Alt-F9;Marker '
-    'Alt-F12').split(';')
+    'Alt-F12;Prev Cmnt Shift-F7;Next Cmnt Shift-F8').split(';')
 check('the table is the table of the keys of the manual (every command, '
     'every key)', ['%s %s' % (n, k) for n, k in table] == EXPECT, table)
 labels = ['%s (%s)' % (n, k) for n, k in table]
 other = ['Promote section (Alt-[)', 'Demote section (Alt-])',
     'Soft hyphen (Alt-_)']
 shots = fm(['C-f', 'show'] + ['DOWN'] * 25 + ['show'] +
-    ['DOWN'] * 8 + ['show'])
+    ['DOWN'] * 10 + ['show'])
 seen = set()
 for s in shots:
     for l in s.split('\n'):
@@ -148,7 +148,7 @@ d = fm(['A-F8', 'wait', 'show'])
 check('Alt-F8 is Border', 'highlight column' in d[0], d[0])
 d = fm(['C-f', 'ESC', 'show'])
 check('Esc leaves the list', 'Commands' not in d[0], d[0])
-d = fm(['C-f'] + ['DOWN'] * 31 + ['ENTER', 'wait', 'show'])
+d = fm(['C-f'] + ['DOWN'] * 33 + ['ENTER', 'wait', 'show'])
 check('the last three entries run Promote, Demote and Soft hyphen',
     'Commands' not in d[0], d[0])
 
