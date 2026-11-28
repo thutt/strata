@@ -326,19 +326,55 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                 reply(d)
                 scr.feed(d)
         return True
+    def asleep():
+        """Whether the program is blocked (state S in /proc), or gone.  A
+        program that is runnable is still working on its input."""
+        try:
+            with open('/proc/%d/stat' % pid) as f:
+                state = f.read().rsplit(')', 1)[1].split()[0]
+        except (OSError, IndexError):
+            return True
+        return state in ('S', 'Z', 'X')
+    def settle(quiet=0.15, limit=2.0):
+        """Wait for the event that the program has done what the input
+        asked: no output for quiet seconds and the program blocked, seen
+        twice 20 ms apart.  A loaded machine delays the drawing, not the
+        event, so this reads the screen when it is complete, however late
+        that is; the limit only ends a program that never rests."""
+        end = time.time() + limit
+        last = time.time()
+        seen = 0
+        while time.time() < end:
+            r, _, _ = select.select([fd], [], [], 0.02)
+            if r:
+                try: d = os.read(fd, 65536)
+                except OSError: return False
+                if not d: return False
+                rawlog.extend(d)
+                reply(d)
+                scr.feed(d)
+                last = time.time()
+                seen = 0
+                continue
+            if time.time() - last >= quiet:
+                seen = seen + 1 if asleep() else 0
+                if seen >= 2:
+                    return True
+        return True
     gone = None
     pump(0.6)
+    settle()
     for line in steps:
         line = line.rstrip('\n')
         if not line or line.startswith('#'): continue
         if line.startswith('text:'):
             os.write(fd, line[5:].encode('utf-8')); pump(0.15)
-        elif line == 'show': dumps.append(scr.dump())
-        elif line == 'rev': dumps.append(scr.dump_rev())
+        elif line == 'show': settle(); dumps.append(scr.dump())
+        elif line == 'rev': settle(); dumps.append(scr.dump_rev())
         elif line.startswith('bytes:'):
             # Bytes that a terminal sends by itself, in hex: an answer.
             os.write(fd, bytes.fromhex(line[6:])); pump(0.3)
-        elif line == 'gfx': dumps.append(scr.dump_gfx())
+        elif line == 'gfx': settle(); dumps.append(scr.dump_gfx())
         elif line.startswith('signal:'):
             os.kill(pid, getattr(signal, 'SIG' + line[7:])); pump(0.5)
         elif line == 'alive':
@@ -354,6 +390,7 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             dumps.append(repr(scr.dm[row][col]))
         elif line.startswith('cell:'):
             row, col = [int(v) for v in line[5:].split(',')]
+            settle()
             dumps.append(repr((scr.g[row][col], scr.fgc[row][col],
                                scr.bgc[row][col], scr.a[row][col])))
         elif line == 'wait': pump(0.5)
@@ -376,6 +413,7 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             # Change the size of the terminal: size:ROWS,COLS.  The screen
             # model starts empty, as the program must draw every cell.
             rows, cols = [int(v) for v in line[5:].split(',')]
+            settle()
             fcntl.ioctl(fd, termios.TIOCSWINSZ,
                 struct.pack('HHHH', rows, cols, 0, 0))
             os.kill(pid, signal.SIGWINCH)
@@ -392,7 +430,7 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                     break
                 if not pump(0.25):
                     break
-            pump(0.3)
+            settle(limit=20.0)
         else:
             for k in line.split():
                 if k in KEYS: os.write(fd, KEYS[k].encode())
