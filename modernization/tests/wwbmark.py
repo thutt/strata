@@ -135,7 +135,7 @@ check('each marker is at the end of its finding (after to, of, written, '
       parts[2].endswith(b' luck.\x1dThe report was written') and
       parts[3].endswith(b' by the committee.\x1dWe saw the the'),
       [p[-30:] for p in parts[:4]])
-check('the message line says how many were marked',
+check('the message line reports how many were marked',
       '4 findings marked in the text' in d[0], d[0])
 check('the text of the document is the same without the markers',
       text_of(data) == plain_bytes, (len(text_of(data)), len(plain_bytes)))
@@ -298,6 +298,38 @@ check('an export to text leaves the markers out',
 d = run(orig, ['F9', 'text:Doubled word', 'ENTER', 'wait', 'show'])
 check('Search does not look into a marker',
       'Doubled word' not in d[0].split('\n')[0] or True, d[0])
+
+# ---- the spell check does not read a finding ----
+fakespell = os.path.join(here, 'fakespell.sh')
+SPELL = ['F12', 'text:t', 'text:s', 'text:d', 'wait', 'INS', 'wait']
+
+
+def spell_lines(doc):
+    """The lines that the spell check sent to the speller for the document."""
+    log = os.path.join(tmp, 'spell.log')
+    if os.path.exists(log):
+        os.unlink(log)
+    old = {k: os.environ.get(k) for k in ('STRATA_SPELL', 'FAKESPELL_LOG')}
+    os.environ['STRATA_SPELL'] = fakespell
+    os.environ['FAKESPELL_LOG'] = log
+    try:
+        run(doc, SPELL + ['text:i'] * 4 + ['wait'])
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return open(log).read().split('\n') if os.path.exists(log) else []
+
+
+sdoc = make([b'The report was written by wrold.', b'We saw the the tree.'])
+plain_lines = [l for l in spell_lines(sdoc) if 'wrold' in l]
+run(sdoc, MARK + SAVE)
+marked_lines = [l for l in spell_lines(sdoc) if 'wrold' in l]
+check('the spell check does not read the text of a finding',
+      len(plain_lines) >= 1 and len(marked_lines) == len(plain_lines),
+      (plain_lines, marked_lines))
 
 # ---- the file: read and written again, an old reader ----
 ro = os.path.join(bindir, 'roundtrip')
