@@ -729,8 +729,9 @@ try:
     check('a page break in the mode Inline is given to LaTeX, which reports '
           'an error: the Short form and one entry in the Error Log with the '
           'first line of the error', '\ue000' not in r.screen() and
-          compiles() >= 1 and len(lg) == 1 and 'prevdepth' in lg[0],
-          (compiles(), lg))
+          compiles() >= 1 and len(lg) == 1 and re.search(
+              r'does not typeset, so it is drawn as Short: .+[.]$',
+              lg[0]) is not None, (compiles(), lg))
     for _ in range(3):
         r.key('Right')
     check('the message line shows what LaTeX said', r.wait(
