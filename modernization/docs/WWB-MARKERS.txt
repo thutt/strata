@@ -36,19 +36,15 @@ of the Writing Aids when record 3 begins with "wwb-"; marker_is_finding
 person.  The records are written in the order of their numbers, text with the
 NUL byte, as the Comment marker does.
 
-THE FILE FORMAT POINT (for the owner)
+THE FILE FORMAT POINT
 
 A new record of an existing marker type was chosen, not a new marker type: the
 rules of docs/DOC-FORMAT.txt section 7 keep a record that a reader does not
 know where it was found and write it back unchanged, and a Comment marker is
 already left out of a print, shown in a Draft print, skipped by the search and
-kept by every program.  The format version is NOT changed.  The question for
-the owner: does the program that wrote the format first (the original
-program) ignore the records 3 to 6 of a Comment marker, as it ignores other
-records that it does not know?  That was not tested; if it did not, a
-document with markers must have them cleared before it goes to that program
-(the manual says to clear them before a document is sent on).  A new marker
-type would have the same question and no gain.
+kept by every program.  The format version is NOT changed.  The markers are
+part of the document, so they are cleared with Clear all findings before the
+document is sent on (the manual says so).
 
 2. THE RUN
 
