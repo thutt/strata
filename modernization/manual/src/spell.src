@@ -559,8 +559,9 @@ The Writing Aids report on the style of a document: how long its sentences
 and words are, how easy it is to read, which phrases are wordy, which
 sentences are long, and which words are written twice.  They are on the Tools
 menu: {k:F12}, Tools, Writing (the letter {k:W} chooses it; it is the last of
-the ten entries of Tools).  The Writing Aids read the document and change
-nothing in it.  They are for English text.  They need no program and no file.
+the ten entries of Tools).  The reports of the Writing Aids read the document
+and change nothing in it; Writing, Marks puts the findings in the text as
+markers ({n:spell-writing-marks}).  They are for English text.  They need no program and no file.
 .pic pictures/spell-writing-menu.png 5.0 The Tools menu with Writing: the entries of the submenu are on the bar.
 .table 22 38
 Entry | What it makes
@@ -574,8 +575,12 @@ Writing, Sentences | The long sentences, the sentences that open with an
  | expletive and the sentences with a passive verb.
 Writing, Doubled | The words that are written twice in a row.
 Writing, Count | The number of words, in a box ({n:edit-b-words}).
+Writing, Marks | The findings as markers in the text: mark them, go to the
+ | next or the previous one, clear one, clear all
+ | ({n:spell-writing-marks}).
 .end
-There is no key for the Writing Aids.
+The reports have no key.  {k:Ctrl-W} goes between the two windows of a report or
+of a finding, and {k:Ctrl-F12} on a finding opens it.
 
 .h3 What is read [spell-writing-read]
 .ix Writing Aids, scope
@@ -772,6 +777,51 @@ opened.  The place is found again from the number each time: after an edit it
 is right when the text before it has not changed in length.  A report that was
 made before the edit may point a little off, and a new report is right.
 
+.h3 The findings in the text [spell-writing-marks]
+.ix Findings, markers
+.ix Writing, Marks
+.ix Comment markers, Writing Aids
+.ix Ctrl-F12, finding
+.ix Ctrl-W, switch windows
+Instead of a report, or beside it, the Writing Aids can put each finding in the
+text, where it is found.  {k:F12}, Tools, Writing, Marks opens a menu of five
+commands.
+.table 22 38
+Command | What it does
+Mark the findings | Reads the document, the block or the section as the reports
+ | do, and puts a marker at the end of each finding: after the sentence for a
+ | long sentence and an expletive opening, after the word or the phrase for
+ | the others.  The markers of the last run go first, so a new run replaces
+ | them and never adds to them.  The text is not changed.
+Next finding | Goes to the next marker of the Writing Aids after the cursor and
+ | wraps at the end of the document; the message line gives its number.
+Previous finding | The same, backwards.
+Clear this finding | Removes the marker that the cursor is on.
+Clear all findings | Removes every marker of the Writing Aids from the document.
+.end
+A marker of a finding is a comment ({n:marker-comment}) with the name Writing
+Aids and the time of the run.  Its text is the finding in plain words: the
+rule, the measure and the advice, for example "Long sentence.  52 words, more
+than the limit of 40.  Cut it into two sentences, or take out the words that
+add nothing."  Comments of people are never touched by a run or by the
+commands that clear.  Each kind of finding is marked up to 200 times, as the
+reports list it, and the message line gives the number that are not marked.
+
+To read a finding, put the cursor on its marker (Next finding goes there) and
+press the marker key, {k:Ctrl-F12}.  The screen is split.  The text stays in
+the upper window and can be edited as always; the lower pane shows the rule,
+the measure and the advice and cannot be changed.  The window that has the
+focus has an arrow at the start of its status line, and {k:Ctrl-W} moves the
+focus between the text and the pane, which has the movement keys.  {k:Esc}
+closes the pane.  Another finding that is opened replaces the one in the pane.
+
+What others see.  The markers are part of the document and are saved in its
+file.  Clear them with Clear all findings before the document is sent on.  Print
+and Preview leave them out as they leave out every comment, Draft shows them as
+it shows a comment, an export to text leaves them out, and the spell check and
+the search do not look into them.  A program that does not know the Writing
+Aids shows them as comments with the text of the finding.
+
 .h3 What the Writing Aids do not do [spell-writing-limits]
 .ix Writing Aids, limits
 .ix ESTIMATE
@@ -788,7 +838,8 @@ made before the edit may point a little off, and a new report is right.
 - The text of notes and other markers is not read.
 - Each list shows at most 200 lines, and the report says how many more
   there are.
-- The Writing Aids do not mark the text and do not correct it.
+- The Writing Aids do not correct the text.  They mark it only when Marks
+  is chosen.
 
 .h2 A session step by step [spell-example]
 .ix Example, spell check

@@ -1,0 +1,133 @@
+THE FINDINGS OF THE WRITING AIDS AS MARKERS (W108)
+==================================================
+
+Files: src/wwbmark.c and src/wwbmark.h (new), src/wwb.c and wwb.h (the end and
+the kind of a finding), src/wwbrep.c (wwb_lines_add), src/marker.c and
+marker.h (marker_is_finding), src/spell.c (the spell check skips the marker),
+src/ui.c (the menu, the lower pane, Ctrl-W), tests/wwbmark.py.  The worklist
+text of W108 is the owner's and is not changed here.
+
+Owner (2026-11-26): "Perhaps the WWB should run and insert comment-style
+markers into the text.  They would be special comments that can be searched
+with a hot-key.  Opening the marker would split the screen and show the WWB
+comment below and allow editing the text.  Be able to switch back and forth
+between the two windows for cursor movement and possibly editing."
+
+1. THE MARKER
+
+A finding is a Comment marker (type 6) with more records.  The records of the
+Comment marker are the nested text, 1 the name and 2 the time (docs/DOC-FORMAT
+.txt).  A finding adds:
+
+    3  the kind: "wwb-" and the name of the rule: wwb-long-sentence,
+       wwb-expletive-opening, wwb-passive-voice, wwb-doubled-word,
+       wwb-wordy-phrase
+    4  the rule, in words ("Long sentence")
+    5  the measure ("52 words, more than the limit of 40: The first words ...")
+    6  the advice ("Cut it into two sentences, or take out the words that add
+       nothing.")
+
+The name (record 1) is "Writing Aids" and the time (record 2) is that of the
+run, as 2026-11-27 20:26.  The nested text is the same finding as one line,
+"RULE. MEASURE. ADVICE.", so that a Draft print and the marker panel of a
+program that knows nothing of records 3 to 6 show it.  A marker is a finding
+of the Writing Aids when record 3 begins with "wwb-"; marker_is_finding
+(src/marker.c) says so, and nothing else tells a finding from a comment of a
+person.  The records are written in the order of their numbers, text with the
+NUL byte, as the Comment marker does.
+
+THE FILE FORMAT POINT (for the owner)
+
+A new record of an existing marker type was chosen, not a new marker type: the
+rules of docs/DOC-FORMAT.txt section 7 keep a record that a reader does not
+know where it was found and write it back unchanged, and a Comment marker is
+already left out of a print, shown in a Draft print, skipped by the search and
+kept by every program.  The format version is NOT changed.  The question for
+the owner: does the program that wrote the format first (the original
+program) ignore the records 3 to 6 of a Comment marker, as it ignores other
+records that it does not know?  That was not tested; if it did not, a
+document with markers must have them cleared before it goes to that program
+(the manual says to clear them before a document is sent on).  A new marker
+type would have the same question and no gain.
+
+2. THE RUN
+
+Tools, Writing, Marks, Mark the findings reads the document, the block or the
+section (the same scope question as the reports), makes the analysis of
+wwb_analyse, and wwbm_apply puts the markers in:
+  - every marker of the Writing Aids is removed first, in the whole document
+    (a run replaces the markers of the last run; it never adds to them, and a
+    run on a section also clears the markers outside it: the markers of one
+    run are one set);
+  - one marker is put right after the last character of each finding of the
+    lists of the result (WwbFinding.end, set by the analysis: the end of the
+    sentence for a long sentence and an expletive opening, of the participle
+    for a passive, of the second word for a doubled word and of the last
+    word of a phrase); the lists hold at most 200 findings of each kind, as
+    the reports do, and the message line says how many more are not marked;
+  - the characters are counted as the report counts them (wwb_locate): the
+    markers are no characters, so the numbers of the places do not change;
+  - the comments of people and the text are never touched.
+The command is one key press of the menu, so Undo takes the whole run back.
+Document is marked as changed.
+
+Clear this finding removes the marker under the cursor, Clear all findings
+every marker of the Writing Aids.  Next finding and Previous finding go to the
+next and the previous marker from the cursor and wrap at the end; they use
+wwbm_find_kind, which takes the test of the kind as a function so that the
+keys of W109 (next and previous comment) can use it with another test.
+
+3. THE LOWER PANE
+
+The marker key (Ctrl-F12) on a marker of the Writing Aids opens the finding:
+a second window is made below the text (the machinery of the report window and
+of Edit, Window), whose document is made by wwbm_pane_lines: the rule as the
+headline, then Rule, Measure and Advice, then a hint.  The status line says
+FINDING.  The focus stays in the text, which can be edited.  Ctrl-W goes to
+the other window (and back), Esc closes the pane from either window; the
+window with the focus has an arrow at the start of its status line.  The pane
+takes the movement keys, Esc, Ctrl-W, F1 and F12 only: any other key gives
+"The finding cannot be changed; Esc closes the pane".  A pane that is open is
+replaced by the next one; when the other window holds a document the message
+is "Close a window first: the finding needs one".  The terminal and the X11
+window use the same code.
+
+Ctrl-W is Switch windows in every document and the equation view in the
+equation editor, as it was in the program that this one follows.  The branch
+of W95 (alien-focus) binds the same key to the same function and marks the
+status line in reverse; the arrow of this stage is the mark where that branch
+is not merged, and may go when it is.
+
+4. WHAT OTHERS SEE
+
+The markers are in the file.  They are cleared with Clear all findings before
+the document is sent on (said in the manual).  Print and Preview leave them
+out: a Comment marker prints nothing outside a Draft print, and the Printer
+makes the same pages with and without them (tests/wwbmark.py compares the
+LaTeX files).  Draft shows them as a comment ("[Comment by Writing Aids, TIME:
+text]").  An export to text leaves them out.  The search does not look into
+markers; the spell check skipped neither, so src/spell.c now skips the
+nested text of a finding (marker_is_finding), and still checks the text of a
+comment of a person.
+
+5. NOT BUILT
+
+  - No key pair for the next and previous finding: W109 is the item for the
+    keys of all the comments, and a key for the markers of one program cannot be
+    said in one sentence without a conflict with the keys of the Print Errors
+    (Ctrl-F7, Ctrl-F8).  The menu has the commands.
+  - The marker is drawn as every comment is: the short form with the whole
+    text; the display mode Diamond (Global, Marker) shows one sign.
+  - The pane is a window of the document, not a part of the screen that the
+    text cannot take: Edit, Window, Adjust and Zoom work on it as on a report.
+
+6. TESTS
+
+tests/wwbmark.py (debug and release): the run, the kinds and the places, the
+replacement, the comments of people, the text unchanged, Clear this and Clear
+all, Next and Previous with the wrap, the pane (the rule, the measure and the
+advice; the text editable; the pane read only; the focus arrow and Ctrl-W; Esc
+in both windows; another finding replaces the pane), Print and Draft, the
+export, the search, the roundtrip and a reader that does not know the records.
+Mutations: a run that adds without removing, a run that removes the comments
+of people and a run that changes the text each fail it.

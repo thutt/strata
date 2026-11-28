@@ -191,6 +191,7 @@ document that was read is not changed.  Count is [[Word Count]].
 - [[Writing Phrases]] lists wordy and misused phrases.
 - [[Writing Sentences]] lists long sentences, expletive openers and passives.
 - [[Writing Doubled]] lists doubled words.
+- [[Writing Marks]] puts the findings in the text as markers.
 
 A line of the report that begins with Pos names a place of the document that
 was read.  In the window of the report choose Go To ({Alt-F7}), Finding of this
@@ -238,3 +239,18 @@ legend of a keycap is read as words.  See [[Writing Aids]].
 Doubled lists the words that are written twice in a row, as in the the, also
 when the second one is at the start of the next line.  That that and had had
 are left out.  See [[Writing Aids]].
+
+= Writing Marks
+~ Menu:Tools:Writing:Marks
+~ Findings in the Text
+~ Mark Findings
+Marks puts each finding in the text as a comment of the Writing Aids, at the
+end of the sentence or the word.  The commands: Mark the findings (replaces
+the markers of the last run), Next finding and Previous finding (they wrap at
+the end), Clear this finding and Clear all findings.  Comments of people are
+never touched, and the text is not changed.  Put the cursor on a marker and
+press the marker key (Ctrl-F12): the lower pane shows the rule, the measure
+and the advice and cannot be changed; Ctrl-W goes between the windows, and Esc
+closes the pane.  The markers are saved in the file: clear them before the
+document is sent on.  Print and Preview leave them out and Draft shows them.
+See [[Writing Aids]].

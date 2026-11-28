@@ -256,3 +256,14 @@ changes made to the entries.
 Nothing is installed for the Writing Aids: the list is built into the
 program, and there is no data file (so docs/INSTALL-POLICY.txt and the
 install script are not changed).  The file strata.phrases is the user's own.
+
+5. The findings as markers in the text (W108)
+
+Tools, Writing, Marks puts the findings in the text as comment markers of the
+kind Writing Aids, at the end of each finding, replaces the markers of the
+last run, and has commands for the next, the previous and clearing one or all;
+the marker key on a marker opens the finding in a lower pane.  The text is
+never changed.  The design, the records of the marker, the file format point
+and what others see are in docs/WWB-MARKERS.txt.  Every finding of the
+lists carries its end (WwbFinding.end) and its kind (WwbFinding.kind) for
+this.
