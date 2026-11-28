@@ -75,6 +75,10 @@ def fake(name, body):
 
 LPSTAT = os.path.join(here, 'fakelpstat.sh')
 SLOW = fake('lpstat-slow', 'sleep 2\nexec %s "$@"\n' % LPSTAT)
+GO = os.path.join(tmp, 'lpstat-go')
+HOLD = fake('lpstat-hold', 'n=0\nuntil [ -e %s ] || [ ${n} -ge 600 ]; do\n'
+            '    sleep 0.1\n    n=$((n + 1))\ndone\nexec %s "$@"\n'
+            % (GO, LPSTAT))
 DEVICES = fake('lpinfo-devices',
                'echo "network socket://192.168.1.201:9100"\n')
 LPLOG = os.path.join(tmp, 'lp.log')
@@ -179,12 +183,15 @@ check('the PDF viewer of the settings is the first entry shown and Space '
       'goes on to alpha', got == ['PDF viewer', 'alpha'], got)
 
 # ---- a slow lpstat does not hold the panel; the entries fill in ------------
-t0 = time.time()
-d = run(FINAL + ['DOWN', 'show'], lpstat=SLOW)
-took = time.time() - t0
-check('a slow lpstat (2 seconds): the panel is on the screen at once (%.1f '
-      's for the whole run)' % took, took < 2.0 and printer(d[0]) ==
-      'File only', (took, d))
+# The lpstat of this run does not end until the test lets it (or after a
+# minute): when the panel is on the screen while it still waits, the panel
+# was not held, however long the machine takes.
+if os.path.exists(GO):
+    os.unlink(GO)
+d = run(FINAL + ['DOWN', 'show'], lpstat=HOLD)
+open(GO, 'w').close()
+check('a slow lpstat (not ended): the panel is on the screen at once',
+      printer(d[0]) == 'File only', d)
 d = run(FINAL + ['DOWN', 'show'] + ['wait'] * 30 + [SPACE, 'show', SPACE,
         'show', SPACE, 'show'], lpstat=SLOW)
 check('with the slow lpstat the queues become entries when they are known: '
