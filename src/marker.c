@@ -2201,6 +2201,13 @@ block_only_keep(const Block *b)
 
 
 int
+marker_is_comment(const Tok *k)
+{
+    return k->kind == TK_MARKER && tok_mtype(k) == 6;
+}
+
+
+int
 marker_is_finding(const Tok *k)
 {
     MPayload p;

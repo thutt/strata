@@ -41,7 +41,7 @@ def read_source(name):
 
 # ------------------------------------------------------------------ source
 def parse_fkeys(ui):
-    """The rows of fkeys[]: (command name, modifier 0/1/2, number)."""
+    """The rows of fkeys[]: (command name, modifier 0/1/2/3, number)."""
     a = ui.index('static const FKey fkeys[] = {')
     b = ui.index('};', a)
     return [(m.group(1), int(m.group(2)), int(m.group(3)))
@@ -174,6 +174,8 @@ COMMANDS = {
     'Go To': 'Go to a section or a page',
     'Border': 'Border panel',
     'Replace': 'Replace panel',
+    'Prev Comment': 'Previous comment marker',
+    'Next Comment': 'Next comment marker',
 }
 
 # The group of each command, for the view by command group.
@@ -203,6 +205,8 @@ GROUP_OF = {
     'Replace': 'Search and replace',
     'Prev Error': 'Search and replace',
     'Next Error': 'Search and replace',
+    'Prev Comment': 'Search and replace',
+    'Next Comment': 'Search and replace',
     'Marker': 'Markers',
     'Learn': 'Tools',
 }
@@ -366,6 +370,8 @@ LEAF_KEYS = {
     'Tools:Library:Paste': 'Ctrl-F5',
     'Tools:Find:Search': 'F9', 'Tools:Find:Replace': 'Alt-F9',
     'Tools:Find:Again': 'Ctrl-F9', 'Tools:Find:Go To': 'Alt-F7',
+    'Tools:Find:Next Comment': 'Shift-F8',
+    'Tools:Find:Previous Comment': 'Shift-F7',
     'Tools:Math': 'Ctrl-F2',
     'Tools:Spell:Document': None, 'Tools:Spell:Block': None,
     'Tools:Spell:Section': None, 'Tools:Spell:Word': 'Ctrl-C',
@@ -396,18 +402,21 @@ MENU_OF_COMMAND = {
     'Delete': 'Edit:Block:Delete', 'Overtype': 'Edit:Insert:Overtype',
     'Set Attribute': 'Edit:Layout:Attribute', 'Go To': 'Tools:Find:Go To',
     'Border': 'Edit:Layout:Border', 'Replace': 'Tools:Find:Replace',
+    'Prev Comment': 'Tools:Find:Previous Comment',
+    'Next Comment': 'Tools:Find:Next Comment',
     'Menu': None,
 }
 
 
 # --------------------------------------------------------------- the rows
 def fkey_name(mod, n):
-    return ('Ctrl-' if mod == 1 else 'Alt-' if mod == 2 else '') + 'F%d' % n
+    return ('Ctrl-' if mod == 1 else 'Alt-' if mod == 2 else
+            'Shift-' if mod == 3 else '') + 'F%d' % n
 
 
 def fkey_bytes(mod, n):
     """The bytes of the xterm form of a function key."""
-    m = {0: '', 1: '5', 2: '3'}[mod]
+    m = {0: '', 1: '5', 2: '3', 3: '2'}[mod]
     code = {5: 15, 6: 17, 7: 18, 8: 19, 9: 20, 10: 21, 11: 23, 12: 24}
 
     if n <= 4:
@@ -548,12 +557,15 @@ def build(stred):
     p('1.1  Function keys (the table fkeys[] of src/ui.c)')
     p('-' * 52)
     p(wrap('F10 and F11 have no command; a macro can record them.  F12 is '
-           'the menu and is reserved.  Shift with a function key does '
+           'the menu and is reserved.  Shift-F7 and Shift-F8 are the previous '
+           'and the next comment; the other Shift function keys do '
            'nothing alone (the key strip shows empty labels); with Ctrl or '
            'Alt the Ctrl or Alt command is taken.  Alt-F1, Alt-F10 and '
            'Alt-F11 say "not available".  The reader also takes ESC[P to '
            'ESC[S, ESC[1;mP to S, ESC O m P to S (Konsole), ESC[[A to E '
-           '(the Linux console) and the rxvt codes ESC[11~ to ESC[24~.'))
+           '(the Linux console), the rxvt codes ESC[11~ to ESC[24~ and the codes '
+           'ESC[31~ and ESC[32~ that the console and rxvt send for Shift-F7 '
+           'and Shift-F8.'))
     p()
     p(fmt('Key', 'Command', 'M', 'Bytes (xterm form)'))
     p(fmt('-' * 20, '-' * 33, '-', '-' * 19))
@@ -677,7 +689,8 @@ def build(stred):
     p()
     p(wrap('Function keys: F10, F11 (no command; a macro records them), '
            'Alt-F1, Alt-F10, Alt-F11 (say "not available"); Shift-F1 to '
-           'Shift-F11 (nothing); Ctrl-Alt with anything (read as '
+           'Shift-F6 and Shift-F9 to Shift-F12 (nothing); Ctrl-Alt with '
+           'anything (read as '
            'Ctrl-Alt and ignored).'))
 
     p()

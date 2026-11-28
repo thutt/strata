@@ -1457,8 +1457,8 @@ static const char *const key_labels_ctrl[12] = {
 static const char *const key_labels_alt[12] = {
     "", "Append", "Join", "Delete", "Overtype", "Set Attr",
     "Go To", "Border", "Replace", "", "", "Marker"};
-static const char *const key_labels_none[12] = {"", "", "", "", "", "",
-                                                "", "", "", "", "", ""};
+static const char *const key_labels_shift[12] = {
+    "", "", "", "", "", "", "Prev Comment", "Next Comment", "", "", "", ""};
 
 
 /*
@@ -1647,19 +1647,19 @@ ed_status_at(Editor *e, int w, int y0, int strip)
          * F5, F7, F9 and F11 on the first row, F2, F4, F6, F8, F10 and F12
          * on the second.  A key that has no command has an empty label
          * (F10 and F11 without Ctrl, Alt-F1, Alt-F10 and Alt-F11, and every
-         * key with Shift, which has no functions).  Alt shows the Alt functions, Ctrl the Ctrl
-         * functions and Shift empty labels; Alt wins over Ctrl, and Ctrl
-         * over Shift, when several are held.  The column of an entry is
+         * key with Shift except F7 and F8).  Alt shows the Alt functions,
+         * Ctrl the Ctrl functions and Shift the comment keys; Alt wins over
+         * Ctrl, and Ctrl over Shift, when several are held.  The column of an entry is
          * the same in all four modes, so that the strip does not jump.
          */
         const char *const *const modes[4] = {key_labels_normal,
                                              key_labels_ctrl, key_labels_alt,
-                                             key_labels_none};
+                                             key_labels_shift};
         int xs[KEY_STRIP_COLS];
         int mods = term_modifiers();
         const char *const *labels = (mods & KM_ALT) != 0   ? key_labels_alt :
                                     (mods & KM_CTRL) != 0  ? key_labels_ctrl :
-                                    (mods & KM_SHIFT) != 0 ? key_labels_none :
+                                    (mods & KM_SHIFT) != 0 ? key_labels_shift :
                                                              key_labels_normal;
 
         key_strip_columns(modes, 4, xs);

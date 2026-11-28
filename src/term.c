@@ -1536,6 +1536,13 @@ parse_csi(void)
                     base = K_F(num[0] - 12);
                     break;
 
+                case 31:
+                case 32:
+                    /* The Linux console and rxvt send Shift-F7 and
+                       Shift-F8 as the codes of F17 and F18. */
+                    base = K_F(num[0] - 24) | KM_SHIFT;
+                    break;
+
                 case 27:
                     /* A modified key in the form "27;modifiers;code".  Only
                        Ctrl-Shift-Space is known. */

@@ -88,6 +88,16 @@ wwbm_find_kind(const Doc *d, const Pos *from, int forward,
                int (*is)(const Tok *k), Pos *out, int *wrapped);
 
 
+/*
+ * Moves the cursor to the next or the previous Comment marker, whether a
+ * person or the Writing Aids made it, in the order of the text; the search
+ * wraps at the end of the document and a message reports the wrap.  A folded
+ * section that holds the comment is opened.  Returns 1 when the cursor moved.
+ */
+int
+wwbm_find_comment(Editor *e, int forward);
+
+
 /* Moves the cursor to the next or the previous finding marker. */
 int
 wwbm_find(Editor *e, int forward);

@@ -123,6 +123,11 @@ void
 mp_free(MPayload *p);
 
 
+/* 1 when the token is a Comment marker, of a person or of the Writing Aids. */
+int
+marker_is_comment(const Tok *k);
+
+
 /*
  * 1 when the token is a Comment marker that the Writing Aids made: its record
  * 3 begins with "wwb-" (docs/WWB-MARKERS.txt).  The spell check, the print and

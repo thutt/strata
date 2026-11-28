@@ -4238,7 +4238,10 @@ static const MenuItem find_items[] = {
     MI("Search", "Search for text [F9]", 1),
     MI("Replace", "Search for text and replace it [Alt-F9]", 1),
     MI("Again", "Search again as the last search [Ctrl-F9]", 1),
-    MI("Go To", "Go to a section or a page [Alt-F7]", 1)};
+    MI("Go To", "Go to a section or a page [Alt-F7]", 1),
+    MI("Next Comment", "Go to the next comment marker [Shift-F8]", 1),
+    MI("Previous Comment", "Go to the previous comment marker [Shift-F7]",
+       1)};
 
 static const MenuItem spell_items[] = {
     MI("Document", "Check spelling of the document", 1),
@@ -4281,7 +4284,8 @@ static const MenuItem tools_items[] = {
     MSUB("Autosort", "Section, Table", 1, sort_items),
     MI("Undo", "Undo the last change [Ctrl-/]", 1),
     MI("Redo", "Do again what was undone [Alt-/]", 1),
-    MSUB("Find", "Search, Replace, Again, Go To", 1, find_items),
+    MSUB("Find", "Search, Replace, Again, Go To, Next Comment, Previous Comment",
+         1, find_items),
     MI("Math", "Do arithmetic on the highlighted numbers [Ctrl-F2]", 1),
     MSUB("Writing", "Report, Grades, Phrases, Sentences, Doubled, Count, Marks",
          1, writing_items)};
@@ -4368,7 +4372,7 @@ static const MenuKey block_keys[] = {{0, 3}, {0, 4}, {0, 5}, {0, 7}, {2, 4}};
 static const MenuKey parts_keys[] = {{0, 2}, {2, 3}, {2, 2}};
 static const MenuKey layout_keys[] = {{0, 6}, {0, 8}, {2, 6}, {2, 8}, {1, 6}};
 static const MenuKey insert_keys[] = {{1, 12}, {2, 5}};
-static const MenuKey find_keys[] = {{0, 9}, {2, 9}, {1, 9}, {2, 7}};
+static const MenuKey find_keys[] = {{0, 9}, {2, 9}, {1, 9}, {2, 7}, {3, 8}, {3, 7}};
 static const MenuKey library_keys[] = {{1, 3}, {1, 4}, {1, 5}};
 
 
@@ -4687,7 +4691,7 @@ menu_bar(void)
             } else if (path[1] == TOOLS_REDO) {
                 undo_redo(ED);
             } else if (path[1] == TOOLS_FIND) {
-                run_group_key(find_keys, 4, path[2]);
+                run_group_key(find_keys, 6, path[2]);
             } else if (path[1] == TOOLS_MATH) {
                 fkey_run(1, 2);
             } else if (path[1] == 4 && path[2] == 0) {
@@ -4852,7 +4856,8 @@ editor_help(void)
 /*
  * The commands that have a function key.  This table is both what the keys
  * run (fkey_run) and what the Ctrl-F list shows (alt_commands), so the two
- * cannot differ.  mod is 0 for the key alone, 1 for Ctrl and 2 for Alt.
+ * cannot differ.  mod is 0 for the key alone, 1 for Ctrl, 2 for Alt and 3 for
+ * Shift.
  */
 typedef struct {
     const char *name;
@@ -5013,6 +5018,20 @@ fk_nexterr(void)
 
 
 static void
+fk_prevcomment(void)
+{
+    wwbm_find_comment(ED, 0);
+}
+
+
+static void
+fk_nextcomment(void)
+{
+    wwbm_find_comment(ED, 1);
+}
+
+
+static void
 fk_searchagain(void)
 {
     search_again();
@@ -5131,7 +5150,9 @@ static const FKey fkeys[] = {
     {"Go To", 2, 7, fk_goto},
     {"Border", 2, 8, fk_border},
     {"Replace", 2, 9, fk_replace},
-    {"Marker", 2, 12, fk_marker}};
+    {"Marker", 2, 12, fk_marker},
+    {"Prev Comment", 3, 7, fk_prevcomment},
+    {"Next Comment", 3, 8, fk_nextcomment}};
 
 #define FKEY_COUNT ((int) (sizeof fkeys / sizeof fkeys[0]))
 
@@ -5140,8 +5161,9 @@ static const FKey fkeys[] = {
 static void
 fkey_keyname(const FKey *f, char *out, size_t cap)
 {
-    snprintf(out, cap, "%s%sF%d", f->mod == 1 ? "Ctrl-" : "",
-             f->mod == 2 ? "Alt-" : "", f->n);
+    static const char *const prefix[4] = {"", "Ctrl-", "Alt-", "Shift-"};
+
+    snprintf(out, cap, "%sF%d", prefix[f->mod & 3], f->n);
 }
 
 
@@ -5478,14 +5500,17 @@ handle_key_inner(int k)
         int n = base - K_F1 + 1;
 
         /*
-         * Shift has no function key command: the key strip shows empty
-         * labels while Shift is held.  When Shift is held with Ctrl or
+         * Shift has two function key commands, the next and the previous
+         * comment (Shift-F8 and Shift-F7); the key strip shows empty labels
+         * for the other Shift keys.  When Shift is held with Ctrl or
          * Alt, the Ctrl or Alt command is taken.  F12 is the menu key and
          * is reserved for it; Ctrl-F12 and Alt-F12 are the Marker command.
          * The Ctrl-F1 that ends a recording is taken by the recorder before
          * it gets here.
          */
         if (shift != 0 && ctrl == 0 && alt == 0) {
+            fkey_run(3, n);
+
             return;
         }
 

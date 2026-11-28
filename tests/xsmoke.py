@@ -145,7 +145,8 @@ try:
         and l.find('Heron') == 24 for l in s.split('\n')), s)
     # A modifier key alone shows its function key labels.
     for mod, lab, first in (('Alt_L', 'F2: Append', 'F12: Marker'),
-            ('Control_L', 'F1: Learn', 'F6: Case F7: Prev Error'), ('Shift_L', 'F1:', None)):
+            ('Control_L', 'F1: Learn', 'F6: Case F7: Prev Error'), ('Shift_L', 'F7: Prev Comment',
+                                         'F8: Next Comment')):
         xdo('keydown', '--window', w, mod)
         s = wait(lambda s: 'F1: Help' not in s)
         last = s.split('\n')[-6:]
@@ -184,7 +185,7 @@ try:
                 if row[pos - 1] != ' ':
                     return 'F%d touches the entry before it' % n
         return None
-    for mod, lab in ((None, 'F1: Help'), ('Shift_L', 'F1:'),
+    for mod, lab in ((None, 'F1: Help'), ('Shift_L', 'F7: Prev Comment'),
             ('Control_L', 'F1: Learn'), ('Alt_L', 'F2: Append')):
         if mod: xdo('keydown', '--window', w, mod)
         s = wait(lambda s: lab in ''.join(strip_rows(s)))
@@ -195,7 +196,7 @@ try:
         # No label is cut: every entry of the mode is there in full.
         full = {None: 'Help Split Copy Cut Paste Format Move Table Search'
                       ' - - Menu',
-                'Shift_L': '- - - - - - - - - - - -',
+                'Shift_L': '- - - - - - Prev~Comment Next~Comment - - - -',
                 'Control_L': 'Learn Math Lib~Copy Lib~Cut Lib~Paste Case '
                              'Prev~Error Next~Error Again Undo Redo Marker',
                 'Alt_L': '- Append Join Delete Overtype Set~Attr '

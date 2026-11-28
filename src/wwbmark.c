@@ -535,6 +535,59 @@ wwbm_find_kind(const Doc *d, const Pos *from, int forward,
 
 
 int
+wwbm_find_comment(Editor *e, int forward)
+{
+    Pos at;
+    int wrapped;
+    int number = 0;
+    int total = 0;
+    int finding;
+
+    if (wwbm_find_kind(e->doc, &e->cur, forward, marker_is_comment, &at,
+                       &wrapped) == 0) {
+        ed_msg(e, "No comment in the document.");
+
+        return 0;
+    }
+
+    for (int i = 0; i < e->doc->nitems; i++) {
+        if (e->doc->items[i].type != IT_BLOCK || e->doc->items[i].blk == NULL) {
+            continue;
+        }
+
+        for (int c = 0; c < e->doc->items[i].blk->ncols; c++) {
+            const Text *t = &e->doc->items[i].blk->cols[c].text;
+
+            for (int k = 0; k < t->n; k++) {
+                Pos p = {i, c, k};
+
+                if (marker_is_comment(&t->v[k]) == 0) {
+                    continue;
+                }
+
+                total++;
+
+                if (place_cmp(&p, &at) <= 0) {
+                    number++;
+                }
+            }
+        }
+    }
+
+    finding = marker_is_finding(
+        &e->doc->items[at.item].blk->cols[at.col].text.v[at.tok]);
+    ed_goto(e, at.item, at.col, at.tok);
+    ed_msg(e, "%sComment %d of %d%s",
+           wrapped == 0 ? "" :
+           forward != 0 ? "Wrapped to the start.  " :
+                          "Wrapped to the end.  ",
+           number, total, finding != 0 ? " (Writing Aids finding)" : "");
+
+    return 1;
+}
+
+
+int
 wwbm_find(Editor *e, int forward)
 {
     Pos at;
