@@ -329,7 +329,7 @@ check('optional: the block names each missing package with what is lost '
           'texlive-latex-base', 'printing to a PDF file or to a printer',
           'dvipng', 'equations as images in the window version',
           'poppler-utils',
-          'pictures, keycaps and LaTeX markers as images in the window version',
+          'pictures and LaTeX markers as images in the window version',
           'ghostscript', 'pictures from PDF and EPS files', 'hunspell',
           'hunspell-en-us', 'the spell check', 'cups-client',
           'printing on a printer', 'curl', 'unzip',
@@ -371,9 +371,9 @@ check('optional: with only ghostscript missing the block names ghostscript '
                                   'cups-client')) and
       ('mythes-en-us' in flat) == (not mythes), flat)
 
-# Only pdftoppm is missing: the window version shows the pictures, keycaps
-# and LaTeX markers in their short form, and the block says so and names the
-# package (poppler-utils), and dvipng is not blamed for it.
+# Only pdftoppm is missing: the window version shows the pictures and LaTeX
+# markers in their short form, and the block says so and names the package
+# (poppler-utils), and dvipng is not blamed for it.
 others = [n for n in OPTIONAL if n != 'pdftoppm']
 env_pp, home_pp = machine(others)
 st, out = run([os.path.join(rel, 'strata-install')], env_pp, work)
@@ -385,7 +385,7 @@ check('optional: with only pdftoppm missing the block names poppler-utils '
       'with what is lost and the command of the administrator has it, and '
       'no other package but the thesaurus when it is missing; status 0',
       st == 0 and blk is not None and 'poppler-utils' in flat and
-      'pictures, keycaps and LaTeX markers as images in the window version'
+      'pictures and LaTeX markers as images in the window version'
       in flat and 'poppler-utils' in cmd and
       all(w not in flat for w in ('texlive', 'dvipng', 'ghostscript',
                                   'hunspell', 'curl', 'unzip',

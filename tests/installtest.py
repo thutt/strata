@@ -431,7 +431,8 @@ def prereq_default_test():
                    'spell check')), out)
         check('status: the lines say what dvipng and pdftoppm are for',
               'equations as images' in row('dvipng') and
-              'pictures, keycaps and LaTeX markers' in row('pdftoppm') and
+              'pictures and LaTeX markers' in row('pdftoppm') and
+              'keycaps' not in row('pdftoppm') and
               'keycaps' not in row('dvipng'), out)
         check('status: the thesaurus is %s as this machine shows' % thes,
               row('thesaurus').split()[:1] == [thes], out)

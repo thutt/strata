@@ -148,8 +148,8 @@ missing program disables only the feature that needs it; the Editor,
 the Document Manager and the text output work with none of them.
 .table 13 18 27
 Program | Used by | For
-{c:pdflatex} | Printer, Editor | The PDF; the pictures, keycaps and LaTeX markers of
- | | the screen.
+{c:pdflatex} | Printer, Editor | The PDF; the pictures and LaTeX markers of the
+ | | screen, and the keycaps that have a look of their own.
 {c:latex} | Printer, Editor | The pages of a Preview; the equations.
 {c:dvipdfmx} | Printer | A second way to make the PDF.
 {c:gs} | Printer | Converting a PDF or EPS picture.
@@ -157,8 +157,8 @@ Program | Used by | For
 {c:kpsewhich} | Editor, Viewer, Document Manager | TeX files, fonts, the font
  | | directory, the test for an installed font.
 {c:dvipng} | Editor | The images of equations on the screen.
-{c:pdftoppm} | Editor | The images of pictures, keycaps and LaTeX markers on the
- | | screen.
+{c:pdftoppm} | Editor | The images of pictures, LaTeX markers and the keycaps
+ | | that have a look of their own on the screen.
 {c:pdfinfo} | Viewer | The size of a PDF picture.
 {c:lp} | Editor | Sending the PDF to the printer.
 {c:lpstat} | Editor | The list of queues.
@@ -170,9 +170,10 @@ Program | Used by | For
 .end
 The equation images are made only when both {c:latex} and {c:dvipng} are in
 the system directories, and
-the pictures, keycaps and LaTeX markers only when {c:pdflatex} and
-{c:pdftoppm} are; otherwise these markers are shown in their Short form on the
-screen ({n:markers-screen}, {n:equations}).
+the pictures and LaTeX markers only when {c:pdflatex} and {c:pdftoppm} are;
+otherwise these markers are shown in their Short form on the screen
+({n:markers-screen}, {n:equations}).  A keycap of the standard look is drawn
+by the window itself and needs none of these programs ({n:marker-keycap}).
 .h3 Where each program is looked for [appcmd-find]
 .ix Search for programs
 .ix Program search order

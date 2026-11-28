@@ -200,9 +200,10 @@ what an equation is in the terminal version.  A failure shows the label and not
 the message in the line; the message is in the log of the run ({n:appcfg-log}),
 with the block and the line of the equation, and in the message line while the
 cursor is on the equation.  {k:Ctrl-W} in the editor of the equation shows it
-({n:eq-view}).  A Keycap, a Picture and a LaTeX marker whose pictures cannot be made
-are drawn in the Short form in the same way.  An equation that has a command
-that does not exist is shown the same way.
+({n:eq-view}).  A Picture and a LaTeX marker whose pictures cannot be made,
+and a Keycap that has a look of its own, are drawn in the Short form in the
+same way.  An equation that has a command that does not exist is shown the
+same way.
 .pic pictures/equations-bad.png 5 Ctrl-W on an equation that TeX refused.
 
 .h3 The cursor, movement and wrapping [eq-screen-cursor]

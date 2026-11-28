@@ -166,9 +166,12 @@ that behaves like a word: it sits in the line and moves with the text.  The
 global values of the shades, the scale and the font are on the Marker panel
 of the Global menu.
 
-In the X11 version the keycap is drawn as a picture when its display mode is
-Inline; when the picture cannot be made, and in the other modes, it is drawn
-by the mode (in the Short mode as {c:[Key: legend]}).  The terminal version
+In the X11 version the keycap is drawn by the window as its legend in a box
+with round corners when its display mode is Inline, with no program needed;
+a keycap with a Foreground, Background, Scale or Font of its own, or in a
+document with another Keycap Format, is a picture and, when
+the picture cannot be made, and in the other modes, it is drawn by the mode
+(in the Short mode as {c:[Key: legend]}).  The terminal version
 draws the legend in reverse video with a space on each side.  Printed, the
 keycap is the picture.  {x:view-screen-text} shows the keycaps of a document.
 The Keycap marker is described in {n:markers}.

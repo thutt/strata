@@ -107,8 +107,8 @@ made all the same. Without LaTeX:
 - Works: typing, editing and saving documents.
 - Does not work: printing to a PDF file or to a printer, and Preview. Print
   reports "Print needs LaTeX" and writes no PDF file.
-- Equations, LaTeX markers and keycaps are shown in their short form instead
-  of as images.
+- Equations and LaTeX markers are shown in their short form instead of as
+  images.
 
 The install script names these packages for LaTeX and the programs around it:
 
@@ -120,8 +120,8 @@ The install script names these packages for LaTeX and the programs around it:
   `texlive-fonts-recommended` (the fonts Times, Helvetica and Palatino),
   `tex-gyre` (the TeX Gyre fonts) and `lmodern` (the default LaTeX fonts).
 - `dvipng`: equations as images in the window version.
-- `poppler-utils` (`pdftoppm`): pictures, keycaps and LaTeX markers as images
-  in the window version.
+- `poppler-utils` (`pdftoppm`): pictures and LaTeX markers as images in the
+  window version.
 - `ghostscript`: pictures from PDF and EPS files.
 
 For the other optional programs:

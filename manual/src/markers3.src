@@ -233,17 +233,21 @@ document.  A value that is typed replaces the bracket and stays in the
 marker, also when it equals the global one.  A field that is left at the
 bracket follows the Keycap Format.
 .h3 On the screen
-The default mode is Inline.  In the X11 version a key is drawn as a picture of
-the rounded box, in the colors of the editor (a Foreground of 0.0 is the color
-of the text and a Background of 100.0 the color of the window).  In the
-terminal version, and while the picture is not ready, the key is the legend in
-reverse video with a space on each side.  When the picture cannot be made
-(LaTeX is not installed, LaTeX finds a mistake, or the job takes more than five
-seconds) the key is shown as [Key: legend], its Short form, never as an
-empty box.  The cursor on it brings the message "Keycap drawn as Short: ..."
-with the cause, and the log of the run ({n:appcfg-log}) has one entry with the
-block and the line.  The other modes show [Key: legend] (Short and Long), [KEY]
-(Name), a diamond or nothing.
+The default mode is Inline.  In the X11 version a key of the standard look,
+which has no Foreground, Background, Scale or Font of its own in a document with
+the standard Keycap Format, is drawn by the window as its legend in a box with
+round corners, in the font of the window; it is drawn at once and needs no
+program.  A key with a value of its own, or in a document with another Keycap
+Format, is drawn as a picture of the rounded box, in the colors of the editor (a
+Foreground of 0.0 is the color of the text and a Background of 100.0 the color
+of the window).  In the terminal version, and while such a picture is not ready,
+the key is the legend in reverse video with a space on each side.  When such a
+picture cannot be made (LaTeX is not installed, LaTeX finds a mistake, or the
+job takes more than five seconds) the key is shown as [Key: legend], its Short
+form, never as an empty box.  The cursor on it brings the message "Keycap
+drawn as Short: ..." with the cause, and the log of the run ({n:appcfg-log})
+has one entry with the block and the line.  The other modes show
+[Key: legend] (Short and Long), [KEY] (Name), a diamond or nothing.
 .h3 When printed
 A key is printed as a box with rounded corners and a thin line, as high as
 the line of text and wide enough for the legend, with the legend in the family

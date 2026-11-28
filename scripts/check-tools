@@ -320,7 +320,7 @@ function check_run
     need_program required kpsewhich texlive-binaries \
         "finding the LaTeX files and fonts"
     need_program required dvipng dvipng \
-        "equations, keycaps and pictures in the X11 version"
+        "equations in the X11 version"
     need_program required gs ghostscript "pictures in a print"
     need_tex_file required adjustbox.sty texlive-latex-extra "the Printer"
     need_tex_file required needspace.sty texlive-latex-extra "the Printer"

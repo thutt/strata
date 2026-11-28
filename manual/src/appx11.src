@@ -32,7 +32,8 @@ adds the following.
   can be used.
 - The key labels at the foot of the screen follow the modifier keys.
 - The Equation, Picture, Keycap and LaTeX markers whose display mode is Inline
-  are drawn as pictures, when LaTeX is installed ({n:appx11-pictures}).
+  are drawn as pictures, when LaTeX is installed; a Keycap of the standard
+  look is drawn by the window ({n:appx11-pictures}).
 - The text has bold and italic faces, and any color that you choose for
   every kind of text ({n:appx11-colour}).
 - The mouse wheel scrolls the text, and a click puts the cursor where the
@@ -55,9 +56,10 @@ A font | A monospaced font: an outline font (the family DejaVu Sans Mono
   | ({n:appx11-fonts}).  If none can be opened the program ends as above.
 LaTeX programs | Optional.  Equations are typeset on the screen when {c:latex}
   | and {c:dvipng} are in the system directories for programs at the
-  | time the program starts ({n:eq-screen}).  Pictures, keycaps and
-  | LaTeX markers need {c:pdflatex} and {c:pdftoppm}.  Without
-  | them these markers are shown in their Short form.  The Viewer
+  | time the program starts ({n:eq-screen}).  Pictures and LaTeX
+  | markers need {c:pdflatex} and {c:pdftoppm}.  Without them
+  | these markers are shown in their Short form.  A Keycap of
+  | the standard look needs no program.  The Viewer
   | needs more ({n:appx11-viewer}).
 .end
 
@@ -209,8 +211,8 @@ Cursor | Black on amber | A solid block with its character in
 The page color of an equation in the text is the color of normal text, and
 its ink the foreground of normal text, so that an equation follows the colors
 that you choose.  Underlined text has a line one pixel below the baseline,
-in the color of its text.  A Keycap marker is drawn as a picture of a box of
-thin lines with round corners, in the colors of the Keycap Format
+in the color of its text.  A Keycap marker of the standard look is drawn as
+its legend in a box with round corners, in the colors of the window
 ({n:marker-keycap}).  Where a picture is on the screen (an equation, a
 picture, a keycap or a LaTeX marker) the cursor is drawn as a frame around the
 picture.
@@ -454,13 +456,14 @@ formula is typeset when {c:latex} and {c:dvipng} were found at the start, and
 drawn in the colors of the window, in the line of the text.  The Picture, the
 Keycap and the LaTeX marker are drawn the same way when {c:pdflatex} and
 {c:pdftoppm} were found ({n:marker-picture}, {n:marker-keycap},
-{n:marker-latex-picture}).  While a picture is being made the cells show the
-label of the marker.  A picture that cannot be made is shown in the Short form
-of the marker, never as an empty box.  {k:Ctrl-W} in the equation
-editor (the status line shows EQUATION EDIT) shows an enlarged picture of the
-equation, or the message that {c:latex} gave when it could not typeset it; it
-needs the X11 version, {c:latex} and {c:dvipng}, and {k:Esc} goes back to the
-Editor.
+{n:marker-latex-picture}), except that a Keycap of the standard look is drawn
+by the window at once and needs neither program.  While a picture is being
+made the cells show the label of the marker.  A picture that cannot be made is
+shown in the Short form of the marker, never as an empty box.  {k:Ctrl-W} in the
+equation editor (the status line shows EQUATION EDIT) shows an enlarged picture
+of the equation, or the message that {c:latex} gave when it could not typeset
+it; it needs the X11 version, {c:latex} and {c:dvipng}, and {k:Esc} goes back to
+the Editor.
 The pictures are kept in the cache of the user ({n:appcfg-search-cache}).  See
 {x:eq-screen} for the details.
 

@@ -164,8 +164,9 @@ Inline | The thing itself: the picture of an equation, a picture, a keycap or th
 .end
 Inline is offered only for the four kinds that are drawn as images, Equation,
 Keycap, LaTeX and Picture; it is their default.  In the X11 version it shows
-the image (an equation needs {c:latex} and {c:dvipng}; a keycap, a picture and
-a LaTeX marker need {c:pdflatex} and {c:pdftoppm}).  Where the image cannot be
+the image (an equation needs {c:latex} and {c:dvipng}; a picture and a LaTeX
+marker need {c:pdflatex} and {c:pdftoppm}; a keycap of the standard look is
+drawn by the window and needs no program).  Where the image cannot be
 made (a program is missing, LaTeX finds a mistake, a file does not read, or the
 job takes more than five seconds) the marker is shown in its Short form, never
 as an empty box ({n:marker-latex-picture}).  The terminal version draws no
@@ -364,9 +365,11 @@ message ({n:format-messages}): the panel stays open and the box shows
 which values are right.  The panel of a Keycap marker rejects its own values
 in the same way ({n:markers-messages}).
 
-The Keycap Format is used by the picture that the graphical version draws for
-a keycap on the screen and by the page that is printed: a keycap is drawn with
-the values that the marker itself holds (its own Foreground, Background, Scale
-and Font), and where it holds none, with the values of the Keycap Format.  A
+The Keycap Format is used by the page that is printed and by the picture that
+the graphical version draws for a keycap on the screen when the format is not
+the standard one (a keycap of the standard look is drawn by the window): a
+keycap is drawn with the values that the marker itself holds (its own
+Foreground, Background, Scale and Font), and where it holds none, with the
+values of the Keycap Format.  A
 document that has no Keycap Format draws black on white, scale 1.000 and the
 Text font.

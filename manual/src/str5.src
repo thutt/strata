@@ -253,12 +253,14 @@ updmap-user failed to enable the map file | The map file name is wrong.
 .end
 Installing a font does not change a document: the font that a number stands
 for is only read when a document is printed or shown, and the list is only
-read for the pictures of keycaps (the next section says where).
+read for the pictures of keycaps that have a look of their own (the next
+section says where).
 .h3 Where the list is used [str-fonts-use]
 .ix Font list, use
 .ix Keycap, font of
 The list is read by the Editor for the legend of a keycap that is drawn as a
-picture on the screen of the X11 version, and for the names that the Font field
+picture on the screen of the X11 version (a keycap of the standard look is
+drawn in the font of the window), and for the names that the Font field
 of the Keycap Format panel and of the Keycap marker offers.  The Printer does
 not read it: the pages of a Print and of a Preview are always set in Latin
 Modern, in the family that the name of the font in the Typeface List gives

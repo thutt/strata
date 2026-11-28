@@ -541,7 +541,7 @@ function run_check
     check_program optional dvipng dvipng \
         "equations as images in the window version"
     check_program optional pdftoppm poppler-utils \
-        "pictures, keycaps and LaTeX markers as images in the window version"
+        "pictures and LaTeX markers as images in the window version"
     check_program optional gs ghostscript \
         "pictures from PDF and EPS files"
     check_program optional kpsewhich texlive-binaries \
@@ -1475,7 +1475,7 @@ function show_status
     printf '  %-8s %s\n' "${dvipng}" \
            "dvipng: equations as images in the X11 version"
     printf '  %-8s %s\n' "${pdftoppm}" \
-           "pdftoppm: pictures, keycaps and LaTeX markers in the X11 version"
+           "pdftoppm: pictures and LaTeX markers in the X11 version"
     printf '  %-8s %s\n' "${gs}" "ghostscript: pictures in a print"
     printf '  %-8s %s\n' "${spell}" "spell check: aspell or hunspell"
     printf '  %-8s %s\n' "${thesaurus}" "thesaurus: Tools, Thesaurus"
