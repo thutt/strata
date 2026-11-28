@@ -33,9 +33,12 @@ the Print Errors.
     (W108) stay as they are: they visit the Writing Aids findings only.
   - A macro records Shift-F7 and Shift-F8 as it records any function key, and
     plays them back (tests/commentkeys.py).
-  - In the key strip of the X11 window the labels "Prev Comment" and "Next
-    Comment" show at F7 and F8 while Shift is held; the other Shift labels
-    stay empty.  The terminal version cannot see Shift alone, so its strip
+  - In the key strip of the X11 window the labels "Prev Cmnt" and "Next Cmnt"
+    show at F7 and F8 while Shift is held; the other Shift labels stay empty.
+    The labels are short on purpose: they are not wider than "Prev Error" and
+    "Next Error" of the same columns, so the layout of the strip does not
+    change.  The names of the commands are Previous Comment and Next Comment
+    (Tools, Find).  The terminal version cannot see Shift alone, so its strip
     shows the labels of no modifier.
   - Search does not look into a comment (the manual, chapter Markers); that is
     not changed.

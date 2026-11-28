@@ -273,8 +273,8 @@ Key | None | Ctrl | Alt | Shift
 {k:F4} | Cut | Lib Cut | Delete |
 {k:F5} | Paste | Lib Paste | Overtype |
 {k:F6} | Format | Case | Set Attr |
-{k:F7} | Move | Prev Error | Go To | Prev Comment
-{k:F8} | Table | Next Error | Border | Next Comment
+{k:F7} | Move | Prev Error | Go To | Prev Cmnt
+{k:F8} | Table | Next Error | Border | Next Cmnt
 {k:F9} | Search | Again | Replace |
 {k:F10} |  | Undo | |
 {k:F11} |  | Redo | |

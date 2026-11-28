@@ -298,8 +298,8 @@ Key | None | Ctrl | Alt | Shift
 {k:F4} | Cut | Lib Cut | Delete |
 {k:F5} | Paste | Lib Paste | Overtype |
 {k:F6} | Format | Case | Set Attr |
-{k:F7} | Move | Prev Error | Go To | Prev Comment
-{k:F8} | Table | Next Error | Border | Next Comment
+{k:F7} | Move | Prev Error | Go To | Prev Cmnt
+{k:F8} | Table | Next Error | Border | Next Cmnt
 {k:F9} | Search | Again | Replace |
 {k:F10} | | Undo | |
 {k:F11} | | Redo | |
@@ -1316,8 +1316,8 @@ Set Attribute | {k:Alt-F6} | {k:F12}, Edit, Layout, Attribute
 Go To | {k:Alt-F7} | {k:F12}, Tools, Find, Go To
 Border | {k:Alt-F8} | {k:F12}, Edit, Layout, Border
 Replace | {k:Alt-F9} | {k:F12}, Tools, Find, Replace
-Prev Comment | {k:Shift-F7} | {k:F12}, Tools, Find, Previous Comment
-Next Comment | {k:Shift-F8} | {k:F12}, Tools, Find, Next Comment
+Prev Cmnt | {k:Shift-F7} | {k:F12}, Tools, Find, Previous Comment
+Next Cmnt | {k:Shift-F8} | {k:F12}, Tools, Find, Next Comment
 .end
 The commands that already had an entry keep it: Learn ({k:Ctrl-F1}) is
 {k:F12}, Tools, Macros, Learn, Undo ({k:Ctrl-F10}) and Redo ({k:Ctrl-F11}) are
@@ -1403,8 +1403,8 @@ Entry | The key it stands for
 {c:Border (Alt-F8)} | {k:Alt-F8}
 {c:Replace (Alt-F9)} | {k:Alt-F9}
 {c:Marker (Alt-F12)} | {k:Alt-F12}
-{c:Prev Comment (Shift-F7)} | {k:Shift-F7}
-{c:Next Comment (Shift-F8)} | {k:Shift-F8}
+{c:Prev Cmnt (Shift-F7)} | {k:Shift-F7}
+{c:Next Cmnt (Shift-F8)} | {k:Shift-F8}
 {c:Promote section (Alt-[)} | {k:Alt-[}
 {c:Demote section (Alt-])} | {k:Alt-]}
 {c:Soft hyphen (Alt-_)} | {k:Alt-_}

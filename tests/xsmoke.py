@@ -145,8 +145,8 @@ try:
         and l.find('Heron') == 24 for l in s.split('\n')), s)
     # A modifier key alone shows its function key labels.
     for mod, lab, first in (('Alt_L', 'F2: Append', 'F12: Marker'),
-            ('Control_L', 'F1: Learn', 'F6: Case F7: Prev Error'), ('Shift_L', 'F7: Prev Comment',
-                                         'F8: Next Comment')):
+            ('Control_L', 'F1: Learn', 'F6: Case F7: Prev Error'), ('Shift_L', 'F7: Prev Cmnt',
+                                         'F8: Next Cmnt')):
         xdo('keydown', '--window', w, mod)
         s = wait(lambda s: 'F1: Help' not in s)
         last = s.split('\n')[-6:]
@@ -173,6 +173,12 @@ try:
     def strip_rows(s):
         rows = [l for l in s.split('\n')[:-1] if not l.startswith('\x01')]
         return rows[-2:]
+    def strip_columns(s):
+        # The column of every entry, F1 to F12, in the two rows.
+        top, bot = strip_rows(s)
+        return [[m.start() for m in re.finditer(r'F\d+:', row)]
+                for row in (top, bot)]
+    columns = {}
     def strip_fault(s):
         top, bot = strip_rows(s)
         for row, want in ((top, [1, 3, 5, 7, 9, 11]),
@@ -185,7 +191,7 @@ try:
                 if row[pos - 1] != ' ':
                     return 'F%d touches the entry before it' % n
         return None
-    for mod, lab in ((None, 'F1: Help'), ('Shift_L', 'F7: Prev Comment'),
+    for mod, lab in ((None, 'F1: Help'), ('Shift_L', 'F7: Prev Cmnt'),
             ('Control_L', 'F1: Learn'), ('Alt_L', 'F2: Append')):
         if mod: xdo('keydown', '--window', w, mod)
         s = wait(lambda s: lab in ''.join(strip_rows(s)))
@@ -196,7 +202,7 @@ try:
         # No label is cut: every entry of the mode is there in full.
         full = {None: 'Help Split Copy Cut Paste Format Move Table Search'
                       ' - - Menu',
-                'Shift_L': '- - - - - - Prev~Comment Next~Comment - - - -',
+                'Shift_L': '- - - - - - Prev~Cmnt Next~Cmnt - - - -',
                 'Control_L': 'Learn Math Lib~Copy Lib~Cut Lib~Paste Case '
                              'Prev~Error Next~Error Again Undo Redo Marker',
                 'Alt_L': '- Append Join Delete Overtype Set~Attr '
@@ -207,8 +213,14 @@ try:
                     else 'F%d:' % (i + 1)) not in rows[i % 2]]
         check('x11: no label of the key strip is cut (%s)' %
             (mod or 'no modifier'), miss == [], (miss, s))
+        columns[mod] = strip_columns(s)
         if mod: xdo('keyup', '--window', w, mod)
         wait(lambda s: 'F1: Help' in ''.join(strip_rows(s)))
+    # The layout of the key strip does not depend on the modifier: every
+    # entry stays in its column when Shift, Ctrl or Alt is held.
+    check('x11: the columns of the key strip are the same in every mode',
+        len(columns) == 4 and all(c == columns[None]
+                                  for c in columns.values()), columns)
     # Ctrl-F1 is Learn, not Help; F1 alone is Help.  The event of Ctrl-F1
     # carries the state ControlMask (xdotool key ctrl+F1): the events that
     # xdotool keydown --window sends do not set the state of the next key.

@@ -174,8 +174,8 @@ COMMANDS = {
     'Go To': 'Go to a section or a page',
     'Border': 'Border panel',
     'Replace': 'Replace panel',
-    'Prev Comment': 'Previous comment marker',
-    'Next Comment': 'Next comment marker',
+    'Prev Cmnt': 'Previous comment marker',
+    'Next Cmnt': 'Next comment marker',
 }
 
 # The group of each command, for the view by command group.
@@ -205,8 +205,8 @@ GROUP_OF = {
     'Replace': 'Search and replace',
     'Prev Error': 'Search and replace',
     'Next Error': 'Search and replace',
-    'Prev Comment': 'Search and replace',
-    'Next Comment': 'Search and replace',
+    'Prev Cmnt': 'Search and replace',
+    'Next Cmnt': 'Search and replace',
     'Marker': 'Markers',
     'Learn': 'Tools',
 }
@@ -402,8 +402,8 @@ MENU_OF_COMMAND = {
     'Delete': 'Edit:Block:Delete', 'Overtype': 'Edit:Insert:Overtype',
     'Set Attribute': 'Edit:Layout:Attribute', 'Go To': 'Tools:Find:Go To',
     'Border': 'Edit:Layout:Border', 'Replace': 'Tools:Find:Replace',
-    'Prev Comment': 'Tools:Find:Previous Comment',
-    'Next Comment': 'Tools:Find:Next Comment',
+    'Prev Cmnt': 'Tools:Find:Previous Comment',
+    'Next Cmnt': 'Tools:Find:Next Comment',
     'Menu': None,
 }
 

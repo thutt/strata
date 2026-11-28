@@ -1458,7 +1458,7 @@ static const char *const key_labels_alt[12] = {
     "", "Append", "Join", "Delete", "Overtype", "Set Attr",
     "Go To", "Border", "Replace", "", "", "Marker"};
 static const char *const key_labels_shift[12] = {
-    "", "", "", "", "", "", "Prev Comment", "Next Comment", "", "", "", ""};
+    "", "", "", "", "", "", "Prev Cmnt", "Next Cmnt", "", "", "", ""};
 
 
 /*

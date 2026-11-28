@@ -175,6 +175,9 @@ Not found: STRING | The text is not in the document.
 the Writing Aids ({n:spell-writing-marks}) are both Comment markers, and both
 are visited, in the order of the text.  Other markers (a keycap, a note, a
 table of contents and the rest) are passed.
+While Shift is held, the key strip at the foot of the X11 window shows the
+two keys as "Prev Cmnt" at {k:F7} and "Next Cmnt" at {k:F8}; the short words
+keep the columns of the strip where they are.
 .table 25 35
 Way | What it does
 {k:Shift-F8} | Go to the next Comment marker.

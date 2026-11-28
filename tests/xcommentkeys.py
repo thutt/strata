@@ -184,9 +184,9 @@ try:
     check('x11: the Editor shows the document', w and 'Start' in screen(),
           screen())
     xdo('keydown', '--window', w, 'Shift_L')
-    s = wait(lambda s: 'F7: Prev Comment' in s)
+    s = wait(lambda s: 'F7: Prev Cmnt' in s)
     check('x11: holding Shift shows the labels of the comment keys',
-          'F7: Prev Comment' in s and 'F8: Next Comment' in s and
+          'F7: Prev Cmnt' in s and 'F8: Next Cmnt' in s and
           'F12:' in s and 'F11:' in s, s)
     xdo('keyup', '--window', w, 'Shift_L')
     wait(lambda s: 'F1: Help' in s)

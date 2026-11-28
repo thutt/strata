@@ -5151,8 +5151,8 @@ static const FKey fkeys[] = {
     {"Border", 2, 8, fk_border},
     {"Replace", 2, 9, fk_replace},
     {"Marker", 2, 12, fk_marker},
-    {"Prev Comment", 3, 7, fk_prevcomment},
-    {"Next Comment", 3, 8, fk_nextcomment}};
+    {"Prev Cmnt", 3, 7, fk_prevcomment},
+    {"Next Cmnt", 3, 8, fk_nextcomment}};
 
 #define FKEY_COUNT ((int) (sizeof fkeys / sizeof fkeys[0]))
 

@@ -389,8 +389,8 @@ Key | Command | What it does
 {k:Ctrl-F10} | Undo | Undo the last change.
 {k:Ctrl-F11} | Redo | Redo what was undone.
 {k:Ctrl-F12} | Marker | The same as Alt-F12, for terminals.
-{k:Shift-F7} | Prev Comment | Go to the previous Comment marker.
-{k:Shift-F8} | Next Comment | Go to the next Comment marker.
+{k:Shift-F7} | Prev Cmnt | Go to the previous Comment marker.
+{k:Shift-F8} | Next Cmnt | Go to the next Comment marker.
 .end
 {k:F10} and {k:F11} have no command, and a macro keeps them and plays them
 back.  {k:Alt-F1}, {k:Alt-F10} and {k:Alt-F11} show the message

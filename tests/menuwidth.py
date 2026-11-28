@@ -66,8 +66,8 @@ ROUTES = {
     "Go To": ("Tools:Find", "Go To"),
     "Border": ("Edit:Layout", "Border"),
     "Replace": ("Tools:Find", "Replace"),
-    "Prev Comment": ("Tools:Find", "Previous Comment"),
-    "Next Comment": ("Tools:Find", "Next Comment"),
+    "Prev Cmnt": ("Tools:Find", "Previous Comment"),
+    "Next Cmnt": ("Tools:Find", "Next Comment"),
 }
 
 # The levels whose names do not fit the first row: the bar would draw the
