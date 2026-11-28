@@ -216,6 +216,19 @@ Type the number of a section, such as 2.1, and press {Enter}.  If there is no
 such section the message line shows so.  The sections are those of a
 [[Structured and Unstructured|structured document]].
 
+= Comment Keys
+~ Next Comment (Shift-F8)
+~ Previous Comment (Shift-F7)
+~ Menu:Tools:Find:Next Comment
+~ Menu:Tools:Find:Previous Comment
+{Shift-F8} goes to the next Comment marker after the cursor and {Shift-F7} to
+the previous one.  Both go to the comments of people and to the findings of the
+Writing Aids, in the order of the text.  At the end of the document the search
+goes on from the start ("Wrapped to the start.") and at the start it goes on
+from the end ("Wrapped to the end.").  A comment in a folded section opens the
+section.  A document with no comment gives "No comment in the document."  The
+same commands are in Tools, Find.  See [[Comment Marker]], [[Writing Marks]].
+
 = Table
 ~ Table (F8)
 ~ Menu:Edit:Layout:Table

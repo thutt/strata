@@ -132,6 +132,8 @@ the bracketed value follows the Keycap Format of [[Marker Format]].
 A note to yourself or to the people who work on the document.  It is shown on
 the screen and printed only in a Draft print.  Its text is edited in a
 full-screen editor.  The fields are the Name and the time Created.
+{Shift-F8} goes to the next Comment marker and {Shift-F7} to the previous one
+([[Comment Keys]]).
 
 = Note Marker
 ~ Marker:Note

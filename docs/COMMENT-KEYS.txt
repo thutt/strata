@@ -1,0 +1,124 @@
+COMMENT KEYS: NEXT AND PREVIOUS COMMENT MARKER (W109)
+=====================================================
+
+Owner, 2026-11-26: "Allow a hot key for searching for the next and the
+previous comment marker, to make collaborative editing and the review of
+comments easier."  Owner, 2026-11-28: "Note that there are no keys assigned
+to Shift-F1 through Shift-F12."
+
+1. WHAT IS BUILT
+----------------
+  Shift-F8   the next Comment marker from the cursor
+  Shift-F7   the previous Comment marker from the cursor
+Both are also in the F12 menu: Tools, Find, Next Comment and Previous Comment
+(the third level; MENU_MAXDEPTH is 3).  The function is wwbm_find_comment in
+src/wwbmark.c; it uses wwbm_find_kind with the test marker_is_comment (type
+6 of the markers, src/marker.c), so a Comment of a person and a finding of the
+Writing Aids (W108, docs/WWB-MARKERS.txt) are both visited, in the order of the
+text.  The place of a marker is the item, the column and the token, as for
+the Print Errors.
+
+  - The search wraps at the end of the document (forward) or at the start
+    (backward).  The message line says "Wrapped to the start.  Comment 1 of
+    3" or "Wrapped to the end.  Comment 3 of 3"; without a wrap it is
+    "Comment 2 of 3".  A finding of the Writing Aids adds " (Writing Aids
+    finding)".
+  - A document without a Comment marker gets "No comment in the document."
+  - A comment in a folded section opens the section: the cursor is moved with
+    ed_goto, which unfolds what hides the place, as the Print Error keys and
+    the search do.
+  - Only Comment markers are stops.  A Keycap, a Note, a Table marker or any
+    other marker is passed.
+  - The commands Next finding and Previous finding of Tools, Writing, Marks
+    (W108) stay as they are: they visit the Writing Aids findings only.
+  - A macro records Shift-F7 and Shift-F8 as it records any function key, and
+    plays them back (tests/commentkeys.py).
+  - In the key strip of the X11 window the labels "Prev Comment" and "Next
+    Comment" show at F7 and F8 while Shift is held; the other Shift labels
+    stay empty.  The terminal version cannot see Shift alone, so its strip
+    shows the labels of no modifier.
+  - Search does not look into a comment (the manual, chapter Markers); that is
+    not changed.
+
+2. WHY SHIFT-F7 AND SHIFT-F8
+----------------------------
+The twelve Shift function keys had no command (docs/KEY-MAP.txt, docs/
+KEYSTROKES.txt; the source: handle_key_inner returned at Shift with a function
+key; Shift-F12 too).  The Print Error keys are Ctrl-F7 (previous) and Ctrl-F8
+(next); the same two numbers with Shift keep the pair: F7 goes back, F8 goes
+on, and Shift marks the other kind of thing that is visited.  The checks of
+section 3 found no terminal that keeps Shift-F7 or Shift-F8 for itself, and
+no desktop that takes them.  The study docs/KEYS-ENVIRONMENTS.txt says that
+GNOME and Xfce take no Shift-F key, that KDE lists none, that xterm and tmux
+keep Shift-Ins, Shift-PgUp and Shift-PgDn only, and that xfce4-terminal keeps
+Shift-F10; the Menu key of some keyboards arrives as the code of Shift-F6.  The
+pair therefore avoids F6 and F10, and another pair was not needed.
+
+3. WHAT EACH ENVIRONMENT SENDS
+------------------------------
+Probed live in this study (tools/keyprobe.py term --terminal xterm, xterm 407
+under Xvfb; tmux 3.6 started in a private socket and given send-keys S-F7 and
+S-F8; tools/keyprobe.py x11) or read from the terminfo entry with infocmp (the
+Editor reads the sequences itself and does not look at TERM).  The decoding of
+all the sequences of the table by the Editor is tested in tests/commentkeys.py;
+xfce4-terminal is not installed on this machine, and the keyprobe run of the
+tmux terminal and of the terminfo comparison did not finish (a tool defect:
+see section 6), so those rows rest on the entries.
+
+  Environment               Shift-F7        Shift-F8        Source
+  ------------------------- --------------- --------------- ----------------
+  xterm 407                 ESC [ 18 ; 2 ~  ESC [ 19 ; 2 ~  probed live
+                                                            (keyprobe)
+  tmux 3.6                  ESC [ 18 ; 2 ~  ESC [ 19 ; 2 ~  probed live
+                                                            (send-keys)
+  X11 window of the Editor  the key F7      the key F8      probed live
+                            with Shift      with Shift      (Xvfb, xdotool)
+  xterm-256color, st,       ESC [ 18 ; 2 ~  ESC [ 19 ; 2 ~  the terminfo
+   kitty, alacritty, foot,                                  entry (infocmp)
+   gnome, xfce, konsole,
+   tmux-256color
+  Linux console, rxvt,      ESC [ 31 ~      ESC [ 32 ~      the terminfo
+   urxvt, putty (the codes                                  entry: kf17 and
+   of F17 and F18)                                          kf18
+  screen, vt100             nothing         nothing         no entry
+
+The reader of src/term.c takes ESC[18;2~ and ESC[19;2~ (the "n;m~" form) as
+F7 and F8 with Shift, and, since this change, ESC[31~ and ESC[32~ as the same
+keys.  Those two codes were unknown before.  Nothing else sends them: the
+function keys of a keyboard stop at F12, and the xterm family writes
+ESC[31~ for no key.
+Not available: in a terminal that sends no code for Shift-F7 and Shift-F8
+(GNU screen, vt100) use the menu: F12, Tools, Find.  In the terminals that
+need ESC O 2 P forms (Konsole by its terminfo entry) the first four Shift
+keys are the problem, not F7 and F8.
+A note on the Linux console: Shift-F2 arrives as the code of F12 and opens the
+menu, as before; that is a console property that was there before.
+A note on the X11 window under a test server: the stock key map of Xvfb puts
+F7 on a level that needs Alt, and xdotool presses Alt for it (the probe shows
+Shift_L Alt_L F7; see the comment in tests/xsmoke.py); tests/xcommentkeys.py
+gives the function keys one level, as the keyboard of a person has them.
+
+4. THE KEY REFERENCE, THE CARDS AND THE HELP
+---------------------------------------------
+Key Reference (manual/src/edit.src): the table of the function keys in
+Find; the entry in the keys that repeat other keys now says Shift-F7 and
+Shift-F8 are the comment keys; the route table has two rows.  The cheat sheet
+(manual/src/cheat.src): one line in SEARCH AND REPLACE (the leaflet stays three
+pages).  The help: topic Comment Keys.
+
+5. TESTS
+--------
+tests/commentkeys.py (terminal, pty) and tests/xcommentkeys.py (X11 window,
+xdotool) are in the smoke and xtest.  tests/keymap.py, keymap_check.py and
+menuwidth.py know the two commands.  Mutations: a key that does not wrap, a key
+that skips findings of the Writing Aids, and a key that does not open a folded
+section each make tests/commentkeys.py fail (REPORT-69.txt).
+
+6. NOT BUILT
+------------
+  - No key that visits the comments of one person only.
+  - Search does not look into a comment (the manual says so).
+  - No counting of resolved comments: the program has no such state.
+  - The keyprobe tool failed for the tmux terminal case (keys.txt was not
+    made: a defect of tools/keyprobe.py) and its terminfo comparison ran out of
+    time; the table does not depend on them.

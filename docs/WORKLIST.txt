@@ -5590,3 +5590,19 @@ W89: a preview of an unchanged document does not run LaTeX again (task 67,
   - Left: a change of the TeX installation that leaves the latex program file
     alone is not noticed; files that a LaTeX marker names are not in the
     fingerprint; no limit of days (PVC_MAX_AGE_DAYS is 0).
+
+W109: hot keys for the next and the previous comment marker (task 69,
+2026-11-28)
+  -- DONE (see COMMENT-KEYS.txt).
+  - Shift-F8 goes to the next Comment marker and Shift-F7 to the previous one,
+    in the order of the text; comments of people and findings of the Writing
+    Aids are both visited.  The search wraps with a message, a comment in a
+    folded section opens the section, and a document with no comment says so.
+    Tools, Find has Next Comment and Previous Comment.
+  - Shift-F7 and Shift-F8 are read from the codes of xterm and tmux and from
+    those of the Linux console and rxvt (F17 and F18).  GNU screen and the
+    VT100 send nothing for them: the menu is the way there.
+  - Tests: tests/commentkeys.py (pty), tests/xcommentkeys.py (X11), the key
+    tests keymap.py, keymap_check.py and menuwidth.py.
+  - Left: no key for the comments of one person; Search does not look into a
+    comment.

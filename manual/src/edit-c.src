@@ -165,6 +165,41 @@ Found: the search wrapped to the end of the document | The same, backward, round
 Not found: STRING | The text is not in the document.
 .end
 
+.h2 Find the next Comment [edit-c-find-comment]
+.ix Comment, find the next
+.ix Comment, find the previous
+.ix Shift-F7
+.ix Shift-F8
+{k:Shift-F8} goes to the next Comment marker after the cursor and
+{k:Shift-F7} to the previous one.  The comments of people and the findings of
+the Writing Aids ({n:spell-writing-marks}) are both Comment markers, and both
+are visited, in the order of the text.  Other markers (a keycap, a note, a
+table of contents and the rest) are passed.
+.table 25 35
+Way | What it does
+{k:Shift-F8} | Go to the next Comment marker.
+{k:Shift-F7} | Go to the previous Comment marker.
+{k:F12}, Tools, Find, Next Comment | The same as {k:Shift-F8}.
+{k:F12}, Tools, Find, Previous Comment | The same as {k:Shift-F7}.
+.end
+At the last comment of the document {k:Shift-F8} goes on from the first one and
+the message line begins with "Wrapped to the start."; {k:Shift-F7} at the
+first comment goes on from the last one and the message line begins with
+"Wrapped to the end."  The message line shows the number of the comment and the
+number of all the comments, for example "Comment 2 of 5"; for a finding of the
+Writing Aids the words "(Writing Aids finding)" follow.  A document that has no
+comment gives "No comment in the document."  A comment in a section that is
+contracted opens the section, as Find Next Error and Search do.  Search itself
+does not look into a comment ({n:marker-comment}).  Tools, Writing, Marks has
+Next finding and Previous finding, which visit the findings of the Writing Aids
+only ({n:spell-writing-marks}).
+.h3 The keys in the terminals
+A terminal sends {k:Shift-F7} and {k:Shift-F8} as the codes of {k:F7} and {k:F8} with
+the modifier of Shift.  The Linux console and the terminals that use its codes
+send the codes of {k:F17} and {k:F18}.  The Editor reads both.  The terminals that send
+nothing for the two keys (GNU screen and the old VT100) reach the commands in
+Tools, Find ({n:appterm-comment-keys}).
+
 .h2 Case [edit-c-case]
 .ix Case
 .ix Upper case

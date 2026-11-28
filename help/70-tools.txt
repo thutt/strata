@@ -11,8 +11,8 @@ Find, Math and Writing.
 - [[Autosort]] sorts blocks or sections.
 - [[Writing Aids]] report on the style of the text and count the words
   ([[Word Count]]).
-- Find has Search ({F9}), Replace ({Alt-F9}), Again ({Ctrl-F9}) and Go To
-  ({Alt-F7}); Math ({Ctrl-F2}) does arithmetic on highlighted numbers.  See
+- Find has Search ({F9}), Replace ({Alt-F9}), Again ({Ctrl-F9}), Go To
+  ({Alt-F7}) and Next Comment and Previous Comment ({Shift-F8}, {Shift-F7}); Math ({Ctrl-F2}) does arithmetic on highlighted numbers.  See
   [[Search]], [[Replace]], [[Go To]], [[Math]].
 
 = Macros

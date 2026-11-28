@@ -108,10 +108,11 @@ comment of a person.
 
 5. NOT BUILT
 
-  - No key pair for the next and previous finding: W109 is the item for the
-    keys of all the comments, and a key for the markers of one program cannot be
-    said in one sentence without a conflict with the keys of the Print Errors
-    (Ctrl-F7, Ctrl-F8).  The menu has the commands.
+  - No key pair for the next and previous finding: W109 made the keys of all
+    the comments, Shift-F8 and Shift-F7 (COMMENT-KEYS.txt), which visit the
+    findings too; a key for the markers of one program cannot be said in one
+    sentence without a conflict with the keys of the Print Errors (Ctrl-F7,
+    Ctrl-F8).  The menu has the commands.
   - The marker is drawn as every comment is: the short form with the whole
     text; the display mode Diamond (Global, Marker) shows one sign.
   - The pane is a window of the document, not a part of the screen that the

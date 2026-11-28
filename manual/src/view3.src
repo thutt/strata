@@ -293,6 +293,8 @@ Key | Effect | Mode
 {k:Ctrl-F9} | Again: search for the string of the last Search. | B
 {k:Ctrl-F7}, {k:Ctrl-F8} | Go to the previous, the next print error | B
  | ({n:print-errors}). |
+{k:Shift-F7}, {k:Shift-F8} | Go to the previous, the next comment | B
+ | ({n:edit-c-find-comment}). |
 {k:Ctrl-G} | Text indent: insert the text indent character. | B
 {k:Ctrl-S} | Save the document at once, under its own name. | B
 {k:Ctrl-R} | Retrieve: the panel of File, Retrieve. | B
@@ -347,11 +349,11 @@ keys, and {k:F2} for {k:Keypad +} in a panel.  {n:appterm} lists them.
 .ix Alt-F keys
 .ix Ctrl-F keys
 .ix Shift-F keys
-The function keys have three layers, as the labels on the screen show.  The
+The function keys have four layers, as the labels on the screen show.  The
 plain keys are the commands used most.  The Alt layer holds the commands that
 append, join and delete, and the Border, Go To and Marker commands.  The Ctrl
 layer holds the library, the macro recording, Math, Case, the print errors
-and Undo and Redo.
+and Undo and Redo.  The Shift layer holds the two keys for the comments.
 
 .table 8 15 36
 Key | Command | What it does
@@ -387,11 +389,13 @@ Key | Command | What it does
 {k:Ctrl-F10} | Undo | Undo the last change.
 {k:Ctrl-F11} | Redo | Redo what was undone.
 {k:Ctrl-F12} | Marker | The same as Alt-F12, for terminals.
+{k:Shift-F7} | Prev Comment | Go to the previous Comment marker.
+{k:Shift-F8} | Next Comment | Go to the next Comment marker.
 .end
 {k:F10} and {k:F11} have no command, and a macro keeps them and plays them
 back.  {k:Alt-F1}, {k:Alt-F10} and {k:Alt-F11} show the message
 {c:Alt-F1: not available} (with their own number).  {k:Shift} with {k:F1} to
-{k:F12} does nothing.  {k:F12} and its forms belong to the menu bar and to the
+{k:F6} or {k:F9} to {k:F12} does nothing.  {k:F12} and its forms belong to the menu bar and to the
 Marker command: a macro never keeps them.
 
 .h2 The F12 menu [view-menu]

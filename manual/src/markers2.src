@@ -89,6 +89,13 @@ lines become spaces) and is cut at about 95 characters.  Name mode shows [COM].
   [[Comment by NAME, TIME: TEXT]], for example [[Comment by Ann, 2026-11-13
   10:00: Check this]].  The text is plain: the line ends become spaces and the
   attributes and blocks of the comment are not kept.
+.h3 Going from comment to comment
+{k:Shift-F8} goes to the next comment and {k:Shift-F7} to the previous one,
+whether a person or the Writing Aids made it.  The search wraps at the end of
+the document and says so, and a comment in a contracted section opens the
+section ({n:edit-c-find-comment}).  The review of the comments of a shared
+document goes quickly with them: press {k:Shift-F8}, read the comment, answer
+it or take it out, and press {k:Shift-F8} again.
 .h3 Edges
 A comment that holds a block, several columns or formats shows its text on
 the screen label as plain text.  A marker of a comment that has no text

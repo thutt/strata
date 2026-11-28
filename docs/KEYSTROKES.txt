@@ -157,6 +157,8 @@ part 4, lists the route of each key.
                    Search)                           -    yes       B   
   Ctrl-F8          Find the next Print Error         -    yes       B   
   Ctrl-F7          Find the previous Print Error     -    yes       B   
+  Shift-F8         Go to the next Comment marker     -    yes       B   
+  Shift-F7         Go to the previous Comment marker -    yes       B   
   The Search panel (F9) has the fields Search for, Find (Text or Print
   Error) and Direction (Forward or Backward); the original also has case,
   attribute and whole-word options (WORKLIST.txt).  Find = Print Error is
@@ -169,6 +171,13 @@ part 4, lists the route of each key.
   the same in Print: Next Error, Previous Error, Remove Error (the one under
   the cursor) and Remove Print Errors (all).  Del removes the marker under
   the cursor as well.
+  Shift-F8 and Shift-F7 go to the next and the previous Comment marker (a
+  comment of a person or a finding of the Writing Aids), in the order of the
+  text, wrap with "Wrapped to the start." or "Wrapped to the end.", open a
+  folded section that holds the comment and say "No comment in the document."
+  when there is none (COMMENT-KEYS.txt).  The same two commands are in the F12
+  menu: Tools, Find, Next Comment and Previous Comment.  The other Shift
+  function keys have no command.
 
 7. Markers
 ----------

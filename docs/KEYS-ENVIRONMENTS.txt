@@ -138,7 +138,9 @@ docs/KEYSTROKES.txt.  "Command" is what the key does in the Editor now.
     F1 Help          F2 Split        F3 Copy          F4 Cut
     F5 Paste         F6 Format       F7 Move          F8 Table
     F9 Search        F10, F11 none   F12 Menu (reserved for the menu)
-  Shift-function keys: none (the key strip shows empty labels).
+  Shift-function keys: Shift-F7 previous comment, Shift-F8 next comment (W109,
+    docs/COMMENT-KEYS.txt, which has the table of what each environment sends);
+    the others none (the key strip shows empty labels).
   Ctrl-function keys
     Ctrl-F1 Learn        Ctrl-F2 Math         Ctrl-F3 Lib Copy
     Ctrl-F4 Lib Cut      Ctrl-F5 Lib Paste    Ctrl-F6 Case

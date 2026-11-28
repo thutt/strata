@@ -53,7 +53,9 @@ shows as you hold {Alt} or {Ctrl}.
 - With {Ctrl}: {Ctrl-F1} Learn, {Ctrl-F3} Lib Copy, {Ctrl-F4} Lib Cut,
   {Ctrl-F5} Lib Paste, {Ctrl-F7} and {Ctrl-F8} the previous and the next Print
   Error, {Ctrl-F9} Search again, {Ctrl-F12} Marker.
-- {F10} and {F11} have no command.  {Shift} with a function key does nothing.
+- With {Shift}: {Shift-F7} and {Shift-F8} the previous and the next comment.
+- {F10} and {F11} have no command.  The other {Shift} function keys do
+  nothing.
 
 Some terminals and desktops keep keys such as {Alt-F4} for themselves.  The
 [[Alt Commands]] menu ({Ctrl-F}) and the [[Menu Bar]] reach the same

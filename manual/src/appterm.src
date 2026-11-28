@@ -475,6 +475,27 @@ line show nothing and the key does nothing, use the alternate or change the
 setting of the terminal (most terminals can give up their own use of {k:F12},
 {k:Alt-F4} and the like).
 
+.h3 The comment keys in the terminals [appterm-comment-keys]
+.ix Shift-F7, terminals
+.ix Shift-F8, terminals
+.ix Comment keys, terminals
+The keys {k:Shift-F7} and {k:Shift-F8} go to the previous and the next comment
+({n:edit-c-find-comment}).  No terminal in the table of {x:appterm-keptby} and
+no desktop keeps them for itself.  What each terminal sends was tried where
+the last column says Tried; the other rows follow the description of the
+terminal.
+.table 22 14 24
+Terminal | Result | How it is known
+{c:xterm} | Works. | Tried.
+{c:tmux} | Works. | Tried.
+The X11 window | Works. | Tried.
+{c:xfce4-terminal}, {c:GNOME Terminal}, {c:Konsole} | Should work. | The
+ | | description of the terminal.
+The Linux console, {c:rxvt}, {c:urxvt}, {c:PuTTY} | Should work. | The description of
+ | | the terminal: the keys send the codes of {k:F17} and {k:F18}.
+GNU {c:screen}, the VT100 | Send nothing. | Use {k:F12}, Tools, Find.
+.end
+
 .h2 Which terminals keep which keys [appterm-keptby]
 .ix Terminals, keys that they keep
 .ix xterm, keys

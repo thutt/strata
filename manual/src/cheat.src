@@ -28,7 +28,7 @@ a letter | Press that letter.
 {i:(Spell)} | Needs the spell check or the thesaurus.
 
 = WHEN KEYS ARE HELD TOGETHER
-{k:Shift-F1}..{k:Shift-F12} | Nothing.
+{k:Shift-F1}..{k:Shift-F12} | Nothing, but {k:Shift-F7} and {k:Shift-F8}.
 {k:Ctrl-Alt-F2} {k:Shift-Alt-F2} | Same as {k:Alt-F2}.
 {k:Ctrl-Up} {k:Alt-Left} {k:Alt-PgUp} | Same as the key without Ctrl or Alt.
 {k:Ctrl-Shift-Left} | Holding Ctrl and Shift: Ctrl is used.
@@ -101,6 +101,7 @@ cursor keys | Stretch the highlight.
  {k:A} changes all.
 {k:Ctrl-F9} | Search again, the same way.
 {k:Ctrl-F8} {k:Ctrl-F7} | Next, previous Print Error.
+{k:Shift-F8} {k:Shift-F7} | Next, previous comment.
 .end
 .pagebreak
 .panels 33 35 33

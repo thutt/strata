@@ -393,7 +393,9 @@ Contents
       The rxvt codes (ESC [ 23 ~ for Shift-F1, ESC [ 11 ^ for Ctrl-F1, ESC [
       a for Shift-Up, ESC O a for Ctrl-Up, ESC [ 7 $/^ for Shift/Ctrl-Home)
       could be added to term_getkey_raw; Alt-F as ESC ESC [ n ~.  That would
-      make urxvt a full terminal.  Not done.
+      make urxvt a full terminal.  Not done, except two codes: ESC [ 31 ~ and
+      ESC [ 32 ~ (Shift-F7 and Shift-F8 of rxvt and the Linux console) are
+      read as those keys, for the comment keys (COMMENT-KEYS.txt).
   W5. A message when the terminal is smaller than 80x25 or has fewer than
       20 rows (today: drawn and cut off, no message).
   W6. An option to turn on "meta sends escape" is not possible (the
