@@ -52,6 +52,12 @@ Contents
     - Latin letters with accents, Greek letters, math signs (the rest of the
       CP437 table: U+00A1-U+00FF, U+0393-U+03C6, U+2219-U+2265, ...).
   The list is made by tests/fontcover.py from the table itself.
+  Exception: the marks of the end of a line (U+25C4) and of a tab (U+25BA)
+  are written as the angle quotation marks U+00AB and U+00BB, because
+  several monospace fonts (Courier, Noto Mono, Ubuntu Mono, Ubuntu Sans
+  Mono, Terminus TTF) have no glyph for the triangles and draw a box.  The
+  quotation marks are in all 15 monospace families that were checked
+  (tests/utf8marks.py).
   Control sequences.  "ESC [ 0 m" with ;1 ;3 ;4 ;7 and colours (30-37, 38;5;n,
   38;2;r;g;b and the same for 48), cursor addressing "ESC [ r ; c H", clear
   "ESC [ 2 J", the alternate screen "ESC [ ? 1049 h/l", the cursor "ESC [ ?

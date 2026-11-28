@@ -1176,6 +1176,28 @@ term_gui_info(int *cell_w UNUSED, int *cell_h UNUSED, unsigned *fg UNUSED,
 
 
 /*
+ * The character that the UTF-8 mode writes for the character cp of a cell.
+ * The marks of the end of a line (U+25C4) and of a tab (U+25BA) have no glyph
+ * in several monospace fonts, which then draw a box.  The angle quotation
+ * marks U+00AB and U+00BB are in every monospace font that was checked and
+ * are the same direction, so they are written in place of the two marks.
+ */
+static unsigned
+utf8_mark_of(unsigned cp)
+{
+    if (cp == 0x25C4) {
+        return 0x00AB;
+    }
+
+    if (cp == 0x25BA) {
+        return 0x00BB;
+    }
+
+    return cp;
+}
+
+
+/*
  * Writes the bytes of a cell to o: the UTF-8 bytes of the character, or its
  * ASCII look-alike (the VT100 set has its own function, vt100_of).
  */
@@ -1188,7 +1210,7 @@ utf8(char *o, int *n, unsigned cp)
         return;
     }
 
-    *n += utf8_encode(cp, o + *n);
+    *n += utf8_encode(utf8_mark_of(cp), o + *n);
 }
 
 

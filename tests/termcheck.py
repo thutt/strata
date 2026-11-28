@@ -98,7 +98,7 @@ def high(raw):
 
 
 BOXH = '\u2500'.encode()      # the horizontal line of the section bar
-TRI = '\u25c4'.encode()       # the triangle at the end of a block
+TRI = '\u00ab'.encode()       # the mark at the end of a block
 
 # ---- the decision ---------------------------------------------------------
 raw, s = start('en_US.UTF-8', 'utf8')
@@ -193,7 +193,7 @@ check('the setting auto in a UTF-8 terminal and locale runs the detection '
 raw, s = start('C', 'latin1', force='0', steps=['wait', 'show'])
 check('8-bit terminal, UTF-8 forced: the reply is not typed into the text',
       '64;1;2;6' not in s[1] and '28c' not in s[1] and '*chars.doc' not in
-      s[1] and '1 Character set\u25c4' in s[1], s[1])
+      s[1] and '1 Character set\u00ab' in s[1], s[1])
 raw, s = start('en_US.UTF-8', 'utf8', force='0', steps=[
     'bytes:1b5b3f36343b313b323b363b393b31353b31373b31383b32313b32323b323863',
     'bytes:1b5b353b3952', 'show'])
