@@ -301,12 +301,16 @@ def session(doc, keys, home=None):
     return tui.session(args + [doc], keys)
 
 
-def editor_export(doc, tex, scope=False, home=None, extra=()):
+def editor_export(doc, tex, scope=False, home=None, extra=(),
+                  ready='Exported'):
+    """Export from the Editor.  After Ins the test waits for the text that
+    the Editor shows when the export is done (ready), however long a loaded
+    machine takes to run the Printer, and not for a fixed time."""
     keys = PANEL + ['show', 'DOWN', 'text:' + tex, 'DOWN', 'RIGHT',
         'RIGHT', 'show']
     if scope:
         keys += ['DOWN', 'DOWN', 'RIGHT']
-    keys += ['INS', 'wait'] + list(extra) + ['show']
+    keys += ['INS', 'waitfor:' + ready, 'wait'] + list(extra) + ['show']
     return session(doc, keys, home)
 
 
@@ -339,11 +343,13 @@ check('the file of the Editor compiles by itself',
 # The file exists: a question is shown before it replaces it.
 before = read(tex)
 os.utime(tex, (1000000000, 1000000000))
-d = editor_export(doc, tex, extra=['show', 'text:n', 'wait'])
+d = editor_export(doc, tex, extra=['show', 'text:n', 'wait'],
+    ready='Overwrite old version on disk?')
 check('an existing file is not replaced without a question',
     lines(d[2], 'Overwrite old version on disk?') and
     os.stat(tex).st_mtime == 1000000000 and read(tex) == before, d[2])
-d = editor_export(doc, tex, extra=['text:y', 'wait'])
+d = editor_export(doc, tex, extra=['text:y', 'waitfor:Exported', 'wait'],
+    ready='Overwrite old version on disk?')
 check('after an answer of yes the file is written again',
     os.stat(tex).st_mtime != 1000000000 and read(tex) == before)
 
