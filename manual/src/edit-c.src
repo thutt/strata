@@ -194,11 +194,11 @@ does not look into a comment ({n:marker-comment}).  Tools, Writing, Marks has
 Next finding and Previous finding, which visit the findings of the Writing Aids
 only ({n:spell-writing-marks}).
 .h3 The keys in the terminals
-A terminal sends {k:Shift-F7} and {k:Shift-F8} as the codes of {k:F7} and {k:F8} with
-the modifier of Shift.  The Linux console and the terminals that use its codes
-send the codes of {k:F17} and {k:F18}.  The Editor reads both.  The terminals that send
-nothing for the two keys (GNU screen and the old VT100) reach the commands in
-Tools, Find ({n:appterm-comment-keys}).
+A terminal sends {k:Shift-F7} and {k:Shift-F8} as the codes of {k:F7} and
+{k:F8} with the modifier of Shift.  Some terminals send the older codes of
+{k:F17} and {k:F18} for them.  The Editor reads both.  A terminal that sends
+nothing for the two keys reaches the commands in Tools, Find
+({n:appterm-comment-keys}).
 
 .h2 Case [edit-c-case]
 .ix Case
