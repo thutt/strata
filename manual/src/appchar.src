@@ -298,9 +298,11 @@ They show how the document is made up.
 Mark | Unicode | Shown for
 A diamond | U+2666 | A marker that is shown in the form of its mark.
 A right triangle | U+25BA | The tab (in the ruler too), when the option of
- | | marks is on.
+ | | marks is on.  A terminal in the UTF-8 mode shows the sign U+00BB
+ | | in its place.
 A left triangle | U+25C4 | The end of a line (the key {k:Enter}), when the
- | | same option is on.
+ | | same option is on.  A terminal in the UTF-8 mode shows the sign
+ | | U+00AB in its place.
 An arrow to the right | U+2192 | The text indent character.
 A small dot | U+00B7 | A space, when Display Dots for Spaces is on.
 A cap | U+2229 | A no-break space ({n:edit-nbsp}).

@@ -195,8 +195,10 @@ A dotted vertical line | The border between two columns of a block.
 A shift of 3 characters | One level of depth in a structured document: the
  | blocks of a section are shifted 3 characters to the right of the
  | blocks of the section above it, for each level.
-A left triangle | The end of a line, made with {k:Enter}.
-A right triangle | A tab.  The text that follows starts at the tab stop.
+A left triangle | The end of a line, made with {k:Enter}.  A terminal in the
+ | UTF-8 mode shows the sign U+00AB instead of the triangle.
+A right triangle | A tab.  The text that follows starts at the tab stop.  A
+ | terminal in the UTF-8 mode shows the sign U+00BB instead of the triangle.
 A dot for each space | If Display Dots for Spaces? is Yes.
 {c:[ ... ]} in cyan | A marker, drawn as its name and value, such as
  | {c:[WS 0.3 in]}.  By default a note is drawn as {c:[NOTE]}.
