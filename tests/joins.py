@@ -92,7 +92,7 @@ def box(m, n=1):
 
 def rows_of(path, n=12, env=None):
     d = session([stred, '-H', helpf, path], ['show'])
-    return [l.replace('◄', ' ').rstrip() for l in d[0].split('\n')[2:2 + n]]
+    return [l.replace('\u00ab', ' ').rstrip() for l in d[0].split('\n')[2:2 + n]]
 
 
 def line(c, l, r, mid, gap=' '):

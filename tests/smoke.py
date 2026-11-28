@@ -1536,7 +1536,7 @@ top = next((i for i, l in enumerate(r) if '\u2554' in l), -1)
 # tee where the rule meets it: a bottom tee, not a corner.
 check('border screen: All Double on one column: the frame is at the right '
     'cells', top >= 0 and r[top].startswith('\u2554' + '\u2550' * 20 +
-    '\u2557') and r[top + 1].startswith('\u2551Left cell\u25c4') and
+    '\u2557') and r[top + 1].startswith('\u2551Left cell\u00ab') and
     r[top + 1][21] == '\u2551' and r[top + 2].startswith('\u255a' +
     '\u2550' * 20 + '\u2569'), d[0])
 check('border screen: the second block, which has no border, has none',

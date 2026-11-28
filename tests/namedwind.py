@@ -145,7 +145,7 @@ bq3 = (b'*B0' + CRL + b'S' + CRL + b'CW20' + CRL + CB1 + trow(b'Left cell') +
 
 def screen_rows(doc):
     d = fm(doc, ['show'])
-    return [l.replace('◄', ' ').rstrip() for l in d[0].split('\n')]
+    return [l.replace('\u00ab', ' ').rstrip() for l in d[0].split('\n')]
 
 
 def exported_rows(doc, name):

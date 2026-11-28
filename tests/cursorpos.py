@@ -191,7 +191,7 @@ check('short: a place beyond the end goes to the last place that there is',
 write('short2.doc', flat(5, b'ZP2,0,500,1' + CRLF))
 d = run('short2.doc', ['text:Y', 'show'])
 check('short: a token beyond the end of the block goes to the end of the '
-      'block', 'Line 2 of the textY' in d[0].replace('◄', ''), d[0])
+      'block', 'Line 2 of the textY' in d[0].replace('\u00ab', ''), d[0])
 
 # ---- a document made from a template starts at the top -----------------------
 write('tpl.doc', flat(120, b'ZP60,0,3,3' + CRLF))
