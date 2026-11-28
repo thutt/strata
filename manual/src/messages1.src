@@ -39,6 +39,11 @@ Cannot take the whole document as a section | A section highlight that starts
  | at the first section (the root).  Highlight a part of the document.
 Capitalized: N characters changed | Case, Capitalize.  {c:1 character} for
  | one.  Upper case: and Lower case: are the same for those choices.
+Close a window first: the finding needs one | Ctrl-F12 on a finding: the other
+ | window holds a document, so there is no room for the pane.
+Close a window first: the report needs one | Tools, Writing: two windows are
+ | open and the second holds a document that is not a report.  Close a window
+ | and choose the entry again.
 Collapse/expand works in structured documents | Expand, Contract or a fold key
  | in an unstructured document.  There are no sections to fold.
 Copied | Copy finished.  The area is in the clipboard.
@@ -49,6 +54,14 @@ Equation drawn as Short: REASON | The cursor is on an Equation, shown with the
  | display mode Inline, whose picture cannot be made.  The marker is drawn in
  | its Short form, {c:[EQN text]}.  REASON is the first line of the message
  | ({n:eq-messages}); the Error Log of the run has the place of the marker.
+Finding closed | Esc closed the lower pane of a finding
+ | ({n:spell-writing-marks}).
+Finding: Ctrl-W goes to the pane, Esc closes it | A finding was opened with
+ | the marker key; the pane is below the text.
+Finding N of M: RULE | Next finding or Previous finding went to a marker of
+ | the Writing Aids; "Wrapped to the start." or "Wrapped to the end." comes
+ | first when it went round the document.
+Finding removed | Clear this finding removed the marker under the cursor.
 Found | Search found the text and the cursor is on it.
 Hanging indent set at {i:N} | {k:Ctrl-H} made a hanging indent whose second
  | and later lines begin at position N.
@@ -79,9 +92,19 @@ Marker type {i:N} cannot be edited | The cursor is on a marker whose type is
  | not in the table of Strata; N is its number.  Delete it or leave it.
 Moved | Move: {k:Enter} kept the columns, blocks or sections where they are.
 Moving: the cursor keys move it, Enter accepts, Esc cancels | Move: a key that is not a cursor key was pressed while the area moves.
+N findings marked in the text | Marks, Mark the findings put N markers in the
+ | text; "; M more are not marked" says how many findings the lists of the
+ | report do not hold.  {c:1 finding} for one.
+N findings removed | Clear all findings removed N markers of the Writing
+ | Aids.  {c:1 finding} for one.
+No findings in SCOPE; the old markers are gone | Mark the findings found
+ | nothing in the document, the block or the section that was read, and the
+ | markers of the last run were removed.
 No following peer section | Join Section on the last section of its level.
 No letter was changed | Case: the text that was highlighted had no letter to
  | change (or all of them were in that case).
+No position {i:NUMBER} | Go To, Position number: the document has no
+ | character with that number.  Use a number of a line of a report.
 No previous peer section | Demote ({k:Alt-]}) found that the section before
  | has another level.  Move the section first.
 No previous section to become a subsection of | Demote on the first section.
@@ -91,6 +114,8 @@ No section {i:NAME} | Go To Section: the number NAME is not in the document.
  | Use Go To again and type a number such as 2.1.
 No word under the cursor | Case with nothing highlighted: the cursor is not at
  | a word.
+No Writing Aids findings in the text | Next finding, Previous finding or
+ | Clear all findings: the document has no marker of the Writing Aids.
 Not found: {i:TEXT} | Search or Replace did not find TEXT. TEXT is the string, or
  | what was looked for ({c:a tab}, {c:an end of line}, {c:a no-break space},
  | {c:a marker}, or {c:bold text} for an attribute with no string).  The cursor
@@ -108,6 +133,8 @@ Nothing to undo | Undo ({k:Ctrl-/}) when nothing has been changed since the
  | document was loaded, or the operations were all taken back.
 Only a structured document has sections | Edit, Section ({k:Ctrl-^}) in an
  | unstructured document.
+Open a finding in the document, not in a report | The marker key was pressed
+ | on a marker in a report.
 Overtype off | Overtype is off. ({k:Alt-F5} and {k:Ins} switch it.)
 Overtype on | Overtype is on.  Typed letters replace the letters at the cursor.
 Picture drawn as Short: REASON | The same for a Picture whose file cannot be
@@ -115,6 +142,12 @@ Picture drawn as Short: REASON | The same for a Picture whose file cannot be
 Press Ins to Save Changes or Esc to Restore Previous Version | The editing
  | window of a note or footnote, or of another text of a marker, is open.  Same
  | keys.
+Report: Go To, Finding goes to the place of the line in the other window |
+ | A report of the Writing Aids is open.  Put the cursor on a line that
+ | begins with Pos, choose Go To and then Finding of this line.
+Run the Writing Aids in the document, not in a report | Tools, Writing was
+ | chosen in the window of a report.  Move to the other window and choose it
+ | again.
 Section selection must cover peer sections | The highlight of a section
  | command begins and ends in different levels or cuts a section in half.
  | Highlight whole sections of one level.
@@ -133,10 +166,22 @@ Text selection must stay within one column | A text highlight that crosses
 The block cannot move farther | Move Block: the block is at the first or the last place of its section.
 The block has one column only | Move Column: a block with one column has nothing to move to.
 The column cannot move farther | Move Column: the column is the first or the last one.
-The cursor is not in a block | Spell Check Block or Section, Autosort or
- | Preview Block when the cursor is on a section tag or a heading.  Move into
- | the text of a block.
+The cursor is not in a block | Spell Check Block or Section, Autosort,
+ | Preview Block or Tools, Writing, Block when the cursor is on a section tag or
+ | a heading.  Move into the text of a block.
+The cursor is not on a finding | Clear this finding: the cursor is not on a
+ | marker of the Writing Aids.
+The cursor is not on a line that names a position | Go To, Finding of this
+ | line was chosen on a line of the report that does not begin with Pos.  Move
+ | to a line that does.
+The document has no position {i:NUMBER} any more | Go To, Finding of this
+ | line: the other window holds a document that is shorter than it was when the
+ | report was made.  Make the report again.
+The document of the report is not in the other window | Go To, Finding of this
+ | line was chosen but the other window is closed or holds another report.
 The file has no named block settings | Retrieve, with the option Retrieve Named Block Settings Only: the file has no named block format.
+The finding cannot be changed; Esc closes the pane | A key that changes text
+ | was pressed in the pane of a finding.
 The headline of a section cannot move | Move Block: the headline is the first block of its section and stays there.
 The section cannot move | Move Section: the section is not inside another section.
 The section cannot move farther | Move Section: the section is at the place where the key would take it (the first or the last, or the next level would not exist).

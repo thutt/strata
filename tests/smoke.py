@@ -540,8 +540,11 @@ check('preview: Document asks for the title page and a section range',
 # ---- the Tools menu --------------------------------------------------------
 TOOLS = ['F12', 'text:T']
 def tool(name, *more):
-    n = {'macros': 0, 'library': 1, 'spell': 2, 'thesaurus': 3, 'autosort': 4,
-        'count': 5}[name]
+    # Count is the last entry of the submenu Writing of Tools.
+    if name == 'count':
+        return TOOLS + ['text:W'] + ['RIGHT'] * 5 + ['ENTER'] + list(more)
+    n = {'macros': 0, 'library': 1, 'spell': 2, 'thesaurus': 3,
+        'autosort': 4}[name]
     return TOOLS + ['RIGHT'] * n + ['ENTER'] + list(more)
 d = fm(fresh('tl1.doc'), tool('count') + ['wait', 'show'])
 check('tools: Count shows the number of words in the document',
@@ -1094,7 +1097,7 @@ check('global: the last panel of modes lists Whitespace, not Worksheet',
     d[0])
 d = fm(fresh('gm3b.doc'), ['F12', 'text:T', 'show'])
 check('tools: the Tools menu has no Worksheet entry',
-    'Worksheet' not in d[0] and 'Autosort' in d[0] and 'Count' in d[0], d[0])
+    'Worksheet' not in d[0] and 'Autosort' in d[0] and 'Writing' in d[0], d[0])
 mk = fresh('gm4.doc')
 fm(mk, MARKER + ['DOWN', 'RIGHT', 'INS', 'wait', 'C-s', 'wait'])
 check('global: Primary Note Type Levelnotes is saved as NT2',
@@ -3551,8 +3554,8 @@ def boxes_whole(text):
 
 
 levels = menu_levels()
-check('menus: the program lists its menu tree (23 levels)',
-      len(levels) == 23 and ['Print'] in [lv[0] for lv in levels], levels)
+check('menus: the program lists its menu tree (24 levels)',
+      len(levels) == 24 and ['Print'] in [lv[0] for lv in levels], levels)
 mtop = [lv for lv in levels if lv[0] == []][0][1]
 
 for mcols in (80, 100, 132):

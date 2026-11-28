@@ -44,6 +44,9 @@
 #include "log.h"
 #include "latex.h"
 #include "latexmark.h"
+#include "wwb.h"
+#include "wwbmark.h"
+#include "spell.h"
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -343,6 +346,12 @@ draw_windows(void)
         ed_scroll_to_cursor(e, trows);
         ed_draw(e, 0, top + hdr, W, trows);
         ed_status_at(e, W, top, w == A->wcur);
+
+        /* The window that has the focus has an arrow at the start of its
+           status line. */
+        if (w == A->wcur) {
+            term_put(0, top, 0x10, TA_BOLD);
+        }
     }
 
     layout_stale = 0;
@@ -848,6 +857,540 @@ do_count(void)
     ed_doc_stats(ED->doc, &w, &ch, &b, &s);
     snprintf(m, sizeof m, "Total number of words in document: %d", w);
     popup_msg("Word Count", m);
+}
+
+
+/* ===================================================== Tools, Writing */
+/* The most bytes that are read from a phrase file of the user. */
+#define PHRASE_FILE_MAX 262144
+
+/* Read at most PHRASE_FILE_MAX bytes of an open file, or NULL. */
+static char *
+phrase_file_text(FILE *f)
+{
+    char *buf = malloc(PHRASE_FILE_MAX + 1);
+    size_t n;
+
+    if (buf == NULL) {
+        return NULL;
+    }
+
+    n = fread(buf, 1, PHRASE_FILE_MAX, f);
+    buf[n] = '\0';
+
+    return buf;
+}
+
+
+/*
+ * The text of the phrase files of the user: strata.phrases in the settings
+ * folder first, then strata.phrases in the working directory, so that both
+ * are read and a later line dismisses an earlier one.  The result is
+ * allocated, or NULL when there is no file.
+ */
+static char *
+wwb_user_text(void)
+{
+    char *cfg = NULL;
+    char *cwd = NULL;
+    FILE *f = config_read_file("strata.phrases");
+    struct stat st;
+
+    if (f != NULL) {
+        cfg = phrase_file_text(f);
+        fclose(f);
+    }
+
+    if (stat("strata.phrases", &st) == 0 && S_ISREG(st.st_mode)) {
+        f = fopen("strata.phrases", "r");
+
+        if (f != NULL) {
+            cwd = phrase_file_text(f);
+            fclose(f);
+        }
+    }
+
+    if (cfg != NULL && cwd != NULL) {
+        size_t a = strlen(cfg);
+        size_t b = strlen(cwd);
+        char *both = malloc(a + b + 2);
+
+        if (both != NULL) {
+            memcpy(both, cfg, a);
+            both[a] = '\n';
+            memcpy(both + a + 1, cwd, b + 1);
+            free(cfg);
+            free(cwd);
+
+            return both;
+        }
+    }
+
+    if (cfg != NULL) {
+        free(cwd);
+
+        return cfg;
+    }
+
+    return cwd;
+}
+
+
+/*
+ * What the Writing Aids read: the items lo to hi of the document of the
+ * cursor.  what is 0 for the document, 1 for the block of the cursor and 2
+ * for the section of the cursor, as the entries of Preview in Print are.  A
+ * highlight cannot be open while the menu is, so the block and the section
+ * are the ones that the cursor is in.  Returns 0, or -1 with a message.
+ */
+static int
+wwb_scope(int what, int *lo, int *hi, char *scope, size_t cap)
+{
+    *lo = 0;
+    *hi = ED->doc->nitems - 1;
+    str_copy(scope, cap, "the whole document");
+
+    if (what == 1) {
+        if (is_edit_block(ED->doc, ED->cur.item) == 0) {
+            ed_msg(ED, "The cursor is not in a block");
+
+            return -1;
+        }
+
+        *lo = ED->cur.item;
+        *hi = ED->cur.item;
+        str_copy(scope, cap, "the block of the cursor");
+    } else if (what == 2) {
+        int s = sect_start(ED->doc, ED->cur.item);
+
+        if (s < 0) {
+            ed_msg(ED, "There is no current section");
+
+            return -1;
+        }
+
+        *lo = s;
+        *hi = sect_end(ED->doc, s) - 1;
+        str_copy(scope, cap, "the section of the cursor");
+    }
+
+    return 0;
+}
+
+
+/*
+ * Show the report in a window of its own: a second window when there is one
+ * only, or the window of an earlier report.  The document of the analysis
+ * stays in the other window.
+ */
+static void
+wwb_show(Doc *rd)
+{
+    Editor *src = ED;
+    Editor *ne = ed_new(rd);
+
+    ne->is_report = 1;
+    ne->mode = "REPORT";
+    ne->opt_expanded = ED->opt_expanded;
+    ne->opt_ruler = ED->opt_ruler;
+    ne->opt_keys = ED->opt_keys;
+    ne->text_width = ED->text_width;
+    ne->hide_title = ED->hide_title;
+
+    if (A->nwin == 1) {
+        ed_clip_move(src, ne);
+        A->win[0] = src;
+        A->win[1] = ne;
+        A->nwin = 2;
+        A->wcur = 1;
+        A->wzoom = 0;
+        A->wsplit = (term_rows() - bottom_rows()) / 2;
+        A->ed = ne;
+    } else {
+        int other = A->wcur ^ 1;
+        Editor *old = A->win[other];
+
+        if (src->is_report != 0 || old->is_report == 0) {
+            ed_msg(src, src->is_report != 0 ?
+                            "Run the Writing Aids in the document, not in "
+                            "a report" :
+                            "Close a window first: the report needs one");
+            doc_free(rd);
+            ed_free(ne);
+
+            return;
+        }
+
+        ed_clip_move(src, ne);
+        A->win[other] = ne;
+        A->wcur = other;
+        A->ed = ne;
+        doc_free(old->doc);
+        ed_free(old);
+    }
+
+    ed_fix_cursor(ne);
+    layout_stale = 1;
+    ed_msg(ne, "Report: Go To, Finding goes to the place of the line in the "
+               "other window");
+}
+
+
+/* The window that holds the finding of a marker, or -1. */
+static int
+finding_pane(void)
+{
+    if (A->nwin != 2) {
+        return -1;
+    }
+
+    for (int w = 0; w < 2; w++) {
+        if (A->win[w]->is_report == 2) {
+            return w;
+        }
+    }
+
+    return -1;
+}
+
+
+/* Esc: the lower pane of a finding goes, and the text has the whole screen. */
+static void
+close_finding_pane(void)
+{
+    int w = finding_pane();
+    Editor *gone;
+    Editor *keep;
+
+    if (w < 0) {
+        return;
+    }
+
+    gone = A->win[w];
+    keep = A->win[w ^ 1];
+    A->win[0] = keep;
+    A->win[1] = NULL;
+    A->nwin = 1;
+    A->wcur = 0;
+    A->wzoom = 0;
+    A->ed = keep;
+    doc_free(gone->doc);
+    ed_free(gone);
+    layout_stale = 1;
+    ed_msg(keep, "Finding closed");
+}
+
+
+/*
+ * The keys that the pane of a finding takes: the movement keys, Esc, Ctrl-W
+ * and the keys of Help and of the menu.  The finding is read only.
+ */
+static int
+pane_key_ok(int k)
+{
+    int base = K_BASE(k);
+
+    if (k == 23 || k == K_F(1) || k == K_F(12)) {
+        return 1;
+    }
+
+    return base == K_ESC || base == K_UP || base == K_DOWN ||
+           base == K_LEFT || base == K_RIGHT || base == K_HOME ||
+           base == K_END || base == K_PGUP || base == K_PGDN;
+}
+
+
+/*
+ * Opens the finding of the marker k: the screen is split, the lower pane
+ * shows the rule, the measure and the advice and cannot be changed, and the
+ * text stays in the upper window with the cursor.  A pane that is open is
+ * replaced.
+ */
+static void
+open_finding(const Tok *k)
+{
+    WwbLines lines;
+    Editor *src = ED;
+    Editor *ne;
+    Doc *rd;
+
+    if (src->is_report != 0) {
+        ed_msg(src, "Open a finding in the document, not in a report");
+
+        return;
+    }
+
+    if (A->nwin == 2 && finding_pane() < 0 &&
+        A->win[A->wcur ^ 1]->is_report == 0) {
+        ed_msg(src, "Close a window first: the finding needs one");
+
+        return;
+    }
+
+    wwbm_pane_lines(k, &lines);
+    rd = wwb_report_doc(&lines);
+    wwb_lines_free(&lines);
+    ne = ed_new(rd);
+    ne->is_report = 2;
+    ne->mode = "FINDING";
+    ne->opt_expanded = src->opt_expanded;
+    ne->opt_ruler = src->opt_ruler;
+    ne->opt_keys = src->opt_keys;
+    ne->text_width = src->text_width;
+    ne->hide_title = src->hide_title;
+
+    if (A->nwin == 1) {
+        A->win[0] = src;
+        A->win[1] = ne;
+        A->nwin = 2;
+        A->wcur = 0;
+        A->wzoom = 0;
+        A->wsplit = (term_rows() - bottom_rows()) * 2 / 3;
+        A->ed = src;
+    } else {
+        int other = A->wcur ^ 1;
+        Editor *old = A->win[other];
+
+        A->win[other] = ne;
+        doc_free(old->doc);
+        ed_free(old);
+    }
+
+    ed_fix_cursor(ne);
+    layout_stale = 1;
+    ed_msg(src, "Finding: Ctrl-W goes to the pane, Esc closes it");
+}
+
+
+/* Tools, Writing: make the report of kind what (one of WWB_FULL ...). */
+static void
+wwb_run(int what)
+{
+    int lo;
+    int hi;
+    char scope[64];
+    char lang[32];
+    WwbOptions o;
+    WwbLines lines;
+
+    if (ED->is_report != 0) {
+        ed_msg(ED, "Run the Writing Aids in the document, not in a report");
+
+        return;
+    }
+
+    if (A->nwin == 2 && A->win[A->wcur ^ 1]->is_report == 0) {
+        ed_msg(ED, "Close a window first: the report needs one");
+
+        return;
+    }
+
+    const char *part[] = {"Document", "Block", "Section"};
+    int c = popup_menu("Writing Aids", part, 3, 0);
+
+    if (c < 0 || wwb_scope(c, &lo, &hi, scope, sizeof scope) != 0) {
+        return;
+    }
+
+    spell_language(lang, sizeof lang);
+
+    char *user = wwb_user_text();
+
+    memset(&o, 0, sizeof o);
+    o.long_words = WWB_LONG_WORDS;
+    o.user = user;
+
+    WwbText *t = wwb_text_from_doc(ED->doc, lo, hi);
+    WwbResult *r = wwb_analyse(t, &o);
+
+    wwb_report(r, what, scope, lang, &lines);
+    wwb_result_free(r);
+    wwb_text_free(t);
+    free(user);
+
+    Doc *rd = wwb_report_doc(&lines);
+
+    wwb_lines_free(&lines);
+    wwb_show(rd);
+}
+
+
+/*
+ * Tools, Writing, Mark: the findings of the Writing Aids become markers in
+ * the text, and the markers of the last run go.
+ */
+static void
+wwb_mark(void)
+{
+    int lo;
+    int hi;
+    char scope[64];
+    WwbOptions o;
+
+    if (ED->is_report != 0) {
+        ed_msg(ED, "Run the Writing Aids in the document, not in a report");
+
+        return;
+    }
+
+    const char *part[] = {"Document", "Block", "Section"};
+    int c = popup_menu("Mark Findings", part, 3, 0);
+
+    if (c < 0 || wwb_scope(c, &lo, &hi, scope, sizeof scope) != 0) {
+        return;
+    }
+
+    char *user = wwb_user_text();
+
+    memset(&o, 0, sizeof o);
+    o.long_words = WWB_LONG_WORDS;
+    o.user = user;
+
+    WwbText *t = wwb_text_from_doc(ED->doc, lo, hi);
+    WwbResult *r = wwb_analyse(t, &o);
+    int unmarked = 0;
+    int n = wwbm_apply(ED, r, WWB_LONG_WORDS, &unmarked);
+
+    wwb_result_free(r);
+    wwb_text_free(t);
+    free(user);
+
+    if (n == 0) {
+        ed_msg(ED, "No findings in %s; the old markers are gone", scope);
+    } else if (unmarked > 0) {
+        ed_msg(ED, "%d findings marked; %d more are not marked", n,
+               unmarked);
+    } else {
+        ed_msg(ED, "%d finding%s marked in the text", n, n == 1 ? "" : "s");
+    }
+}
+
+
+/* Tools, Writing, Clear Mark: the finding marker under the cursor goes. */
+static void
+wwb_clear_here(void)
+{
+    if (wwbm_remove_here(ED) != 0) {
+        ed_msg(ED, "Finding removed");
+    } else {
+        ed_msg(ED, "The cursor is not on a finding");
+    }
+}
+
+
+/* Tools, Writing, Clear All Marks: every finding marker goes. */
+static void
+wwb_clear_all(void)
+{
+    int n = wwbm_remove_all(ED);
+
+    if (n == 0) {
+        ed_msg(ED, "No Writing Aids findings in the text");
+    } else {
+        ed_msg(ED, "%d finding%s removed", n, n == 1 ? "" : "s");
+    }
+}
+
+
+/* The entries of the menu that Marks opens. */
+enum {
+    MRK_MARK,
+    MRK_NEXT,
+    MRK_PREV,
+    MRK_CLEAR,
+    MRK_CLEAR_ALL,
+    MRK_COUNT
+};
+
+
+/* Tools, Writing, Marks: the commands of the findings in the text. */
+static void
+wwb_marks_menu(void)
+{
+    const char *it[MRK_COUNT] = {"Mark the findings", "Next finding",
+                                 "Previous finding", "Clear this finding",
+                                 "Clear all findings"};
+    int c = popup_menu("Findings in the Text", it, MRK_COUNT, 0);
+
+    if (c == MRK_MARK) {
+        wwb_mark();
+    } else if (c == MRK_NEXT || c == MRK_PREV) {
+        wwbm_find(ED, c == MRK_NEXT);
+    } else if (c == MRK_CLEAR) {
+        wwb_clear_here();
+    } else if (c == MRK_CLEAR_ALL) {
+        wwb_clear_all();
+    }
+}
+
+
+/* The line of the cursor (a report line is a line of a block), as far as it
+   names a position: the number after Pos, or -1. */
+static long
+report_line_pos(void)
+{
+    const Doc *d = ED->doc;
+    char line[48];
+    int n = 0;
+
+    if (is_edit_block(d, ED->cur.item) == 0) {
+        return -1;
+    }
+
+    const Block *b = d->items[ED->cur.item].blk;
+    const Text *t = &b->cols[0].text;
+    int k = ED->cur.tok < t->n ? ED->cur.tok : t->n;
+
+    while (k > 0 && t->v[k - 1].kind != TK_NL) {
+        k--;
+    }
+
+    for (; k < t->n && n < 40 && t->v[k].kind != TK_NL; k++) {
+        if (t->v[k].kind == TK_CHAR) {
+            line[n++] = chr(t->v[k].a);
+        }
+    }
+
+    line[n] = '\0';
+
+    return wwb_line_pos(line);
+}
+
+
+/*
+ * Go To, Finding (in a report): the other window goes to the place that the
+ * line of the cursor names, and the cursor goes there.
+ */
+static void
+goto_finding(void)
+{
+    long pos = report_line_pos();
+
+    if (pos < 0) {
+        ed_msg(ED, "The cursor is not on a line that names a position");
+
+        return;
+    }
+
+    if (A->nwin != 2 || A->win[A->wcur ^ 1]->is_report != 0) {
+        ed_msg(ED, "The document of the report is not in the other window");
+
+        return;
+    }
+
+    Editor *tgt = A->win[A->wcur ^ 1];
+    int item;
+    int col;
+    int tok;
+
+    if (wwb_locate(tgt->doc, pos, &item, &col, &tok) != 0) {
+        ed_msg(ED, "The document has no position %ld any more", pos);
+
+        return;
+    }
+
+    window_switch();
+    ed_goto(tgt, item, col, tok);
 }
 
 
@@ -1699,19 +2242,49 @@ cmd_search(int replace)
 static void
 cmd_goto(void)
 {
-    const char *it[] = {"Document start", "Document end", "Section number...",
-                        "Next section", "Previous section"};
-    int c = popup_menu("Go To", it, 5, 0);
+    const char *it[] = {"Finding of this line", "Document start",
+                        "Document end", "Section number...", "Next section",
+                        "Previous section", "Position number..."};
+    int skip = ED->is_report != 0 ? 0 : 1;
+    int c = popup_menu("Go To", it + skip, 7 - skip, 0);
+
+    if (c < 0) {
+        return;
+    }
+
+    c += skip;
 
     if (c == 0) {
-        ed_move(ED, MV_DOC_START, 0);
+        goto_finding();
     } else if (c == 1) {
-        ed_move(ED, MV_DOC_END, 0);
-    } else if (c == 3) {
-        ed_move(ED, MV_SECT_NEXT_HEAD, 0);
-    } else if (c == 4) {
-        ed_move(ED, MV_SECT_HEAD, 0);
+        ed_move(ED, MV_DOC_START, 0);
     } else if (c == 2) {
+        ed_move(ED, MV_DOC_END, 0);
+    } else if (c == 4) {
+        ed_move(ED, MV_SECT_NEXT_HEAD, 0);
+    } else if (c == 5) {
+        ed_move(ED, MV_SECT_HEAD, 0);
+    } else if (c == 6) {
+        char b[32] = "";
+
+        if (popup_input("Go To Position", "Position (the number after Pos in "
+                        "a report line):", b, sizeof b) == 0) {
+            return;
+        }
+
+        long pos = strtol(b, NULL, 10);
+        int item;
+        int col;
+        int tok;
+
+        if (wwb_locate(ED->doc, pos, &item, &col, &tok) == 0) {
+            ed_goto(ED, item, col, tok);
+
+            return;
+        }
+
+        ed_msg(ED, "No position %s", b);
+    } else if (c == 3) {
         char b[32] = "";
 
         if (popup_input("Go To Section", "Section number (e.g. 2.1):", b,
@@ -1965,6 +2538,12 @@ cmd_marker(void)
 
         if (tok_mtype(k) == MT_PRINT_ERROR) {
             show_print_error(k);
+
+            return;
+        }
+
+        if (wwbm_is(k) != 0) {
+            open_finding(k);
 
             return;
         }
@@ -3671,17 +4250,41 @@ static const MenuItem sort_items[] = {
     MI("Section", "Sort the subsections of the current section", 1),
     MI("Table", "Sort the highlighted blocks", 1)};
 
+/* The entries of the Writing Aids submenu of Tools. */
+enum {
+    WRI_REPORT,
+    WRI_GRADES,
+    WRI_PHRASES,
+    WRI_SENTENCES,
+    WRI_DOUBLED,
+    WRI_COUNT,
+    WRI_MARKS
+};
+
+
+static const MenuItem writing_items[] = {
+    MI("Report", "The full report of the document or the highlighted blocks",
+       1),
+    MI("Grades", "The counts and the readability grades", 1),
+    MI("Phrases", "Wordy and misused phrases, with advice", 1),
+    MI("Sentences", "Long sentences, expletive openers, estimated passives",
+       1),
+    MI("Doubled", "Doubled words", 1),
+    MI("Count", "Display word count", 1),
+    MI("Marks", "The findings as markers in the text: mark, next, clear", 1)};
+
 static const MenuItem tools_items[] = {
     MSUB("Macros", "Edit, Delete, Learn, Save, Retrieve", 1, macro_items),
     MSUB("Library", "Edit, Delete, Save, Retrieve", 1, library_items),
     MSUB("Spell", "Document, Block, Section, Word", 1, spell_items),
     MI("Thesaurus", "Find synonyms for the current word [Ctrl-T]", 1),
     MSUB("Autosort", "Section, Table", 1, sort_items),
-    MI("Count", "Display word count", 1),
     MI("Undo", "Undo the last change [Ctrl-/]", 1),
     MI("Redo", "Do again what was undone [Alt-/]", 1),
     MSUB("Find", "Search, Replace, Again, Go To", 1, find_items),
-    MI("Math", "Do arithmetic on the highlighted numbers [Ctrl-F2]", 1)};
+    MI("Math", "Do arithmetic on the highlighted numbers [Ctrl-F2]", 1),
+    MSUB("Writing", "Report, Grades, Phrases, Sentences, Doubled, Count, Marks",
+         1, writing_items)};
 
 static const MenuItem top_items[] = {
     MSUB("File", "Save, Retrieve, New, Delete, Import, Export", 1,
@@ -3692,8 +4295,8 @@ static const MenuItem top_items[] = {
                "Insert", 1),
     MSUB("Print", "Draft, Final, Preview, Errors", 1,
          print_items),
-    MSUB("Tools", "Macros, Library, Spell, Thesaurus, Autosort, Count, Undo, "
-                  "Find, Math", 1, tools_items),
+    MSUB("Tools", "Macros, Library, Spell, Thesaurus, Autosort, Undo, Find, "
+                  "Math, Writing", 1, tools_items),
     MI("Help", "Show the help [F1]", 1),
     MI("Quit", "Return to the Document Manager [Ctrl-Q]", 1)};
 
@@ -3701,8 +4304,11 @@ static const MenuItem top_items[] = {
 /* The entries of the Tools menu that are not a submenu. */
 enum {
     TOOLS_THESAURUS = 3,
-    TOOLS_FIND = 8,
-    TOOLS_MATH = 9
+    TOOLS_UNDO = 5,
+    TOOLS_REDO = 6,
+    TOOLS_FIND = 7,
+    TOOLS_MATH = 8,
+    TOOLS_WRITING = 9
 };
 
 enum {
@@ -4068,11 +4674,17 @@ menu_bar(void)
                 do_spell(path[2]);
             } else if (path[1] == TOOLS_THESAURUS) {
                 do_thesaurus();
-            } else if (path[1] == 5) {
-                do_count();
-            } else if (path[1] == 6) {
+            } else if (path[1] == TOOLS_WRITING) {
+                if (path[2] == WRI_COUNT) {
+                    do_count();
+                } else if (path[2] == WRI_MARKS) {
+                    wwb_marks_menu();
+                } else {
+                    wwb_run(path[2]);
+                }
+            } else if (path[1] == TOOLS_UNDO) {
                 undo_undo(ED);
-            } else if (path[1] == 7) {
+            } else if (path[1] == TOOLS_REDO) {
                 undo_redo(ED);
             } else if (path[1] == TOOLS_FIND) {
                 run_group_key(find_keys, 4, path[2]);
@@ -4685,6 +5297,13 @@ handle_key_inner(int k)
     str_copy(last_msg, sizeof last_msg, ED->msg);
     ED->msg[0] = 0;
 
+    /* The pane of a finding is read only: it takes the keys of movement. */
+    if (ED->is_report == 2 && pane_key_ok(k) == 0) {
+        ed_msg(ED, "The finding cannot be changed; Esc closes the pane");
+
+        return;
+    }
+
     /* A macro runs when Alt and its key are pressed. */
     if (macro_play(k) != 0) {
         return;
@@ -4912,6 +5531,8 @@ handle_key_inner(int k)
     }
 
     if (base == K_ESC) {
+        close_finding_pane();
+
         return;
     }
 
@@ -5036,9 +5657,11 @@ handle_key_inner(int k)
                 if (ED->mode != NULL &&
                     strcmp(ED->mode, "EQUATION EDIT") == 0) {
                     equation_view();
+                } else {
+                    window_switch();
                 }
 
-                return; /* Ctrl-W in the equation editor */
+                return; /* Ctrl-W: the equation view, or switch windows */
 
             /* Ctrl-X */
             case 24:

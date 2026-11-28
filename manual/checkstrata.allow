@@ -2,6 +2,7 @@
 # phrase per line, matched without regard to case against the 40 characters
 # on each side of the word.  The words in the program font and the
 # description in the header are not looked at; the two phrases below are the
-# name of a directory and of a file.
+# name of a directory and of a file; strata.phrases is the name of a file.
 directory strata under the cache
 strata.conf
+strata.phrases

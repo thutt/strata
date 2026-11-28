@@ -201,10 +201,10 @@ check('MUTATION: a new entry in the menu tree is found',
       r.returncode == 1 and 'Tools:Frobnicate' in r.stdout, r.stdout)
 
 fk = fake_stred('stred_del',
-                "t = t.replace('Count|Undo|Redo', 'Undo|Redo')\n")
+                "t = t.replace('Autosort|Undo|Redo', 'Undo|Redo')\n")
 r = run(['--check'], stred_path=fk)
 check('MUTATION: an entry that left the menu tree is found',
-      r.returncode == 1 and 'Tools:Count' in r.stdout, r.stdout)
+      r.returncode == 1 and 'Tools:Autosort' in r.stdout, r.stdout)
 
 # 8. The document of a mutated source differs from docs/KEY-MAP.txt.
 d = source_copy('m_doc', lambda t: t.replace('{"Border", 2, 8,',

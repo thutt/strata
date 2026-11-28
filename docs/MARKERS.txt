@@ -502,7 +502,8 @@ Document panel ask for comments. All text, column and block formats can be used
 in a comment.
 
 Strata now: edited in a mini editor, drawn in its Short form [COM "text"]
-(a diamond in the Diamond mode), never printed.
+(a diamond in the Diamond mode), never printed.  The Writing Aids make
+comments of their own kind, with the records 3 to 6 (docs/WWB-MARKERS.txt).
 
 To implement: nothing for the normal print; with the option, print the text in a
 marked style.

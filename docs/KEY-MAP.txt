@@ -120,7 +120,7 @@ PART 1.  THE EDITOR
   Ctrl-T               Thesaurus, current word           B   14
   Ctrl-U               Underscore on and off             B   15
   Ctrl-V               Split the block                   B   16
-  Ctrl-W               Equation view (EQUATION EDIT)     B   17
+  Ctrl-W               Switch windows; Equation view     B   17
   Ctrl-X               Cut text (highlight first)        B   18
   Ctrl-Y               Split the section                 S   19
   Ctrl-Z               Undo (an extra key)               B   1A
@@ -285,7 +285,7 @@ PART 1.  THE EDITOR
     Ctrl-F1            Record a macro (ends it too)      B   ESC[1;5P
     Ctrl-C             Spell check the current word      B   03
     Ctrl-T             Thesaurus, current word           B   14
-    Ctrl-W             Equation view (EQUATION EDIT)     B   17
+    Ctrl-W             Switch windows; Equation view     B   17
     Ctrl-^             Edit Section / Edit Document      S   1E
 
 1.7  Free keys
@@ -610,7 +610,6 @@ The menu as the program has it (the bar; Edit varies with the document):
     Autosort
       Section
       Table
-    Count
     Undo   [Ctrl-F10]
     Redo   [Ctrl-F11]
     Find
@@ -619,6 +618,14 @@ The menu as the program has it (the bar; Edit varies with the document):
       Again   [Ctrl-F9]
       Go To   [Alt-F7]
     Math   [Ctrl-F2]
+    Writing
+      Report
+      Grades
+      Phrases
+      Sentences
+      Doubled
+      Count
+      Marks
   Help   [F1]
   Quit   [Ctrl-Q]
 
@@ -632,7 +639,9 @@ The menu as the program has it (the bar; Edit varies with the document):
   Macros Edit, Tools Macros Delete, Tools Macros Save, Tools Macros Retrieve,
   Tools Library Edit, Tools Library Delete, Tools Library Save, Tools Library
   Retrieve, Tools Spell Document, Tools Spell Block, Tools Spell Section,
-  Tools Autosort Section, Tools Autosort Table, Tools Count.
+  Tools Autosort Section, Tools Autosort Table, Tools Writing Report, Tools
+  Writing Grades, Tools Writing Phrases, Tools Writing Sentences, Tools
+  Writing Doubled, Tools Writing Count, Tools Writing Marks.
 
   The original: the repository documents say that its menus hold only the
   entries of docs/EDIT-MENU.txt and docs/TOOLS-MENU.txt (Edit: Title,

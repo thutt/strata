@@ -345,7 +345,10 @@ in order of their numbers, which is not always the order of the panel.
      5  Author            none
      6  Comment           nested text; 1: initials (text); Strata: 1 is the
                           name of the author and 2 the time it was made
-                          (text, such as 2026-11-11 10:00)
+                          (text, such as 2026-11-11 10:00); Strata, a
+                          finding of the Writing Aids: 3 the kind (wwb- and
+                          the rule), 4 the rule, 5 the measure, 6 the advice
+                          (text; docs/WWB-MARKERS.txt)
      7  Date              1: format (text); default Month D, Year
      8  Description       none
      9  Equation          nested text, or 1: file name instead of text;

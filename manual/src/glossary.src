@@ -234,7 +234,7 @@ the term is described in full.  The entries are in alphabetical order.
 .term Thesaurus | The command ({k:Ctrl-T}) that shows the synonyms of the word at the cursor and lets you replace the word.  See {x:spell-thesaurus}.
 .term Time | A marker that prints the time of the print.  See {x:marker-time}.
 .term Title page | A section of its own in front of the text, edited with Edit, Title.  See {x:edit-b-title}.
-.term Tools menu | The menu of {k:F12} with Macros, Library, Spell, Thesaurus, Autosort, Count, Undo and Redo.  See {x:edit-menubar}.
+.term Tools menu | The menu of {k:F12} with Macros, Library, Spell, Thesaurus, Autosort, Undo, Redo, Find, Math and Writing.  See {x:edit-menubar}.
 .term Typeface | The panel of the Global menu that names the twenty fonts of a document.  See {x:format-typeface}.
 .h2 U
 .term Underscore | An attribute of text, set with {k:Ctrl-U}.  See {x:view-text}.
@@ -251,7 +251,7 @@ the term is described in full.  The entries are in alphabetical order.
 .term Whitespace | A marker that leaves a vertical space of a given height in the text.  See {x:marker-whitespace}.
 .term Winding columns | Columns in which the printed text of a block, a level or the document flows down one column and winds to the top of the next; the number, the gutter and the vertical rules are set in the Winding Column Layout panel.  See {x:format-fields-spacing}.
 .term Word | A run of characters ended by a blank, a marker or a change of attribute.  See {x:view-text}.
-.term Word count | The Tools, Count command that shows the number of words in the document.  See {x:edit-b-words}.
+.term Word count | The Tools, Writing, Count command that shows the number of words in the document.  See {x:edit-b-words}.
 .term Working directory | The directory in which a File command looks for a file and in which it makes a file whose name has no directory.  See {x:file-workdir}.
 .term Wrap around | What Search and Replace do at the end of the document: they go on from its start and stop where they began, and the message line reports this.  See {x:edit-b-search} and {x:edit-b-replace}.
 .h2 X

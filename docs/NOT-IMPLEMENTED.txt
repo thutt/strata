@@ -227,6 +227,28 @@ files are is not known (OPEN-QUESTIONS.txt).
     still to be written.
 
 
+6a. THE WRITER'S WORKBENCH (WORKLIST W68)
+-----------------------------------------
+
+  Built (branch development-2.wwb, docs/WRITING-AIDS.txt): stage 1, F12,
+  Tools, Writing: Report, Grades, Phrases, Sentences, Doubled and Count, in C
+  inside the Editor, with built-in data and a report document.
+
+  NOT built:
+  - Stage 2: a tagger in C with a data file.  Without it the report has no
+    sentence types (simple, complex, compound), no word usage counts by
+    part of speech, no real passive voice (the passives are estimates), no
+    split infinitives, no topic words, and none of the org, findbe or prose
+    views.
+  - Stage 3: optional external programs (proselint, link-parser, a
+    LanguageTool server) and languages other than English.
+  - A panel for the limit of a long sentence (it is 40 words, shown in the
+    report) and for the usage notes (the line +notes of strata.phrases).
+  - Marks in the text (the findings are a report, not highlights).
+  - The text of footnotes; a highlighted block (the block of the cursor is
+    read); the Document Manager entry (the Writing Aids are in the Editor).
+
+
 7. SUGGESTED ORDER
 ------------------
 

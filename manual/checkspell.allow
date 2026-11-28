@@ -172,6 +172,7 @@ filedate
 filetime
 fkeys
 flalign
+flesch
 fname
 fontname
 frac
@@ -219,6 +220,7 @@ infimum
 infty
 inputiffileexists
 intercalate
+ity
 ject
 jobname
 jpeg
@@ -230,6 +232,7 @@ keycaps
 keyequiv
 keylabels
 keymap
+kincaid
 konsole
 kpsewhich
 langle
@@ -245,6 +248,7 @@ levelnote
 levelnotes
 lf
 lfloor
+liau
 libreoffice
 lim
 liminf
@@ -292,6 +296,7 @@ mathsf
 mathtt
 mbox
 mc
+ment
 menubar
 minipage
 mktexlsr
@@ -307,6 +312,7 @@ nabla
 nbsp
 nd
 needstexformat
+ness
 newcent
 newcommand
 newcount
@@ -323,6 +329,7 @@ nodata
 noexpand
 nofile
 nolimits
+nominalizations
 noname
 nonbreaking
 nonstopmode
@@ -375,6 +382,7 @@ printf
 providecommand
 providespackage
 qpdfview
+quikc
 radicand
 rangle
 readline
@@ -452,6 +460,7 @@ th
 thes
 thispagestyle
 tikz
+tion
 tmux
 toksdef
 truecolor
@@ -506,4 +515,3 @@ yy
 yyyy
 zapf
 zathura
-quikc

@@ -85,7 +85,7 @@ COMMANDS = [
     ('Move', 'F7', route('E', 'B', 3)),
     ('Table', 'F8', route('E', 'L', 1)),
     ('Search', 'F9', route('T', 'F', 0)),
-    ('Math', 'C-F2', route('T', None, 9)),
+    ('Math', 'C-F2', route('T', None, 8)),
     ('Lib Copy', 'C-F3', route('T', 'L', 4)),
     ('Lib Cut', 'C-F4', route('T', 'L', 5)),
     ('Lib Paste', 'C-F5', route('T', 'L', 6)),

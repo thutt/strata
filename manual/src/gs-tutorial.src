@@ -182,7 +182,7 @@ a table, and the blocks below it can be more rows.
 4. Press {k:Ctrl-A} at the end to append another row with the same columns.
 
 {b:Tools}, {b:Autosort}, {b:Table} sorts the rows of a table, by their
-first column; {b:Tools}, {b:Count} gives the number of words in the document.
+first column; {b:Tools}, {b:Writing}, {b:Count} gives the number of words in the document.
 .h2 A table in the showcase [s4-showcase]
 {c:showcase.doc} has a table of three columns.  Open it and look at it with
 {k:Shift-Right}, {k:Shift-Left} and {k:Ctrl-Home}.  When you print it the

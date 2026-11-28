@@ -629,8 +629,8 @@ read before the document is sent away.
 .ix No section
 .ix Section number prompt
 Go To moves the cursor a long way in one step: to the start or the end of
-the document, to the next or the previous section, or to a section by its
-number.  It is the key to use in a long structured document, where the
+the document, to the next or the previous section, to a section by its
+number, or to a character by its position.  It is the key to use in a long structured document, where the
 cursor keys would take many presses.
 .table 28 30
 Way | What it does
@@ -647,12 +647,17 @@ Document end | The end of the last block.
 Section number... | The headline of the section whose number is typed.
 Next section | The headline of the next section.
 Previous section | The headline of the section, or of the one before.
+Position number... | The character with the number that is typed
+ | ({n:spell-writing-goto}).
 .end
+In the window of a report of the Writing Aids the list has one more choice,
+first: Finding of this line ({n:spell-writing-goto}).
 A letter chooses at once, but the letter looks for the next entry after the
 selected one.  The first entry is selected when the list opens; so {k:D} does
 not choose Document start but Document end; to choose
 Document start press {k:Return} or {k:Home}.  The letters {k:S}, {k:N} and
-{k:P} choose Section number, Next section and Previous section.
+{k:P} choose Section number, Next section and Previous section; {k:P} a
+second time goes on to Position number.
 .h4 Document start and Document end
 Document start puts the cursor on the first character of the first block that
 can be seen; Document end puts it after the last character of the last

@@ -1356,6 +1356,11 @@ nested_marker(const Tok *k)
 
     mi = marker_info(tok_mtype(k));
 
+    /* The finding of the Writing Aids is no text of the author. */
+    if (marker_is_finding(k) != 0) {
+        return 0;
+    }
+
     return mi != NULL && mi->nested != 0 && mi->type != 9;
 }
 

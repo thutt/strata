@@ -484,7 +484,7 @@ Print, Errors, Next | Find the next Print Error | {k:Ctrl-F8} | 6
 Print, Errors, Previous | Find the previous Print Error | {k:Ctrl-F7} | 6
 Print, Errors, Remove | Remove the Print Error under the cursor | | 6
 Print, Errors, Remove All | Remove all the Print Errors | | 6
-Tools | Macros, Library, Spell, Thesaurus, Autosort, Count, Undo | | 3
+Tools | Macros, Library, Spell, Thesaurus, Autosort, Undo, Redo, Find, Math, Writing | | 3
 Tools, Macros, Edit | Edit a macro | | 3
 Tools, Macros, Delete | Delete a macro | | 3
 Tools, Macros, Learn | Record keystrokes as a macro | | 3
@@ -498,7 +498,8 @@ Tools, Spell | Document, Block, Section, Word | | 8
 Tools, Thesaurus | Find synonyms for the current word | {k:Ctrl-T} | 8
 Tools, Autosort, Section | Sort the subsections of the current section | | 3
 Tools, Autosort, Table | Sort the highlighted blocks | | 3
-Tools, Count | Display word count | | 3
+Tools, Writing | Report, Grades, Phrases, Sentences, Doubled, Count | | 8
+Tools, Writing, Count | Display word count | | 3
 Tools, Undo | Undo the last change | {k:Ctrl-/} | 3
 Tools, Redo | Do again what was undone | {k:Alt-/} | 3
 Quit | Return to the Document Manager | {k:Ctrl-Q} | below

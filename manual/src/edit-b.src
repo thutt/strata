@@ -951,12 +951,14 @@ Block selection must stay within one section | The highlight reaches over a head
 .ix Word Count panel
 .ix Total number of words in document
 .ix Tools, Count
+.ix Tools, Writing, Count
 .ix Count words
 .ix Number of words
-Words counts the words of the document and shows the number.  It is Count, on
-the Tools menu: {k:F12}, Tools, Count (the sixth of the ten entries of Tools;
-the letter {k:C} chooses it).  It is not on the Edit menu and there is no key for
-it.
+Words counts the words of the document and shows the number.  It is Count, in
+the submenu Writing of the Tools menu: {k:F12}, Tools, Writing, Count (the
+sixth entry of Writing; the letter {k:C} chooses it).  It is not on the Edit
+menu and there is no key for it.  The other entries of Writing report on the
+style of the text ({n:spell-writing}).
 
 .h4 The Word Count box
 .pic pictures/edit-b-count.png 5 The box of Tools, Count.
