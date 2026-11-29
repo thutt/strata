@@ -22,7 +22,7 @@ LaTeX marker show an image in the X11 version.
 .h3 Where a marker may stand
 A marker may stand anywhere in the text of a block: in a headline, in the text
 of a note, in a column of a table.  The Cross-reference marker may stand only
-in a structured document, because it refers to a section; in an unstructured
+in a structured document, because it refers to a section.  In an unstructured
 document its name is in parentheses in the Marker Commands table and the
 command is refused with the message Invalid marker selection (the full text is
 in {n:markers-messages}).  The Page Number and Section markers stand only in a

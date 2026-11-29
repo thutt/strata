@@ -312,7 +312,7 @@ Key | Effect | Mode
 
 .caution A macro takes its key before any other command does.  If you give a
   macro a key that is also a command key ({k:Alt-O}, {k:Alt-I}, {k:Alt-1}),
-  the macro runs and the command is lost for as long as the macro exists.
+  the macro runs and the command is lost while the macro exists.
 
 .h3 The Ctrl-F menu [view-ctrlf]
 .ix Ctrl-F
@@ -584,7 +584,7 @@ Key | Effect | Same as
 .ix Marker menu
 .ix Insert a marker
 .ix Edit a marker
-A marker is a command in the text.  A character stands for itself; a marker
+A marker is a command in the text.  A character stands for itself.  A marker
 stands for a value that the Editor or the Printer works out: today's date, a
 page number, a footnote, a picture, an equation, a line of a given length, a
 cross-reference to another section.  A marker is one object in the line of

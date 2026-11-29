@@ -225,7 +225,7 @@ Picture marker has the same field ({n:marker-picture}), so a picture does not
 need a Figure marker next to it; its name makes an entry of the list of
 pictures, not of the list of figures.  The Figure is shown as [FIG "name"] by default
 (its Short mode) and prints FIGURE with the name between double quotation
-marks; the Table shows as [TABLE "name"] in Short and Long mode and prints a
+marks.  The Table shows as [TABLE "name"] in Short and Long mode and prints a
 Box that holds only the word Table.  When the print makes the list of figures or of tables
 ({n:print-index}) the marker prints nothing at its place.  The first marker of
 the kind in a document turns its list on, and the last one taken out turns it

@@ -80,7 +80,7 @@ The Created time is filled in when the panel opens and the field is
 empty, so a comment that came from a file without a time gets the time of the
 first edit.
 .h3 On the screen
-The default mode is Short, in which the label is COM "text"; in Long
+The default mode is Short, in which the label is COM "text".  In Long
 mode it is COMMENT "text", where the text is the comment on one line (the ends of
 lines become spaces) and is cut at about 95 characters.  Name mode shows [COM].
 .h3 When printed

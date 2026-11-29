@@ -575,7 +575,7 @@ reason is one of {c:file not found}, {c:cannot be read} and
 To mend it, put the file where the document is or correct the File Name in the
 panel ({n:marker-picture}).  The Editor looks at a file that was not usable
 again two seconds later, after the next key, so a file that you make or copy
-while the document is open makes the marker a good one again; the cursor
+while the document is open makes the marker a good one again.  The cursor
 coming to the marker looks at once.  The marker keeps its name, the document
 is not changed, and it opens, saves and prints as any other.
 .h3 Where the file is looked for [marker-picture-path]

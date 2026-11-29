@@ -140,7 +140,7 @@ on the Print menu of the Editor.
 Draft is the quick print.  It makes the PDF with the same engine as Final,
 but in the way of a proof: one line spacing whatever the document says, no
 extra space between blocks, and the comments of the document printed
-with their author and time; the pictures are printed as in Final.  Comments are printed in a Draft only.
+with their author and time.  The pictures are printed as in Final.  Comments are printed in a Draft only.
 A comment is printed in small typewriter type, in square brackets, as {c:[Comment
 by Ada Example, 2026-05-02 09:15: Check the date.]}.  Nothing else of the page
 is different from a Final.  The sample {c:sample-comments} has four comments: print

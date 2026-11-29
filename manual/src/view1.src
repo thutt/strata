@@ -365,11 +365,11 @@ Order | Setting | How it is made
 .end
 
 {k:F6} (also {k:Ctrl-E}) opens the Block Format Editor, a short series of
-prompts about the block that holds the cursor: the left block indent, the
-justification (Left, Right, Center or Even), the indent of the lines
-(None, First, All but First, All), the attribute (Normal, Bold, Italics,
-Bold Italics or Underscore Words) and the tabs, typed as a list such as
-{c:5,20R,40D}, where a letter after the position gives the type of the
+prompts about the block that holds the cursor.  The prompts ask for the left
+block indent, the justification (Left, Right, Center or Even), the indent of
+the lines (None, First, All but First, All), the attribute (Normal, Bold,
+Italics, Bold Italics or Underscore Words) and the tabs.  The tabs are typed
+as a list such as {c:5,20R,40D}, where a letter after the position gives the type of the
 tab (L left, R right, C center, D decimal, a comma for comma, N for number)
 and {c:0} means none.  {X:format} describes the Block Format Editor and the
 settings.  After a local setting is made the block shows it at once on the
