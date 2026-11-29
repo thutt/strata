@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Counts the commits of the git log that the story of the project quotes and
+# compares them with the file tests/storydays.txt (worklist W121).  The
+# story of the project (samples/story) tells the commits of each day from 8
+# to 18 November 2026, the commits to the end of 19 November, and those of
+# them that were made between midnight and seven in the morning.  Those
+# numbers are kept in a file of the tree, so that the story does not depend
+# on the clone in which it is read: a clone with a shortened history or with
+# a history of snapshots has other numbers in its log.
+#
+# Usage: story-days [--print | --write FILE | --check FILE] [REPOSITORY]
+#
+#   --print        print the counts of the log in the format of the file
+#                  (the default).
+#   --write FILE   write that text to FILE.
+#   --check FILE   compare FILE with the log.  The exit status is 0 when they
+#                  agree, 2 when they differ (the file is out of date: the
+#                  differences are printed), 3 when the repository does not
+#                  hold the whole history that the file describes (the root
+#                  commit of the file is missing, or the clone is shallow):
+#                  there is nothing to compare then, and 4 when the file or
+#                  the repository cannot be read.
+#
+"""Count the commits of the days of the story and compare them with a file."""
+
+import os
+import subprocess
+import sys
+
+# The days of November 2026 that the story counts one by one.
+DAYS = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]
+MONTH = "2026-11"
+LAST_DAY = "2026-11-19"
+NIGHT_END = "07"
+TIMEOUT = 120
+
+
+def git(repo, *args):
+    """The output of a git command in the repository, or None on a failure."""
+    try:
+        r = subprocess.run(["git", "-C", repo] + list(args),
+                           capture_output=True, text=True, timeout=TIMEOUT)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+    return r.stdout if r.returncode == 0 else None
+
+
+def root_commit(repo):
+    """The root commit of the history of HEAD, or None."""
+    out = git(repo, "rev-list", "--max-parents=0", "HEAD")
+
+    if out is None or out.strip() == "":
+        return None
+
+    return out.split()[-1]
+
+
+def counts(repo):
+    """The counts of the log: (per day, to the end of 19 November, night)."""
+    out = git(repo, "log", "--format=%ad", "--date=format:%Y-%m-%d %H")
+
+    if out is None:
+        return None
+
+    per = {d: 0 for d in DAYS}
+    to_last = 0
+    night = 0
+
+    for line in out.split("\n"):
+        f = line.split()
+
+        if len(f) != 2:
+            continue
+
+        day, hour = f
+
+        if day.startswith(MONTH) and day[8:10] in per:
+            per[day[8:10]] += 1
+
+        if day <= LAST_DAY:
+            to_last += 1
+
+            if hour < NIGHT_END:
+                night += 1
+
+    return per, to_last, night
+
+
+def text(root, per, to_last, night):
+    """The text of the file of the counts."""
+    lines = ["# The commits that the story of the project quotes",
+             "# (tests/story.py), written by scripts/story-days from the log",
+             "# of the history that the story tells about (before the",
+             "# publication).  Do not edit by hand: run scripts/story-days",
+             "# --write tests/storydays.txt in a clone that holds that",
+             "# history, when the timeline changes.",
+             "root %s" % root]
+    lines += ["day %s %d" % (d, per[d]) for d in DAYS]
+    lines += ["to19 %d" % to_last, "night %d" % night]
+
+    return "\n".join(lines) + "\n"
+
+
+def read_file(path):
+    """The file as (root, per day, to 19, night), or None."""
+    try:
+        rows = [l.split() for l in open(path, encoding="ascii").read()
+                .split("\n") if l.strip() != "" and not l.startswith("#")]
+        root = [r[1] for r in rows if r[0] == "root"][0]
+        per = {r[1]: int(r[2]) for r in rows if r[0] == "day"}
+        to_last = [int(r[1]) for r in rows if r[0] == "to19"][0]
+        night = [int(r[1]) for r in rows if r[0] == "night"][0]
+    except (OSError, IndexError, ValueError, UnicodeDecodeError):
+        return None
+
+    return root, per, to_last, night
+
+
+def main(argv):
+    """Run the tool; the exit status is described at the top."""
+    mode = "--print"
+    path = None
+    args = list(argv)
+
+    if args[:1] in (["--print"], ["--write"], ["--check"]):
+        mode = args.pop(0)
+
+        if mode != "--print":
+            if len(args) == 0:
+                print("usage: story-days [--print | --write FILE | "
+                      "--check FILE] [REPOSITORY]")
+                return 4
+
+            path = args.pop(0)
+
+    repo = args[0] if len(args) > 0 else os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..")
+    root = root_commit(repo)
+    shallow = git(repo, "rev-parse", "--is-shallow-repository")
+
+    if mode == "--check":
+        want = read_file(path)
+
+        if want is None:
+            print("story-days: cannot read %s" % path)
+            return 4
+
+        has_root = subprocess.run(
+            ["git", "-C", repo, "cat-file", "-e", want[0] + "^{commit}"],
+            capture_output=True, timeout=TIMEOUT).returncode == 0
+
+        if root is None or shallow is None or shallow.strip() != "false" \
+                or not has_root:
+            print("story-days: the repository does not hold the whole "
+                  "history of %s: not compared" % path)
+            return 3
+
+    got = counts(repo)
+
+    if got is None or root is None:
+        print("story-days: cannot read the log of %s" % repo)
+        return 4
+
+    per, to_last, night = got
+
+    if mode == "--print":
+        sys.stdout.write(text(root, per, to_last, night))
+        return 0
+
+    if mode == "--write":
+        open(path, "w", encoding="ascii").write(text(root, per, to_last,
+                                                      night))
+        return 0
+
+    _, fper, fto, fnight = want
+    bad = ["day %s: file %d, log %d" % (d, fper.get(d, -1), per[d])
+           for d in DAYS if fper.get(d, -1) != per[d]]
+
+    if fto != to_last:
+        bad.append("to19: file %d, log %d" % (fto, to_last))
+
+    if fnight != night:
+        bad.append("night: file %d, log %d" % (fnight, night))
+
+    if len(bad) > 0:
+        print("story-days: %s is out of date:\n  %s" % (path,
+                                                          "\n  ".join(bad)))
+        return 2
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

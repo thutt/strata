@@ -102,6 +102,21 @@ of 2026-11-19 (the debug build; "strata-build test", "strata-build smoke" and
 The sample document of the history of the project (samples/story) quotes this
 table and tests/story.py compares the two.
 
+The commits of the days that the story tells (the commits of each day from 8
+to 18 November 2026, those to the end of 19 November, and those made between
+midnight and seven) are the commits of the history before the publication, a
+history that the clones of today do not hold.  They are kept in the file
+tests/storydays.txt, which scripts/story-days writes from the log of a
+repository that has that history (scripts/story-days --write FILE) and
+compares with it (scripts/story-days --check FILE: status 0 they agree, 2 the
+file is out of date, 3 the repository does not hold the history of the file,
+4 a call or a file that cannot be read).  tests/storydata.py reads its numbers
+from that file, so the story document and the file cannot differ, and
+tests/story.py compares the file with a log only where the history is there:
+a clone with a shortened, a shallow or another history is skipped with a
+message and never fails (W121).  tests/storydays.py tests the tool on
+repositories that it makes.
+
   unit test program   checks      unit test program   checks
   undotest              156       lxtest                607
   backuptest            107       condtest              155

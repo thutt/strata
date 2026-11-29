@@ -1,0 +1,20 @@
+# The commits that the story of the project quotes
+# (tests/story.py), written by scripts/story-days from the log
+# of the history that the story tells about (before the
+# publication).  Do not edit by hand: run scripts/story-days
+# --write tests/storydays.txt in a clone that holds that
+# history, when the timeline changes.
+root 9c5e327c5977b7cad816a336ff6795752912d6c7
+day 08 1
+day 09 26
+day 10 34
+day 11 22
+day 12 18
+day 13 22
+day 14 81
+day 15 83
+day 16 159
+day 17 162
+day 18 147
+to19 878
+night 195

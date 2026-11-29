@@ -382,41 +382,31 @@ check('table 6.3 of the document has the counts of the verification: the '
                                     '{:,}'.format(sd.SMOKE_OK),
                                     '{:,}'.format(sd.XSMOKE_OK)],
       (counts, t_cnt))
-git = shutil.which('git')
-days = {'days': sd.DAYS, 'commits': sd.COMMITS}
-if git is not None and os.path.isdir(os.path.join(root, '.git')) or \
-        os.path.isfile(os.path.join(root, '.git')):
-    st, out, err = run([git, '-C', root, 'log', '--format=%ad',
-                        '--date=format:%d'] , env=dict(os.environ))
-    st2, out2, err2 = run([git, '-C', root, 'log', '--format=%ad',
-                           '--date=format:%Y-%m'])
-    # A repository with a minimal history has far fewer commits than the
-    # timeline of the story counts: the timeline cannot be compared then.
-    if st == 0 and st2 == 0 and \
-            len(out.split()) >= sum(days['commits']):
-        per = {}
-        for d, ym in zip(out.split(), out2.split()):
-            if ym == '2026-11':
-                per[d] = per.get(d, 0) + 1
-        full = list(zip(days['days'], days['commits']))
-        check('the commits of the days 08 to 18 November in the timeline are '
-              'those of the log', all(per.get(d, 0) == n for d, n in full),
-              (per, full))
-        st3, out3, err3 = run([git, '-C', root, 'log', '--format=%ad',
-                               '--date=format:%Y-%m-%d %H'])
-        stamps = [x.split() for x in out3.split('\n') if x]
-        upto = [h for d, h in stamps if d <= '2026-11-19']
-        check('the commits to 19 November (%d) and the ones made between '
-              'midnight and seven (%d) are those of the log' %
-              (sd.COMMITS_TO_19, sd.COMMITS_NIGHT),
-              len(upto) == sd.COMMITS_TO_19 and
-              len([h for h in upto if h < '07']) == sd.COMMITS_NIGHT,
-              (len(upto), len([h for h in upto if h < '07'])))
-    else:
-        print('SKIP: the log of the repository cannot be read or holds less '
-              'history than the timeline counts')
+# The numbers of the timeline are kept in tests/storydays.txt (storydata.py
+# reads them): they are the commits of the history before the publication,
+# which the clones of today do not hold.  The file is compared with a log only
+# where that history is (scripts/story-days --check): a clone with another
+# history, a shortened one or a shallow one has other numbers in its log, and
+# the check is skipped there with a message (W121).
+check('the numbers of the timeline are those of tests/storydays.txt: eleven '
+      'days, and the commits to 19 November and those made at night follow '
+      'from them', len(sd.DAYS) == len(sd.COMMITS) == 11 and
+      sum(sd.COMMITS) <= sd.COMMITS_TO_19 and
+      0 < sd.COMMITS_NIGHT <= sd.COMMITS_TO_19,
+      (sd.DAYS, sd.COMMITS, sd.COMMITS_TO_19, sd.COMMITS_NIGHT))
+st, out, err = run([sys.executable, '-I', '-B',
+                    os.path.join(root, 'scripts', 'story-days'), '--check',
+                    os.path.join(here, 'storydays.txt'), root])
+if st == 0:
+    check('the commits of the days in tests/storydays.txt are those of the '
+          'log of the history that the story tells about', True)
+elif st == 3:
+    print('SKIP: this repository does not hold the history that the timeline '
+          'counts (the clones of today do not): the file of the days is not '
+          'compared with the log')
 else:
-    print('SKIP: the source tree has no log of the repository')
+    check('the commits of the days in tests/storydays.txt are those of the '
+          'log of the history that the story tells about', False, out + err)
 
 # ------------------------------------------------------------- the rules
 st, out, err = run([sys.executable, '-I', '-B', os.path.join(root, 'manual',

@@ -30,6 +30,7 @@ the owner asked; the measurement of 18 November used 735 words to a page.  The
 numbers of that first measurement are kept in BASELINE_735 below, marked as
 such, and nothing quotes them.
 """
+import os
 import sys
 
 sys.dont_write_bytecode = True
@@ -122,9 +123,25 @@ BASELINE_735 = {
     "count_ms": (88, 25),
 }
 
-# The commits of each day of November 2026, from the log of the repository.
-DAYS = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]
-COMMITS = [1, 26, 34, 22, 18, 22, 81, 83, 159, 162, 147]
+# The commits of each day of November 2026, from the log of the repository
+# that the story tells about (the history before the publication, which the
+# clones of today do not hold).  The numbers are kept in tests/storydays.txt,
+# which scripts/story-days writes and compares with the log (W121).
+def _days_file():
+    """The rows of tests/storydays.txt: the days, the commits and the rest."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "storydays.txt")
+    rows = [l.split() for l in open(path, encoding="ascii").read().split("\n")
+            if l.strip() != "" and not l.startswith("#")]
+    days = [r[1] for r in rows if r[0] == "day"]
+    commits = [int(r[2]) for r in rows if r[0] == "day"]
+    to_19 = [int(r[1]) for r in rows if r[0] == "to19"][0]
+    night = [int(r[1]) for r in rows if r[0] == "night"][0]
+
+    return days, commits, to_19, night
+
+
+DAYS, COMMITS, COMMITS_TO_19, COMMITS_NIGHT = _days_file()
 
 # The size of the two editions before the rewrite of 21 November 2026: the
 # pages and the words of the printed text (pdftotext, the leader dots of the
@@ -133,9 +150,8 @@ COMMITS = [1, 26, 34, 22, 18, 22, 81, 83, 159, 162, 147]
 BEFORE = {"dev": (45, 15957), "rel": (36, 12764)}
 
 # The commits to the end of 19 November, and those of them that were made
-# between midnight and seven in the morning, from the log of the repository.
-COMMITS_TO_19 = 878
-COMMITS_NIGHT = 195
+# between midnight and seven in the morning, are COMMITS_TO_19 and
+# COMMITS_NIGHT above (from tests/storydays.txt).
 
 # The early fixes of the largest document (the commits of 11 and 12
 # November): the memory after the layout in megabytes and the time to open in

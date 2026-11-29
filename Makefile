@@ -556,6 +556,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/menutext.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/checktools.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/prereqlist.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/storydays.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/readmemd.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/docversion.py
 	$(MAKE) docversion
