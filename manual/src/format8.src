@@ -34,7 +34,7 @@ and the gaps at its sides are set by the Table commands of {n:edit}, not by
 Press {k:F6} (Format), or {k:Ctrl-E}, with the cursor in a block of the
 document.  The two keys do the same thing.  A panel called Block Format
 Editor puts five questions one after the other, each answered with
-{k:Enter}; the question shows the value that the block has now, as the lookup
+{k:Enter}.  The question shows the value that the block has now, as the lookup
 of {x:format-order} finds it, so that {k:Enter} alone keeps it.
 .table 5 18 34
 No | Question | Answers

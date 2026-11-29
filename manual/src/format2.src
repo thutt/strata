@@ -44,7 +44,7 @@ the text depends on the format.
   before the first row of a headline, in the attribute of the headline.
 - {b:Indent per Level.}  A block of a section of level L is moved to the
   right by the sum of the Indent to Next Level of the levels above it (the
-  Indent per Level where a level sets none); a level 1 block is not moved.
+  Indent per Level where a level sets none).  A level 1 block is not moved.
   The shift stops 24 cells short of the width of the screen.
 - {b:Column widths.}  A column that has a width keeps it; the other columns
   share what is left.  The rows of the columns of a block go side by side.

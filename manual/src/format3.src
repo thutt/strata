@@ -142,7 +142,7 @@ its own keeps it ({n:format-set-tags}).
 sections that a person would meet: a document of 3000 nested levels is read,
 shown and printed.  The levels 1 to 99 have a section tag, which is the number
 of the place of the section (1.1.1.1 ...), and a section of level 100 or deeper
-has none; its status line shows the number of its ancestor of level 99.  The
+has none.  Its status line shows the number of its ancestor of level 99.  The
 screen and the print give the same number to every section: the status line,
 the tag before the headline, Go To, the cross references, the Section marker
 and the printed headline.  Only the Global Format panel and the five Level
@@ -186,7 +186,7 @@ useful when the headlines are comments to the author.
 
 {b:Ruler.}  The size of a ruler unit on the printed page.  Relative, the
 default, makes a unit one eightieth of the width between the margins, so that
-the ruler of the screen, which has 80 units, is as wide as the text; 10/inch,
+the ruler of the screen, which has 80 units, is as wide as the text.  10/inch,
 12/inch and 15/inch make a unit a tenth, a twelfth or a fifteenth of an inch.
 The unit is the one of the tab stops, of the widths of the columns and of the
 gaps, of the left and right block indents (Block Indent) and of the indents of
@@ -301,7 +301,7 @@ and off with the last.  {b:On} makes the list whatever the count is (a list with
 no entry is not printed) and {b:Off} never makes it; both stay in the document
 until you change them.  The count is saved with the document.  When a count
 cannot be right (it would go below 0, or it has reached 9999999) it is marked,
-and the document is counted again the next time it is opened; the panel shows a
+and the document is counted again the next time it is opened.  The panel shows a
 note of this beside the number.  A document that was made by an earlier
 version, or by
 another program, has no counts and is counted when it is opened.

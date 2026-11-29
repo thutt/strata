@@ -101,7 +101,7 @@ D | Decimal | With its decimal point at the stop.
 N | Number | Ending at the stop.
 .end
 The positions are whole numbers; the stops are used in the order of the list,
-so type them in increasing order; 0 is ignored and so is the whole list when
+so type them in increasing order.  0 is ignored and so is the whole list when
 it is 0 or empty (0 in the {k:F6} question means "no tabs"); up to 24 stops
 are kept.  The first stop is also the amount of the Indent
 ({n:format-set-indents}).  A tab pressed past the last stop is one cell wide;

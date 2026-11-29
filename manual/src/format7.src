@@ -64,7 +64,7 @@ The status line and this row are described in {x:format-screen-status}.  The
 screen has one row fewer for the text when the row is on.
 
 {b:Display On-Screen Help?}  With Yes the last two rows of the screen hold the
-labels of the function keys ({k:F1} Help, {k:F2} Split, and so on); in the
+labels of the function keys ({k:F1} Help, {k:F2} Split, and so on).  In the
 graphical version, holding {k:Alt} or {k:Ctrl} shows the labels of the Alt and
 Ctrl keys instead.  With No the two rows are used for text, and a message of
 the Editor takes one row at the foot when there is one.

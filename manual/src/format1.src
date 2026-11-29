@@ -25,7 +25,7 @@ retrieves and replaces the global settings of a document as a whole
 
 The settings of the headlines and of the text are separate.  In a structured
 document the first block of every section is its headline and the other
-blocks are text; the global panels have a Headline and a Text half, and
+blocks are text.  The global panels have a Headline and a Text half, and
 every level of section from 1 to 5 can have settings of its own.  In an
 unstructured document every block is text and no headline setting is used.
 
