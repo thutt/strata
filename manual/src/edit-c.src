@@ -409,7 +409,7 @@ zero
 is refused with {c:Cannot divide by zero} and the clipboard is not changed.  A
 number of more than 100 digits, or an expression that is not good, such as
 parentheses that do not match, is refused with {c:Cannot calculate: the
-expression is not good}; a text with no number gives {c:There is no number to
+expression is not good}.  A text with no number gives {c:There is no number to
 calculate}.  The message line shows a long result from its right end, with
 three periods in front; the clipboard holds the whole result.  The messages
 are in {x:msg-editor-line}.
@@ -467,7 +467,7 @@ part of the macro.  {k:Shift} is not kept: {k:Shift-Down} is recorded as {k:Down
 run the macro, press {k:Alt} and its key ({k:Alt-Q} for the example).  The macro
 keys are {k:Alt-A} to {k:Alt-Z} and {k:Alt-0} to {k:Alt-9}; A macro on a key that
 is also a command ({k:Alt-I}, {k:Alt-O}, {k:Alt-1} to {k:Alt-9}) is run instead
-of the command for as long as the macro exists.
+of the command while the macro exists.
 A macro keeps the keys, not the names of the entries that were chosen.  Because
 {k:F12} is never kept, a macro cannot open the menu bar.  The keys {k:F10} and
 {k:F11} are kept like the others.

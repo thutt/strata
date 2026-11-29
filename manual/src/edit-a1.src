@@ -96,7 +96,7 @@ A column that is last has no width: it extends to the right edge.  When
 another column is appended, the old last column gets the width of the text
 width divided by the new number of columns, in positions.  With the text width
 of 80, a block of one column that gets a second is cut into a column of 40
-positions and the new one, which takes the other 40; a third column
+positions and the new one, which takes the other 40.  A third column
 makes the middle one 26 positions wide.  The widths can be changed afterwards
 with the format of the column ({n:format}).  Appending a column to a block
 whose last column already has a width leaves the widths alone and adds the
@@ -394,7 +394,7 @@ the row in after another row.
 .h4 Section
 In a structured document, the area is whole sections, each with its
 subsections.  The area starts in the section where the cursor was and
-ends in the section where it is now; both must be peers (at the same level
+ends in the section where it is now.  Both must be peers (at the same level
 and with the same parent), otherwise the message is "Section selection must
 cover peer sections".  The top of the document cannot be taken: "Cannot take
 the whole document as a section".  Choosing Section and pressing {k:Enter} at

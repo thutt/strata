@@ -83,7 +83,7 @@ the marker is inserted at once.
 .pic pictures/edit-b-marker-date.png 5 The panel of the Date marker.
 The markers that hold text (Note, Comment and Equation) first open an editor
 of their own, a full edit screen whose status line shows NOTE EDIT, COMMENT EDIT
-or EQUATION EDIT; the text is typed there like any text, with blocks and
+or EQUATION EDIT.  The text is typed there like any text, with blocks and
 formats.  {k:Ins} keeps the text and goes on to the panel (Note and Comment) or
 inserts the marker at once (Equation, which has no other fields).  {k:Esc}
 throws the text away and cancels the whole command.  The message line of that
@@ -1052,7 +1052,7 @@ Autosave is not a field of this panel: it is set in the Document Manager
 saved under its own name without asking, and only a document that has a name.
 
 .note The key labels can be turned off to give the text two more rows (with
-  the labels off a message still takes the last row for as long as it is
+  the labels off a message still takes the last row while it is
   shown).  With Display On-Screen Help? set to Yes the labels change while
   {k:Shift}, {k:Ctrl} or {k:Alt} is held in the X11 version (a terminal does
   not report a modifier key alone, so the usual labels are always shown).  With

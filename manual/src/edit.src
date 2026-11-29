@@ -63,7 +63,7 @@ structured and an unstructured document ({n:view-make-kind}).
 
 Every command of the Editor has a key, and nothing on the screen has to be
 pointed at.  The manual names the keys as they are written on the keys of a
-PC keyboard; where the terminal version cannot receive a key that the X11
+PC keyboard.  Where the terminal version cannot receive a key that the X11
 version can, the text says so and names the key that works in both.
 
 The screen is divided into rows, from the top:
@@ -78,8 +78,8 @@ Key labels | Two rows with the labels of the function keys (when Display
  On-Screen Help is Yes).
 .end
 The message line is not a row of its own.  When the key labels are shown a
-message of the Editor replaces the lower of the two label rows, in bold, for
-as long as the next key has not been pressed; when the labels are switched
+message of the Editor replaces the lower of the two label rows, in bold,
+until the next key is pressed.  When the labels are switched
 off, a message gets one row at the foot of the screen and the text area is
 one row longer while there is no message.  The next key clears the message.
 
@@ -140,7 +140,7 @@ The attribute is the last attribute change that stands in front of the cursor
 in the column.  {k:Ctrl-B}, {k:Ctrl-U}, {k:Alt-I} and {k:Ctrl-N} put such a
 change into the text ({n:edit-typing}).  The names are Normal, Bold, Italic,
 Under (the underscore), Sub and Super (subscript and superscript, which a
-document from elsewhere can have) and Special (any other attribute); when
+document from elsewhere can have) and Special (any other attribute).  When
 several are on at once they are written one after the other, such as "Bold
 Italic".  The field does not show markers: the
 cursor on a marker shows the attribute of the text before it.
@@ -270,7 +270,7 @@ colors of the highlight and grows or shrinks as the cursor moves
 .h4 What scrolls
 The text area scrolls by lines when the cursor reaches the edge: with a
 text area of nine rows or more the Editor keeps two rows between the cursor
-and the edge, so the lines above and below the cursor stay in view; with
+and the edge, so the lines above and below the cursor stay in view.  With
 fewer rows the cursor can reach the edge.  {k:PgUp} and {k:PgDn} move the
 cursor by half the number of rows of the area, and the area follows.
 
@@ -592,7 +592,7 @@ block follows the text of this one, the cursor stands at the place where they
 meet, and the next block disappears with its format.  When there is no next
 block in the section the message is "Nothing to join here".  When the empty
 block is the only block of its section the whole section is removed if it is
-possible; otherwise the message is "Cannot delete the only block" (in an
+possible.  Otherwise the message is "Cannot delete the only block" (in an
 unstructured document, or when the section has subsections) or "Cannot delete
 the only section" (when it is the only section of the document).  After the
 removal the cursor goes to the end of the section before it.
@@ -1138,7 +1138,7 @@ the same tools as the text (formats, attributes, markers, columns).  It is
 the first entry of the Edit menu in every kind of document.
 
 The status line shows TITLE PAGE EDIT on the right, and the name of the
-document is replaced by (new) when the document had no title page; the
+document is replaced by (new) when the document had no title page.  The
 message line shows "Press Ins to Save Changes or Esc to Restore Previous
 Version".  The page is a small document of its own: it has no sections and
 the commands that need them do not work.  The {k:F12} menu works inside it and it
@@ -1274,7 +1274,7 @@ Quit | Leave the Editor ({n:edit-b-quit}).
 .end
 The bar of the menus fits in 80 columns.  The row of the entries of a menu
 that is wider than that, as the Print menu is, goes on a second row and the
-hint line is one row lower; {k:Right} reaches every entry and the hint line
+hint line is one row lower.  {k:Right} reaches every entry and the hint line
 shows which one is chosen.  The letters of the entries are: Edit {k:T}, {k:S},
 {k:U}, {k:D} (Title, Section or Structured, Unstructured, Document), {k:W}
 (Window), {k:B}, {k:P}, {k:L}, {k:I} (Block, Parts, Layout, Insert); Tools
