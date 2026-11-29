@@ -2601,9 +2601,9 @@ d = session(sbase, ['C-HOME', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT',
     'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT',
     'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT',
     'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'C-c', 'wait', 'show'])
-check('spell: Ctrl-C on a word that is right says Spelled correctly',
-    'Spell Word' in d[0] and 'Spelled correctly' in d[0]
-    and 'Press any key to continue' in d[0], d[0])
+check('spell: Ctrl-C on a word that is right opens no box and says so',
+    'No misspelled word at the cursor' in d[0] and 'Spell Word' not in d[0]
+    and 'Press any key' not in d[0], d[0])
 d = session(sbase, ['C-END', 'text: ' + 'a' * 70, 'C-c', 'wait', 'show'])
 check('spell: a word of more than 65 letters is refused',
     'Word is too long - maximum length is 65 characters' in d[0], d[0])

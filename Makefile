@@ -721,6 +721,8 @@ xtest: x11
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	$(PYT) tests/xcommentkeys.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
+	$(PYT) tests/xspellmarker.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	$(PYT) tests/xkeylist.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xfallback.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \

@@ -903,7 +903,7 @@ spellui_word(Editor *e)
     }
 
     if (t == NULL || spell_word_at(t, e->cur.tok, &w) == 0) {
-        popup_msg("Spell Word", "There is no word at the cursor");
+        ed_msg(e, "No word at the cursor");
 
         return;
     }
@@ -955,10 +955,14 @@ spellui_word(Editor *e)
     spell_dict_free(&dict);
     spell_proc_close(proc);
 
-    int pick = word_panel(w.text,
-                          right != 0 ? "Spelled correctly" :
-                                       "Not found in dictionary",
-                          sug, n);
+    /* A word that is spelled right opens no panel; a message shows why. */
+    if (right != 0) {
+        ed_msg(e, "No misspelled word at the cursor");
+
+        return;
+    }
+
+    int pick = word_panel(w.text, "Not found in dictionary", sug, n);
 
     if (pick >= 0) {
         Doc *d = e->doc;

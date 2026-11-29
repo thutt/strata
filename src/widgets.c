@@ -1812,6 +1812,25 @@ popup_grid(const char *title, const char *const *names, int n, int rows,
 }
 
 
+/*
+ * Wait for the key that closes a message.  The release of a modifier key
+ * (Ctrl, Shift, Alt) is reported by the X11 window as K_RESIZE so that the
+ * labels of the keys are drawn again; it is not a key press and does not
+ * close the message.
+ */
+static int
+message_key(void)
+{
+    int k = term_getkey(-1);
+
+    while (k == K_RESIZE || k == K_NONE) {
+        k = term_getkey(-1);
+    }
+
+    return k;
+}
+
+
 void
 popup_msg(const char *title, const char *msg)
 {
@@ -1840,7 +1859,7 @@ popup_msg(const char *title, const char *msg)
     term_puts(x + 3, y + 3, "Press any key", TA_DIM);
     term_cursor(0, 0, 0);
     term_present();
-    if (term_getkey(-1) == K_F(1)) {
+    if (message_key() == K_F(1)) {
         help_message(help_place(title), msg);
     }
 }
@@ -1931,7 +1950,7 @@ popup_text(const char *title, const char *text)
     term_puts(x + 3, y + 2 + nl, "Press any key", TA_DIM);
     term_cursor(0, 0, 0);
     term_present();
-    if (term_getkey(-1) == K_F(1)) {
+    if (message_key() == K_F(1)) {
         help_message(help_place(title), text);
     }
 }

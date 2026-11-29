@@ -649,7 +649,7 @@ thesmenu_lookup(Editor *e, int cursor_row)
     }
 
     if (ed_word_at(e, &from, &to, word, sizeof word) == 0) {
-        popup_msg("Thesaurus", "No word selected");
+        ed_msg(e, "No word selected");
 
         return 0;
     }
