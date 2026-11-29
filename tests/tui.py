@@ -68,6 +68,12 @@ OPEN_PRINT_FINAL = ['F12', 'text:P', 'RIGHT', 'ENTER',
 OPEN_PRINT_DRAFT = ['F12', 'text:P', 'ENTER', 'waitfor:Draft Print']
 
 
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from texgate import latex_missing, require_latex   # noqa: E402,F401
+from waitbound import reap   # noqa: E402,F401
+
+
 def printer_entries(queues=('laser', 'office')):
     """The entries of the Printer field of a Print panel, in the order in
     which the space bar steps through them: File only, PDF viewer, each
@@ -460,8 +466,9 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             if r: st = s_
     except Exception: pass
     if st is None:
-        try: os.kill(pid, 15); os.waitpid(pid, 0)
+        try: os.kill(pid, 15)
         except Exception: pass
+        reap(pid, 5)
     return (dumps, st) if status else dumps
 
 def main():

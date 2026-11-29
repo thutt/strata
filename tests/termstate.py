@@ -25,6 +25,8 @@ import re
 import sys as _s; _s.dont_write_bytecode = True
 import os, pty, sys, time, select, termios, struct, fcntl, shutil, tempfile
 import signal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import waitbound
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
@@ -109,9 +111,10 @@ class Session:
     def kill(self):
         try:
             os.kill(self.pid, signal.SIGKILL)
-            os.waitpid(self.pid, 0)
         except OSError:
             pass
+
+        waitbound.reap(self.pid, 5)
 
 
 def restored(s):

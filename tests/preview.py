@@ -154,7 +154,8 @@ def run_strprint(doc, env_extra=None):
     # 4); the Error Log is left out here, it has its own tests (errlog.py).
     p = subprocess.run([strprint, doc, '--dvi', '-o', out, '--progress',
         '--no-error-log'],
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env,
+            timeout=600)
     return (p.returncode, p.stdout.decode('latin-1'), os.path.exists(out),
         os.listdir(t))
 
@@ -184,7 +185,7 @@ run = tempfile.mkdtemp(prefix='pic')
 dvi = os.path.join(run, 'o.dvi')
 p = subprocess.run([strprint, os.path.join(here, 'data', 'print_panels.doc'),
     '--dvi', '-o', dvi], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    env=dict(os.environ, TMPDIR=run))
+    env=dict(os.environ, TMPDIR=run), timeout=600)
 check('strprint: a PNG picture is in the DVI file (extractbb)',
     p.returncode == 0 and b'pdf:image' in read(dvi), p.returncode)
 check('strprint: the picture is copied next to the DVI file',
@@ -197,12 +198,12 @@ mine = os.path.join(run2, 'pic1.png')
 open(mine, 'wb').write(b'not a picture of strata')
 p = subprocess.run([strprint, os.path.join(here, 'data', 'print_panels.doc'),
     '--dvi', '-o', os.path.join(run2, 'o.dvi')], stdout=subprocess.DEVNULL,
-    stderr=subprocess.PIPE, env=dict(os.environ, TMPDIR=run2))
+    stderr=subprocess.PIPE, env=dict(os.environ, TMPDIR=run2), timeout=600)
 check('strprint: a different file of the same name is left alone',
     read(mine) == b'not a picture of strata' and b'differs' in p.stderr,
     p.stderr[-200:])
 rd = subprocess.run([pvest, '-s'], input=text.encode('latin-1'),
-    stdout=subprocess.PIPE).stdout.decode().split('\n')
+    stdout=subprocess.PIPE, timeout=600).stdout.decode().split('\n')
 check('strprint: the reader counts the pages of the last pass',
     # Four pages of text and the list of the pictures that the document
     # has captions for (its Picture markers turn that list on).
@@ -443,7 +444,8 @@ check('cancel: Esc returns to the editor with a message',
 check('cancel: the viewer was not started',
     not os.path.exists(os.path.join(rec, 'arg')))
 check('cancel: nothing is left', left_over(t) == [], left_over(t))
-procs = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True)
+procs = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True,
+    timeout=600)
 check('cancel: no process of the run is left', procs.stdout.strip() == '',
     procs.stdout)
 
@@ -461,7 +463,8 @@ if os.path.exists(twain):
     check('cancel: a big document is cancelled at once',
         'Preview cancelled' in d[1], d[1])
     check('cancel: nothing is left of it', left_over(t) == [], left_over(t))
-    procs = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True)
+    procs = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True,
+        timeout=600)
     check('cancel: no process of the big run is left',
         procs.stdout.strip() == '', procs.stdout)
 
@@ -516,7 +519,7 @@ def signal_test(name, sig, hold, when):
         pump(0.05)
     if done is None:
         os.kill(pid, signal.SIGKILL)
-        os.waitpid(pid, 0)
+        tui.reap(pid, 5)
     check('%s: stred ends by the signal' % name, done is not None
         and os.WIFSIGNALED(done) and os.WTERMSIG(done) == sig, done)
     check('%s: nothing is left of the run' % name, left_over(t) == [],
@@ -530,7 +533,8 @@ def signal_test(name, sig, hold, when):
         except OSError:
             pass
     check('%s: the viewer was stopped' % name, gone)
-    procs = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True)
+    procs = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True,
+        timeout=600)
     check('%s: no process of the run is left' % name,
         procs.stdout.strip() == '', procs.stdout)
     os.close(fd)
@@ -595,11 +599,12 @@ def real_viewer_test():
             pump(0.1)
             win = subprocess.run(['xdotool', 'search', '--name',
                 'preview.dvi'], env=xenv, capture_output=True,
-                text=True).stdout.split()
+                text=True, timeout=600).stdout.split()
             if win:
                 break
         name = subprocess.run(['xdotool', 'getwindowname', win[0]],
-            env=xenv, capture_output=True, text=True).stdout if win else ''
+            env=xenv, capture_output=True, text=True,
+                timeout=600).stdout if win else ''
         check('real viewer: dviview opens a window on the display, with the '
             'pages of the DVI file', bool(win) and 'preview.dvi' in name, name)
         check('real viewer: the files exist while it is open',
@@ -607,18 +612,18 @@ def real_viewer_test():
             str(os.listdir(t)))
         if win:
             subprocess.run(['xdotool', 'key', '--window', win[0], 'q'],
-                env=xenv, capture_output=True)
+                env=xenv, capture_output=True, timeout=600)
         pump(2.0)
         check('real viewer: closing the window returns to the editor',
             'Preview done' in scr.dump(), scr.dump())
         check('real viewer: nothing is left', left_over(t) == [],
             left_over(t))
         os.kill(pid, signal.SIGTERM)
-        os.waitpid(pid, 0)
+        tui.reap(pid, 5)
         os.close(fd)
     finally:
         xvfb.terminate()
-        xvfb.wait()
+        xvfb.wait(timeout=60)
 
 
 # ---- the arguments that the Editor gives the viewer ----------------------

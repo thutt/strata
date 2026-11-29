@@ -35,6 +35,16 @@ The suites
                         shares with the install script; all three are part
                         of 'strata-build test'.
 
+No test waits without a limit
+-----------------------------
+
+Every test script runs under a limit on its run time (tests/runlimit.py, the
+variable TEST_LIMIT, default 1800 seconds; SMOKE_LIMIT for the scripts of the
+smoke target), every wait for a process has a timeout, and a test that needs
+LaTeX fails at once, naming the missing file, on a machine that lacks one.  The
+rules and the test that keeps them (tests/waitlimit.py, part of "strata-build
+test") are in docs/TEST-TIMEOUTS.txt.
+
 smoke: in parallel
 ------------------
 

@@ -35,6 +35,7 @@ for tool in ('pdflatex', 'latex', 'pdfinfo', 'pdftotext', 'pdftoppm'):
     if not shutil.which(tool):
         print('SKIP: %s is not installed' % tool)
         sys.exit(0)
+tui.require_latex()
 fails = 0
 tmp = tempfile.mkdtemp(prefix='elg')
 data = os.path.join(here, 'data')
@@ -65,7 +66,8 @@ def fresh(run, src, name='work.doc'):
 
 
 def pages(path):
-    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True)
+    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True,
+        timeout=600)
     for l in p.stdout.split('\n'):
         if l.startswith('Pages:'):
             return int(l.split()[1])
@@ -77,7 +79,7 @@ def pdftext(path, first=None, last=None):
     if first is not None:
         cmd += ['-f', str(first), '-l', str(last)]
     return subprocess.run(cmd + [path, '-'], capture_output=True,
-        text=True).stdout
+        text=True, timeout=600).stdout
 
 
 def run_prog(args, env=None, cwd=None):
@@ -169,7 +171,7 @@ png = os.environ.get('ERRLOG_PNG')
 if png:
     os.makedirs(png, exist_ok=True)
     subprocess.run(['pdftoppm', '-png', '-r', '70', '-f', str(n_log),
-        '-l', str(n_log), pdf, os.path.join(png, 'errorlog')])
+        '-l', str(n_log), pdf, os.path.join(png, 'errorlog')], timeout=600)
 
 # The same without the Error Log: the same pages but the last one.
 pdf2 = os.path.join(run, 'nolog.pdf')
@@ -523,7 +525,9 @@ check('stred --preview: the errors as text at the end, status 5',
 
 
 def pty_output(argv, env, limit=90):
-    """Run a program in a pty and return all it wrote and its exit status."""
+    """Run a program in a pty and return all it wrote and its exit status.
+    A program that has not ended after limit seconds is killed and the
+    status is None: the test fails with a message and does not wait."""
     import pty, select, time
     e = dict(os.environ)
     e.update(env)
@@ -535,18 +539,28 @@ def pty_output(argv, env, limit=90):
         os.execv(argv[0], argv)
     buf = b''
     end = time.time() + limit
+    ended = False
     while time.time() < end:
         r, _, _ = select.select([fd], [], [], 0.5)
         if r:
             try:
                 got = os.read(fd, 65536)
             except OSError:
+                ended = True
                 break
             if not got:
+                ended = True
                 break
             buf += got
-    st = os.waitpid(pid, 0)[1]
-    return buf.decode('latin1').replace('\r', ''), os.waitstatus_to_exitcode(st)
+    st = tui.reap(pid, 10 if ended else 0)
+    rc = os.waitstatus_to_exitcode(st) if st is not None else None
+    if not ended:
+        check('%s ends within %d seconds' % (os.path.basename(argv[0]), limit),
+              False, 'it waits for a preview that does not come')
+        rc = None
+
+    os.close(fd)
+    return buf.decode('latin1').replace('\r', ''), rc
 
 
 run = newdir('pv')

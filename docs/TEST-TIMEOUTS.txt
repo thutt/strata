@@ -1,0 +1,50 @@
+TEST TIMEOUTS: no test waits without a limit
+============================================
+
+A test that waits for something that does not come must fail with a message.
+It must not stand still: a smoke run stood still for hours because
+tests/errlog.py started stred --preview and waited for a screen that was never
+drawn.  LaTeX could not make the preview, a file that the Printer needs was not
+installed (pmboxdraw.sty), and the wait had no limit.  Nothing reported an
+error.
+
+The rules, and what keeps them
+------------------------------
+
+  1. Every test script has a limit on its run time.  The Makefile starts each
+     one with $(PYT), which is "python3 -I -B tests/runlimit.py": the script is
+     run in a session of its own, and when it runs longer than TEST_LIMIT
+     seconds (default 1800) the session is ended (SIGTERM, then SIGKILL, so
+     the programs that the script started go too) and the line
+
+         FAIL tests/x.py: TIMEOUT after 1800 seconds (the test waits for
+         something that does not come)
+
+     is printed; the status is 1.  tests/smokerun.py does the same for the
+     scripts of the smoke target (SMOKE_LIMIT, default 1800 seconds; with
+     --quick the stop is wanted and no failure).
+
+  2. Every wait for a process has a limit of its own, so that the failure is
+     found where it happens and the message names what was waited for:
+     subprocess.run, call, check_call and check_output have timeout=, Popen
+     wait and communicate have timeout=, and a child that has to be ended is
+     ended with reap (tests/waitbound.py): some seconds, then SIGKILL.  A
+     blocking os.waitpid(pid, 0) and input() are not used.  A wait for a
+     screen is a loop with an end (tests/tui.py: waitfor, settle).
+
+  3. A test that makes pages with LaTeX calls tests/texgate.py first.  When
+     pdflatex is installed and a file that the Printer needs is not, the test
+     ends at once with a FAIL that names each file and its package (the list
+     is the one of scripts/check-tools).  tests/smokerun.py does it once for
+     the whole smoke run.
+
+tests/waitlimit.py tests all of it: a script that never ends is stopped, the
+program that it started too, the status and the output of a script that ends
+are kept, reap ends a child that ignores SIGTERM, smokerun stops a script, a
+machine without pmboxdraw.sty fails tests/errlog.py at once with the name of
+the file, the scanner finds each kind of wait without a limit in a source that
+has it, no test of the tree has one, and every test script of the Makefile runs
+through runlimit.py.  A new test follows the rules: the scan fails otherwise.
+
+When a test legitimately runs longer than 1800 seconds, its command sets
+TEST_LIMIT (or SMOKE_LIMIT for the smoke target); no test runs without a limit.

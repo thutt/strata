@@ -31,6 +31,11 @@ script is run, whatever the others do; the status is 1 if one of them failed
                left out, and the table says how many it made.  A script that
                was stopped and had no FAIL line is not a failure.
 
+A script that runs longer than SMOKE_LIMIT seconds (default 1800) is stopped
+and fails with a line TIMEOUT.  When pdflatex is installed and a file that the
+Printer needs is not, the run ends at once with a FAIL that names it
+(tests/texgate.py), as every script that makes pages would wait in vain.
+
 The programs and the documents are named by the variables STRED, STR,
 STRPRINT, RT, SECTAGS, DOCSRC and STRATA_BUILD_TYPE, which the Makefile sets.
 """
@@ -38,6 +43,12 @@ import sys as _s; _s.dont_write_bytecode = True
 import os, re, shutil, signal, subprocess, sys, tempfile, threading, time
 
 here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import texgate
+
+# The seconds that one script may run (the variable SMOKE_LIMIT changes it):
+# a script that runs longer waits for something that does not come.
+SCRIPT_LIMIT = 1800
 
 # The scripts, longest first so that the slowest does not start last.  The
 # order of the output is the order of this list.  smoke.py is cut into the
@@ -140,22 +151,31 @@ def run_one(name, root, quick, results):
     out = os.path.join(root, name.replace(' ', '-').replace('/', 'of') + '.out')
     t0 = time.time()
     cut = False
+    late = False
+    limit = int(os.environ.get('SMOKE_LIMIT') or SCRIPT_LIMIT)
     with open(out, 'wb') as f:
         p = subprocess.Popen([sys.executable, '-I', '-B', '-u',
             os.path.join(here, script)], stdout=f, stderr=subprocess.STDOUT,
             env=env, cwd=os.path.dirname(here), start_new_session=True)
         try:
-            rc = p.wait(timeout=quick if quick > 0 else None)
+            rc = p.wait(timeout=quick if quick > 0 else limit)
         except subprocess.TimeoutExpired:
-            cut = True
+            # With --quick the stop is wanted and no failure.  Without it the
+            # script waits for something that does not come: it is a failure.
+            cut = quick > 0
+            late = quick <= 0
             os.killpg(p.pid, signal.SIGTERM)
             try:
                 p.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
-            rc = 0
+                p.wait(timeout=10)
+            rc = 1 if late else 0
     text = open(out, 'rb').read().decode('utf-8', 'replace')
+
+    if late:
+        text += ('\nFAIL %s: TIMEOUT after %d seconds (the script waits for '
+                 'something that does not come)\n' % (script, limit))
 
     if os.path.exists(os.path.join(userhome, '.strata')):
         text += ('\nFAIL %s left a folder .strata in the home of the user: it '
@@ -187,6 +207,13 @@ def main():
         else:
             print('smokerun: unknown option ' + a)
             return 2
+    missing = texgate.latex_missing() if shutil.which('pdflatex') else []
+    if missing:
+        print('FAIL LaTeX is installed but the Printer needs files that are '
+              'missing (run scripts/check-tools):')
+        for name, pkg in missing:
+            print('     %s (package %s)' % (name, pkg))
+        return 1
     base = os.environ.get('TMPDIR') or tempfile.gettempdir()
     root = tempfile.mkdtemp(prefix='smoke-', dir=base)
     results = {}

@@ -109,9 +109,10 @@ class Run:
     def stop(self):
         try:
             os.kill(self.pid, 15)
-            os.waitpid(self.pid, 0)
         except OSError:
             pass
+
+        tui.reap(self.pid, 5)
 
 
 def report(name, secs, limit):

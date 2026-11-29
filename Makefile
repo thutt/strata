@@ -29,6 +29,13 @@ $(error refusing to build inside the source tree \
 endif
 STRATA_BUILD_TYPE ?= debug
 
+# The command that runs one test script: the script is stopped and fails with
+# a message when it runs longer than TEST_LIMIT seconds (default 1800), see
+# docs/TEST-TIMEOUTS.txt.  The install tests build and install several times
+# and have a limit of their own.
+PYT      = python3 -I -B tests/runlimit.py
+PYT_LONG = TEST_LIMIT=7200 $(PYT)
+
 # The version of Strata is the name of the branch that is built (see
 # docs/VERSIONING.txt); scripts/strata-version derives it from git.  The
 # programs print it with --version and the install script records it.  A
@@ -479,7 +486,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
         $(O)/strata.hlp
 	rm -rf $(O)/testhome
 	mkdir -p $(STRATA_HOME) $(HOME)
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/depcheck.py $(O) \
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/depcheck.py $(O) \
 	$(STRATA_BUILD_TYPE)
 	$(BIN)/helptest tests/data/help_test.txt $(O)/strata.hlp
 	$(BIN)/undotest
@@ -495,7 +502,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	$(BIN)/pngtest tests/data
 	$(BIN)/loadtest tests/data $(DOCSRC)
 	$(BIN)/vertest
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/helpcheck.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/helpcheck.py
 	$(BIN)/lxtest tests/data
 	@for f in tests/data/secnum_*.doc; do \
 	    $(BIN)/sectags --check $$f | tail -1 | grep -q ' 0 failures' || \
@@ -507,48 +514,49 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	$(BIN)/cmptest
 	$(BIN)/colortest $(O)
 	$(BIN)/logtest
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/logmsgs.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/logodata.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/nomshelp.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/setupenv.py $(O)
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/logmsgs.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/waitlimit.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/logodata.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/nomshelp.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/setupenv.py $(O)
 	PYTHONDONTWRITEBYTECODE=1 STRPRINT=$(BIN)/strprint \
-	python3 -I -B tests/srctree.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/checkpics.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/picscripts.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/strdev.py
+	$(PYT) tests/srctree.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/checkpics.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/picscripts.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/strdev.py
 	$(BIN)/perrtest tests/data $(BIN)
 	$(BIN)/pvtest tests/data
 	$(BIN)/pjtest tests/fakelpstat.sh
 	$(BIN)/sptest
 	PYTHONDONTWRITEBYTECODE=1 STRATA_BUILD_TYPE=$(STRATA_BUILD_TYPE) \
-	python3 -I -B tests/logpolicy.py $(O)
+	$(PYT) tests/logpolicy.py $(O)
 	$(BIN)/roundtrip $(DOCSRC)/*.doc tests/data/*.doc
 	$(BIN)/tabcheck $(DOCSRC)/*.doc
 	@if [ -f $(DOCSRC)/twain.doc ]; then \
 	    $(BIN)/memtest $(DOCSRC)/twain.doc; \
 	else echo "memtest: no twain.doc in $(DOCSRC), skipped"; fi
 	$(BIN)/edtest $(DOCSRC) $(BIN)/edtest_out.doc tests/data
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/tmpclean.py $(BIN) \
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/tmpclean.py $(BIN) \
 	$(DOCSRC) tests/data
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/samplesguard.py $(BIN)
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/stylerules.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/editorial.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/codestyle.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/version.py $(O)
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/latexname.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/srcwords.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/latexspace.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/installtest.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/gsdoc.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/fileversions.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/menuwidth.py $(BIN)/stred
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/menutext.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/checktools.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/prereqlist.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/readmemd.py
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/docversion.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/samplesguard.py $(BIN)
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/stylerules.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/editorial.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/codestyle.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/version.py $(O)
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexname.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/srcwords.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexspace.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT_LONG) tests/installtest.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/gsdoc.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/fileversions.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/menuwidth.py $(BIN)/stred
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/menutext.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/checktools.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/prereqlist.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/readmemd.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/docversion.py
 	$(MAKE) docversion
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/big.py quick $(BIN) \
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/big.py quick $(BIN) \
 	$(O)/bigwork
 	@if [ -e "$(HOME)/.strata" ]; then \
 	    echo "test: a test used the settings folder of the home"; exit 1; \
@@ -573,7 +581,7 @@ printtest: $(BIN)/strprint
 # thousand pages (about four minutes); the Editor part is in "test".
 .PHONY: big
 big: term
-	PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/big.py full $(BIN) \
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/big.py full $(BIN) \
 	$(O)/bigwork
 
 # The scripts of the smoke target run several at a time (tests/smokerun.py):
@@ -590,10 +598,10 @@ SMOKE_ENV = PYTHONDONTWRITEBYTECODE=1 STRED=$(BIN)/stred STR=$(BIN)/str \
             STRATA_BUILD_TYPE=$(STRATA_BUILD_TYPE) SMOKE_JOBS=$(SMOKE_JOBS)
 
 smoke: term $(BIN)/sectags
-	$(SMOKE_ENV) python3 -I -B tests/smokerun.py
+	$(SMOKE_ENV) $(PYT) tests/smokerun.py
 
 smoke-quick: term $(BIN)/sectags
-	$(SMOKE_ENV) python3 -I -B tests/smokerun.py --quick $(SMOKE_QUICK_SECONDS)
+	$(SMOKE_ENV) $(PYT) tests/smokerun.py --quick $(SMOKE_QUICK_SECONDS)
 
 # X11 frontend (needs libx11-dev): same programs, a window instead of a terminal
 # -> $(O)/x11/
@@ -689,46 +697,46 @@ xtest-long:
 xtest: x11
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 \
 	LSAN_OPTIONS=suppressions=$(CURDIR)/tests/lsan.supp \
-	python3 -I -B tests/xsmoke.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xlogo.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xmarkglyph.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xkeycap.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xkeytable.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xkeycursor.py
+	$(PYT) tests/xsmoke.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xlogo.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xmarkglyph.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycap.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeytable.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycursor.py
 	PYTHONDONTWRITEBYTECODE=1 STRED_X11=$(O)/x11/stred \
-	STRATA_HELP=$(O)/strata.hlp python3 -I -B tests/xclose.py
+	STRATA_HELP=$(O)/strata.hlp $(PYT) tests/xclose.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 TBIN=$(O)/term \
-	STRATA_HELP=$(O)/strata.hlp python3 -I -B tests/xlmpic.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xpicscroll.py
+	STRATA_HELP=$(O)/strata.hlp $(PYT) tests/xlmpic.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xpicscroll.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
-	python3 -I -B tests/xmouse.py
+	$(PYT) tests/xmouse.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
-	python3 -I -B tests/xpane.py
+	$(PYT) tests/xpane.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
-	python3 -I -B tests/xcommentkeys.py
+	$(PYT) tests/xcommentkeys.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
-	python3 -I -B tests/xkeylist.py
-	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xfallback.py
+	$(PYT) tests/xkeylist.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xfallback.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
-	XLAG_RUNS=1 python3 -I -B tests/xlag.py
+	XLAG_RUNS=1 $(PYT) tests/xlag.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	XLAG_RUNS=1 XLAG_SLOW_LATEX=3 \
 	XLAG_DOCS=$(CURDIR)/manual/doc/GettingStarted.doc \
-	python3 -I -B tests/xlag.py
+	$(PYT) tests/xlag.py
 
 # Run every suite and prove nothing was written into the source tree or the
 # original media.
 verify: all
-	@python3 -I -B tests/tree_guard.py snapshot $(O)/guard.json
+	@$(PYT) tests/tree_guard.py snapshot $(O)/guard.json
 	@$(MAKE) --no-print-directory test smoke
 	@if [ -f $(O)/x11/stred ]; then $(MAKE) --no-print-directory xtest; fi
-	@python3 -I -B tests/tree_guard.py check $(O)/guard.json
+	@$(PYT) tests/tree_guard.py check $(O)/guard.json
 
 # random-key fuzzing in a pty (use the asan build type for a stricter run:
 # source <project>/scripts/setup -b asan /tmp/strata)
 fuzz: term
 	PYTHONDONTWRITEBYTECODE=1 ASAN_OPTIONS=detect_leaks=0 STRED=$(BIN)/stred \
-	python3 -I -B tests/fuzz.py 16 120
+	$(PYT) tests/fuzz.py 16 120
 
 clean:
 	@test -n '$(O)' && rm -rf '$(O)/term' '$(O)/x11'
