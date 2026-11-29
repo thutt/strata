@@ -1,0 +1,141 @@
+# Writing Tutorial, part 3: the markers, the revision, what is wrong and what
+# others see.
+.h1 Session 5: The findings in the text [wt-s5]
+A report is a list in another window.  The markers put each finding in the text
+itself.  You will mark the sample, read a finding, and go from one to the next.
+.h2 Marking the findings [wt-s5-mark]
+1. Choose {b:Tools}, {b:Writing}, {b:Marks}.  A box titled {b:Findings in the
+   Text} has five entries.
+2. Choose {b:Mark the findings}, and then {b:Document} in the box titled
+   {b:Mark Findings}.
+.pic pictures/wt-marks-menu.png 5.0 The five entries of Writing, Marks.
+
+The message line shows how many findings were marked.  Each finding is a
+Comment marker, put at the place that the finding is about: after the last word
+of a long sentence, after the passive verb, after the phrase.  The text of the
+document has not changed; you can undo the whole run with {k:Ctrl-/}.
+.pic pictures/wt-marked.png 5.5 The sample with the findings marked.
+
+A new run replaces the markers of the last run.  Your own comments are never
+touched.  A run marks at most 200 findings of each kind, and the message line
+shows how many more were left.  A marker is shown with all its text on the
+screen, which makes a document with many findings hard to read; the display
+mode of the markers ({b:Global}, {b:Marker}) can show a single sign instead.
+.h2 Reading a finding [wt-s5-read]
+1. Choose {b:Tools}, {b:Writing}, {b:Marks}, {b:Next finding}.  The cursor
+   goes to the first marker after it, and the message line shows where it is.
+2. Press {k:Ctrl-F12}.  The screen is split: below your text, a window shows the
+   finding.  Its status line shows {b:FINDING}.
+.pic pictures/wt-finding.png 5.5 A finding, in the window below the text.
+
+The window shows the rule, the measure and the advice.  You cannot change it.
+Your text above stays open for editing, and you can mend the sentence while the
+finding is in front of you.  {k:Ctrl-W} goes from one window to the other, and
+the window that has the focus has an arrow at the start of its status line.
+{k:Esc} closes the window of the finding.
+.h2 Going from finding to finding [wt-s5-next]
+The entries {b:Next finding} and {b:Previous finding} go to the marker after
+and before the cursor, and go round at the end of the document.  The keys
+{k:Shift-F8} and {k:Shift-F7} go to the next and the previous comment of any
+kind, a finding or a comment of a person, and the message line shows "Comment 1
+of 31", with the words "(Writing Aids finding)" when it is a finding.  The
+sample gives 31 findings: the phrases, the long sentences, the sentences that
+begin with an expletive, the passive verbs and the doubled word.
+.h2 Clearing [wt-s5-clear]
+{b:Clear this finding} removes the marker that the cursor is on, and
+{b:Clear all findings} removes every marker of the Writing Aids and says how
+many.  Clear a marker when you have mended its sentence, or when you have
+decided that it is wrong.  Comments of people are never removed.
+
+.h1 Session 6: Revising with the findings [wt-s6]
+You will mend a paragraph of the sample with the markers, and then look at the
+revised document to see what the tools say about a text with none.
+1. With the findings marked ({k:Ctrl-/} undoes a change), go to the first
+   finding with {b:Next finding} and open it with {k:Ctrl-F12}.
+2. Mend the sentence in the text above: "There is a lot of news in the life of
+   the club that never reaches the members who cannot come to the meetings, and
+   it is clear that the members who live far away are the ones who feel it most"
+   can be "The club has much news that never reaches the members who cannot
+   come to the meetings.  Clearly, the members who live far away feel this
+   most."
+3. Choose {b:Clear this finding} for each marker of the sentence that you have
+   mended, and go on with {b:Next finding}.
+
+A marker shows where to look and what the rule says; the mending is yours.
+When the paragraph is done, choose {b:Tools}, {b:Writing}, {b:Marks},
+{b:Mark the findings} again: the new run replaces the old markers, and the
+paragraph that you mended has none.
+.h2 The revised document [wt-s6-revised]
+Open {c:writing-revised.doc} and ask for the Report.  The tools say:
+.table 26 16 16
+Line | Sample | Revised
+Sentences, Words | 19, 546 | 31, 446
+Average sentence length | 28.7 words | 14.4 words
+Longest sentence | 68 words | 27 words
+Long sentences | 6 | 0
+Passive sentences | 12 | 0
+Expletive openers | 4 | 0
+Doubled words, Phrases | 1, 8 | 0, 0
+Kincaid grade | 10.6 | 5.4
+Flesch reading ease | 70.0 | 82.0
+.end
+The revised text has more sentences and fewer words.  A text with no finding is
+not a good text, and the tools do not say it is; they say that it has none of
+the faults that they know.
+
+.h1 Session 7: When a finding is wrong [wt-s7]
+The tools are rules, and a rule is wrong where a text is not what it was made
+for.  These are the cases that you will meet, and what to do.
+.table 22 38
+Finding | What is wrong, and what to do
+Doubled words | A pair of keycaps, a name and its description, or a pair
+ | across the end of a cell or a line is no doubled word.  Leave it, and
+ | clear the marker.
+The author, number of, kind of | These are phrases of the list, and in your
+ | text they are often names: the Author is a field, the number of a
+ | page is a count, a kind of document is a noun.  Leave them, or dismiss
+ | the phrase in {c:strata.phrases} with {c:!the author}.
+There is, There are | A message that the text quotes must keep its words:
+ | "There is no ..." is a sentence of the program.  Leave it.
+A long sentence | A list after a colon, or a cell of a table, may be counted as one
+ | long sentence.  Read it before you split it.
+Passive | "Is unstructured" is an adjective.  The tool takes it for a passive.
+.end
+A marker that is wrong costs you a decision, and a rule that is mostly wrong
+fills the document with markers.  Choose {b:Clear all findings}, and read the
+report of that rule instead: the report does not change the text.
+
+.h1 Session 8: What another reader sees [wt-s8]
+The markers are part of the document.  They are in the file, as comments are,
+and a person who opens the file in the Editor finds them there.  Before a document is
+sent on, clear them.
+1. Choose {b:Tools}, {b:Writing}, {b:Marks}, {b:Clear all findings}.  The
+   message line shows how many markers were removed.
+2. Save the document with {k:Ctrl-S}.
+
+What leaves the markers out, and what does not:
+.table 22 38
+Where | The markers
+Print, Final, Preview | Left out: the pages are the same with and without them.
+Print, Draft | Shown as comments: "[Comment by Writing Aids, TIME: text]".
+Export to text | Left out.
+Search | Not looked into.
+Spell check | The text of a finding is not checked; the text of a comment
+ | of a person is.
+.end
+The reports are another matter: they are documents of their own, and they can
+be printed or saved with a name like any document.
+
+.h1 The keys of the writing tools [wt-keys]
+.table 22 38
+Key | What it does
+{k:F12} | The menu bar: {b:Tools}, {b:Writing} has the reports and the markers.
+{k:Ctrl-F12} | Opens the finding that the cursor is on, in a window below.
+{k:Ctrl-W} | Goes from one window to the other.
+{k:Esc} | Closes the window of a finding, or the box of a command.
+{k:Shift-F8} | The next comment, and so the next finding.
+{k:Shift-F7} | The previous comment.
+.end
+The Reference Manual describes the writing tools in {x:spell-writing}, the
+markers in {x:spell-writing-marks}, and the comment keys in
+{x:marker-comment-keys}.

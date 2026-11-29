@@ -564,6 +564,7 @@ menu: {k:F12}, Tools, Writing (the letter {k:W} chooses it; it is the last of
 the ten entries of Tools).  The reports of the Writing Aids read the document
 and change nothing in it; Writing, Marks puts the findings in the text as
 markers ({n:spell-writing-marks}).  They are for English text.  They need no program and no file.
+The document Writing Tutorial teaches them in short sessions, with a sample text.
 .pic pictures/spell-writing-menu.png 5.0 The Tools menu with Writing: the entries of the submenu are on the bar.
 .table 22 38
 Entry | What it makes

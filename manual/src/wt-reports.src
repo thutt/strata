@@ -1,0 +1,135 @@
+# Writing Tutorial, part 2: the reports.
+.h1 Session 1: The Report [wt-s1]
+You will open the sample, ask for a report on it and read the Summary.
+.h2 Opening the sample [wt-s1-open]
+1. Start the Document Manager.
+2. Choose {b:Edit / Preview / Print Document}.  The panel starts on the
+   {b:Document Name}.  Type {c:writing.doc} and press {k:Ins}.
+
+The Editor opens the proposal.  It is a structured document: the line at the
+top is its title, and the text is in four sections.
+.h2 Asking for the report [wt-s1-report]
+1. Press {k:F12}.  The first row of the menu bar holds the names of the
+   {b:Tools} menu: choose {b:Tools}.
+2. Choose {b:Writing}.  The names of the writing tools are on the bar.
+3. Choose {b:Report}.  A box titled {b:Writing Aids} asks what to read, with
+   the lines {b:Document}, {b:Block} and {b:Section}.  The {b:Block} and the
+   {b:Section} are the block and the section that the cursor is in.  Choose
+   {b:Document}.
+.pic pictures/spell-writing-menu.png 5.0 The Tools menu with Writing: the entries of the submenu are on the bar.
+
+The Editor opens a second window, below your document, with the report.  It
+is a document of its own, without a name; its status line shows {b:REPORT}.
+Your text has not been changed, and it is not marked as changed.
+.pic pictures/spell-writing-report.png 5.5 The report in a second window below the document that was read.
+4. Press {k:Ctrl-W} to go to the report, and use {k:PgDn} to read it.
+   {k:Ctrl-W} goes back to your document.  To close the window of the report
+   choose {b:Edit}, {b:Window}, {b:Close}.
+.h2 Reading the Summary [wt-s1-summary]
+The report has four sections: the Summary, then the lists of phrases, of
+sentences and of doubled words.  The Summary comes first.  These are its lines
+for the sample:
+.table 30 30
+Line | In the sample
+Paragraphs, Sentences, Words | 9, 19 and 546
+Average sentence length | 28.7 words
+Longest sentence | 68 words, in section 1.4
+Short sentences, Long sentences | 7 sentences of fewer than 14 words,
+ | and 6 of more than 40
+Passive sentences | 12, which is 63.2 percent of the sentences
+Expletive openers, Doubled words, Phrases | 4, 1 and 8
+.end
+The average sentence length is the first number to look at: the shorter the
+sentences, the easier the text.  The sample has 28.7 words on the average, and
+six of its sentences have more than 40.
+The line {b:Passive sentences} is an estimate: the tools look for a form of
+{c:to be} and a word that ends in {c:ed} or is a known participle, and they
+sometimes take a word that is no passive.  The syllables are an estimate too.
+.h2 What the Count says [wt-s1-count]
+{b:Tools}, {b:Writing}, {b:Count} is the old word count.  It shows a box with
+the total number of words of the document.  The number is not the number of
+the Summary: the Count takes every word of the document, with the headlines,
+and the Summary reads the words of the sentences.  Press any key to close the
+box.
+
+.h1 Session 2: The grades [wt-s2]
+You will read the four readability grades of the sample.
+1. Choose {b:Tools}, {b:Writing}, {b:Grades}, and then {b:Document}.  The report
+   that opens has only the Summary.
+2. Read the four lines that follow the line {b:Readability grades}.
+
+For the sample they are:
+.table 30 30
+Grade | Value for the sample
+Kincaid grade | 10.6
+Automated Readability Index | 11.8
+Coleman-Liau grade | 6.7
+Flesch reading ease | 70.0
+.end
+The first three give a school grade: the higher the number, the harder the text.
+The Flesch reading ease is the other way round: the higher, the easier, and a
+number from 60 to 70 is plain English.  The grades of the sample do not agree
+with each other, which is usual: each formula looks at other things (the
+Kincaid grade and the Flesch ease depend on the syllables and the length of the
+sentences, the Coleman-Liau grade on the letters).  Use the grades to compare
+two drafts of one text, as the last session does, and not to judge a text.  The
+formulas are in the report, and {x:spell-writing-grades} gives them.
+
+.h1 Session 3: Phrases [wt-s3]
+You will find the wordy phrases of the sample and decide what to do about them.
+1. Choose {b:Tools}, {b:Writing}, {b:Phrases}, and {b:Document}.
+
+Each line of the report has the place, a few words of the text with the phrase
+in square brackets, and the advice after an arrow:
+.code
+Pos 316  Sect 1.1  [In order to] change that the ... -> to
+Pos 689  Sect 1.1  [Due to the fact that] the club has ... -> because
+.end
+{b:Pos} is the number of the character where the phrase begins, and {b:Sect}
+is the section.  The sample has 8 findings.  Five of them have a plain
+replacement: "in order to" is "to", "due to the fact that" is "because", "at
+this point in time" is "now", "in the event that" is "if", and "it is clear
+that" is "clearly".  Two tell you that "there is" and "there are" are dead
+phrases, and the last says that "a lot of" is often better as "many".  The advice is a suggestion.  A phrase is not an error, and some are
+right where they stand.
+.h2 Going to the place [wt-s3-goto]
+1. Press {k:Ctrl-W} to go to the report, and put the cursor on the line of the
+   first finding.
+2. Press {k:Alt-F7} and choose {b:Finding of this line}: the other window shows
+   the place, and the cursor goes to that window.  The Reference Manual
+   describes this in {x:spell-writing-goto}.
+.h2 A phrase of your own [wt-s3-own]
+A club may have phrases to find, or phrases for the tools to leave alone.  They are in the text file {c:strata.phrases}: a line
+{c:phrase | replacement} adds a phrase with its advice, and a line
+{c:!phrase} dismisses a phrase, so that it is no longer listed.
+{x:spell-writing-file} gives the rules.
+
+.h1 Session 4: Sentences and doubled words [wt-s4]
+You will read the three lists of the Sentences report and the Doubled words.
+.h2 Sentences [wt-s4-sentences]
+1. Choose {b:Tools}, {b:Writing}, {b:Sentences}, and {b:Document}.
+
+There are three lists.
+.table 22 38
+List | What it holds, for the sample
+Long sentences | 6, the longest with 68 words, in section 1.4.
+Expletive openers | 4: two begin with "There is" or "There are" and two with
+ | "It was agreed" and "It is expected that".
+Passive verbs | 12, each with the form that was found in square brackets:
+ | [is sent], [was suggested], [be chosen] and so on.
+.end
+A long sentence is not wrong, but a reader has to hold more of it in mind.  Look
+at the longest sentence of the sample, the one in section 1.4 that begins "The
+paper and the ink": it holds four statements.  It is easier as three or four
+sentences.  The passive verbs are not wrong either.  "The newsletter was
+suggested by a member" says who did it, and the active "A member suggested the
+newsletter" is shorter.  Where the passive hides the person who acted, as in
+"mistakes were made", the active is better; where nobody matters, the passive
+is right.
+.h2 Doubled words [wt-s4-doubled]
+1. Choose {b:Tools}, {b:Writing}, {b:Doubled}, and {b:Document}.
+
+The report lists one pair for the sample, in section 1.2: the secretary is to
+"to to remind the members".  This one is an error.  The tool is often wrong too:
+the pair of a name and its description, and two keycaps side by side, look
+like a doubled word and are not.  Read the line before you change anything.

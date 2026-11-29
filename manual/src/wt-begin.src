@@ -1,0 +1,42 @@
+# Writing Tutorial, part 1: what the writing tools are and how the sessions are
+# written.
+.h1 What the writing tools are [wt-what]
+The writing tools of Strata read a text and tell you about its style.  They
+count the words and the sentences, they work out how hard the text is to read,
+and they find the places that are long, wordy or written twice.  They do not
+change the text, and they do not decide anything: a finding is a place that a
+person is asked to look at.  They are on the {b:Tools} menu, in the submenu
+{b:Writing}, and they are for English text.
+
+The tools come in two forms.  The reports ({b:Report}, {b:Grades},
+{b:Phrases}, {b:Sentences} and {b:Doubled}) open a second window with a list of
+findings.  The markers ({b:Marks}) put each finding into the text itself, at
+the place that it is about, where you can read it, go from one to the next,
+and remove it when it is done.  This tutorial teaches both, one session at a
+time, on one short text that has been written to have the faults that the tools
+find.  Each session takes about ten minutes.
+.h2 What you need [wt-need]
+Strata, installed as described in Getting Started, and the two documents of
+this tutorial, {c:writing.doc} and {c:writing-revised.doc}.  They are in the
+directory {c:share/strata/tutorial} of the prefix directory, with the documents
+of the Tutorial of Getting Started.  Copy the directory to a place of your own,
+so that you can change the documents; after an install under {c:/usr} that is:
+.code
+cp -r /usr/share/strata/tutorial ${{HOME}}/tutorial
+.end
+The writing tools need no program and no file.  Printing a document for the
+last session needs LaTeX, as every print does.
+.h2 The sample text [wt-sample]
+The document {c:writing.doc} is a two page proposal, "A newsletter for the Heron
+Hill Orchard Club".  It has been written badly on purpose: it has long
+sentences, sentences with a passive verb, sentences that begin with {c:There is}
+or {c:It is}, wordy phrases and one word that is written twice.  The document
+{c:writing-revised.doc} is the same proposal with those faults mended; the last
+sessions use it to show what the tools say about a text that is well written.
+.h2 How the sessions are written [wt-how]
+A line that starts with a number is a step to do.  A key in a box is a key to
+press.  The word {b:choose} means to move to a menu entry or a field and press
+{k:Ins}, or to press the letter of the entry that is shown in its name.  If you
+get lost, {k:Esc} backs out of anything and {k:F1} shows help.  The numbers
+that this tutorial quotes are those of {c:writing.doc} as it is delivered; if
+you change the text, yours differ.

@@ -147,6 +147,7 @@ Strata delivers these manuals, as documents that it opens (in
 `PREFIX/share/strata/doc`) and as PDF files (in `PREFIX/share/strata/pdf`):
 
 - `GettingStarted`: the guide for a new user.
+- `WritingTutorial`: the guide to the writing tools, with a sample text.
 - `strata-reference-manual`: the Reference Manual.
 - `cheat`, `cheat-short` and `mathcheat`: the cards.
 - `errata`: the known anomalies of the terminal programs.

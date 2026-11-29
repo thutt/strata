@@ -550,6 +550,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexspace.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT_LONG) tests/installtest.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/gsdoc.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/wtdoc.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/fileversions.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/menuwidth.py $(BIN)/stred
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/menutext.py

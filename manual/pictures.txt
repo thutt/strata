@@ -213,3 +213,6 @@ view-section-edit | scene | stred | report.doc | 2026-11-16 | build.sh pics view
 view-str | scene | str | - | 2026-11-17 | build.sh pics view-str
 view-structured | scene | stred | report.doc | 2026-11-17 | build.sh pics view-structured
 view-unit | scene | stred | report.doc | 2026-11-17 | build.sh pics view-unit
+wt-finding | scene | stred | writing.doc | 2026-11-29 | build.sh pics wt-finding
+wt-marked | scene | stred | writing.doc | 2026-11-29 | build.sh pics wt-marked
+wt-marks-menu | scene | stred | writing.doc | 2026-11-29 | build.sh pics wt-marks-menu

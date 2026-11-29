@@ -89,7 +89,7 @@ lines become spaces) and is cut at about 95 characters.  Name mode shows [COM].
   [[Comment by NAME, TIME: TEXT]], for example [[Comment by Ann, 2026-11-13
   10:00: Check this]].  The text is plain: the line ends become spaces and the
   attributes and blocks of the comment are not kept.
-.h3 Going from comment to comment
+.h3 Going from comment to comment [marker-comment-keys]
 {k:Shift-F8} goes to the next comment and {k:Shift-F7} to the previous one,
 whether a person or the Writing Aids made it.  The search wraps at the end of
 the document and says so, and a comment in a contracted section opens the

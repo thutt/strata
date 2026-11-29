@@ -50,7 +50,7 @@ CODE_PERSON = re.compile(r"\b" + CODE_SUBJECT + r"\s+" + CE.PERSON_VERBS +
 
 # The files that name the forbidden words as samples of what must be caught.
 SKIP = ('manual/checkeditorial.py', 'tests/editorial.py',
-        'tests/codestyle.py', 'tests/gsdoc.py')
+        'tests/codestyle.py', 'tests/gsdoc.py', 'tests/wtdoc.py')
 
 # Quoted text of other systems or of the licence, which cannot be changed:
 # a pair of the path and a text that is allowed to match.  Every entry has
