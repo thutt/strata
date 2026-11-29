@@ -1221,6 +1221,146 @@ accept_ok(FieldCheck chk, Field *fields, int n)
 }
 
 
+/*
+ * A click in a panel of fields (the geometry is the one of paint_form).  The
+ * field of the row of the click takes the focus; in an edit field the cursor
+ * goes to the character that was clicked (a click right of the text is the
+ * end of it); in a row of two edit fields the one that was clicked is chosen;
+ * in a field of choices a click on the field that has the focus gives the
+ * next entry, as the space bar does.  A click outside the fields, on a line
+ * of text and on a custom page does nothing.
+ */
+static void
+form_click(Field *fields, int n)
+{
+    int row;
+    int col;
+
+    if (f_custom >= 0 && f_page == f_custom) {
+        return;
+    }
+
+    term_mouse_cell(&row, &col);
+
+    int C = term_cols();
+    int R = term_rows();
+    int lw = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (slen(fields[i].label) > lw) {
+            lw = slen(fields[i].label);
+        }
+    }
+
+    int w = C - 8;
+
+    if (w > 76) {
+        w = 76;
+    }
+
+    if (w < lw + 24) {
+        w = lw + 24;
+    }
+
+    int total = page_count(fields, n);
+    int vis = total;
+
+    if (vis > R - 6) {
+        vis = R - 6;
+    }
+
+    int h = vis + 4;
+    int x = (C - w) / 2;
+    int y = (R - h) / 2 - 1;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    int vx = x + lw + 4;
+    int vw = w - lw - 6;
+    int p = row - (y + 2) + f_top;
+
+    if (col < x + 1 || col >= x + w - 1 || row < y + 2 ||
+        row >= y + 2 + vis || p >= total) {
+        return;
+    }
+
+    int i = page_field(fields, n, p);
+    Field *f = &fields[i];
+
+    if (f->note != 0) {
+        return;
+    }
+
+    int sub = 0;
+    int ex = vx;
+    int width = vw;
+
+    if (f->sub1 != NULL) {
+        int e0 = vx + slen(f->sub1) + 1;
+        int e1 = e0 + SUB_WIDTH + 2 + slen(f->sub2) + 1;
+
+        if (col >= e1) {
+            sub = 1;
+        }
+
+        ex = sub != 0 ? e1 : e0;
+        width = SUB_WIDTH;
+    }
+
+    int had = i == f_focus && sub == f_sub;
+
+    if (col < ex || col >= ex + width) {
+        if (had == 0) {
+            focus_sub(fields, i, sub);
+        }
+
+        return;
+    }
+
+    if (f->nchoices > 0 && f->na == 0) {
+        if (had == 0) {
+            focus_sub(fields, i, sub);
+        } else {
+            choice_key(f, ' ');
+        }
+
+        return;
+    }
+
+    if (f->na != 0) {
+        focus_sub(fields, i, sub);
+
+        return;
+    }
+
+    char cells[PATH_MAX];
+    const char *text = field_text(f, sub);
+    int cpos = had != 0 ? f_pos : 0;
+
+    if (sub == 0 && is_name_field(f) != 0) {
+        field_cells(text, cpos, cells, sizeof cells, &cpos);
+    } else {
+        str_copy(cells, sizeof cells, text);
+    }
+
+    int off = 0;
+
+    if (had != 0 && sub == 0 && cpos >= width) {
+        off = cpos - width + 1;
+    } else if (had != 0 && sub != 0 && f_pos >= SUB_WIDTH) {
+        off = f_pos - SUB_WIDTH + 1;
+    }
+
+    f_focus = i;
+    f_sub = sub;
+    f_pos = widgets_text_place(text, sub == 0 && is_name_field(f) != 0,
+                               col - ex + off);
+    f_first = 0;
+}
+
+
 static int
 form(const char *title, Field *fields, int n, const char *help_title,
      FieldHook hook)
@@ -1270,12 +1410,17 @@ form(const char *title, Field *fields, int n, const char *help_title,
 
         paint_form();
         term_present();
-        int k = term_getkey(-1);
+        int k = term_getkey_mouse(-1, MOUSE_PANEL);
         int b = K_BASE(k);
         Field *f = &fields[f_focus];
 
         status_msg[0] = 0;
         f_error[0] = '\0';
+
+        if (b == K_CLICK) {
+            form_click(fields, n);
+            continue;
+        }
 
         if (hook != NULL && on_custom == 0 && hook(fields, f_focus, k) != 0) {
             f_pos = slen(field_text(f, f_sub));

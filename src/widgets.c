@@ -598,6 +598,20 @@ popup_list_desc_up(const char *title, const char **names, const char **descs,
  * Single-line input; returns 1 on Enter, 0 on Esc.  A name is the name of a
  * file: it is UTF-8 and is edited one character at a time.
  */
+int
+widgets_text_place(const char *val, int name, int cell)
+{
+    int len = slen(val);
+    int pos = 0;
+
+    for (int c = 0; c < cell && pos < len; c++) {
+        pos = name != 0 ? name_next(val, pos) : pos + 1;
+    }
+
+    return pos;
+}
+
+
 static int
 input_loop(const char *title, const char *label, char *buf, int cap, int name)
 {
@@ -643,7 +657,24 @@ input_loop(const char *title, const char *label, char *buf, int cap, int name)
         term_puts(x + 2, y + 3, "Enter accepts, Esc cancels", TA_DIM);
         term_cursor_over(x + 2 + cpos - off, y + 2, 1);
         term_present();
-        int k = term_getkey(-1);
+        int k = term_getkey_mouse(-1, MOUSE_PANEL);
+
+        /* A click in the field puts the cursor at the character that was
+           clicked; a click anywhere else does nothing. */
+        if (K_BASE(k) == K_CLICK) {
+            int row;
+            int col;
+
+            term_mouse_cell(&row, &col);
+
+            if (row == y + 2 && col >= x + 2 && col < x + 2 + fw) {
+                pos = widgets_text_place(buf, name, col - (x + 2) + off);
+                first = 0;
+            }
+
+            continue;
+        }
+
         if (k == K_F(1)) {
             help_context(help_place(title));
             continue;
@@ -1222,6 +1253,88 @@ field_active(const WField *f, int i)
 }
 
 
+/*
+ * A click in a panel with fields.  The field of the row of the click takes
+ * the focus: in a text field the cursor goes to the character that was
+ * clicked (a click right of the text is the end of it), in a field of
+ * choices a click on the entry that is shown gives the next entry, as the
+ * space bar does, when the field has the focus already, and a click on the
+ * label gives only the focus.  A click outside the fields does nothing.
+ */
+static void
+form_click(WField *f, int n, int x, int y, int w, int step, int vx, int vw,
+           int *focus, int *pos, int *first)
+{
+    int row;
+    int col;
+
+    term_mouse_cell(&row, &col);
+
+    if (col < x + 1 || col >= x + w - 1 || row < y + 1) {
+        return;
+    }
+
+    int rel = row - (y + 1);
+
+    if (rel % step != 0 || rel / step >= n) {
+        return;
+    }
+
+    int i = rel / step;
+
+    if (f[i].kind == WF_INFO || field_active(f, i) == 0) {
+        return;
+    }
+
+    int had = *focus == i;
+
+    if (col < vx || col >= vx + vw) {
+        if (had == 0) {
+            *focus = i;
+            *pos = slen(f[i].val);
+            *first = 1;
+        }
+
+        return;
+    }
+
+    if (f[i].kind == WF_CHOICE) {
+        const char *c = f[i].choices[f[i].sel];
+        int shown = slen(c) + (c[0] == '[' ? 0 : 2);
+
+        if (had == 0) {
+            *focus = i;
+            *pos = slen(f[i].val);
+            *first = 1;
+        } else if (col - vx < shown && choice_count(&f[i]) > 0) {
+            f[i].sel = (f[i].sel + 1) % choice_count(&f[i]);
+        }
+
+        return;
+    }
+
+    char cells[1100];
+    int cpos = *pos;
+
+    if (is_name(&f[i]) != 0) {
+        field_cells(f[i].val, *pos, cells, sizeof cells, &cpos);
+    } else {
+        str_copy(cells, sizeof cells, f[i].val);
+    }
+
+    int len = slen(cells);
+    int off = i == *focus && cpos >= vw ? cpos - vw + 1 : 0;
+
+    if (len > vw && i != *focus && f[i].pick != PICK_NONE) {
+        off = len - vw;
+    }
+
+    *focus = i;
+    *pos = widgets_text_place(f[i].val, is_name(&f[i]), col - vx + off);
+    *first = 0;
+}
+
+
 int
 popup_form_nav(const char *title, WField *f, int n,
                int (*check)(const WField *f, int n, char *err, int errcap),
@@ -1341,7 +1454,12 @@ popup_form_nav(const char *title, WField *f, int n,
         term_cursor_over(cx, y + 1 + focus * step,
                          f[focus].kind == WF_TEXT);
         term_present();
-        int k = term_getkey(-1);
+        int k = term_getkey_mouse(-1, MOUSE_PANEL);
+
+        if (K_BASE(k) == K_CLICK) {
+            form_click(f, n, x, y, w, step, vx, vw, &focus, &pos, &first);
+            continue;
+        }
 
         if (k == K_F(1)) {
             char place[200];

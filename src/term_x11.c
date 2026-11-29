@@ -1768,6 +1768,10 @@ button_event(const XButtonEvent *b)
     if (b->button == Button4 || b->button == Button5) {
         int up = b->button == Button4;
 
+        if (mouse_mode == MOUSE_PANEL) {
+            return K_NONE;
+        }
+
         if (mouse_mode == MOUSE_EDITOR) {
             return (up != 0 ? K_WHEEL_UP : K_WHEEL_DOWN) |
                    (ctrl != 0 ? KM_CTRL : 0);
@@ -1788,8 +1792,9 @@ button_event(const XButtonEvent *b)
         return up != 0 ? K_UP : K_DOWN;
     }
 
-    if (b->button == Button1 && mouse_mode == MOUSE_EDITOR && cw > 0 &&
-        chh > 0 && b->x >= 0 && b->y >= 0) {
+    if (b->button == Button1 &&
+        (mouse_mode == MOUSE_EDITOR || mouse_mode == MOUSE_PANEL) &&
+        cw > 0 && chh > 0 && b->x >= 0 && b->y >= 0) {
         click_row = b->y / chh;
         click_col = b->x / cw;
 

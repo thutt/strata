@@ -39,6 +39,15 @@ void
 w_base(void);
 
 
+/*
+ * The byte place in the text val that a click on the cell number cell of
+ * its shown cells stands for.  A name shows one cell for each UTF-8
+ * character (name is not 0).  A click beyond the text is the end of it.
+ */
+int
+widgets_text_place(const char *val, int name, int cell);
+
+
 void
 box(int x, int y, int w, int h, const char *title);
 

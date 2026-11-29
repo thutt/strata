@@ -173,6 +173,8 @@ term_getkey(int timeout_ms);
  *   MOUSE_EDITOR      the wheel is returned as K_WHEEL_UP and K_WHEEL_DOWN
  *                     (with KM_CTRL when Ctrl is held) and button 1 as
  *                     K_CLICK; term_mouse_cell gives the cell of the click.
+ *   MOUSE_PANEL       button 1 is returned as K_CLICK, as in MOUSE_EDITOR;
+ *                     the wheel is dropped (the panels that have fields).
  *
  * term_getkey_mouse is term_getkey with a mode for this one call.  A mouse
  * event is not recorded in a macro.
@@ -180,7 +182,8 @@ term_getkey(int timeout_ms);
 enum {
     MOUSE_OFF,
     MOUSE_WHEEL_KEYS,
-    MOUSE_EDITOR
+    MOUSE_EDITOR,
+    MOUSE_PANEL
 };
 
 
