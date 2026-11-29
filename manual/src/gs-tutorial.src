@@ -231,7 +231,7 @@ scale, and a name for the table of figures.
 .pic pictures/stred-showcase.png 5.5 The showcase: keycaps, equations and a picture.
 .h2 Cross-references [s5-xref]
 {b:Cross-reference} names a section by its number.  The panel has fields for
-the number and a style (the tag, the headline or both); after {k:Ins} the tag
+the number and a style (the tag, the headline or both).  After {k:Ins} the tag
 and the headline of the section that was found are shown, and a number that is
 not a section is refused with the message that the section number cannot be
 found.

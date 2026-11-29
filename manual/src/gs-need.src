@@ -60,7 +60,7 @@ and Preview cannot be shown.  Editing and saving need nothing besides the
 Editor.  When a program or the data that a feature needs is missing, a box
 names what is missing and the package to install, and everything else goes on
 working.  The install script run by an administrator installs the programs
-after a question; the install script run by anybody else installs Strata
+after a question.  The install script run by anybody else installs Strata
 whether or not they are there, and lists the missing ones in a warning at the
 end, as the next chapter tells.  To list which of the programs your system
 has, run the install script with the option that only lists them; nothing is
@@ -122,7 +122,7 @@ The terminal version draws its screen in one of three ways.  This part says what
 each of them looks like ({x:term-screens}), what a terminal needs
 ({x:term-needs}), how to see and to change what Strata chose
 ({x:term-choose}), what to do when the characters look wrong
-({x:term-check}), and describes each terminal that has been used with Strata:
+({x:term-check}).  It describes each terminal that has been used with Strata:
 {x:term-xterm}, {x:term-tmux} and {x:term-xfce4}.  Another terminal is covered
 by {x:term-others}.  The anomalies that are known in the terminal programs are
 in the document Errata ({x:errata-about}).
@@ -339,7 +339,7 @@ The memory grows in step with the document: twice the pages need about twice the
 memory.  A document of up to 50 pages needs less than 5 MB.  The window version
 needs about 10 MB more than the terminal version at every size.  The largest
 document that was measured, the whole collection of the works of Mark Twain, is
-a file of 15 MB and has 5,258 pages of 500 words (it prints as 3,625 pages); it
+a file of 15 MB and has 5,258 pages of 500 words (it prints as 3,625 pages).  It
 needs 95 MB to open and 145 MB after a save in the terminal version.
 .h3 Time [time]
 The times are in seconds (s), for the terminal version: the time to open the
@@ -361,7 +361,7 @@ Pages | Time to open the document | Time to search the whole document |
 A document of plain text is printed to a PDF in about half a second for a
 letter, and in 10.3 seconds, with 61 MB of memory, for 3625 pages.  A document
 with a table of contents, an index, lists of figures and tables, references to
-sections and pages, headers and footnotes needs two or three runs of LaTeX; they
+sections and pages, headers and footnotes needs two or three runs of LaTeX.  They
 are made automatically, and the references are all in place when the print
 ends.
 .table 8 10 6 14 14

@@ -59,7 +59,7 @@ make a mistake, {k:Ctrl-/} takes back the last change and {k:Alt-/} makes it
 again.
 .h2 Terminal or window [terminal-or-x11]
 In a terminal, some keys never reach the program, because the terminal or the
-window manager keeps them; {x:keys-conflict} lists them.  Strata has
+window manager keeps them.  {x:keys-conflict} lists them.  Strata has
 other keys for those: {k:Ctrl-F} opens a menu of the {k:Alt-F} commands,
 {k:Ctrl-F12} opens the marker commands and {k:Alt-O} switches overtype.  In the
 window every key arrives as it is, unless the window manager keeps it.  The
