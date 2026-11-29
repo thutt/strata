@@ -45,7 +45,8 @@ def parse_fkeys(ui):
     a = ui.index('static const FKey fkeys[] = {')
     b = ui.index('};', a)
     return [(m.group(1), int(m.group(2)), int(m.group(3)))
-            for m in re.finditer(r'\{"([^"]+)",\s*(\d),\s*(\d+),\s*\w+\}',
+            for m in re.finditer(r'\{"([^"]+)",\s*(\d),\s*(\d+),\s*\w+,'
+                                 r'\s*"[^"]*"\}',
                                  ui[a:b + 2])]
 
 
@@ -176,6 +177,7 @@ COMMANDS = {
     'Replace': 'Replace panel',
     'Prev Cmnt': 'Previous comment marker',
     'Next Cmnt': 'Next comment marker',
+    'Keys': 'Show the key bindings',
 }
 
 # The group of each command, for the view by command group.
@@ -207,6 +209,7 @@ GROUP_OF = {
     'Next Error': 'Search and replace',
     'Prev Cmnt': 'Search and replace',
     'Next Cmnt': 'Search and replace',
+    'Keys': 'Menus, help and files',
     'Marker': 'Markers',
     'Learn': 'Tools',
 }
@@ -382,12 +385,12 @@ LEAF_KEYS = {
     'Tools:Writing:Doubled': None, 'Tools:Writing:Count': None,
     'Tools:Writing:Marks': None,
     'Tools:Undo': 'Ctrl-F10', 'Tools:Redo': 'Ctrl-F11',
-    'Help': 'F1', 'Quit': 'Ctrl-Q',
+    'Help:Help': 'F1', 'Help:Keys': 'Shift-F1', 'Quit': 'Ctrl-Q',
 }
 
 # The commands of fkeys[] that already have a menu entry.
 MENU_OF_COMMAND = {
-    'Help': 'Help',
+    'Help': 'Help:Help',
     'Split': 'Edit:Parts:Split', 'Copy': 'Edit:Block:Copy',
     'Cut': 'Edit:Block:Cut', 'Paste': 'Edit:Block:Paste',
     'Format': 'Edit:Layout:Format', 'Move': 'Edit:Block:Move',
@@ -404,6 +407,7 @@ MENU_OF_COMMAND = {
     'Border': 'Edit:Layout:Border', 'Replace': 'Tools:Find:Replace',
     'Prev Cmnt': 'Tools:Find:Previous Comment',
     'Next Cmnt': 'Tools:Find:Next Comment',
+    'Keys': 'Help:Keys',
     'Menu': None,
 }
 
@@ -557,15 +561,16 @@ def build(stred):
     p('1.1  Function keys (the table fkeys[] of src/ui.c)')
     p('-' * 52)
     p(wrap('F10 and F11 have no command; a macro can record them.  F12 is '
-           'the menu and is reserved.  Shift-F7 and Shift-F8 are the previous '
+           'the menu and is reserved.  Shift-F1 shows the list of the keys; '
+           'Shift-F7 and Shift-F8 are the previous '
            'and the next comment; the other Shift function keys do '
            'nothing alone (the key strip shows empty labels); with Ctrl or '
            'Alt the Ctrl or Alt command is taken.  Alt-F1, Alt-F10 and '
            'Alt-F11 say "not available".  The reader also takes ESC[P to '
            'ESC[S, ESC[1;mP to S, ESC O m P to S (Konsole), ESC[[A to E '
            '(the Linux console), the rxvt codes ESC[11~ to ESC[24~ and the codes '
-           'ESC[31~ and ESC[32~ that the console and rxvt send for Shift-F7 '
-           'and Shift-F8.'))
+           'ESC[25~, ESC[31~ and ESC[32~ that the console and rxvt send for '
+           'Shift-F1, Shift-F7 and Shift-F8.'))
     p()
     p(fmt('Key', 'Command', 'M', 'Bytes (xterm form)'))
     p(fmt('-' * 20, '-' * 33, '-', '-' * 19))
@@ -688,7 +693,7 @@ def build(stred):
            '(section 1.8).'))
     p()
     p(wrap('Function keys: F10, F11 (no command; a macro records them), '
-           'Alt-F1, Alt-F10, Alt-F11 (say "not available"); Shift-F1 to '
+           'Alt-F1, Alt-F10, Alt-F11 (say "not available"); Shift-F2 to '
            'Shift-F6 and Shift-F9 to Shift-F12 (nothing); Ctrl-Alt with '
            'anything (read as '
            'Ctrl-Alt and ignored).'))

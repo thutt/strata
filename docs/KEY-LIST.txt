@@ -1,0 +1,76 @@
+THE LIST OF THE KEY BINDINGS (W27)
+==================================
+
+Owner order of 2026-11-28: "Bind Shift-F1 to show the current keybindings with
+brief descriptions.  It probably will be a multi-page pop-up panel.  Press
+escape to leave the panel.  Shift-F1 after leaving returns to the same page in
+the listing.  The current page is not saved across program exit."
+
+1. WHAT IS BUILT
+
+  Shift-F1 opens a box over the document, titled Key bindings.  The box lists
+  the keys of the Editor, each with a few words on what it does, in groups:
+  the function keys (plain, Ctrl, Alt, Shift), the cursor keys, the Ctrl keys,
+  the Alt keys and the other keys.  The foot of the box shows "Page n of m".
+
+  Keys in the panel: Up and Down move a line, PgUp and PgDn a page (and Space
+  as PgDn), Home and End go to the first and to the last page, Esc and Enter
+  close it, F1 shows the help topic Key Bindings.  The mouse wheel of the X11
+  window moves three lines (the widget reads the wheel as Up and Down).
+
+  Shift-F1 after Esc shows the page that was left: the first line shown is a
+  static variable of src/ui.c (keylist_top) that lives while the program runs
+  and is not written anywhere.  A resize clamps it to the new page length.
+
+2. WHERE THE LINES COME FROM
+
+  - The function keys are read from the table fkeys[] of src/ui.c at run
+    time, in the order plain, Ctrl, Alt, Shift.  Each row of the table has a
+    new member, desc, with the words of the list.  A new function key is
+    therefore in the list as soon as it is in the table.
+  - The other keys are the table other_rows[] of src/ui.c.  The switches of
+    handle_key_inner are code and cannot be read at run time.  The test
+    tests/keylist.py compares the keys of the table with the keys of
+    docs/KEY-MAP.txt (parts 1.1, 1.3 and 1.4), which tests/keymap.py makes
+    from the source, so that a key that is added to a switch and not to the
+    list or the study is found by a test.
+  - stred --key-list writes the lines of the list on the standard output; the
+    tests and the manual (appendix of the options) use it.
+
+3. THE KEY IN THE TERMINALS
+
+  xterm and tmux send ESC[1;2P and the X11 window gives F1 with the Shift
+  state.  The Linux console and rxvt send the code of F13, ESC[25~, for
+  Shift-F1, as they send ESC[31~ and ESC[32~ for Shift-F7 and Shift-F8: the
+  reader of src/term.c takes it as Shift-F1.  A terminal that sends nothing
+  for the key reaches the list with F12, Help, Keys, and with the Ctrl-F list
+  (entry Keys, Shift-F1), as every command that has a function key.
+
+4. DECISIONS
+
+  - The menu entry is in the Help menu, which is now a submenu with Help (F1)
+    and Keys (Shift-F1).  The Tools menu has no room for another entry: the
+    bar of Tools is one row at 80 columns with ten entries.  The change:
+    F12, H now opens a submenu and Enter on Help gives the help as before.
+  - The key strip layout is unchanged.  With Shift held the strip shows Keys
+    at F1 (shorter than Help); tests/xsmoke.py checks that every entry stays
+    in its column in every mode.
+  - The panel is an own widget (popup_pages in src/widgets.c) and not the
+    pager: the pager fills the screen, the panel is a box over the document,
+    as the owner asked for a pop-up panel.
+  - Shift-F1 while a highlight is on gives the message that the highlight
+    waits for Enter or Esc, as every key but F1 does.
+
+5. TESTS (the mutation rule: each check fails when the feature is off)
+
+  tests/keylist.py (terminal, in the smoke run): every key of --fkey-table is
+  a line of the list; every key of the key map is in it; open, pages, End,
+  Home, Down, Up, Esc, Enter; the page that was left (page 3) is shown again;
+  the page is kept after an edit; a new Editor starts at page 1; a screen of
+  14 rows; Help, Keys in the F12 menu; the sequences ESC[1;2P and ESC[25~; the
+  Ctrl-F list entry; F1 is still the Help; F1 in the panel shows its topic.
+  tests/xkeylist.py (X11, in xtest): the same keys through xdotool, the wheel,
+  the key strip with Shift held.  tests/keys.py, tests/shy.py, tests/keymap.py,
+  tests/keymap_check.py, tests/menuwidth.py and tests/xsmoke.py were changed
+  for the new command (34 commands with a function key, the Help submenu, the
+  label Keys).

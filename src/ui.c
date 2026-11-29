@@ -4290,6 +4290,10 @@ static const MenuItem tools_items[] = {
     MSUB("Writing", "Report, Grades, Phrases, Sentences, Doubled, Count, Marks",
          1, writing_items)};
 
+static const MenuItem help_items[] = {
+    MI("Help", "Show the help [F1]", 1),
+    MI("Keys", "List the key bindings [Shift-F1]", 1)};
+
 static const MenuItem top_items[] = {
     MSUB("File", "Save, Retrieve, New, Delete, Import, Export", 1,
          file_items),
@@ -4301,7 +4305,7 @@ static const MenuItem top_items[] = {
          print_items),
     MSUB("Tools", "Macros, Library, Spell, Thesaurus, Autosort, Undo, Find, "
                   "Math, Writing", 1, tools_items),
-    MI("Help", "Show the help [F1]", 1),
+    MSUB("Help", "Help, Keys", 1, help_items),
     MI("Quit", "Return to the Document Manager [Ctrl-Q]", 1)};
 
 
@@ -4703,7 +4707,12 @@ menu_bar(void)
             break;
 
         case TOP_HELP:
-            fkey_run(0, 1);
+            if (path[1] == 1) {
+                fkey_run(3, 1);
+            } else {
+                fkey_run(0, 1);
+            }
+
             break;
 
         default:
@@ -4864,6 +4873,7 @@ typedef struct {
     int mod;
     int n; /* the number of the function key, 1 to 12 */
     void (*run)(void);
+    const char *desc; /* what the key does, for the list of the key bindings */
 } FKey;
 
 
@@ -5032,6 +5042,17 @@ fk_nextcomment(void)
 
 
 static void
+keylist_show(void);
+
+
+static void
+fk_keylist(void)
+{
+    keylist_show();
+}
+
+
+static void
 fk_searchagain(void)
 {
     search_again();
@@ -5120,39 +5141,40 @@ fk_replace(void)
 
 
 static const FKey fkeys[] = {
-    {"Help", 0, 1, fk_help},
-    {"Split", 0, 2, fk_split},
-    {"Copy", 0, 3, fk_copy},
-    {"Cut", 0, 4, fk_cut},
-    {"Paste", 0, 5, fk_paste},
-    {"Format", 0, 6, fk_format},
-    {"Move", 0, 7, fk_move},
-    {"Table", 0, 8, fk_table},
-    {"Search", 0, 9, fk_search},
-    {"Menu", 0, 12, fk_menu},
-    {"Learn", 1, 1, fk_learn},
-    {"Math", 1, 2, fk_math},
-    {"Lib Copy", 1, 3, fk_libcopy},
-    {"Lib Cut", 1, 4, fk_libcut},
-    {"Lib Paste", 1, 5, fk_libpaste},
-    {"Case", 1, 6, fk_case},
-    {"Prev Error", 1, 7, fk_preverr},
-    {"Next Error", 1, 8, fk_nexterr},
-    {"Search Again", 1, 9, fk_searchagain},
-    {"Undo", 1, 10, fk_undo},
-    {"Redo", 1, 11, fk_redo},
-    {"Marker", 1, 12, fk_marker},
-    {"Append", 2, 2, fk_append},
-    {"Join", 2, 3, fk_join},
-    {"Delete", 2, 4, fk_delete},
-    {"Overtype", 2, 5, fk_overtype},
-    {"Set Attribute", 2, 6, fk_setattr},
-    {"Go To", 2, 7, fk_goto},
-    {"Border", 2, 8, fk_border},
-    {"Replace", 2, 9, fk_replace},
-    {"Marker", 2, 12, fk_marker},
-    {"Prev Cmnt", 3, 7, fk_prevcomment},
-    {"Next Cmnt", 3, 8, fk_nextcomment}};
+    {"Help", 0, 1, fk_help, "Help (the screen or the field)"},
+    {"Split", 0, 2, fk_split, "Split column, block or section"},
+    {"Copy", 0, 3, fk_copy, "Copy text, column, block or section"},
+    {"Cut", 0, 4, fk_cut, "Cut text, column, block or section"},
+    {"Paste", 0, 5, fk_paste, "Paste"},
+    {"Format", 0, 6, fk_format, "Block or column format"},
+    {"Move", 0, 7, fk_move, "Move text, column, block or section"},
+    {"Table", 0, 8, fk_table, "Add or split a column"},
+    {"Search", 0, 9, fk_search, "Search panel"},
+    {"Menu", 0, 12, fk_menu, "The F12 menu bar"},
+    {"Learn", 1, 1, fk_learn, "Record a macro (ends it too)"},
+    {"Math", 1, 2, fk_math, "Calculate in a column or table"},
+    {"Lib Copy", 1, 3, fk_libcopy, "Copy to the library"},
+    {"Lib Cut", 1, 4, fk_libcut, "Cut to the library"},
+    {"Lib Paste", 1, 5, fk_libpaste, "Paste from the library"},
+    {"Case", 1, 6, fk_case, "Change the case of highlighted text"},
+    {"Prev Error", 1, 7, fk_preverr, "Previous print error"},
+    {"Next Error", 1, 8, fk_nexterr, "Next print error"},
+    {"Search Again", 1, 9, fk_searchagain, "Search again"},
+    {"Undo", 1, 10, fk_undo, "Undo"},
+    {"Redo", 1, 11, fk_redo, "Redo"},
+    {"Marker", 1, 12, fk_marker, "Marker menu, or edit the marker here"},
+    {"Append", 2, 2, fk_append, "Append column, block or section"},
+    {"Join", 2, 3, fk_join, "Join columns, blocks or sections"},
+    {"Delete", 2, 4, fk_delete, "Delete the highlighted area"},
+    {"Overtype", 2, 5, fk_overtype, "Overtype on and off"},
+    {"Set Attribute", 2, 6, fk_setattr, "Attribute menu"},
+    {"Go To", 2, 7, fk_goto, "Go to a section or a page"},
+    {"Border", 2, 8, fk_border, "Border panel"},
+    {"Replace", 2, 9, fk_replace, "Replace panel"},
+    {"Marker", 2, 12, fk_marker, "Marker menu, or edit the marker here"},
+    {"Keys", 3, 1, fk_keylist, "Show the key bindings"},
+    {"Prev Cmnt", 3, 7, fk_prevcomment, "Previous comment marker"},
+    {"Next Cmnt", 3, 8, fk_nextcomment, "Next comment marker"}};
 
 #define FKEY_COUNT ((int) (sizeof fkeys / sizeof fkeys[0]))
 
@@ -5192,6 +5214,185 @@ ui_print_fkeys(void)
         fkey_keyname(&fkeys[i], key, sizeof key);
         printf("%s\t%s\n", fkeys[i].name, key);
     }
+}
+
+
+/*
+ * The keys that are not function keys, for the list of the key bindings
+ * (Shift-F1).  The keys of a group are shown after the function keys, in the
+ * order of this table; a line with a null key is the heading of a group.  The
+ * function keys are not here: the list takes them from fkeys[], so that it
+ * cannot differ from what the keys do.  tests/keymap.py compares this table
+ * with the keys that the source handles.
+ */
+typedef struct {
+    const char *key;
+    const char *desc;
+} KeyRow;
+
+static const KeyRow other_rows[] = {
+    {NULL, "Cursor keys"},
+    {"Left, Right", "Character left, right"},
+    {"Shift-Left, Right", "Column left, right"},
+    {"Ctrl-Left, Right", "Word left, right"},
+    {"Up, Down", "Line up, down"},
+    {"Shift-Up, Down", "Section's headline, next one (structured)"},
+    {"Home, End", "Start, end of the line"},
+    {"Shift-Home, End", "Start, end of the document"},
+    {"Ctrl-Home, End", "Start, end of the block or column"},
+    {"PgUp, PgDn", "About half a screen up, down"},
+    {"Shift-PgUp, PgDn", "Previous, next section, same level (structured)"},
+    {NULL, "Control keys"},
+    {"Ctrl-A", "Append block, same local format"},
+    {"Ctrl-B", "Bold on and off"},
+    {"Ctrl-C", "Spell check the current word"},
+    {"Ctrl-D", "Delete the next word"},
+    {"Ctrl-E", "Block or column format"},
+    {"Ctrl-F", "The Ctrl-F list of commands"},
+    {"Ctrl-G", "Text indent"},
+    {"Ctrl-H", "Hanging indent"},
+    {"Ctrl-I, Tab", "Insert a tab"},
+    {"Ctrl-K", "Cut block"},
+    {"Ctrl-L", "Cut section (structured)"},
+    {"Ctrl-N", "Normal text (attributes off)"},
+    {"Ctrl-O", "Append block, global format"},
+    {"Ctrl-P", "Print, Final"},
+    {"Ctrl-Q", "Quit the Editor"},
+    {"Ctrl-R", "Retrieve"},
+    {"Ctrl-S", "Save"},
+    {"Ctrl-T", "Thesaurus, current word"},
+    {"Ctrl-U", "Underscore on and off"},
+    {"Ctrl-V", "Split the block"},
+    {"Ctrl-W", "Switch windows; Equation view"},
+    {"Ctrl-X", "Cut text (highlight first)"},
+    {"Ctrl-Y", "Split the section (structured)"},
+    {"Ctrl-Z", "Undo (an extra key)"},
+    {"Ctrl-^", "Edit Section or Edit Document (structured)"},
+    {"Ctrl-/, Ctrl-_", "Undo (also Ctrl-Hyphen)"},
+    {NULL, "Alt keys"},
+    {"Alt-*", "Outline the section's text (structured)"},
+    {"Alt-+, Alt-=", "Expand the section (structured)"},
+    {"Alt--", "Collapse the section (structured)"},
+    {"Alt-/", "Redo"},
+    {"Alt-[, Alt-<, Alt-,", "Promote the section (structured)"},
+    {"Alt-], Alt->, Alt-.", "Demote the section (structured)"},
+    {"Alt-_", "Soft hyphen"},
+    {"Alt-I", "Italics on and off"},
+    {"Alt-O", "Overtype on and off"},
+    {"Alt-1 to Alt-9", "Show headlines to that level (structured)"},
+    {"Alt-0", "Outline the whole document (structured)"},
+    {"Alt-Backspace", "Delete the previous word"},
+    {"Alt-letter", "Run the macro of that key"},
+    {NULL, "Other keys"},
+    {"Enter, Ctrl-M, Ctrl-J", "End of line; accept a highlight"},
+    {"Ins", "Append a section, same level"},
+    {"Shift-Ins", "Append a subsection"},
+    {"Del", "Delete the character"},
+    {"Backspace", "Delete the character before"},
+    {"Esc", "Cancel a highlight; close the finding pane"},
+    {"Ctrl-Shift-Space", "No-break space"}};
+
+enum {
+    OTHER_ROWS = (int) (sizeof other_rows / sizeof other_rows[0])
+};
+
+/* The most lines of the list: the headings, the function keys, the others. */
+enum {
+    KEYLIST_MAX = FKEY_COUNT + OTHER_ROWS + 8,
+    KEYLIST_WIDTH = 76,
+    KEYLIST_KEYCOL = 22
+};
+
+static char keylist_text[KEYLIST_MAX][KEYLIST_WIDTH + 1];
+
+/* The first line shown by the list; it lives while the program runs. */
+static int keylist_top;
+
+
+/* Add a line to the list: the key (null for a heading) and its words. */
+static int
+keylist_add(int n, const char *key, const char *desc)
+{
+    if (n >= KEYLIST_MAX) {
+        return n;
+    }
+
+    if (key == NULL) {
+        snprintf(keylist_text[n], sizeof keylist_text[n], "%s", desc);
+    } else {
+        snprintf(keylist_text[n], sizeof keylist_text[n], "  %-*s %s",
+                 KEYLIST_KEYCOL, key, desc);
+    }
+
+    return n + 1;
+}
+
+
+/*
+ * The lines of the list of the key bindings: the function keys, from the
+ * table fkeys[] in the order Plain, Ctrl, Alt, Shift, then the rows of
+ * other_rows.  Returns the number of lines.
+ */
+static int
+keylist_build(void)
+{
+    static const char *const heading[4] = {
+        "Function keys", "Function keys with Ctrl", "Function keys with Alt",
+        "Function keys with Shift"};
+    int n = 0;
+
+    for (int mod = 0; mod < 4; mod++) {
+        int first = 1;
+
+        for (int i = 0; i < FKEY_COUNT; i++) {
+            char key[24];
+
+            if (fkeys[i].mod != mod) {
+                continue;
+            }
+
+            if (first != 0) {
+                n = keylist_add(n, NULL, heading[mod]);
+                first = 0;
+            }
+
+            fkey_keyname(&fkeys[i], key, sizeof key);
+            n = keylist_add(n, key, fkeys[i].desc);
+        }
+    }
+
+    for (int i = 0; i < OTHER_ROWS; i++) {
+        n = keylist_add(n, other_rows[i].key, other_rows[i].desc);
+    }
+
+    return n;
+}
+
+
+/* Print the lines of the list, for the tests: the option --dump-keys. */
+void
+ui_print_keylist(void)
+{
+    int n = keylist_build();
+
+    for (int i = 0; i < n; i++) {
+        printf("%s\n", keylist_text[i]);
+    }
+}
+
+
+/* Shift-F1: the panel of the key bindings, at the page that was left. */
+static void
+keylist_show(void)
+{
+    char *lines[KEYLIST_MAX];
+    int n = keylist_build();
+
+    for (int i = 0; i < n; i++) {
+        lines[i] = keylist_text[i];
+    }
+
+    popup_pages("Key bindings", lines, n, &keylist_top);
 }
 
 

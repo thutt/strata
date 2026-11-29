@@ -229,6 +229,17 @@ from the end ("Wrapped to the end.").  A comment in a folded section opens the
 section.  A document with no comment gives "No comment in the document."  The
 same commands are in Tools, Find.  See [[Comment Marker]], [[Writing Marks]].
 
+= Key Bindings
+~ Key bindings
+~ Key bindings (Shift-F1)
+{Shift-F1} opens a list of the keys of the Editor, each with a few words on what
+it does: the function keys, the cursor keys, the Ctrl keys, the Alt keys and
+the other keys.  The list is longer than the screen and is shown a page at a
+time.  {Up} and {Down} move a line, {PgUp} and {PgDn} a page, {Home} and {End}
+go to the ends, and {Esc} closes the list.  {Shift-F1} opens it again at the
+page that was left.  The page is not kept when the Editor ends.  The function
+keys in the list are those that the Editor has now.  See [[Function Keys]].
+
 = Table
 ~ Table (F8)
 ~ Menu:Edit:Layout:Table

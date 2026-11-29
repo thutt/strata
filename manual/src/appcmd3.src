@@ -85,6 +85,9 @@ Option | Meaning
  | may be repeated.
 {c:--fkey-table} | Write the table of the function keys on the standard output,
  | one line to a key (the command, a tab, the key), and end with status 0.
+{c:--key-list} | Write the lines of the list of the key bindings that {k:Shift-F1}
+ | shows ({n:edit-c-key-bindings}) on the standard output, and end with status
+ | 0.
 {c:--dump-menus} | Write the menus of the Editor on the standard output, one
  | line to a menu (the word menu, the path of the menu, the entries), and end
  | with status 0.

@@ -203,6 +203,42 @@ A terminal sends {k:Shift-F7} and {k:Shift-F8} as the codes of {k:F7} and
 nothing for the two keys reaches the commands in Tools, Find
 ({n:appterm-comment-keys}).
 
+.h2 The list of the key bindings [edit-c-key-bindings]
+.ix Key bindings, the list
+.ix Keys, the list of
+.ix Shift-F1
+{k:Shift-F1} opens a list of the keys of the Editor, each with a few words on
+what it does.  The list is a box over the document.  It is longer than the
+screen and is shown a page at a time; the foot of the box shows which page is
+shown, for example "Page 2 of 5".  The function keys come first, in four
+groups (plain, with Ctrl, with Alt and with Shift), then the cursor keys, the
+Ctrl keys, the Alt keys and the other keys.  A key that is marked "(structured)"
+works only in a structured document.  The function keys of the list are taken
+from the table that runs the keys, so that the list shows the keys that the
+Editor has now.
+While Shift is held, the key strip at the foot of the X11 window shows "Keys"
+at {k:F1}; the strip keeps its columns.
+.table 25 35
+Way | What it does
+{k:Shift-F1} | Open the list.
+{k:F12}, Help, Keys | The same.
+{k:Ctrl-F}, Keys | The same, from the Alt commands menu.
+{k:Up}, {k:Down} | Move the list one line.
+{k:PgUp}, {k:PgDn} | Move the list one page.
+{k:Home}, {k:End} | Go to the first or to the last page.
+The mouse wheel (X11) | Move the list three lines.
+{k:Esc}, {k:Enter} | Close the list.
+{k:F1} | Show the help about the list.
+.end
+{k:Shift-F1} after the list was closed shows the page that was left.  The page
+is kept while the Editor runs and is not saved: an Editor that is started again
+shows the first page.  The list is a way to read the keys; it does not change
+any key ({n:appterm-keptby} tells which keys a terminal keeps for itself).
+.h3 The key in the terminals
+A terminal sends {k:Shift-F1} as the codes of {k:F1} with the modifier of Shift.
+Some terminals send the older codes of {k:F13} for it.  The Editor reads both.  A terminal that sends nothing for the key reaches the
+list with {k:F12}, Help, Keys.
+
 .h2 Case [edit-c-case]
 .ix Case
 .ix Upper case

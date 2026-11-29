@@ -140,12 +140,13 @@ check('docs/KEY-MAP.txt is what tests/keymap.py makes now',
 # 5. Every command of fkeys[] has its line in the list, with words.
 ui = open(os.path.join(ROOT, 'src', 'ui.c'), encoding='utf-8').read()
 a0 = ui.index('static const FKey fkeys[] = {')
-rows = re.findall(r'\{"([^"]+)",\s*(\d),\s*(\d+),\s*\w+\}',
-                  ui[a0:ui.index('};', a0) + 2])
+rows = re.findall(r'\{"([^"]+)",\s*(\d),\s*(\d+),\s*\w+,'
+                  r'\s*"[^"]*"\}', ui[a0:ui.index('};', a0) + 2])
 missing = []
 
 for name, mod, n in rows:
-    key = ('Ctrl-' if mod == '1' else 'Alt-' if mod == '2' else '') + \
+    key = ('Ctrl-' if mod == '1' else 'Alt-' if mod == '2' else
+           'Shift-' if mod == '3' else '') + \
         'F' + n
 
     if not re.search(r'^  %s +[A-Za-z]' % re.escape(key), a.stdout, re.M):

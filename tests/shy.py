@@ -102,7 +102,7 @@ check('the byte 1F is Undo: it types no soft hyphen',
 # The menu route: Ctrl-F opens the list of the Alt commands; Soft hyphen is
 # its last entry.
 doc = fresh('menu1.doc')
-fm(doc, ['text:co', 'C-f'] + ['DOWN'] * 35 + ['ENTER', 'text:ver', 'C-s',
+fm(doc, ['text:co', 'C-f'] + ['DOWN'] * 36 + ['ENTER', 'text:ver', 'C-s',
    'wait'])
 check('Ctrl-F, Soft hyphen types it where the key does not reach the program',
     b'co\x1fver\x1cOrchard' in read(doc), repr(read(doc)[300:400]))

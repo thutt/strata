@@ -36,7 +36,8 @@ COLS = 80
 # The command of each function key that the table of the program lists, and
 # the entry of the menu that runs it: the path of the level and the name.
 ROUTES = {
-    "Help": ("", "Help"),
+    "Help": ("Help", "Help"),
+    "Keys": ("Help", "Keys"),
     "Split": ("Edit:Parts", "Split"),
     "Copy": ("Edit:Block", "Copy"),
     "Cut": ("Edit:Block", "Cut"),

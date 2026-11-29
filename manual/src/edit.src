@@ -292,7 +292,7 @@ terminal does not report a modifier key by itself, so the usual labels are
 always shown.  The labels of the keys that have a command are:
 .table 7 7 11 11 12
 Key | None | Ctrl | Alt | Shift
-{k:F1} | Help | Learn | |
+{k:F1} | Help | Learn | | Keys
 {k:F2} | Split | Math | Append |
 {k:F3} | Copy | Lib Copy | Join |
 {k:F4} | Cut | Lib Cut | Delete |
@@ -305,8 +305,8 @@ Key | None | Ctrl | Alt | Shift
 {k:F11} | | Redo | |
 {k:F12} | Menu | Marker | Marker |
 .end
-When the Shift key is held down only {k:F7} and {k:F8} have labels, the two
-comment keys; the others are empty.  Alt wins over Ctrl and Ctrl over Shift
+When the Shift key is held down only {k:F1}, {k:F7} and {k:F8} have labels, the
+list of the keys and the two comment keys; the others are empty.  Alt wins over Ctrl and Ctrl over Shift
 when more than one is held.  {k:Alt-F1}, {k:Alt-F10} and
 {k:Alt-F11} have no label and no command: pressing one gives the message
 "Alt-F1: not available" (with the number of the key).
@@ -826,11 +826,13 @@ Key | What it does | Described in
 {k:Ctrl-F12} | Marker, as {k:Alt-F12} | {x:edit-b-marker}
 .end
 .h4 The Shift function keys [edit-b-shift-fkeys]
+.ix Shift-F1
 .ix Shift-F7
 .ix Shift-F8
 .ix Comment, find the next
 .table 13 19 28
 Key | What it does | Described in
+{k:Shift-F1} | List the key bindings | {x:edit-c-key-bindings}
 {k:Shift-F7} | Find the previous Comment marker | {x:edit-c-find-comment}
 {k:Shift-F8} | Find the next Comment marker | {x:edit-c-find-comment}
 .end
@@ -947,7 +949,7 @@ that a user is likely to press; the keys that have a command of their own are
 in the tables above.
 .table 24 36
 Key | What it does
-{k:Shift-F1} to {k:Shift-F6} and {k:Shift-F9} to {k:Shift-F12} | Nothing:
+{k:Shift-F2} to {k:Shift-F6} and {k:Shift-F9} to {k:Shift-F12} | Nothing:
  Shift has no command on those keys.
 {k:Ctrl-Alt-F1} to {k:Ctrl-Alt-F12}, {k:Shift-Alt-F1} to
  {k:Shift-Alt-F12} | The same as {k:Alt-F1} to {k:Alt-F12}.
@@ -1266,7 +1268,8 @@ Print | Draft, Final, Preview (Document, Block, Section), and the submenu
 Tools | Macros, Library (Edit, Delete, Save, Retrieve, Copy, Cut, Paste),
  Spell, Thesaurus, Autosort, Count, Undo, Redo, the group Find (Search,
  Replace, Again, Go To) and Math ({n:edit-menu-routes}).
-Help | The help of the edit screen, as {k:F1} shows it.
+Help | Help, the help of the edit screen as {k:F1} shows it, and Keys, the list
+ of the key bindings as {k:Shift-F1} shows it ({n:edit-c-key-bindings}).
 Quit | Leave the Editor ({n:edit-b-quit}).
 .end
 The bar of the menus fits in 80 columns.  The row of the entries of a menu
@@ -1290,7 +1293,7 @@ entry runs the command of its key, with the same panel or the same message
 that the key gives.  The entries are:
 .table 16 14 28
 Command | Key | Entry on the menu
-Help | {k:F1} | {k:F12}, Help
+Help | {k:F1} | {k:F12}, Help, Help
 Split | {k:F2} | {k:F12}, Edit, Parts, Split
 Copy | {k:F3} | {k:F12}, Edit, Block, Copy
 Cut | {k:F4} | {k:F12}, Edit, Block, Cut
@@ -1316,6 +1319,7 @@ Set Attribute | {k:Alt-F6} | {k:F12}, Edit, Layout, Attribute
 Go To | {k:Alt-F7} | {k:F12}, Tools, Find, Go To
 Border | {k:Alt-F8} | {k:F12}, Edit, Layout, Border
 Replace | {k:Alt-F9} | {k:F12}, Tools, Find, Replace
+Keys | {k:Shift-F1} | {k:F12}, Help, Keys
 Prev Cmnt | {k:Shift-F7} | {k:F12}, Tools, Find, Previous Comment
 Next Cmnt | {k:Shift-F8} | {k:F12}, Tools, Find, Next Comment
 .end

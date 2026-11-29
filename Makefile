@@ -705,6 +705,8 @@ xtest: x11
 	python3 -I -B tests/xpane.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	python3 -I -B tests/xcommentkeys.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
+	python3 -I -B tests/xkeylist.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 python3 -I -B tests/xfallback.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	XLAG_RUNS=1 python3 -I -B tests/xlag.py

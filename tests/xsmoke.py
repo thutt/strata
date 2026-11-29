@@ -202,7 +202,7 @@ try:
         # No label is cut: every entry of the mode is there in full.
         full = {None: 'Help Split Copy Cut Paste Format Move Table Search'
                       ' - - Menu',
-                'Shift_L': '- - - - - - Prev~Cmnt Next~Cmnt - - - -',
+                'Shift_L': 'Keys - - - - - Prev~Cmnt Next~Cmnt - - - -',
                 'Control_L': 'Learn Math Lib~Copy Lib~Cut Lib~Paste Case '
                              'Prev~Error Next~Error Again Undo Redo Marker',
                 'Alt_L': '- Append Join Delete Overtype Set~Attr '
@@ -231,8 +231,10 @@ try:
         'HELP:' not in s and 'Help file not found' not in s, s)
     key(w, 'Escape'); time.sleep(0.4)
     key(w, 'Shift+F1'); time.sleep(0.5); s = screen()
-    check('x11: Shift-F1 does nothing', 'HELP:' not in s and
-        'Define Macro' not in s and 'F1: Help' in s, s)
+    check('x11: Shift-F1 opens the list of the key bindings, not the help',
+        'Key bindings' in s and 'HELP:' not in s and
+        'Define Macro' not in s, s)
+    key(w, 'Escape'); time.sleep(0.4)
     key(w, 'F1')
     s = wait(lambda s: 'HELP:' in s)
     check('x11: F1 alone opens the help', 'HELP: Edit Screen' in s and

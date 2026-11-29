@@ -2056,6 +2056,85 @@ pager(const char *title, char **lines, int n)
 }
 
 
+/* A list in a box, a page at a time; the page that was left is kept. */
+void
+popup_pages(const char *title, char **lines, int n, int *top)
+{
+    for (;;) {
+        w_base();
+        int R = term_rows();
+        int C = term_cols();
+        int w = C - 4;
+        int h = R - 4;
+
+        if (w > 78) {
+            w = 78;
+        }
+
+        if (h < 6) {
+            h = R;
+        }
+
+        int vis = h - 2;
+        int x = (C - w) / 2;
+        int y = (R - h) / 2;
+        int last = n > vis ? n - vis : 0;
+
+        if (*top > last) {
+            *top = last;
+        }
+
+        if (*top < 0) {
+            *top = 0;
+        }
+
+        int pages = (n + vis - 1) / vis;
+        int page = pages > 1 ? (*top + vis - 1) / vis + 1 : 1;
+        char st[48];
+
+        box(x, y, w, h, title);
+        snprintf(st, sizeof st, " Page %d of %d ", page > pages ? pages : page,
+                 pages);
+        term_puts(x + w - slen(st) - 2, y + h - 1, st, 0);
+        term_puts(x + 2, y + h - 1, " Up Down PgUp PgDn Esc ", 0);
+
+        for (int i = 0; i < vis && *top + i < n; i++) {
+            const char *s = lines[*top + i];
+            int attr = s[0] == ' ' ? 0 : TA_BOLD;
+
+            for (int c = 0; s[c] != '\0' && c < w - 4; c++) {
+                term_put(x + 2 + c, y + 1 + i, u8(s[c]), attr);
+            }
+        }
+
+        term_cursor(0, 0, 0);
+        term_present();
+
+        int k = K_BASE(term_getkey_mouse(-1, MOUSE_WHEEL_KEYS));
+
+        if (k == K_ESC || k == 13) {
+            return;
+        }
+
+        if (k == K_F(1)) {
+            help_context(help_place(title));
+        } else if (k == K_UP) {
+            *top -= 1;
+        } else if (k == K_DOWN) {
+            *top += 1;
+        } else if (k == K_PGUP) {
+            *top -= vis;
+        } else if (k == K_PGDN || k == ' ') {
+            *top += vis;
+        } else if (k == K_HOME) {
+            *top = 0;
+        } else if (k == K_END) {
+            *top = last;
+        }
+    }
+}
+
+
 /* =============================================================== help */
 int
 help_ctx_topic(const char *title)

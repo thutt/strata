@@ -98,6 +98,9 @@ main(int argc, char **argv)
         } else if (strcmp(argv[i], "--fkey-table") == 0) {
             ui_print_fkeys();
             return 0;
+        } else if (strcmp(argv[i], "--key-list") == 0) {
+            ui_print_keylist();
+            return 0;
         } else if (strcmp(argv[i], "--dump-menus") == 0) {
             ui_dump_menus(stdout);
             return 0;

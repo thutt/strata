@@ -27,13 +27,14 @@ PART 1.  THE EDITOR
 1.1  Function keys (the table fkeys[] of src/ui.c)
 ----------------------------------------------------
   F10 and F11 have no command; a macro can record them.  F12 is the menu and
-  is reserved.  Shift-F7 and Shift-F8 are the previous and the next comment;
-  the other Shift function keys do nothing alone (the key strip shows empty
-  labels); with Ctrl or Alt the Ctrl or Alt command is taken.  Alt-F1, Alt-F10
-  and Alt-F11 say "not available".  The reader also takes ESC[P to ESC[S,
-  ESC[1;mP to S, ESC O m P to S (Konsole), ESC[[A to E (the Linux console),
-  the rxvt codes ESC[11~ to ESC[24~ and the codes ESC[31~ and ESC[32~ that the
-  console and rxvt send for Shift-F7 and Shift-F8.
+  is reserved.  Shift-F1 shows the list of the keys; Shift-F7 and Shift-F8 are
+  the previous and the next comment; the other Shift function keys do nothing
+  alone (the key strip shows empty labels); with Ctrl or Alt the Ctrl or Alt
+  command is taken.  Alt-F1, Alt-F10 and Alt-F11 say "not available".  The
+  reader also takes ESC[P to ESC[S, ESC[1;mP to S, ESC O m P to S (Konsole),
+  ESC[[A to E (the Linux console), the rxvt codes ESC[11~ to ESC[24~ and the
+  codes ESC[25~, ESC[31~ and ESC[32~ that the console and rxvt send for
+  Shift-F1, Shift-F7 and Shift-F8.
 
   Key                  Command                           M   Bytes (xterm form)
   -------------------- --------------------------------- -   -------------------
@@ -68,6 +69,7 @@ PART 1.  THE EDITOR
   Alt-F8               Border panel                      B   ESC[19;3~
   Alt-F9               Replace panel                     B   ESC[20;3~
   Alt-F12              Marker menu / edit marker here    B   ESC[24;3~
+  Shift-F1             Show the key bindings             B   ESC[1;2P
   Shift-F7             Previous comment marker           B   ESC[18;2~
   Shift-F8             Next comment marker               B   ESC[19;2~
 
@@ -243,6 +245,7 @@ PART 1.  THE EDITOR
   Menus, help and files
     F1                 Help (the screen or the field)    B   ESC O P
     F12                The F12 menu bar                  B   ESC[24~
+    Shift-F1           Show the key bindings             B   ESC[1;2P
     Ctrl-F             The Ctrl-F list of commands       B   06
     Ctrl-P             Print, Final                      B   10
     Ctrl-Q             Quit the Editor                   B   11
@@ -315,7 +318,7 @@ PART 1.  THE EDITOR
   work in a terminal (section 1.8).
 
   Function keys: F10, F11 (no command; a macro records them), Alt-F1, Alt-F10,
-  Alt-F11 (say "not available"); Shift-F1 to Shift-F6 and Shift-F9 to
+  Alt-F11 (say "not available"); Shift-F2 to Shift-F6 and Shift-F9 to
   Shift-F12 (nothing); Ctrl-Alt with anything (read as Ctrl-Alt and ignored).
 
 1.8  Keys with problems
@@ -634,7 +637,9 @@ The menu as the program has it (the bar; Edit varies with the document):
       Doubled
       Count
       Marks
-  Help   [F1]
+  Help
+    Help   [F1]
+    Keys   [Shift-F1]
   Quit   [Ctrl-Q]
 
   Menu entries that have no key of their own: File New, File Delete, File
@@ -661,11 +666,11 @@ The menu as the program has it (the bar; Edit varies with the document):
   in Tools Math, in Tools Library and in the bar entry Help.  The groups keep
   every row of the bar within 80 columns.
 
-The route of every command with a function key (32 keys):
+The route of every command with a function key (33 keys):
 
   Command          Key        Route in the F12 menu
   ---------------- ---------- ------------------------------
-  Help             F1         F12, Help
+  Help             F1         F12, Help, Help
   Split            F2         F12, Edit, Parts, Split
   Copy             F3         F12, Edit, Block, Copy
   Cut              F4         F12, Edit, Block, Cut
@@ -695,6 +700,7 @@ The route of every command with a function key (32 keys):
   Border           Alt-F8     F12, Edit, Layout, Border
   Replace          Alt-F9     F12, Tools, Find, Replace
   Marker           Alt-F12    F12, Edit, Insert, Marker
+  Keys             Shift-F1   F12, Help, Keys
   Prev Cmnt        Shift-F7   F12, Tools, Find, Previous Comment
   Next Cmnt        Shift-F8   F12, Tools, Find, Next Comment
 

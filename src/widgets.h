@@ -289,6 +289,18 @@ void
 pager(const char *title, char **lines, int n);
 
 
+/*
+ * A list of lines in a box over the screen, shown a page at a time: Up and
+ * Down move a line, PgUp and PgDn a page, Home and End go to the ends, and
+ * Esc or Enter closes it.  A line that starts with a space belongs to the
+ * heading above it; the other lines are headings and are shown in bold.
+ * *top is the first line shown: the caller keeps it, so that the next call
+ * shows the same page that was left.
+ */
+void
+popup_pages(const char *title, char **lines, int n, int *top);
+
+
 int
 help_ctx_topic(const char *title);
 

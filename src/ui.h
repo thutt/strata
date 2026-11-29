@@ -98,4 +98,9 @@ ui_dump_menus(FILE *out);
 void
 ui_print_fkeys(void);
 
+
+/* Print the lines of the list of the key bindings (the tests read them). */
+void
+ui_print_keylist(void);
+
 #endif
