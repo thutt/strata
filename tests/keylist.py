@@ -75,10 +75,10 @@ def lines_of(screen):
 
 # ---- the list that the program holds, as the tests read it ----
 dump = subprocess.run([stred, '--key-list'], capture_output=True,
-                      text=True).stdout.split('\n')
+                      text=True, timeout=600).stdout.split('\n')
 dump = [l for l in dump if l]
 table = [l.split('\t') for l in subprocess.run([stred, '--fkey-table'],
-    capture_output=True, text=True).stdout.split('\n') if l]
+    capture_output=True, text=True, timeout=600).stdout.split('\n') if l]
 text = '\n'.join(dump)
 missing = [k for _, k in table
            if not re.search(r'^  %s +\S' % re.escape(k), text, re.M)]

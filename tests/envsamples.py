@@ -90,7 +90,7 @@ def ink_blocks(pdf, dpi=100):
     """The boxes of the blocks of ink of page 1 in millimetres: (x0, y0, x1,
     y1) of each group of rows with a gap of less than 10 pixels."""
     r = subprocess.run(['pdftoppm', '-r', str(dpi), '-f', '1', '-l', '1',
-        pdf], capture_output=True).stdout
+        pdf], capture_output=True, timeout=600).stdout
     p = r.split(b'\n', 3)
     w, h = map(int, p[1].split())
     px = p[3]
@@ -126,7 +126,8 @@ check('the folder has one sample for each of the %d envelope templates and '
 gen = [os.path.join(tmp, 'gen%d' % i) for i in (1, 2)]
 for g in gen:
     subprocess.run([sys.executable, '-I', '-B',
-                    os.path.join(here, 'mksamples.py'), g], check=True)
+                    os.path.join(here, 'mksamples.py'), g], check=True,
+                        timeout=600)
 check('the committed samples are what the generator makes', all(
     os.path.exists(os.path.join(tree, n + '.doc')) and
     read(os.path.join(tree, n + '.doc')) ==

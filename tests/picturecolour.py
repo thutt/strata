@@ -74,10 +74,10 @@ def make(name, data, extra=()):
     open(path, 'wb').write(data)
     pdf = os.path.join(d, 'doc.pdf')
     subprocess.run([strprint, path, '-o', pdf, '--no-banner', '--no-error-log']
-                   + list(extra), capture_output=True)
+                   + list(extra), capture_output=True, timeout=600)
     tex = os.path.join(d, 'x.tex')
     subprocess.run([strprint, path, '--export-latex', tex] + list(extra),
-                   capture_output=True)
+                   capture_output=True, timeout=600)
     t = open(tex).read() if os.path.exists(tex) else ''
 
     return pdf, re.sub(r'^% Source document: .*$', '% Source document', t,
@@ -125,10 +125,10 @@ def make_jpeg(png, jpg):
         '\\includegraphics[width=3in,height=1in]{%s}\\end{document}\n'
         % os.path.basename(png))
     subprocess.run(['pdflatex', '-interaction=nonstopmode', 'j.tex'], cwd=w,
-        capture_output=True)
+        capture_output=True, timeout=600)
     subprocess.run(['pdftoppm', '-jpeg', '-jpegopt', 'quality=95', '-r',
         '100', '-singlefile', os.path.join(w, 'j.pdf'),
-        os.path.splitext(jpg)[0]], cwd=w, capture_output=True)
+        os.path.splitext(jpg)[0]], cwd=w, capture_output=True, timeout=600)
     return os.path.exists(jpg) and os.path.getsize(jpg) > 100
 
 
@@ -147,13 +147,14 @@ def printed(kind, picname, args):
     open(path, 'wb').write(data)
     pdf = os.path.join(d, 'doc.pdf')
     r = subprocess.run([strprint, path, '-o', pdf, '--no-banner',
-        '--no-error-log'] + list(args), capture_output=True, text=True, cwd=d)
+        '--no-error-log'] + list(args), capture_output=True, text=True, cwd=d,
+            timeout=600)
     return pdf, r.stderr
 
 
 def counts(pdf):
     r = subprocess.run(['pdftoppm', '-r', '100', '-f', '1', '-l', '1', pdf],
-        capture_output=True)
+        capture_output=True, timeout=600)
     parts = r.stdout.split(b'\n', 3)
     w, h = map(int, parts[1].split())
     px = parts[3]
@@ -219,15 +220,16 @@ if os.path.exists(gs):
         out = os.path.join(d, kind + '.pdf')
         subprocess.run([strprint, os.path.join(d, 'GettingStarted.doc'), '-o', out,
             '--no-banner', '--no-error-log'] + args, capture_output=True,
-            cwd=d)
+            cwd=d, timeout=600)
         # the page of the picture "print-colour": find it by its colours
         found = 0
         if os.path.exists(out):
             n = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo',
-                out], capture_output=True, text=True).stdout).group(1))
+                out], capture_output=True, text=True,
+                    timeout=600).stdout).group(1))
             for pg in range(1, n + 1):
                 r = subprocess.run(['pdftoppm', '-r', '50', '-f', str(pg),
-                    '-l', str(pg), out], capture_output=True)
+                    '-l', str(pg), out], capture_output=True, timeout=600)
                 px = r.stdout.split(b'\n', 3)[3]
                 red = sum(1 for i in range(0, len(px) - 2, 3)
                     if px[i] > 180 and px[i + 1] < 70 and px[i + 2] < 70)

@@ -55,7 +55,7 @@ def check(name, cond, extra=''):
 
 
 def run(args):
-    return subprocess.run(args, capture_output=True, text=True)
+    return subprocess.run(args, capture_output=True, text=True, timeout=600)
 
 
 def pages_of(pdf):

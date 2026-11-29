@@ -164,7 +164,7 @@ check('every number that is missing is named in the document',
 # ---- (c) the templates ----------------------------------------------------
 gen = os.path.join(tmp, 'gen')
 subprocess.run([sys.executable, '-I', '-B', os.path.join(here, 'mklabels.py'),
-                gen], check=True)
+                gen], check=True, timeout=600)
 have = sorted(f[:-4] for d, _, fs in os.walk(shipped) for f in fs
               if f.startswith('label-'))
 check('the templates folder has the label templates of the generator and no '

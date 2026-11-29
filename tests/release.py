@@ -218,7 +218,7 @@ class Repo:
         self.wrong = git(r, 'rev-parse', 'HEAD')
         git(r, 'checkout', '-q', '-B', 'dev', self.good)
         subprocess.run(['git', 'init', '-q', '--bare', self.bare],
-                       env=env, check=True)
+                       env=env, check=True, timeout=600)
         git(r, 'remote', 'add', 'origin', self.bare)
         self.tool = os.path.join(r, 'scripts', 'strata-release')
 

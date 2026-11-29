@@ -92,7 +92,7 @@ check('the hint of Undo names Ctrl-/', 'Undo the last change [Ctrl-/]' in
 
 # ---- The Ctrl-F list --------------------------------------------------------
 table = [l.split('\t') for l in subprocess.run([stred, '--fkey-table'],
-    capture_output=True, text=True).stdout.split('\n') if l]
+    capture_output=True, text=True, timeout=600).stdout.split('\n') if l]
 check('the table has 34 commands with a function key', len(table) == 34 and
     all(len(t) == 2 for t in table), table)
 EXPECT = ('Help F1;Split F2;Copy F3;Cut F4;Paste F5;Format F6;Move F7;Table F8;'

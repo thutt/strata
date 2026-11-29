@@ -135,7 +135,8 @@ def hidden_run(bindir):
 
     base = ['bwrap', '--bind', '/', '/', '--dev', '/dev', '--proc', '/proc',
             '--tmpfs', orig]
-    probe = subprocess.run(base + ['/bin/true'], capture_output=True)
+    probe = subprocess.run(base + ['/bin/true'], capture_output=True,
+        timeout=600)
 
     if probe.returncode != 0:
         print('skip the hidden directory run: bwrap cannot make the view')
@@ -143,7 +144,7 @@ def hidden_run(bindir):
 
     check('the original directory is empty in the private view',
           subprocess.run(base + ['/bin/sh', '-c', 'test -z "$(ls -A "%s")"'
-                                 % orig]).returncode == 0)
+                                 % orig], timeout=600).returncode == 0)
     samples = os.path.join(here, 'samples')
     docs = sorted(os.path.join(samples, f) for f in os.listdir(samples)
                   if f.endswith('.doc'))
@@ -163,7 +164,7 @@ def hidden_run(bindir):
             continue
 
         r = subprocess.run(base + cmd, cwd=root, capture_output=True,
-                           text=True)
+                           text=True, timeout=600)
         check('%s runs with the original directory hidden' % name,
               r.returncode == 0, (r.stdout + r.stderr)[-600:])
 

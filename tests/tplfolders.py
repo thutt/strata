@@ -70,7 +70,7 @@ def compile_driver(src, out):
         ['cc', '-std=gnu11', '-DSTRATA_DEBUG', '-iquote',
          os.path.join(tree, 'src'),
          os.path.join(here, 'tplfinddrv.c'), src, '-o', out],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
     if r.returncode != 0:
         print(r.stdout.decode('ascii', 'replace'))
         sys.exit(1)

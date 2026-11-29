@@ -179,7 +179,8 @@ def same_place(a, b):
 def window(name):
     for _ in range(100):
         r = subprocess.run(['xdotool', 'search', '--name', '^%s$' % name],
-            env=env, capture_output=True, text=True).stdout.split()
+            env=env, capture_output=True, text=True,
+                timeout=600).stdout.split()
         if r:
             return r[0]
         time.sleep(0.1)
@@ -224,7 +225,8 @@ def editor(doc, depth=0):
     prewalk(p, w)
     if depth:
         subprocess.run(['xdotool', 'key', '--window', w, '--delay', '0',
-            '--repeat', str(depth), 'Next'], env=env, capture_output=True)
+            '--repeat', str(depth), 'Next'], env=env, capture_output=True,
+                timeout=600)
         settle(time.time(), 120.0)
         busy_until_idle(p, time.time(), 120.0)
         busy_until_idle(p, time.time())
@@ -338,7 +340,7 @@ def busy_until_idle(p, t0, limit=180.0):
 
 def keys(w, *a):
     subprocess.run(['xdotool', 'key', '--window', w] + list(a), env=env,
-        capture_output=True)
+        capture_output=True, timeout=600)
 
 
 def run_once(doc, depth=0):

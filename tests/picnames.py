@@ -98,7 +98,8 @@ def doc(name, pics):
 
 def run(path, *extra):
     return subprocess.run([strprint, path, '--no-banner'] + list(extra),
-                          capture_output=True, text=True, cwd=away)
+                          capture_output=True, text=True, cwd=away,
+                              timeout=600)
 
 
 # ------------------------------------------------------- the file is there
@@ -146,7 +147,8 @@ check('picnames: and TeX makes the PDF of it with the picture in it',
       (shutil.which('pdfimages') is None or
        len(subprocess.run(['pdfimages', '-list', pdf_k],
                           capture_output=True, text=True
-                          ).stdout.strip().split('\n')) > 2), p.stderr)
+                          ,
+                              timeout=600).stdout.strip().split('\n')) > 2), p.stderr)
 
 pdf = os.path.join(tmp, 'good.pdf')
 p = run(d_good, '-o', pdf)
@@ -154,7 +156,8 @@ check('picnames: the PDF is made and holds the picture',
       p.returncode == 0 and os.path.exists(pdf) and
       (shutil.which('pdfimages') is None or
        len(subprocess.run(['pdfimages', '-list', pdf], capture_output=True,
-                          text=True).stdout.strip().split('\n')) > 2),
+                          text=True,
+                              timeout=600).stdout.strip().split('\n')) > 2),
       p.stderr)
 
 # ---------------------------------------------------- the file is not there
@@ -185,7 +188,7 @@ check('picnames: the PDF is made in spite of the missing picture',
       os.path.exists(pdf2), p.stderr)
 if shutil.which('pdftotext') is not None and os.path.exists(pdf2):
     words = subprocess.run(['pdftotext', pdf2, '-'], capture_output=True,
-                           text=True).stdout
+                           text=True, timeout=600).stdout
     # The Error Log pages follow the body and name the file too: the box is
     # what comes before them.
     flat = re.sub(r'\s+', ' ', words).split(' Error Log ')[0]

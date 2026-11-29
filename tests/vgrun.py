@@ -264,7 +264,7 @@ def manager_scenarios():
 
 def run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True,
-                          errors='replace', **kw)
+                          errors='replace', **kw, timeout=1500)
 
 
 def unit_scenarios():
@@ -374,9 +374,9 @@ def viewer_scenario(prn):
         p.wait(20)
     except subprocess.TimeoutExpired:
         p.terminate()
-        p.wait()
+        p.wait(timeout=60)
     xv.terminate()
-    xv.wait()
+    xv.wait(timeout=60)
     record(sc)
 
 
@@ -422,7 +422,7 @@ def x11_scenario():
     except subprocess.TimeoutExpired:
         p.kill()
     xv.terminate()
-    xv.wait()
+    xv.wait(timeout=60)
     record(sc)
 
 

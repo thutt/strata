@@ -247,7 +247,8 @@ if os.path.exists(strprint):
         out = os.path.join(tmp, 'tex%d' % k, 'same.tex')
         subprocess.run([strprint, os.path.join(tmp, name), '--tex-only', '-o',
                         out, '--no-banner', '--source-name', 'same.doc',
-                        '--source-path', '/same'], capture_output=True)
+                        '--source-path', '/same'], capture_output=True,
+                            timeout=600)
         p.append(open(out, 'rb').read() if os.path.exists(out) else None)
     check('print: the document holds a place (the test is meant)',
           zp(data) is not None and zp(stripped) is None)

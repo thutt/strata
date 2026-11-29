@@ -145,7 +145,8 @@ check('a str that cannot be found is told and the status is not 0',
 shutil.rmtree(r['work'], ignore_errors=True)
 
 # The help text.
-p = subprocess.run([script, '--help'], capture_output=True, text=True)
+p = subprocess.run([script, '--help'], capture_output=True, text=True,
+    timeout=600)
 check('--help shows the usage', p.returncode == 0 and
       'Usage: str-dev' in p.stdout and '--no-window' in p.stdout, p)
 

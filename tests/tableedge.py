@@ -81,11 +81,11 @@ def print_pages(lines):
     open(path, 'wb').write(document(lines))
     pdf = os.path.join(d, 'doc.pdf')
     subprocess.run([strprint, path, '-o', pdf, '--no-banner',
-                    '--no-error-log'], capture_output=True)
+                    '--no-error-log'], capture_output=True, timeout=600)
     if not os.path.exists(pdf):
         return None
     t = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-                       capture_output=True, text=True).stdout
+                       capture_output=True, text=True, timeout=600).stdout
     return t.split('\f')[:-1] if t.endswith('\f') else t.split('\f')
 
 
@@ -112,7 +112,7 @@ path = os.path.join(tmp, 'x.doc')
 open(path, 'wb').write(document(40))
 tex = os.path.join(tmp, 'x.tex')
 subprocess.run([strprint, path, '--export-latex', tex],
-               capture_output=True)
+               capture_output=True, timeout=600)
 t = open(tex).read() if os.path.exists(tex) else ''
 check('the first and the last row of the table end with the star form of '
       'the row end', t.count(' \\\\*\n') == 2, t.count(' \\\\*\n'))

@@ -224,7 +224,7 @@ rc = subprocess.run([stred, '--print', doc, '--printer',
                      'Search for printers...', '-o', os.path.join(tmp,
                      'x.pdf')], capture_output=True, text=True,
                     env=dict(os.environ, STRATA_HOME=home(),
-                             STRATA_LPSTAT=LPSTAT))
+                             STRATA_LPSTAT=LPSTAT), timeout=600)
 check('print to Search for printers... is refused on the command line',
       rc.returncode != 0 and 'not the name of a printer queue' in
       (rc.stdout + rc.stderr) and not os.path.exists(os.path.join(tmp,

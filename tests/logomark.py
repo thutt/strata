@@ -64,7 +64,7 @@ def make(name, text):
     with open(src, 'w') as f:
         f.write(text)
     r = subprocess.run([sys.executable, '-I', '-B', gen, src, doc],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stderr + r.stdout
     return doc
 
@@ -113,7 +113,7 @@ with open(bad, 'w') as f:
     f.write('.doc Bad\n.fontmarkers loud\n.h1 Bad\nText.\n')
 r = subprocess.run([sys.executable, '-I', '-B', gen, bad,
                     os.path.join(tmp, 'bad.doc')], capture_output=True,
-                   text=True)
+                   text=True, timeout=600)
 check('.fontmarkers with another word is an error of the source',
       r.returncode != 0 and 'hidden or short' in r.stderr + r.stdout,
       (r.returncode, r.stdout, r.stderr))

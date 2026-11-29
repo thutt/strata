@@ -73,7 +73,7 @@ def can_private(binds):
         r = subprocess.run(private_tmp(binds) + ['sh', '-c',
                           'if touch /tmp/x 2>/dev/null; then exit 3; fi'],
                            stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL)
+                           stderr=subprocess.DEVNULL, timeout=600)
     except OSError:
         return False
     return r.returncode == 0
@@ -89,7 +89,7 @@ def run_private(cmd, tmpdir, listfile, binds, env_extra=None):
         env.update(env_extra)
     r = subprocess.run(private_tmp(binds) + ['sh', '-c', script, 'sh'] + cmd,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       env=env, cwd=root, universal_newlines=True)
+                       env=env, cwd=root, universal_newlines=True, timeout=600)
     keep = set(os.path.basename(b) for b in binds)
     left = []
     if os.path.exists(listfile):

@@ -63,7 +63,8 @@ def check(name, cond, extra=''):
 
 
 def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+    r = subprocess.run(cmd, capture_output=True, text=True, errors='replace',
+        timeout=600)
     return r.returncode, r.stdout, r.stderr
 
 

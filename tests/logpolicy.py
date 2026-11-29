@@ -66,10 +66,10 @@ def compile_run(defines, body):
                 'int main(void)\n{\n%s\nreturn 0;\n}\n' % body)
     cc = subprocess.run(['cc', '-std=c11', '-Wall', '-Werror',
                          '-iquote', src] + defines + [cfile, '-o', exe],
-                        capture_output=True, text=True)
+                        capture_output=True, text=True, timeout=600)
     if cc.returncode != 0:
         return None, cc.stderr
-    run = subprocess.run([exe], capture_output=True, text=True)
+    run = subprocess.run([exe], capture_output=True, text=True, timeout=600)
     return run.stdout, cc.stderr
 
 
@@ -261,7 +261,7 @@ if build != '' and os.path.exists(os.path.join(build, 'term', 'dviview')):
           (err, msgs))
 
     st = subprocess.run([os.path.join(build, 'term', 'dviview')],
-                        capture_output=True, text=True)
+                        capture_output=True, text=True, timeout=600)
     check('viewer: the usage text is command line output and stays',
           st.returncode == 2 and 'usage: dviview' in st.stderr, st)
 else:

@@ -118,9 +118,11 @@ data = read(DOC)
 gen1 = os.path.join(tmp, 'gen1')
 gen2 = os.path.join(tmp, 'gen2')
 st1 = subprocess.run([sys.executable, '-I', '-B', os.path.join(here,
-                      'mkstory.py'), gen1], capture_output=True, text=True)
+                      'mkstory.py'), gen1], capture_output=True, text=True,
+                          timeout=600)
 st2 = subprocess.run([sys.executable, '-I', '-B', os.path.join(here,
-                      'mkstory.py'), gen2], capture_output=True, text=True)
+                      'mkstory.py'), gen2], capture_output=True, text=True,
+                          timeout=600)
 check('the generator runs without a message', st1.returncode == 0 and
       st2.returncode == 0 and st1.stderr == '' and st2.stderr == '',
       st1.stderr + st2.stderr)

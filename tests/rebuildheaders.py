@@ -59,7 +59,8 @@ def build(words, build_dir):
     script = ('cd "%s" && source scripts/setup -b debug "%s" >/dev/null 2>&1 '
               '&& scripts/strata-build -j 8 %s' % (root, build_dir, words))
     r = subprocess.run(['bash', '-c', script], stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, universal_newlines=True)
+                       stderr=subprocess.STDOUT, universal_newlines=True,
+                           timeout=600)
 
     return r.returncode, r.stdout
 
@@ -67,7 +68,8 @@ def build(words, build_dir):
 def has_xft(program):
     """Whether the program is linked with the library of Xft."""
     r = subprocess.run(['ldd', program], stdout=subprocess.PIPE,
-                       stderr=subprocess.DEVNULL, universal_newlines=True)
+                       stderr=subprocess.DEVNULL, universal_newlines=True,
+                           timeout=600)
 
     return 'libXft' in r.stdout
 
@@ -110,7 +112,8 @@ check('the second build prints no warning about Xft', WARNING not in out and
       NOTE not in out, out)
 lacking = subprocess.run([os.path.join(root, 'scripts', 'check-tools'),
                           '--build', '--quiet'], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL).returncode != 0
+                         stderr=subprocess.DEVNULL,
+                             timeout=600).returncode != 0
 check('the second build prints a note about missing packages only when the '
       'machine lacks some now',
       ('something that the build needs is missing' in out) == lacking, out)

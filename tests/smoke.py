@@ -327,7 +327,7 @@ import subprocess
 def render(name):
     out = os.path.join(tempfile.mkdtemp(), 'o.txt')
     subprocess.run([stred, '--text', os.path.join(sample, name), out],
-        check=True)
+        check=True, timeout=600)
     return open(out, encoding='utf-8').read()
 t = render('manual-numbered.doc')
 check('section tags: manual-numbered.doc shows 1 / 1.1.1 numbers',
@@ -345,7 +345,7 @@ check('section tags: FLA0 documents show no numbers', 'Orchard Yields' in t
 # a bullet only (the 0x01 byte is not shown).
 out = os.path.join(tempfile.mkdtemp(), 'o.txt')
 subprocess.run([stred, '--text', os.path.join(here, 'data', 'tagbullet.doc'),
-    out], check=True)
+    out], check=True, timeout=600)
 t = open(out, encoding='utf-8').read()
 check('section tags: a level 3 tag of 0x01 0x07 is a bullet only',
     '\u2022 Definition' in t and '\u263a' not in t, t[1500:2500])
@@ -415,9 +415,10 @@ def pdftext(path):
     if not os.path.exists(path):
         return ''
     return subprocess.run(['pdftotext', '-layout', path, '-'],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, timeout=600).stdout
 def pdfpages(path):
-    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True)
+    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True,
+        timeout=600)
     for l in p.stdout.split('\n'):
         if l.startswith('Pages:'):
             return int(l.split()[1])
@@ -2276,7 +2277,8 @@ check('recover: N at the start opens nothing and writes no file',
 
 # the command line: strprint refuses a damaged file, --recover prints the part
 def cli(args):
-    r = subprocess.run(args, capture_output=True, text=True, cwd=tmp)
+    r = subprocess.run(args, capture_output=True, text=True, cwd=tmp,
+        timeout=600)
     return r.returncode, r.stdout + r.stderr
 
 

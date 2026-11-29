@@ -100,7 +100,8 @@ gen = os.path.join(tmp, 'gen')
 gen2 = os.path.join(tmp, 'gen2')
 for g in (gen, gen2):
     subprocess.run([sys.executable, '-I', '-B',
-                    os.path.join(here, 'mkletters.py'), g], check=True)
+                    os.path.join(here, 'mkletters.py'), g], check=True,
+                        timeout=600)
 check('the committed letters are what the generator makes',
     all(os.path.exists(os.path.join(shipped, n)) and
         read(os.path.join(shipped, n)) == read(os.path.join(gen, n))
@@ -247,7 +248,7 @@ def pdf_text(pdf, first=None, last=None, layout=True):
 def image(pdf, dpi, page=1):
     """The pixels of a page: (width, height, rgb bytes)."""
     r = subprocess.run(['pdftoppm', '-r', str(dpi), '-f', str(page), '-l',
-        str(page), pdf], capture_output=True).stdout
+        str(page), pdf], capture_output=True, timeout=600).stdout
     p = r.split(b'\n', 3)
     w, h = map(int, p[1].split())
     return w, h, p[3]

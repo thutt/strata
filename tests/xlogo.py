@@ -92,7 +92,8 @@ def wait(pred, t=6.0):
 def win(env):
     for _ in range(50):
         w = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-            env=env, capture_output=True, text=True).stdout.split()
+            env=env, capture_output=True, text=True,
+                timeout=600).stdout.split()
         if w:
             return w[0]
         time.sleep(0.1)
@@ -112,7 +113,7 @@ def run(doc, size, keys=()):
     s = wait(lambda s: 'Before the markers' in s)
     for k in keys:
         subprocess.run(['xdotool', 'key', '--window', w, '--delay', '70', k],
-            env=env, capture_output=True)
+            env=env, capture_output=True, timeout=600)
         time.sleep(0.3)
     time.sleep(0.6)
     return p, w, env, screen()
@@ -120,15 +121,15 @@ def run(doc, size, keys=()):
 
 def quit_editor(p, w, env):
     subprocess.run(['xdotool', 'key', '--window', w, 'ctrl+q'], env=env,
-        capture_output=True)
+        capture_output=True, timeout=600)
     time.sleep(0.4)
     p.terminate()
-    p.wait()
+    p.wait(timeout=60)
 
 
 def shot(w, env, name):
     data = subprocess.run(['xwd', '-silent', '-id', w], env=env,
-        capture_output=True).stdout
+        capture_output=True, timeout=600).stdout
     if shotdir:
         os.makedirs(shotdir, exist_ok=True)
         shots.xwd_to_png(data, os.path.join(shotdir, name + '.png'))

@@ -58,7 +58,8 @@ def fresh(run, src, name='work.doc'):
 
 
 def pages(path):
-    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True)
+    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True,
+        timeout=600)
     for l in p.stdout.split('\n'):
         if l.startswith('Pages:'):
             return int(l.split()[1])
@@ -70,7 +71,7 @@ def pdftext(path, first=None, last=None):
     if first is not None:
         cmd += ['-f', str(first), '-l', str(last)]
     return subprocess.run(cmd + [path, '-'], capture_output=True,
-        text=True).stdout
+        text=True, timeout=600).stdout
 
 
 def flat(s):
@@ -154,7 +155,7 @@ check('DVI: status 4 and the special for the Viewer is there',
     rc == 4 and b'strata:print-failed 3' in raw, (rc, err))
 pdf3 = os.path.join(run, 'fromdvi.pdf')
 subprocess.run(['dvipdfmx', '-q', '-o', pdf3, dvi], capture_output=True,
-    cwd=run)
+    cwd=run, timeout=600)
 check('DVI: every page has the banner with the word PREVIEW',
     os.path.exists(pdf3) and pages(pdf3) == n and
     all(PREVIEW in flat(pdftext(pdf3, p, p)) for p in range(1, n + 1)),

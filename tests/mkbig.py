@@ -117,7 +117,7 @@ def main():
     gen = os.path.join(here, "..", "manual", "mkmanual.py")
     r = subprocess.run([sys.executable, "-I", "-B", gen, "--single",
                         os.path.join(out, "master.txt"),
-                        os.path.join(out, "big.doc")])
+                        os.path.join(out, "big.doc")], timeout=600)
     return r.returncode
 
 

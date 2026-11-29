@@ -42,7 +42,8 @@ def check(name, cond, extra=''):
 
 
 def run(args, **kw):
-    return subprocess.run(args, capture_output=True, text=True, **kw)
+    return subprocess.run(args, capture_output=True, text=True, **kw,
+        timeout=600)
 
 
 tmp = tempfile.mkdtemp(prefix='mathcheat')

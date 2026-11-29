@@ -45,7 +45,7 @@ def check(what, ok, detail=''):
 
 def words(pdf):
     box = subprocess.run(['pdftotext', '-bbox', pdf, '-'],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, timeout=600).stdout
 
     return [(m.group(5), float(m.group(1)), float(m.group(2)),
              float(m.group(4)))
@@ -58,7 +58,7 @@ def image(pdf):
     """The first page as rows of brightness, from pdftoppm -gray."""
     pre = os.path.join(tmp, 'page')
     subprocess.run(['pdftoppm', '-r', str(DPI), '-gray', '-f', '1', '-l', '1',
-                    pdf, pre], check=True)
+                    pdf, pre], check=True, timeout=600)
     name = [f for f in os.listdir(tmp) if f.endswith('.pgm')][0]
     data = open(os.path.join(tmp, name), 'rb').read()
     m = re.match(rb'P5\s+(\d+)\s+(\d+)\s+255\s', data)
@@ -81,7 +81,7 @@ def run():
     p = subprocess.run([sys.executable, '-I', '-B',
                         os.path.join(root, 'manual', 'mkmanual.py'),
                         os.path.join(root, 'docs', 'probe', 'tabprobe.src'),
-                        doc], capture_output=True, text=True)
+                        doc], capture_output=True, text=True, timeout=600)
     check('the probe document is made', p.returncode == 0, p.stderr)
     p = subprocess.run([strprint, doc, '-o', pdf], capture_output=True,
                        text=True, cwd=tmp, timeout=600)

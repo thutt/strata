@@ -77,10 +77,10 @@ def make(name, data, extra=()):
     open(path, 'wb').write(data)
     pdf = os.path.join(d, 'doc.pdf')
     subprocess.run([strprint, path, '-o', pdf, '--no-banner', '--no-error-log']
-                   + list(extra), capture_output=True)
+                   + list(extra), capture_output=True, timeout=600)
     tex = os.path.join(d, 'x.tex')
     subprocess.run([strprint, path, '--export-latex', tex] + list(extra),
-                   capture_output=True)
+                   capture_output=True, timeout=600)
     t = open(tex).read() if os.path.exists(tex) else ''
 
     return pdf, re.sub(r'^% Source document: .*$', '% Source document', t,
@@ -90,7 +90,7 @@ def make(name, data, extra=()):
 class Img:
     def __init__(self, pdf):
         r = subprocess.run(['pdftoppm', '-r', str(DPI), '-f', '1', '-l', '1',
-            pdf], capture_output=True)
+            pdf], capture_output=True, timeout=600)
         parts = r.stdout.split(b'\n', 3)
         self.w, self.h = map(int, parts[1].split())
         self.px = parts[3]

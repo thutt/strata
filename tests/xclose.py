@@ -71,7 +71,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix='xc')
     helper = os.path.join(tmp, 'xclose')
     subprocess.run(['cc', '-o', helper, os.path.join(HERE, 'xclose.c'),
-                    '-lX11'], check=True)
+                    '-lX11'], check=True, timeout=600)
     disp = ':%d' % (700 + os.getpid() % 200)
     xvfb = subprocess.Popen(['Xvfb', disp, '-screen', '0', '1024x768x24'],
                             stdout=subprocess.DEVNULL,
@@ -82,7 +82,8 @@ def main():
     def window(name):
         for _i in range(40):
             r = subprocess.run(['xdotool', 'search', '--name', name],
-                               capture_output=True, text=True, env=env)
+                               capture_output=True, text=True, env=env,
+                                   timeout=600)
 
             if r.stdout.split():
                 return r.stdout.split()[-1]
@@ -108,43 +109,44 @@ def main():
         check('the Editor opened its window', w is not None)
 
         if w is not None:
-            subprocess.run([helper, w], env=env, check=True)
+            subprocess.run([helper, w], env=env, check=True, timeout=600)
             check('an unchanged document: the close button ends the Editor',
                   alive(p, 3.0) is False)
 
         if p.poll() is None:
             p.kill()
-            p.wait()
+            p.wait(timeout=60)
 
         before = open(path, 'rb').read()
         p = start(path)
         w = window('stred')
 
         if w is not None:
-            subprocess.run(['xdotool', 'windowfocus', w], env=env)
+            subprocess.run(['xdotool', 'windowfocus', w], env=env, timeout=600)
             time.sleep(0.5)
             subprocess.run(['xdotool', 'type', '--delay', '60', 'zzz'],
-                           env=env)
+                           env=env, timeout=600)
             time.sleep(0.5)
-            subprocess.run([helper, w], env=env, check=True)
+            subprocess.run([helper, w], env=env, check=True, timeout=600)
             check('a changed document: the close button asks and the Editor '
                   'stays', alive(p, 1.5) is True)
-            subprocess.run(['xdotool', 'key', 'Escape'], env=env)
+            subprocess.run(['xdotool', 'key', 'Escape'], env=env, timeout=600)
             time.sleep(0.5)
             check('Esc (Cancel) keeps the Editor', alive(p, 1.0) is True)
-            subprocess.run([helper, w], env=env, check=True)
+            subprocess.run([helper, w], env=env, check=True, timeout=600)
             time.sleep(0.5)
-            subprocess.run(['xdotool', 'type', '--delay', '60', 'd'], env=env)
+            subprocess.run(['xdotool', 'type', '--delay', '60', 'd'], env=env,
+                timeout=600)
             check('the letter D (Discard changes and quit) ends the Editor',
                   alive(p, 3.0) is False)
             check('and nothing is saved', open(path, 'rb').read() == before)
 
         if p.poll() is None:
             p.kill()
-            p.wait()
+            p.wait(timeout=60)
     finally:
         xvfb.terminate()
-        xvfb.wait()
+        xvfb.wait(timeout=60)
 
     print('xclose: %d failures' % len(FAILS))
 

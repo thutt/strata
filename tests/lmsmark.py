@@ -60,7 +60,7 @@ def check(name, cond, extra=''):
 
 def run(args, cwd=None):
     return subprocess.run(args, capture_output=True, text=True,
-                          cwd=cwd or tmp)
+                          cwd=cwd or tmp, timeout=600)
 
 
 def marker(text):

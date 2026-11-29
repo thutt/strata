@@ -76,7 +76,7 @@ def run(tool, text, name="x.src"):
             f.write(text)
         p = subprocess.run([sys.executable, "-I", "-B", tool, path],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           universal_newlines=True)
+                           universal_newlines=True, timeout=600)
         return p.returncode, p.stdout
     finally:
         shutil.rmtree(d)
@@ -287,7 +287,7 @@ def run_cases(tool):
 # 1. The sources of the manual pass.
 p = subprocess.run([sys.executable, "-I", "-B", TOOL],
                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                   universal_newlines=True)
+                   universal_newlines=True, timeout=600)
 check("the sources of the manual follow the editorial rules",
       p.returncode == 0, "\n".join(p.stdout.split("\n")[:12]))
 
@@ -357,7 +357,7 @@ def generate(text):
             f.write(text)
         p2 = subprocess.run([sys.executable, "-I", "-B", GEN, src, out],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            universal_newlines=True)
+                            universal_newlines=True, timeout=600)
         data = b""
         if os.path.exists(out):
             with open(out, "rb") as f:

@@ -68,11 +68,11 @@ rep = os.path.join(tmp, 'rep.doc')
 check('the report is saved with a name', os.path.exists(rep), d[0])
 pdf = os.path.join(tmp, 'rep.pdf')
 r = subprocess.run([strprint, rep, '-o', pdf, '--no-banner'],
-                   capture_output=True, text=True, cwd=tmp)
+                   capture_output=True, text=True, cwd=tmp, timeout=600)
 check('the Printer makes a PDF of the report', r.returncode == 0 and
       os.path.exists(pdf), r.stderr)
 text = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-                      capture_output=True, text=True).stdout
+                      capture_output=True, text=True, timeout=600).stdout
 flat = ' '.join(text.split())
 check('the printed report has the Summary and the counts',
       'Summary' in flat and 'Paragraphs 3 Sentences 3 Words 22' in flat, flat)

@@ -53,7 +53,8 @@ def check(name, cond, extra=''):
 
 
 def run(args):
-    return subprocess.run(args, capture_output=True, text=True, cwd=tmp)
+    return subprocess.run(args, capture_output=True, text=True, cwd=tmp,
+        timeout=600)
 
 
 def preamble():
@@ -181,7 +182,7 @@ if new:
 # The text of the PDF keeps the letter S before RA.
 if pdf:
     txt = subprocess.run(['pdftotext', pdf, '-'], capture_output=True,
-                         text=True).stdout
+                         text=True, timeout=600).stdout
     check('the text of the PDF has the letter S before RA',
           re.search(r'S\s*RA\s*A', txt) is not None, txt[:80])
 

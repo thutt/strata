@@ -63,7 +63,7 @@ def typeset(doc, name, opts=()):
     if r.returncode != 0:
         return None, r.stderr
     t = subprocess.run(['pdftotext', '-layout', out, '-'],
-                       capture_output=True, text=True).stdout
+                       capture_output=True, text=True, timeout=600).stdout
     pages = t.split('\f')
     if pages and pages[-1].strip() == '':
         pages.pop()

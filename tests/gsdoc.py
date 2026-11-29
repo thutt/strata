@@ -87,7 +87,7 @@ def load():
     t["help"] = subprocess.run(
         ["bash", os.path.join(PROJECT, "scripts", "strata-install"),
          "--help"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        universal_newlines=True).stdout
+        universal_newlines=True, timeout=600).stdout
     t["setup"] = read(TREE, "src", "str.c")
     t["gs"] = "".join(t[p] for p in PARTS)
     return t

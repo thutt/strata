@@ -534,7 +534,7 @@ check('print: an output name over 255 bytes is refused with a message',
 def net_name(win, env):
     """The property _NET_WM_NAME of a window, which is UTF-8 by its type."""
     out = subprocess.run(['xprop', '-id', win, '_NET_WM_NAME'], env=env,
-                         capture_output=True).stdout
+                         capture_output=True, timeout=1500).stdout
     i = out.find(b'= "')
     if b'UTF8_STRING' not in out or i < 0:
         return ''
@@ -585,7 +585,8 @@ def viewer_test():
             for _ in range(100):
                 time.sleep(0.1)
                 w = subprocess.run(['xdotool', 'search', '--name', '.'],
-                    env=env, capture_output=True, text=True).stdout.split()
+                    env=env, capture_output=True, text=True,
+                        timeout=1500).stdout.split()
                 titles = [net_name(x, env) for x in w]
                 titles = [t for t in titles if t]
                 if name in titles:
@@ -593,7 +594,7 @@ def viewer_test():
                     break
                 title = ' / '.join(titles)
             p.terminate()
-            p.wait()
+            p.wait(timeout=60)
             check('viewer: %r opens, with its name as the title' % name[:24],
                   title == name, title)
         check('viewer: no shell read a name (pwned7)',
@@ -601,7 +602,7 @@ def viewer_test():
               os.listdir(d))
     finally:
         xvfb.terminate()
-        xvfb.wait()
+        xvfb.wait(timeout=60)
 
 
 viewer_test()

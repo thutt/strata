@@ -87,14 +87,14 @@ def pages(pdf):
     """The words of each page: a list of lists of (text, x, y), x and y the
     top left corner in points."""
     info = subprocess.run(['pdfinfo', pdf], capture_output=True,
-                          text=True).stdout
+                          text=True, timeout=600).stdout
     n = int(re.search(r'Pages:\s+(\d+)', info).group(1))
     out = []
 
     for k in range(1, n + 1):
         box = subprocess.run(['pdftotext', '-f', str(k), '-l', str(k),
                               '-bbox', pdf, '-'], capture_output=True,
-                             text=True).stdout
+                             text=True, timeout=600).stdout
         out.append([(m.group(3), float(m.group(1)), float(m.group(2)))
                     for m in re.finditer(r'xMin="([\d.]+)" yMin="([\d.]+)"'
                                          r'[^>]*>([^<]*)<', box)])
@@ -307,7 +307,7 @@ def xref_text(style, oc):
         return None
 
     text = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-                          capture_output=True, text=True).stdout
+                          capture_output=True, text=True, timeout=600).stdout
     m = re.search(r'REFA\s+(.*?)\s+REFZ', ' '.join(text.split()))
 
     return m.group(1) if m else None
@@ -351,7 +351,8 @@ def keycap_run(source):
     p = subprocess.run([strprint, src, '-o', pdf], capture_output=True,
                        text=True, cwd=work, timeout=600)
     text = subprocess.run(['pdftotext', pdf, '-'], capture_output=True,
-                          text=True).stdout if os.path.exists(pdf) else ''
+                          text=True,
+                              timeout=600).stdout if os.path.exists(pdf) else ''
 
     return p, text
 
@@ -427,9 +428,10 @@ def sample_text(args):
         return None, 0
 
     n = int(re.search(r'Pages:\s+(\d+)', subprocess.run(
-        ['pdfinfo', pdf], capture_output=True, text=True).stdout).group(1))
+        ['pdfinfo', pdf], capture_output=True, text=True,
+            timeout=600).stdout).group(1))
     text = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-                          capture_output=True, text=True).stdout
+                          capture_output=True, text=True, timeout=600).stdout
 
     return ' '.join(text.split()), n
 
@@ -458,7 +460,7 @@ check('comments: the two prints have the same number of pages',
 regen = os.path.join(tmp, 'regen')
 gen = subprocess.run([sys.executable, '-I', '-B',
                       os.path.join(here, 'mkcommentsample.py'), regen],
-                     capture_output=True, text=True)
+                     capture_output=True, text=True, timeout=600)
 made = os.path.join(regen, 'sample-comments.doc')
 check('comments: samples/comments/sample-comments.doc is what '
       'tests/mkcommentsample.py makes',

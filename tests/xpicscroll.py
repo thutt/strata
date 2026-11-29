@@ -167,7 +167,8 @@ def settle(env, prev):
 
 def key(w, env, k, prev):
     subprocess.run(['xdotool', 'key', '--window', w, '--delay', '60', k],
-        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=600)
     return settle(env, prev)
 
 
@@ -258,7 +259,8 @@ try:
         win = None
         for _ in range(100):
             win = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-                env=env, capture_output=True, text=True).stdout.split()
+                env=env, capture_output=True, text=True,
+                    timeout=600).stdout.split()
             if win:
                 break
             time.sleep(0.1)
@@ -336,14 +338,14 @@ try:
     clear_log()
     subprocess.run(['xdotool', 'key', '--window', w, '--delay', '5',
         'Down', 'Down'], env=env, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL)
+        stderr=subprocess.DEVNULL, timeout=600)
     s = settle(env, s)
     t, _p = cursor_text(s)
     check('two fast Down keys cross the picture (%r)' % t,
         t.startswith('Line 00 after'), s)
     subprocess.run(['xdotool', 'key', '--window', w, '--delay', '5',
         'Up', 'Up', 'Down', 'Down', 'Down', 'Down', 'Down'], env=env,
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
     s = settle(env, s)
     t, _p = cursor_text(s)
     check('seven fast keys end on the fourth line below the picture, no '
@@ -368,7 +370,7 @@ try:
         clear_log()
         subprocess.run(['xdotool', 'key', '--window', w, '--delay', delay,
             'Down', 'Down'], env=env, stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL)
+            stderr=subprocess.DEVNULL, timeout=600)
         s = settle(env, s)
         t, _p = cursor_text(s)
         fast = len(log_steps())
@@ -385,7 +387,7 @@ try:
     # its rows with the cursor on it, in steps; the cursor leaves it after
     # its last row has been shown.
     p.terminate()
-    p.wait()
+    p.wait(timeout=60)
     png(os.path.join(tmp, 'pics', 'q.png'), 240, 1100)
     doc2 = os.path.join(tmp, 'u.doc')
     open(doc2, 'wb').write(document(b'pics/q.png'))
@@ -427,7 +429,7 @@ try:
         onpic, s)
     # A structured document: the picture is one stop there too.
     p.terminate()
-    p.wait()
+    p.wait(timeout=60)
     doc3 = os.path.join(tmp, 's.doc')
     open(doc3, 'wb').write(document(structured=True))
     try:
@@ -454,7 +456,7 @@ try:
     check('structured: one more Up puts it on the line above (%r)' % t,
         t.startswith('Line %02d before' % (BEFORE - 1)), s)
     p.terminate()
-    p.wait()
+    p.wait(timeout=60)
 finally:
     for p in procs:
         if p.poll() is None:

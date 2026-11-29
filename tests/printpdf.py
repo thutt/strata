@@ -72,7 +72,8 @@ def read(path, mode='rb'):
 
 
 def pages(path):
-    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True)
+    p = subprocess.run(['pdfinfo', path], capture_output=True, text=True,
+        timeout=600)
     for l in p.stdout.split('\n'):
         if l.startswith('Pages:'):
             return int(l.split()[1])
@@ -83,7 +84,7 @@ def pdftext(path):
     if not os.path.exists(path):
         return ''
     return subprocess.run(['pdftotext', '-layout', path, '-'],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, timeout=600).stdout
 
 
 def sizes(path):
@@ -91,7 +92,7 @@ def sizes(path):
     rotated by 90 degrees (landscape) has the sides turned."""
     n = pages(path)
     p = subprocess.run(['pdfinfo', '-f', '1', '-l', str(n), path],
-        capture_output=True, text=True)
+        capture_output=True, text=True, timeout=600)
     out = []
     w = h = 0.0
     for l in p.stdout.split('\n'):
@@ -106,7 +107,7 @@ def sizes(path):
 
 def images(path):
     p = subprocess.run(['pdfimages', '-list', path], capture_output=True,
-        text=True)
+        text=True, timeout=600)
     return max(0, len(p.stdout.strip().split('\n')) - 2)
 
 
@@ -115,7 +116,8 @@ def left_over(t):
 
 
 def procs_of(t):
-    p = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True)
+    p = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True,
+        timeout=600)
     return p.stdout.strip()
 
 
@@ -741,7 +743,7 @@ try:
     p.wait(10)
 except subprocess.TimeoutExpired:
     p.kill()
-    p.wait()
+    p.wait(timeout=60)
 check('cli signal: stred ends by the signal', p.returncode == -signal.SIGTERM,
     p.returncode)
 time.sleep(0.3)
@@ -1053,7 +1055,7 @@ if os.path.exists(sprint):
     part = os.path.join(run, 'part.doc')
     shutil.copy(named, part)
     p = subprocess.run([sprint, part, '-o', os.path.join(run, 'n.pdf'),
-        '--source-path', ''], capture_output=True, text=True)
+        '--source-path', ''], capture_output=True, text=True, timeout=600)
     text = pdftext(os.path.join(run, 'n.pdf'))
     f = flat(text)
     check('markers: with no file the Printer prints FILENAME and PATHNAME',
@@ -1061,12 +1063,12 @@ if os.path.exists(sprint):
         'part.doc' not in text.lower() and '2001' not in f, (p.stderr,
         text[:300]))
     p = subprocess.run([sprint, part, '-o', os.path.join(run, 'm.pdf'),
-        '--source-path', named], capture_output=True, text=True)
+        '--source-path', named], capture_output=True, text=True, timeout=600)
     check('markers: strprint --source-path names the file of the markers',
         p.returncode == 0 and all(shown(pdftext(os.path.join(run,
         'm.pdf')))), p.stderr)
     p = subprocess.run([sprint, named, '-o', os.path.join(run, 'k.pdf')],
-        capture_output=True, text=True)
+        capture_output=True, text=True, timeout=600)
     check('markers: strprint on a file with no option shows that file',
         p.returncode == 0 and all(shown(pdftext(os.path.join(run,
         'k.pdf')))), p.stderr)
@@ -1230,7 +1232,7 @@ check('guard: no call of xdg-open, gio or open that a test did not expect',
     read(os.environ['SHADOW_LOG'], 'r') == '',
     read(os.environ['SHADOW_LOG'], 'r'))
 left = subprocess.run(['pgrep', '-f', tmp], capture_output=True,
-    text=True).stdout.split()
+    text=True, timeout=600).stdout.split()
 left = [x for x in left if x != str(os.getpid())]
 check('guard: no process of a test is left', left == [], left)
 

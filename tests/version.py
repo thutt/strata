@@ -62,7 +62,7 @@ def git(cwd, *args):
                GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
     r = subprocess.run(["git", "-C", cwd] + list(args),
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                       env=env)
+                       env=env, timeout=600)
 
     return r.stdout.decode("ascii", "replace").strip()
 
@@ -70,7 +70,8 @@ def git(cwd, *args):
 def derive(tool, tree, manual=False):
     """The version that the script tool derives for the source root tree."""
     cmd = [tool] + (["--manual"] if manual else []) + [tree]
-    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        timeout=600)
 
     return r.stdout.decode("ascii", "replace").strip()
 
@@ -199,7 +200,7 @@ def run_build(bd):
     for prog in ("stred", "str", "strprint"):
         exe = os.path.join(bd, "term", prog)
         r = subprocess.run([exe, "--version"], stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT)
+                           stderr=subprocess.STDOUT, timeout=600)
         # The first line is the version; the next line names the file
         # format (job of the file format version).
         out = r.stdout.decode("ascii", "replace").strip().split("\n")[0]

@@ -169,7 +169,8 @@ def text_without_latex(text, label):
 
 def tracked():
     out = subprocess.run(['git', '-C', root, 'ls-files'],
-                         stdout=subprocess.PIPE, universal_newlines=True)
+                         stdout=subprocess.PIPE, universal_newlines=True,
+                             timeout=600)
     names = set(out.stdout.split('\n'))
     dirs = set()
 
@@ -189,7 +190,7 @@ def main():
     files = tracked()
     tags = subprocess.run(['git', '-C', root, 'tag'],
                           stdout=subprocess.PIPE,
-                          universal_newlines=True).stdout.split()
+                          universal_newlines=True, timeout=600).stdout.split()
     found = problems(text, files, [])
     check('README.md breaks no rule', found == [], found)
 
@@ -201,7 +202,7 @@ def main():
     manuals = subprocess.run(
         ['bash', os.path.join(root, 'scripts', 'strata-install'),
          '--list-manuals'], stdout=subprocess.PIPE,
-        universal_newlines=True).stdout.split('\n')
+        universal_newlines=True, timeout=600).stdout.split('\n')
     names = set()
 
     for line in manuals:

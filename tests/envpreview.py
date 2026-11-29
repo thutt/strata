@@ -185,17 +185,17 @@ if shutil.which('Xvfb') and shutil.which('xdotool') and \
             time.sleep(0.3)
             out = subprocess.run(['xdotool', 'search', '--onlyvisible',
                 '--name', 'a.dvi'], env=env, capture_output=True,
-                text=True).stdout.split()
+                text=True, timeout=600).stdout.split()
             if out:
                 geo = subprocess.run(['xdotool', 'getwindowgeometry',
                     out[-1]], env=env, capture_output=True,
-                    text=True).stdout
+                    text=True, timeout=600).stdout
                 m = re.search(r'Geometry: (\d+)x(\d+)', geo)
                 if m:
                     got = (int(m.group(1)), int(m.group(2)))
                     break
         v.terminate()
-        v.wait()
+        v.wait(timeout=60)
 
         return got
 
@@ -215,7 +215,7 @@ if shutil.which('Xvfb') and shutil.which('xdotool') and \
               gh > gw > 0, (gw, gh))
     finally:
         xv.terminate()
-        xv.wait()
+        xv.wait(timeout=60)
 else:
     print('SKIP: the Viewer window (Xvfb, xdotool or dviview is missing)')
 

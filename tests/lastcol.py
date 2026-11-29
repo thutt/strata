@@ -48,7 +48,7 @@ def pages_of(pdf):
     """The words of every page: (xmin, ymin, xmax, ymax, text) lists, and the
     width of the page."""
     out = subprocess.run(['pdftotext', '-bbox', pdf, '-'],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, timeout=600).stdout
     result = []
     width = 0.0
     for pg in out.split('<page ')[1:]:
@@ -63,7 +63,7 @@ def pages_of(pdf):
 tmp = tempfile.mkdtemp(prefix='lastcol')
 pdf = os.path.join(tmp, 'out.pdf')
 p = subprocess.run([strprint, os.path.join(here, 'data', 'print_lastcol.doc'),
-    '-o', pdf], capture_output=True, text=True)
+    '-o', pdf], capture_output=True, text=True, timeout=600)
 check('the document is printed', p.returncode == 0 and os.path.exists(pdf),
       p.stderr)
 pages, pagew = pages_of(pdf)

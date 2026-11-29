@@ -70,7 +70,7 @@ def latex(path):
     count += 1
     out = os.path.join(tmp, 'o%d.tex' % count)
     subprocess.run([strprint, path, '--tex-only', '-o', out, '--no-banner'],
-                   capture_output=True)
+                   capture_output=True, timeout=600)
     text = open(out, 'rb').read().decode('latin-1') if os.path.exists(out) \
         else ''
     m = re.search(r'\\documentclass\[(\d+)pt\]\{(\w+)\}', text)
@@ -85,9 +85,9 @@ def height(path):
     count += 1
     pdf = os.path.join(tmp, 'p%d.pdf' % count)
     subprocess.run([strprint, path, '--pdf-via-dvi', '-o', pdf,
-                    '--no-banner'], capture_output=True)
+                    '--no-banner'], capture_output=True, timeout=600)
     box = subprocess.run(['pdftotext', '-bbox', pdf, '-'],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, timeout=600).stdout
     m = re.search(r'yMin="([0-9.]+)" xMax="[0-9.]+" yMax="([0-9.]+)"', box)
 
     return float(m.group(2)) - float(m.group(1)) if m else 0.0
@@ -161,7 +161,7 @@ check('the record PS20 gives 20 points on a letter', latex(big)[0] == 20,
 exdir = os.path.join(tmp, 'example')
 subprocess.run([sys.executable, '-I', '-B',
                 os.path.join(here, 'mktemplates.py'), '--example', exdir],
-               check=True)
+               check=True, timeout=600)
 us10ex = os.path.join(exdir, 'envelopes', 'envelope-us-ca-10.doc')
 small_ex = variant(us10ex, b'PS14\r\n', b'PS11\r\n', 'small-ex.doc')
 h14 = height(us10ex)
@@ -282,12 +282,12 @@ def first_word(path):
     """The page size in points and the box of the first word of the PDF."""
     pdf = path[:-4] + '.pdf'
     subprocess.run([strprint, path, '-o', pdf, '--no-banner'],
-                   capture_output=True)
+                   capture_output=True, timeout=600)
     info = subprocess.run(['pdfinfo', pdf], capture_output=True,
-                          text=True).stdout
+                          text=True, timeout=600).stdout
     size = re.search(r'Page size:\s+([0-9.]+) x ([0-9.]+)', info)
     box = subprocess.run(['pdftotext', '-bbox', pdf, '-'],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, timeout=600).stdout
     m = re.search(r'xMin="([0-9.]+)" yMin="([0-9.]+)" xMax="[0-9.]+" '
                   r'yMax="([0-9.]+)"', box)
     if size is None or m is None:

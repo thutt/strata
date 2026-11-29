@@ -62,7 +62,7 @@ def check(name, cond, extra=''):
 
 def files_with(spec):
     out = subprocess.run(['fc-list', spec, '-f', '%{file}\n'],
-        capture_output=True, text=True).stdout.split('\n')
+        capture_output=True, text=True, timeout=600).stdout.split('\n')
     return set(f for f in out if f != '')
 
 
@@ -76,7 +76,7 @@ def font_without_marks():
         if not f.endswith(('.otf', '.ttf')):
             continue
         fam = subprocess.run(['fc-list', ':file=' + f, '-f', '%{family}\n'],
-            capture_output=True, text=True).stdout.split('\n')[0]
+            capture_output=True, text=True, timeout=600).stdout.split('\n')[0]
         fam = fam.split(',')[0]
         if fam != '':
             return f, fam
@@ -193,7 +193,7 @@ def core_font():
     out = subprocess.run(['xlsfonts', '-fn',
         '-*-*-medium-r-normal--*-*-*-*-c-*-iso8859-1'],
         env=dict(os.environ, DISPLAY=disp), capture_output=True,
-        text=True).stdout.split('\n')
+        text=True, timeout=600).stdout.split('\n')
     for name in out:
         m = re.match(r'-[^-]*-[^-]*-medium-r-normal--(\d+)-', name)
         if m is not None and 13 <= int(m.group(1)) <= 20:
@@ -220,7 +220,8 @@ def run(extra_env, marks=('\u25c4', '\u25ba'), refs=('<', '>')):
     w = None
     for _ in range(80):
         w = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-            env=env, capture_output=True, text=True).stdout.split()
+            env=env, capture_output=True, text=True,
+                timeout=600).stdout.split()
         if w:
             w = w[0]
             break
@@ -235,12 +236,12 @@ def run(extra_env, marks=('\u25c4', '\u25ba'), refs=('<', '>')):
     time.sleep(0.8)
     s = screen()
     data = subprocess.run(['xwd', '-silent', '-id', w], env=env,
-        capture_output=True).stdout
+        capture_output=True, timeout=600).stdout
     subprocess.run(['xdotool', 'key', '--window', w, 'ctrl+q'], env=env,
-        capture_output=True)
+        capture_output=True, timeout=600)
     time.sleep(0.4)
     p.terminate()
-    p.wait()
+    p.wait(timeout=60)
     m = re.search(r'\x01grid (\d+) (\d+) (\d+) (\d+)', s)
     if m is None or w is None:
         return None, s

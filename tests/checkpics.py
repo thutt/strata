@@ -144,7 +144,7 @@ def run(old, new, allow=None, extra=()):
     if allow is not None:
         cmd += ["--allow", allow]
     cmd += list(extra)
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     return p.returncode, p.stdout
 
 

@@ -88,10 +88,10 @@ def make(src, off=False, name="d"):
                 "sys.exit(mkmanual.main(sys.argv))" % (
                     path, out, os.path.dirname(MKMANUAL)))
         p = subprocess.run([sys.executable, "-I", "-B", "-c", code],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, timeout=600)
     else:
         p = subprocess.run([sys.executable, "-I", "-B", MKMANUAL, path, out],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, timeout=600)
     if p.returncode != 0:
         print(p.stderr)
         return None
@@ -104,7 +104,7 @@ def run_check(data, name="c"):
     with open(path, "wb") as f:
         f.write(data)
     p = subprocess.run([sys.executable, "-I", "-B", CHECK, path],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     return p.returncode, p.stdout
 
 
@@ -187,9 +187,9 @@ if BUILD != "" and os.path.exists(PRINTER) and \
     data = make(".h1 H [h]\nA word{fn:%s} ends.\n" % fn_text, name="print")
     pdf = os.path.join(tmp, "print.pdf")
     subprocess.run([PRINTER, os.path.join(tmp, "print.doc"), "-o", pdf],
-                   capture_output=True, text=True)
+                   capture_output=True, text=True, timeout=600)
     p = subprocess.run(["pdftotext", pdf, "-"], capture_output=True,
-                       text=True)
+                       text=True, timeout=600)
     flat = " ".join(p.stdout.split())
     check("the print has the whole text of the footnote at the foot of the "
           "page", fn_text in flat and "41(" not in flat, flat[-300:])
@@ -207,7 +207,7 @@ for pat in (os.environ.get("STRATA_BUILD_DIR", ""),):
         docs = glob.glob(os.path.join(pat, "manual", "doc", "*.doc"))
 if docs:
     p = subprocess.run([sys.executable, "-I", "-B", CHECK] + docs,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     check("no document of the manual (%d) has a plain name" % len(docs),
           p.returncode == 0, p.stdout[-400:])
 shutil.rmtree(tmp, ignore_errors=True)

@@ -58,7 +58,7 @@ def doc(first, body=BODY):
 def run(prog, args, cwd=None):
     p = subprocess.run([sys.executable, '-I', '-B', prog] + list(args),
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                       cwd=cwd)
+                       cwd=cwd, timeout=600)
 
     return p.returncode, p.stdout.decode('latin-1'), p.stderr.decode('latin-1')
 

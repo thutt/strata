@@ -1131,7 +1131,7 @@ try:
         ok_view = subprocess.run(
             view + ['sh', '-c', 'test -x %s/bin/stred && test -z "$(ls %s)"'
                     % (mount, build)], stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL).returncode == 0
+            stderr=subprocess.DEVNULL, timeout=1500).returncode == 0
     except OSError:
         ok_view = False
     if ok_view:
@@ -1246,7 +1246,8 @@ try:
         txt = ''
         if st == 0 and os.path.exists(lpdf) and shutil.which('pdftotext'):
             txt = subprocess.run(['pdftotext', lpdf, '-'],
-                                 capture_output=True, text=True).stdout
+                                 capture_output=True, text=True,
+                                     timeout=1500).stdout
         check('run: the installed strprint prints \\lms and \\lmslogo (the '
               'name and the letters LMS are in the PDF)',
               'Logic Magicians Software' in ' '.join(txt.split()) and
@@ -1308,10 +1309,10 @@ try:
                   'running on a virtual display',
                   shown and xp.poll() is None, window_tree()[-300:])
             xp.terminate()
-            xp.wait()
+            xp.wait(timeout=60)
         finally:
             xv.terminate()
-            xv.wait()
+            xv.wait(timeout=60)
 
     # ---------------------------------------------------------- uninstall
     st, out = run([script, '--prefix', prefix, '--uninstall', '--quiet'],

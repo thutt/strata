@@ -97,7 +97,8 @@ try:
     line = [r for r in d[0].split('\n') if 'LaTeX:' in r]
     check('a document with the record shows Short in the panel',
           len(line) == 1 and 'Short' in line[0], d[0])
-    rt = subprocess.run([rtrip, doc], capture_output=True, text=True)
+    rt = subprocess.run([rtrip, doc], capture_output=True, text=True,
+        timeout=600)
     check('a file with the record is read and written again byte for byte',
           rt.returncode == 0, rt.stdout)
     tui.session([stred, '-H', helpf, doc], MODES + LATEX + ['RIGHT', 'RIGHT',

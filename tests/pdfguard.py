@@ -55,7 +55,8 @@ def git(repo, *args):
     env = dict(os.environ, GIT_CONFIG_GLOBAL='/dev/null',
                GIT_CONFIG_SYSTEM='/dev/null')
     r = subprocess.run(['git', '-C', repo] + list(args), env=env,
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=600)
 
     return r.returncode, r.stdout.decode('utf-8', 'replace')
 

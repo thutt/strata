@@ -281,7 +281,7 @@ strprint = os.path.join(bindir, 'strprint')
 def tex(doc, extra=()):
     out = os.path.join(os.path.dirname(doc), 'out.tex')
     subprocess.run([strprint, doc, '--tex-only', '-o', out] + list(extra),
-                   capture_output=True)
+                   capture_output=True, timeout=600)
 
     return open(out, 'rb').read() if os.path.exists(out) else b''
 
@@ -350,7 +350,7 @@ check('the spell check does not read the text of a finding',
 ro = os.path.join(bindir, 'roundtrip')
 back = os.path.join(tmp, 'back.doc')
 if os.path.exists(ro):
-    r = subprocess.run([ro, orig], capture_output=True)
+    r = subprocess.run([ro, orig], capture_output=True, timeout=600)
     check('a document with markers is read and written again byte for byte',
           r.returncode == 0, (r.returncode, r.stdout[:200], r.stderr[:200]))
 else:
@@ -361,7 +361,7 @@ check('the Editor writes a document with markers again unchanged',
       saved(orig) == before, (len(saved(orig)), len(before)))
 msdump = os.path.join(bindir, 'msdump')
 if os.path.exists(msdump):
-    r = subprocess.run([msdump, orig], capture_output=True)
+    r = subprocess.run([msdump, orig], capture_output=True, timeout=600)
     check('a reader that does not know the records 3 to 6 reads the file '
           'as a Comment marker',
           r.returncode == 0 and b'In order to win' in r.stdout, r.stdout[:300])

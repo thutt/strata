@@ -309,7 +309,7 @@ check('Include: the pages of the part have the mark of its headlines, as '
 d = write(newdir('p'), 'doc.doc', tree_doc(header(layout(BOTH))))
 out = os.path.join(os.path.dirname(d), 'part.pdf')
 subprocess.run([stred, '--print', d, '--from', '3', '--to', '3', '-o', out,
-    '--no-title', '--no-banner'], capture_output=True)
+    '--no-title', '--no-banner'], capture_output=True, timeout=600)
 n = 0
 for l in run(['pdfinfo', out])[1].split('\n'):
     if l.startswith('Pages:'):

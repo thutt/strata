@@ -158,7 +158,8 @@ def run(size, opts=b'', bare=True, want_images=False):
     w = None
     for _ in range(100):
         w = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-            env=env, capture_output=True, text=True).stdout.split()
+            env=env, capture_output=True, text=True,
+                timeout=600).stdout.split()
         if w:
             break
         time.sleep(0.1)
@@ -177,7 +178,7 @@ def run(size, opts=b'', bare=True, want_images=False):
 
 def shot(w, env, name):
     data = subprocess.run(['xwd', '-silent', '-id', w], env=env,
-        capture_output=True).stdout
+        capture_output=True, timeout=600).stdout
     if shotdir:
         os.makedirs(shotdir, exist_ok=True)
         shots.xwd_to_png(data, os.path.join(shotdir, name + '.png'))
@@ -213,14 +214,14 @@ try:
         check('size %d: the box of every keycap is drawn (%d keycaps)' %
             (size, n), n == 2 * len(LEGENDS) and not bad, (n, bad))
         p.terminate()
-        p.wait()
+        p.wait(timeout=60)
     if shutil.which('pdflatex') and shutil.which('pdftoppm'):
         p, w, env, s = run(16, b'OKS1500' + CRLF, bare=False,
             want_images=True)
         check('a Keycap Format with a Scale of its own has pictures',
             len(components(image_cells(s))) >= 2 * len(LEGENDS), s)
         p.terminate()
-        p.wait()
+        p.wait(timeout=60)
 finally:
     for p in procs:
         if p.poll() is None:

@@ -208,7 +208,7 @@ check('the target challenge is part of all',
 listing = subprocess.run(
     ['bash', os.path.join(root, 'scripts', 'strata-install'),
      '--list-manuals'], stdout=subprocess.PIPE,
-    universal_newlines=True).stdout.split('\n')
+    universal_newlines=True, timeout=600).stdout.split('\n')
 check('the install delivers the document in the folder doc/challenge',
       'document challenge/challenge.doc' in listing)
 check('the install delivers the PDF file of the document',
@@ -258,17 +258,18 @@ else:
     env.pop('PDFDIR', None)
     r = subprocess.run(['bash', os.path.join(root, 'manual', 'build.sh'),
                         'challenge'], env=env, capture_output=True,
-                       text=True)
+                       text=True, timeout=600)
     pdf = os.path.join(out, 'pdf', 'challenge.pdf')
     check('build.sh challenge makes the PDF', r.returncode == 0 and
           os.path.exists(pdf),
           'status %d: ' % r.returncode + r.stdout[-300:] + r.stderr[-300:])
     if os.path.exists(pdf):
         info = subprocess.run(['pdfinfo', pdf], capture_output=True,
-                              text=True).stdout
+                              text=True, timeout=600).stdout
         pages = int(re.search(r'Pages:\s+(\d+)', info).group(1))
         text = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-                              capture_output=True, text=True).stdout
+                              capture_output=True, text=True,
+                                  timeout=600).stdout
         check('the PDF has between 6 and 12 pages (%d)' % pages,
               6 <= pages <= 12)
         check('the PDF asks the question twice',

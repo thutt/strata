@@ -54,7 +54,7 @@ def check(label, ok, detail=''):
 
 def run(cmd, cwd=None, env=None):
     r = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT)
+                       stderr=subprocess.STDOUT, timeout=600)
     return r.returncode, r.stdout.decode('utf-8', 'replace')
 
 

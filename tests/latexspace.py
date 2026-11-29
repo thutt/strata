@@ -55,7 +55,7 @@ def run(data, name):
     with open(path, "wb") as f:
         f.write(data)
     p = subprocess.run([sys.executable, "-I", "-B", CHECK, path],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     return p.returncode, p.stdout
 
 
@@ -77,7 +77,7 @@ code, out = run(doc(latex(b"\\strata"), latex(b"$\\vspacex$")), "other")
 check("a command whose name only begins like a space command passes",
       code == 0, out)
 p = subprocess.run([sys.executable, "-I", "-B", CHECK],
-                   capture_output=True, text=True)
+                   capture_output=True, text=True, timeout=600)
 check("the documents of the manual and the story sample pass the check "
       "(the cards are not looked at)", p.returncode == 0, p.stdout[-300:])
 print("latexspace: %d failures" % fails)

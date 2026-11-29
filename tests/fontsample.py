@@ -74,7 +74,7 @@ def run_generator(args):
     """The status and the message of the generator."""
     p = subprocess.run([sys.executable, '-I', '-B',
                         os.path.join(here, 'mkfonts.py')] + args,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     return p.returncode, p.stderr
 
 
@@ -97,19 +97,21 @@ def print_pdf(doc, name):
 
 def page_count(pdf):
     info = subprocess.run(['pdfinfo', pdf], capture_output=True,
-                          text=True).stdout
+                          text=True, timeout=600).stdout
     return int(re.search(r'Pages:\s+(\d+)', info).group(1))
 
 
 def page_text(pdf, k):
     return subprocess.run(['pdftotext', '-f', str(k), '-l', str(k), '-layout',
-                           pdf, '-'], capture_output=True, text=True).stdout
+                           pdf, '-'], capture_output=True, text=True,
+                               timeout=600).stdout
 
 
 def page_words(pdf, k):
     """The words of a page: (text, x, height)."""
     box = subprocess.run(['pdftotext', '-f', str(k), '-l', str(k), '-bbox',
-                          pdf, '-'], capture_output=True, text=True).stdout
+                          pdf, '-'], capture_output=True, text=True,
+                              timeout=600).stdout
     out = []
     for m in re.finditer(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" '
                          r'yMax="([\d.]+)">([^<]*)<', box):
@@ -121,7 +123,8 @@ def page_words(pdf, k):
 def page_words_y(pdf, k):
     """The words of a page: (text, x, height, y), y the top of the word."""
     box = subprocess.run(['pdftotext', '-f', str(k), '-l', str(k), '-bbox',
-                          pdf, '-'], capture_output=True, text=True).stdout
+                          pdf, '-'], capture_output=True, text=True,
+                              timeout=600).stdout
     out = []
     for m in re.finditer(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" '
                          r'yMax="([\d.]+)">([^<]*)<', box):
@@ -133,7 +136,8 @@ def page_words_y(pdf, k):
 
 def fonts_of(pdf, first, last):
     out = subprocess.run(['pdffonts', '-f', str(first), '-l', str(last),
-                          pdf], capture_output=True, text=True).stdout
+                          pdf], capture_output=True, text=True,
+                              timeout=600).stdout
     return out
 
 
@@ -376,7 +380,8 @@ if pdf is not None:
     # print does not fail and sets the sizes in the font of the text; when it
     # is installed (Install Now of the Document Manager) the face is Lato.
     have_lato = subprocess.run(['kpsewhich', 'lato.sty'],
-                               capture_output=True, text=True).stdout.strip()
+                               capture_output=True, text=True,
+                                   timeout=600).stdout.strip()
     if have_lato != '':
         check('Lato is installed: the font 19 is set in the Lato face',
               'Lato' in fonts_of(pdf, *spans['Lato']),

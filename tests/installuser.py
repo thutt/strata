@@ -107,7 +107,8 @@ def snapshot(top):
 def project_state():
     """The state of the project folder, as git sees it."""
     r = subprocess.run(['git', '-C', project, 'status', '--porcelain'],
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=1500)
     return r.stdout.decode('utf-8', 'replace')
 
 

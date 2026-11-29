@@ -85,7 +85,7 @@ for name, src in (('a', plain), ('b', dia)):
     out = os.path.join(tmp, name, 'same.tex')
     subprocess.run([strprint, src, '--export-latex', out, '--source-name',
                     'same.doc', '--source-path', '/same'],
-                   capture_output=True)
+                   capture_output=True, timeout=600)
     outs.append(open(out, 'rb').read() if os.path.exists(out) else b'')
 check('the print of a document with no saved modes is the same bytes as the '
       'print with the old default (Diamond) saved for the six',
@@ -107,7 +107,7 @@ for name, data in (('c', tabbed),
     out = os.path.join(tmp, name, 'same.tex')
     subprocess.run([strprint, src, '--export-latex', out, '--source-name',
                     'same.doc', '--source-path', '/same'],
-                   capture_output=True)
+                   capture_output=True, timeout=600)
     outs.append(open(out, 'rb').read() if os.path.exists(out) else b'')
 check('a Note before a right tab prints the same with the default and with '
       'the old default (Diamond) saved',

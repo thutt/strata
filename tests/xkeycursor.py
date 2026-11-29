@@ -139,7 +139,8 @@ def start(size, xft):
     w = None
     for _ in range(100):
         w = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-            env=env, capture_output=True, text=True).stdout.split()
+            env=env, capture_output=True, text=True,
+                timeout=600).stdout.split()
         if w:
             break
         time.sleep(0.1)
@@ -155,7 +156,8 @@ def start(size, xft):
 
 def keys(w, env, *names):
     for n in names:
-        subprocess.run(['xdotool', 'key', '--window', w, n], env=env)
+        subprocess.run(['xdotool', 'key', '--window', w, n], env=env,
+            timeout=600)
     time.sleep(0.6)
 
 
@@ -166,7 +168,7 @@ def cursor_of(s):
 
 def shot(w, env, name):
     data = subprocess.run(['xwd', '-silent', '-id', w], env=env,
-        capture_output=True).stdout
+        capture_output=True, timeout=600).stdout
     if shotdir:
         os.makedirs(shotdir, exist_ok=True)
         shots.xwd_to_png(data, os.path.join(shotdir, name + '.png'))
@@ -256,7 +258,7 @@ def test_branch(label, xft):
               region(base, first * cw, y0, (first + n) * cw, y0 + chh),
               'the keycap keeps the colors of the cursor')
     p.terminate()
-    p.wait()
+    p.wait(timeout=60)
 
 
 try:

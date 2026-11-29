@@ -381,7 +381,8 @@ def run_tree_clean(cmd):
     holds the text of 3600 pages is 69 MB or more), so the measurement is made
     by a small program that starts the command."""
     r = subprocess.run([sys.executable, "-I", "-B", os.path.abspath(__file__),
-                        "runtree"] + cmd, capture_output=True, text=True)
+                        "runtree"] + cmd, capture_output=True, text=True,
+                            timeout=600)
     secs, status, peak, lines = json.loads(r.stdout.strip().split("\n")[-1])
 
     return secs, status, peak, [tuple(x) for x in lines]
@@ -389,7 +390,8 @@ def run_tree_clean(cmd):
 
 def pdf_text(pdf):
     r = subprocess.run(["pdftotext", "-layout", pdf, "-"],
-                       capture_output=True, text=True, errors="replace")
+                       capture_output=True, text=True, errors="replace",
+                           timeout=600)
     return r.stdout
 
 
@@ -437,7 +439,7 @@ def multipass(build, outdir, results, pages_list):
 
         if os.path.exists(pdf):
             info = subprocess.run(["pdfinfo", pdf], capture_output=True,
-                                  text=True).stdout
+                                  text=True, timeout=600).stdout
             m = re.search(r"Pages:\s+(\d+)", info)
             pdf_pages = int(m.group(1)) if m else 0
             txt = pdf_text(pdf)
@@ -606,7 +608,7 @@ class Xvfb:
 
     def stop(self):
         self.proc.terminate()
-        self.proc.wait()
+        self.proc.wait(timeout=60)
 
 
 def cpu_ms(pid):
@@ -668,7 +670,8 @@ def x11_run(xbin, helpf, doc, work, display):
 
     for _ in range(600):
         r = subprocess.run(["xdotool", "search", "--name", "^stred$"],
-                           env=env, capture_output=True, text=True)
+                           env=env, capture_output=True, text=True,
+                               timeout=600)
 
         if r.stdout.split() != []:
             win = r.stdout.split()[0]
@@ -680,11 +683,11 @@ def x11_run(xbin, helpf, doc, work, display):
 
     def keys(*a):
         subprocess.run(["xdotool", "key", "--window", win] + list(a),
-                       env=env, capture_output=True)
+                       env=env, capture_output=True, timeout=600)
 
     def typed(text):
         subprocess.run(["xdotool", "type", "--window", win, text], env=env,
-                       capture_output=True)
+                       capture_output=True, timeout=600)
 
     while screen() == "" and time.time() - t0 < SETTLE_LIMIT:
         time.sleep(0.05)
@@ -748,7 +751,8 @@ def print_run(strprint, doc, work):
         status), "print_mb": usage.ru_maxrss / 1024.0, "pages": 0}
 
     if os.path.exists(out):
-        r = subprocess.run(["pdfinfo", out], capture_output=True, text=True)
+        r = subprocess.run(["pdfinfo", out], capture_output=True, text=True,
+            timeout=600)
         m = re.search(r"Pages:\s*(\d+)", r.stdout)
         res["pages"] = int(m.group(1)) if m else 0
         res["pdf_mb"] = os.path.getsize(out) / 1048576.0
@@ -775,7 +779,7 @@ def docs_of(docdir):
 def machine():
     """What the measurement ran on."""
     info = {}
-    r = subprocess.run(["lscpu"], capture_output=True, text=True)
+    r = subprocess.run(["lscpu"], capture_output=True, text=True, timeout=600)
 
     for line in r.stdout.split("\n"):
         if line.startswith("Model name:"):
@@ -830,7 +834,8 @@ def measure(kind, build, docdir, results, runs):
 
 
 def dir_kb(path):
-    r = subprocess.run(["du", "-sk", path], capture_output=True, text=True)
+    r = subprocess.run(["du", "-sk", path], capture_output=True, text=True,
+        timeout=600)
     return int(r.stdout.split()[0])
 
 
@@ -841,7 +846,7 @@ def disk(build, prefix):
     env = dict(os.environ, STRATA_BUILD_DIR=build)
     r = subprocess.run([script, "--prefix", prefix, "--build-dir", build,
                         "--no-prereqs", "--quiet"], env=env,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     print(r.stdout[-400:], r.stderr[-400:])
     print("whole prefix: %d KB" % dir_kb(prefix))
 

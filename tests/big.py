@@ -91,7 +91,8 @@ def timed(argv, env=None, cwd=None):
 
 
 def pages_of(pdf):
-    p = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True)
+    p = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True,
+        timeout=1500)
     m = re.search(r"Pages:\s+(\d+)", p.stdout)
     return int(m.group(1)) if m else 0
 
@@ -223,7 +224,7 @@ def viewer(bindir, dvi):
                 win = subprocess.run(["xdotool", "search", "--onlyvisible",
                                       "--name", "big.dvi"], env=env,
                                      capture_output=True,
-                                     text=True).stdout.split()
+                                     text=True, timeout=1500).stdout.split()
                 time.sleep(0.05)
             opened = time.time() - t0
             print("Viewer: the window after %.2f s" % opened)
@@ -232,7 +233,8 @@ def viewer(bindir, dvi):
 
             def keys(*names):
                 subprocess.run(["xdotool", "key", "--window", win[0]] +
-                               list(names), env=env, capture_output=True)
+                               list(names), env=env, capture_output=True,
+                                   timeout=1500)
                 time.sleep(0.4)
 
             for _ in range(10):
@@ -254,7 +256,7 @@ def viewer(bindir, dvi):
                 v.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 v.terminate()
-                v.wait()
+                v.wait(timeout=60)
         with open(log) as lf:
             lines = lf.read()
         shown = [int(x) for x in re.findall(r"dviview: page (\d+) has", lines)]
@@ -271,7 +273,7 @@ def viewer(bindir, dvi):
         reader.join()
         sink.close()
         xvfb.terminate()
-        xvfb.wait()
+        xvfb.wait(timeout=60)
 
 
 def main():
@@ -280,7 +282,7 @@ def main():
     t0 = time.time()
     shutil.rmtree(work, ignore_errors=True)
     r = subprocess.run([sys.executable, "-I", "-B",
-                        here + "/mkbig.py", work, nchap])
+                        here + "/mkbig.py", work, nchap], timeout=1500)
     check("mkbig: the document is made", r.returncode == 0)
     if r.returncode == 0:
         quick(bindir, work)

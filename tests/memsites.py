@@ -15,10 +15,12 @@ import sys, subprocess, bisect, re
 dump, binary = sys.argv[1], sys.argv[2]
 phase = sys.argv[3] if len(sys.argv) > 3 else None
 top = int(sys.argv[4]) if len(sys.argv) > 4 else 25
-nm = subprocess.run(['nm', '-n', '--defined-only', binary], capture_output=True, text=True).stdout.split('\n')
+nm = subprocess.run(['nm', '-n', '--defined-only', binary], capture_output=True, text=True,
+    timeout=600).stdout.split('\n')
 syms = [(int(l.split()[0], 16), l.split()[2]) for l in nm if len(l.split()) == 3 and l.split()[1] in 'tTwW']
 addrs = [a for a, _ in syms]
-rl = subprocess.run(['readelf', '-lW', binary], capture_output=True, text=True).stdout
+rl = subprocess.run(['readelf', '-lW', binary], capture_output=True, text=True,
+    timeout=600).stdout
 seg = None
 for l in rl.split('\n'):
     p = l.split()

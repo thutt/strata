@@ -55,7 +55,8 @@ def build(target_words, build_dir):
     script = ('cd "%s" && source scripts/setup -b debug "%s" >/dev/null 2>&1 '
               '&& scripts/strata-build %s' % (root, build_dir, target_words))
     r = subprocess.run(['bash', '-c', script], stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, universal_newlines=True)
+                       stderr=subprocess.STDOUT, universal_newlines=True,
+                           timeout=600)
 
     return r.returncode, r.stdout
 
@@ -111,7 +112,7 @@ check('the closing lines do not list a stale viewer',
 # A machine that lacks nothing gets no note about missing tools at the start.
 have_all = subprocess.run([os.path.join(root, 'scripts', 'check-tools'),
     '--build', '--quiet'], stdout=subprocess.DEVNULL,
-    stderr=subprocess.DEVNULL).returncode == 0
+    stderr=subprocess.DEVNULL, timeout=600).returncode == 0
 if have_all:
     check('a machine that lacks nothing gets no note at the start',
           'something that the build needs is missing' not in out)

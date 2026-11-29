@@ -40,13 +40,14 @@ def run_one(doc, out):
     env = dict(os.environ, TMPDIR=tmp)
     p = subprocess.run([strprint, doc, '--dvi', '-o', os.path.join(out,
         'x.dvi'), '--progress'], stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL, env=env)
+        stderr=subprocess.DEVNULL, env=env, timeout=600)
     for f in ('x.dvi',):
         try:
             os.unlink(os.path.join(out, f))
         except OSError:
             pass
-    q = subprocess.run([pvest, '-s'], input=p.stdout, stdout=subprocess.PIPE)
+    q = subprocess.run([pvest, '-s'], input=p.stdout, stdout=subprocess.PIPE,
+        timeout=600)
     marks = []
     pages = 0
     for line in q.stdout.decode().split('\n'):
@@ -55,7 +56,8 @@ def run_one(doc, out):
             marks.append((int(w[1]), int(w[2])))
         elif w[:1] == ['end']:
             pages = int(w[1])
-    est = subprocess.run([pvest, doc], stdout=subprocess.PIPE).stdout.split()
+    est = subprocess.run([pvest, doc], stdout=subprocess.PIPE,
+        timeout=600).stdout.split()
     return {'doc': doc, 'status': p.returncode, 'pages': pages,
             'estimate': int(est[1]) if len(est) > 1 else 0, 'marks': marks,
             'seconds': round(time.time() - t0, 1)}

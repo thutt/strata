@@ -77,7 +77,7 @@ def make_document(path):
     open(src, 'w', encoding='ascii').write(text)
     r = subprocess.run([sys.executable, '-I', '-B',
                         os.path.join(root, 'manual', 'mkmanual.py'), src, path],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=600)
     return (r.returncode, r.stdout + r.stderr,
             re.findall(r'\{k:([^}]*)\}', text))
 
@@ -134,7 +134,8 @@ def start(doc, path_dirs=None):
     w = []
     for _ in range(100):
         w = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-            env=env, capture_output=True, text=True).stdout.split()
+            env=env, capture_output=True, text=True,
+                timeout=600).stdout.split()
         if w:
             break
         time.sleep(0.1)
@@ -144,7 +145,7 @@ def start(doc, path_dirs=None):
 
 def shot(w, env, name):
     data = subprocess.run(['xwd', '-silent', '-id', w], env=env,
-        capture_output=True).stdout
+        capture_output=True, timeout=600).stdout
     if shotdir:
         os.makedirs(shotdir, exist_ok=True)
         shots.xwd_to_png(data, os.path.join(shotdir, name + '.png'))
@@ -193,7 +194,7 @@ try:
     check('the box of every keycap of the table is drawn', not flat, flat)
     if p is not None:
         p.terminate()
-        p.wait()
+        p.wait(timeout=60)
 finally:
     for p in procs:
         if p.poll() is None:

@@ -88,7 +88,7 @@ def pdftext(path, first_page_only=False):
     if first_page_only:
         cmd += ['-f', '1', '-l', '1']
     return subprocess.run(cmd + [path, '-'], capture_output=True,
-        text=True).stdout
+        text=True, timeout=600).stdout
 
 
 def msgline(d):
@@ -234,7 +234,8 @@ rc, out, err = run_prog([strprint, pstr, '-o', spdf], cwd=run)
 check('a marker with \\strata is printed without errors',
       rc == 0 and os.path.exists(spdf), (rc, err))
 fonts = subprocess.run(['pdffonts', spdf], capture_output=True,
-    text=True).stdout if shutil.which('pdffonts') else 'NimbusSanL-Bold'
+    text=True,
+        timeout=600).stdout if shutil.which('pdffonts') else 'NimbusSanL-Bold'
 check('the letters of \\strata are in the bold sans serif font',
       'NimbusSanL-Bold' in fonts or 'Helvetica' in fonts, fonts)
 t = pdftext(spdf)
@@ -277,7 +278,7 @@ def longest_run(pdf, dpi, dark=128):
     longest line of the logo)."""
     stem = os.path.join(tmp, 'run%d' % os.getpid())
     subprocess.run(['pdftoppm', '-r', str(dpi), '-gray', '-f', '1', '-l',
-        '1', '-singlefile', pdf, stem], check=True)
+        '1', '-singlefile', pdf, stem], check=True, timeout=600)
     d = open(stem + '.pgm', 'rb').read()
     os.remove(stem + '.pgm')
     parts = d.split(b'\n', 3)
@@ -309,7 +310,7 @@ t = pdftext(lpdf)
 check('the words of the large logo are in the print',
       'Technical Document' in t and 'PROCESSOR' in t.upper(), t)
 fonts = subprocess.run(['pdffonts', lpdf], capture_output=True,
-    text=True).stdout if shutil.which('pdffonts') else ''
+    text=True, timeout=600).stdout if shutil.which('pdffonts') else ''
 check('the S is a drawing, not a font: the PDF has no bitmap font',
       'Type 3' not in fonts, fonts)
 # The top bar of the S is 126 pt long: 174 pixels at 100 dpi.
@@ -350,7 +351,7 @@ check('a marker with \\stratalogo[2] is printed without errors and has the '
 
 def box_width(pdf):
     p = subprocess.run(['pdftotext', '-bbox', pdf, '-'], capture_output=True,
-        text=True).stdout
+        text=True, timeout=600).stdout
     m = re.search(r'xMin="([0-9.]+)" yMin="[0-9.]+" xMax="([0-9.]+)"[^>]*>'
                   r'Technical<', p)
     return float(m.group(2)) - float(m.group(1)) if m else 0.0
@@ -377,7 +378,7 @@ viewer = os.environ.get('DVIVIEW', os.path.join(os.path.dirname(strprint),
 shot = os.environ.get('DVISHOT', os.path.join(tmp, 'shot'))
 if not os.path.exists(shot):
     subprocess.run(['cc', '-o', shot, os.path.join(root, 'tools', 'dviview',
-        'tests', 'shot.c'), '-lX11'], capture_output=True)
+        'tests', 'shot.c'), '-lX11'], capture_output=True, timeout=600)
 for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
     vdir = tempfile.mkdtemp(prefix='vw', dir=tmp)
     vdvi = os.path.join(vdir, 'logo.dvi')
@@ -415,7 +416,7 @@ for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
             time.sleep(0.5)
 
             if os.path.exists(shot):
-                subprocess.run([shot, ppm], env=xenv)
+                subprocess.run([shot, ppm], env=xenv, timeout=600)
 
             if os.path.exists(ppm):
                 pic = open(ppm, 'rb').read().split(b'\n', 3)[-1]
@@ -427,9 +428,9 @@ for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
                 if max(sums) > 700 and min(sums) < 150:
                     break
         vp.terminate()
-        vp.wait()
+        vp.wait(timeout=60)
         xv.terminate()
-        xv.wait()
+        xv.wait(timeout=60)
         said = open(rep).read() if os.path.exists(rep) else ''
         check('the Viewer shows the %s and has nothing to report' % vname,
               said == '', said)

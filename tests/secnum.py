@@ -91,7 +91,7 @@ def squeeze(text):
 def tags_of(path):
     """The headlines of a document: (item, level, tag, headword)."""
     r = subprocess.run([sectags, path], stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE)
+                       stderr=subprocess.PIPE, timeout=600)
     rows = []
 
     if r.returncode != 0:
@@ -110,7 +110,8 @@ def tags_of(path):
 
 def pdf_lines(pdf):
     r = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=600)
     text = r.stdout.decode('utf-8', 'replace')
     return [' '.join(x.split()) for x in text.split('\n')]
 
@@ -118,7 +119,8 @@ def pdf_lines(pdf):
 def print_pdf(path, out, extra=()):
     r = subprocess.run([strprint, path, '-o', out, '--no-error-log',
                         '--no-banner'] + list(extra),
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=600)
     return os.path.exists(out), r.stderr.decode('utf-8', 'replace')
 
 
@@ -279,7 +281,8 @@ def run_parts(name, path, rows):
         env = dict(os.environ, STRATA_STRPRINT=strprint)
         r = subprocess.run([stred, '--print', path, '--from', a, '--to', z,
                             '-o', out, '--no-error-log'], env=env,
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               timeout=600)
         label = '%s: print from section %s to %s' % (name, a, z)
 
         if not os.path.exists(out):
@@ -345,7 +348,7 @@ for path in unique + others:
 
     # The checks of the numbers and of the parts, in the programs.
     r = subprocess.run([sectags, '--check', path], stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE)
+                       stderr=subprocess.PIPE, timeout=600)
     out = r.stdout.decode('utf-8', 'replace').split('\n')
     bad = [ln for ln in out if ln.startswith('FAIL')]
     check('%s: the numbers and the parts of the document (sectags --check)'

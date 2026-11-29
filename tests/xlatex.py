@@ -65,7 +65,7 @@ def run(cmd, cwd=None, env=None):
     e = dict(os.environ)
     e.update(env or {})
     r = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True,
-        errors='replace')
+        errors='replace', timeout=600)
     return r.returncode, r.stdout, r.stderr
 
 

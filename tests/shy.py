@@ -182,13 +182,14 @@ def prt(name, data):
     tex = os.path.join(d, 'x.tex')
     pdf = os.path.join(d, 'doc.pdf')
     subprocess.run([strprint, p, '--export-latex', tex],
-        capture_output=True)
+        capture_output=True, timeout=600)
     subprocess.run([strprint, p, '-o', pdf, '--no-banner'],
         capture_output=True, timeout=300)
     text = ''
     if os.path.exists(pdf):
         text = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-            capture_output=True, text=True, errors='replace').stdout
+            capture_output=True, text=True, errors='replace',
+                timeout=600).stdout
     return (open(tex).read() if os.path.exists(tex) else ''), text
 
 

@@ -59,12 +59,12 @@ disp = ':' + num.decode().strip()
 # keyboard of a person who has no virtual consoles to switch has.
 def one_level_function_keys(display):
     km = subprocess.run(['xkbcomp', '-xkb', display, '-'],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, timeout=600).stdout
     km = re.sub(r'(key <FK\d\d> \{\s*)type= "CTRL\+ALT",\s*'
         r'symbols\[Group1\]= \[\s*(F\d+),[^\]]*\]',
         r'\1type= "ONE_LEVEL", symbols[Group1]= [ \2 ]', km)
     subprocess.run(['xkbcomp', '-w0', '-', display], input=km, text=True,
-        capture_output=True)
+        capture_output=True, timeout=600)
 one_level_function_keys(disp)
 tmp = tempfile.mkdtemp(); dump = os.path.join(tmp, 'dump')
 # No test may start a real program that opens a PDF: xdg-open, gio and open
@@ -79,7 +79,7 @@ fails = 0; procs = []
 
 def xdo(*a):
     return subprocess.run(['xdotool'] + list(a), env=env, capture_output=True,
-        text=True).stdout.strip()
+        text=True, timeout=600).stdout.strip()
 def start(args, cwd=None):
     if os.path.exists(dump): os.remove(dump)
     p = subprocess.Popen(args, env=env, cwd=cwd, stdout=subprocess.DEVNULL,
@@ -107,14 +107,14 @@ def win(name):
         time.sleep(0.1)
     return None
 def key(w, *keys): subprocess.run(['xdotool', 'key', '--window', w, '--delay',
-    '70'] + list(keys), env=env, capture_output=True)
+    '70'] + list(keys), env=env, capture_output=True, timeout=600)
 def typ(w, s): subprocess.run(['xdotool', 'type', '--window', w, '--delay',
-    '40', s], env=env, capture_output=True)
+    '40', s], env=env, capture_output=True, timeout=600)
 def pixel(w, x, y):
     """The color 0xRRGGBB of the pixel (x, y) of the window, as the X
     server shows it (xwd writes the window, with a header of 25 numbers)."""
     data = subprocess.run(['xwd', '-id', w, '-silent'], env=env,
-        capture_output=True).stdout
+        capture_output=True, timeout=600).stdout
     h = struct.unpack('>25I', data[:100])
     base = h[0] + h[19] * 12
     if y < 0:
@@ -389,7 +389,7 @@ try:
         os.stat(dump).st_mtime_ns == before, 'the screen was drawn again')
     if shutil.which('xwd'):
         shot = subprocess.run(['xwd', '-silent', '-id', w], env=env,
-            capture_output=True).stdout
+            capture_output=True, timeout=600).stdout
         hdr = struct.unpack('>25I', shot[:100])
         off = hdr[0] + hdr[19] * 12
         lit = sum(1 for i in range(off, len(shot) - 3, 4)
@@ -1144,7 +1144,7 @@ try:
         def band(w, y0, y1):
             """The lit pixels (not the background of the page) of a band."""
             data = subprocess.run(['xwd', '-id', w, '-silent'], env=env,
-                capture_output=True).stdout
+                capture_output=True, timeout=600).stdout
             h = struct.unpack('>25I', data[:100])
             base = h[0] + h[19] * 12
             bpp = h[11] // 8
@@ -1195,7 +1195,7 @@ try:
         # and none in the directions that have not.
         def image(w):
             data = subprocess.run(['xwd', '-id', w, '-silent'], env=env,
-                capture_output=True).stdout
+                capture_output=True, timeout=600).stdout
             h = struct.unpack('>25I', data[:100])
             base = h[0] + h[19] * 12
             bpp = h[11] // 8
@@ -1412,7 +1412,7 @@ try:
         r_no = next((i for i, l in enumerate(lines)
             if 'nopic.png: file not found]' in l), -1)
         data = subprocess.run(['xwd', '-id', w, '-silent'], env=env,
-            capture_output=True).stdout
+            capture_output=True, timeout=600).stdout
         h = struct.unpack('>25I', data[:100])
         base = h[0] + h[19] * 12
         bpp = h[11] // 8

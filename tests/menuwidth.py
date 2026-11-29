@@ -91,7 +91,7 @@ def check(name, cond, extra=""):
 
 def run(prog, arg):
     r = subprocess.run([prog, arg], stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE)
+                       stderr=subprocess.PIPE, timeout=600)
     return r.stdout.decode("utf-8", "replace")
 
 

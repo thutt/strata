@@ -99,13 +99,14 @@ def prt(name, data, hyphenation=None):
     tex = os.path.join(d, 'x.tex')
     pdf = os.path.join(d, 'doc.pdf')
     subprocess.run([strprint, p, '--export-latex', tex], env=env,
-        capture_output=True)
+        capture_output=True, timeout=600)
     subprocess.run([strprint, p, '-o', pdf, '--no-banner'], env=env,
         capture_output=True, timeout=300)
     text = ''
     if os.path.exists(pdf):
         text = subprocess.run(['pdftotext', '-layout', pdf, '-'],
-            capture_output=True, text=True, errors='replace').stdout
+            capture_output=True, text=True, errors='replace',
+                timeout=600).stdout
     lines = [' '.join(l.split()) for l in text.split('\n')]
     return (open(tex, encoding='utf-8', errors='replace').read()
         if os.path.exists(tex) else ''), lines

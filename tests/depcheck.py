@@ -46,7 +46,8 @@ def stamps(paths):
 def includes(src, cfile, extra=()):
     """The headers of the copy that the compiler says cfile includes."""
     r = subprocess.run(['cc', '-MM', '-iquote', os.path.join(src, 'src')] +
-        list(extra) + [cfile], capture_output=True, text=True, cwd=src)
+        list(extra) + [cfile], capture_output=True, text=True, cwd=src,
+            timeout=600)
     return {os.path.normpath(os.path.join(src, w)) for w in
         r.stdout.replace('\\\n', ' ').split()[2:] if w.endswith('.h')}
 
@@ -80,7 +81,8 @@ def main():
     def make(*targets, dry=False):
         cmd = ['make', '-C', tree, '--no-print-directory'] + \
             (['-n'] if dry else []) + list(targets)
-        return subprocess.run(cmd, env=env, capture_output=True, text=True)
+        return subprocess.run(cmd, env=env, capture_output=True, text=True,
+            timeout=600)
 
     r = make(*progs)
     check('depcheck: the first build of strprint and lxtest works',
@@ -131,7 +133,7 @@ def main():
         def vmake():
             return subprocess.run(['make', '-C', vtree, 'BUILD=' + vbuild,
                 'PROG=' + vprog, 'STRATA_BUILD_TYPE=' + btype, vprog],
-                capture_output=True, text=True)
+                capture_output=True, text=True, timeout=600)
         r = vmake()
         check('depcheck: the Viewer builds', r.returncode == 0,
             r.stdout[-300:] + r.stderr[-600:])

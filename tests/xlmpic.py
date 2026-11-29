@@ -204,7 +204,8 @@ class Run:
         self.win = None
         for _ in range(100):
             w = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-                env=self.env, capture_output=True, text=True).stdout.split()
+                env=self.env, capture_output=True, text=True,
+                    timeout=600).stdout.split()
             if w:
                 self.win = w[-1]
                 break
@@ -229,7 +230,7 @@ class Run:
 
     def key(self, name):
         subprocess.run(['xdotool', 'key', '--window', self.win, name],
-            env=self.env, capture_output=True)
+            env=self.env, capture_output=True, timeout=600)
 
     def wait(self, pred, secs=120):
         end = time.time() + secs * WAITF
@@ -241,7 +242,7 @@ class Run:
 
     def shot(self, name=None):
         data = subprocess.run(['xwd', '-silent', '-id', self.win],
-            env=self.env, capture_output=True).stdout
+            env=self.env, capture_output=True, timeout=600).stdout
         if shotdir and name:
             os.makedirs(shotdir, exist_ok=True)
             shots.xwd_to_png(data, os.path.join(shotdir, name + '.png'))
@@ -250,7 +251,7 @@ class Run:
     def stop(self, others=False):
         if self.proc.poll() is None:
             self.proc.terminate()
-            self.proc.wait()
+            self.proc.wait(timeout=60)
 
         # The window goes with the program; a window that stays would
         # cover the next one.  (Not when another Editor is open.)
@@ -260,7 +261,8 @@ class Run:
         end = time.time() + 5
         while True:
             left = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
-                env=self.env, capture_output=True, text=True).stdout.split()
+                env=self.env, capture_output=True, text=True,
+                    timeout=600).stdout.split()
             if not left or time.time() > end:
                 break
             time.sleep(0.1)
@@ -474,10 +476,10 @@ try:
             '\\usepackage{lmodern}\\pagestyle{empty}\\begin{document}'
             '\\TeX{}\\end{document}\n')
         subprocess.run([REAL, '-no-shell-escape', '-interaction=nonstopmode',
-            'r.tex'], cwd=ref, capture_output=True)
+            'r.tex'], cwd=ref, capture_output=True, timeout=600)
         subprocess.run(['pdftoppm', '-png', '-r', str(eff), '-singlefile',
             '-x', '0', '-y', '0', '-W', '400', '-H', '200', 'r.pdf', 'r'],
-            cwd=ref, capture_output=True)
+            cwd=ref, capture_output=True, timeout=600)
         rw, rh, rrows = png_read(os.path.join(ref, 'r.png'))
         rb = ink_box(rrows, (255, 255, 255))
         pb = ink_box(prow, bg)

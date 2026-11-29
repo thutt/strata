@@ -110,7 +110,7 @@ PLAIN = [
 
 def tags_of(path):
     r = subprocess.run([sectags, path], stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE)
+                       stderr=subprocess.PIPE, timeout=600)
     if r.returncode != 0:
         return None
     rows = []
@@ -127,11 +127,11 @@ def tags_of(path):
 def pdf_lines(path, out):
     subprocess.run([strprint, path, '-o', out, '--no-error-log',
                     '--no-banner'], stdout=subprocess.PIPE,
-                   stderr=subprocess.PIPE)
+                   stderr=subprocess.PIPE, timeout=600)
     if not os.path.exists(out):
         return None
     r = subprocess.run(['pdftotext', '-layout', out, '-'],
-                       stdout=subprocess.PIPE)
+                       stdout=subprocess.PIPE, timeout=600)
     text = r.stdout.decode('utf-8', 'replace')
     return [' '.join(x.split()) for x in text.split('\n')]
 
@@ -158,7 +158,8 @@ def numbers_check(path):
     """The exit status of manual/checknumbers.py docs for one document."""
     prog = os.path.join(here, '..', 'manual', 'checknumbers.py')
     r = subprocess.run([sys.executable, '-I', '-B', prog, 'docs', path],
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=600)
     return r.returncode, r.stdout.decode('utf-8', 'replace')
 
 

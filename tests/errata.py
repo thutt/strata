@@ -97,7 +97,8 @@ def list_problems(listing):
 
 def run_list(script):
     r = subprocess.run(['bash', script, '--list-manuals'],
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=600)
     return r.stdout.decode('utf-8', 'replace')
 
 

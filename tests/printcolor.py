@@ -53,7 +53,8 @@ def check(name, cond, extra=''):
 
 
 def run(args, **kw):
-    return subprocess.run(args, capture_output=True, text=True, cwd=tmp, **kw)
+    return subprocess.run(args, capture_output=True, text=True, cwd=tmp, **kw,
+        timeout=600)
 
 
 def fresh(src, name):
@@ -69,9 +70,9 @@ def page_pixels(pdf):
     """The pixels of page 1 at 50 dpi as (r, g, b) triples."""
     stem = pdf[:-4]
     subprocess.run(['pdftoppm', '-r', '50', '-f', '1', '-l', '1', '-singlefile',
-        pdf, stem], check=True)
+        pdf, stem], check=True, timeout=600)
     ppm = subprocess.run(['pdftoppm', '-r', '50', '-f', '1', '-l', '1',
-        pdf], capture_output=True).stdout
+        pdf], capture_output=True, timeout=600).stdout
     d = ppm.split(b'\n', 3)
     px = d[3]
     return [(px[i], px[i + 1], px[i + 2]) for i in range(0, len(px) - 2, 3)]

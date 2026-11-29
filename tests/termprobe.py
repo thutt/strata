@@ -280,7 +280,7 @@ def keylines(path):
 
 def xdo(*a):
     return subprocess.run(['xdotool'] + list(a), capture_output=True,
-        text=True)
+        text=True, timeout=600)
 
 
 def find_window(pid_group, tries=40):
@@ -386,7 +386,7 @@ def main():
                 time.sleep(0.7)
             time.sleep(0.5)
             png = os.path.join(a.out, a.label + '.png')
-            subprocess.run(['import', '-window', win, png])
+            subprocess.run(['import', '-window', win, png], timeout=600)
             return 0
         res = []
         deadline = time.time() + 20

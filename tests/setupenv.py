@@ -68,7 +68,7 @@ def clean_env():
 fake = os.path.join(tmp, 'build', 'release')
 r = subprocess.run(['bash', '-c', 'source "%s" "%s" > /dev/null; '
     'echo "T=${STRATA_TEMPLATES}"; echo "H=${STRATA_HELP}"' % (setup, fake)],
-    capture_output=True, text=True, env=clean_env())
+    capture_output=True, text=True, env=clean_env(), timeout=600)
 vals = dict(l.split('=', 1) for l in r.stdout.split('\n') if '=' in l)
 tvar = vals.get('T', '')
 have = sorted(f[:-4] for d, _, fs in os.walk(tvar) for f in fs

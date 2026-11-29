@@ -245,11 +245,12 @@ def run_print(path, extra=(), cwd=away):
         os.remove(out)
     p = subprocess.run([strprint, path, '-o', out, '--no-banner'] +
                        list(extra), capture_output=True, text=True,
-                       cwd=cwd, env=dict(os.environ, TMPDIR=tmp))
+                       cwd=cwd, env=dict(os.environ, TMPDIR=tmp), timeout=600)
     text = ''
     if os.path.exists(out):
         text = subprocess.run(['pdftotext', '-layout', out, '-'],
-                              capture_output=True, text=True).stdout
+                              capture_output=True, text=True,
+                                  timeout=600).stdout
     return p.returncode, p.stderr, text, out
 
 
@@ -287,7 +288,8 @@ else:
     tex = os.path.join(tmp, 'two.tex')
     subprocess.run([strprint, two, '--tex-only', '-o', tex, '--no-banner'],
                    capture_output=True, cwd=away, env=dict(os.environ,
-                                                           TMPDIR=tmp))
+                                                           TMPDIR=tmp),
+                                                               timeout=600)
     src = open(tex, encoding='utf-8', errors='replace').read() \
         if os.path.exists(tex) else ''
     check('picmissing: the LaTeX has the red box macro for each missing '

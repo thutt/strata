@@ -56,7 +56,7 @@ def check(name, ok, detail=''):
 
 def run(cmd, env=None, cwd=None):
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       env=env, cwd=cwd, universal_newlines=True)
+                       env=env, cwd=cwd, universal_newlines=True, timeout=600)
     return r.returncode, r.stdout
 
 

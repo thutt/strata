@@ -62,14 +62,15 @@ def pages_of(name, args=(), source=None):
         return None
 
     info = subprocess.run(['pdfinfo', pdf], capture_output=True,
-                          text=True).stdout
+                          text=True, timeout=600).stdout
     n = int(re.search(r'Pages:\s+(\d+)', info).group(1))
     out = []
 
     for k in range(1, n + 1):
         out.append(subprocess.run(['pdftotext', '-f', str(k), '-l', str(k),
                                    '-layout', pdf, '-'],
-                                  capture_output=True, text=True).stdout)
+                                  capture_output=True, text=True,
+                                      timeout=600).stdout)
 
     return out
 

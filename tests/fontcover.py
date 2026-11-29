@@ -40,7 +40,7 @@ NEEDED = sorted(set(int(x, 16) for x in re.findall(r'0x([0-9A-Fa-f]{4})',
 
 def charset(path):
     out = subprocess.run(['fc-query', '--format', '%{charset}\n', path],
-        capture_output=True, text=True).stdout.strip().split()
+        capture_output=True, text=True, timeout=600).stdout.strip().split()
     have = set()
     for r in out:
         a, _, b = r.partition('-')
@@ -54,7 +54,7 @@ def main():
     verbose = '-v' in sys.argv
     fonts = {}
     q = subprocess.run(['fc-list', ':spacing=100', 'family', 'file',
-        'style'], capture_output=True, text=True).stdout
+        'style'], capture_output=True, text=True, timeout=600).stdout
     for line in q.splitlines():
         f, _, rest = line.partition(': ')
         fam = rest.split(':')[0].split(',')[0].strip()
