@@ -32,7 +32,9 @@ STRATA_BUILD_TYPE ?= debug
 # The command that runs one test script: the script is stopped and fails with
 # a message when it runs longer than TEST_LIMIT seconds (default 1800), see
 # docs/TEST-TIMEOUTS.txt.  The install tests build and install several times
-# and have a limit of their own.
+# and have a limit of their own, and so has the whole smoke run
+# (tests/smokerun.py, which stops each of its scripts after SMOKE_LIMIT
+# seconds).
 PYT      = python3 -I -B tests/runlimit.py
 PYT_LONG = TEST_LIMIT=7200 $(PYT)
 
@@ -598,7 +600,7 @@ SMOKE_ENV = PYTHONDONTWRITEBYTECODE=1 STRED=$(BIN)/stred STR=$(BIN)/str \
             STRATA_BUILD_TYPE=$(STRATA_BUILD_TYPE) SMOKE_JOBS=$(SMOKE_JOBS)
 
 smoke: term $(BIN)/sectags
-	$(SMOKE_ENV) $(PYT) tests/smokerun.py
+	$(SMOKE_ENV) $(PYT_LONG) tests/smokerun.py
 
 smoke-quick: term $(BIN)/sectags
 	$(SMOKE_ENV) $(PYT) tests/smokerun.py --quick $(SMOKE_QUICK_SECONDS)
