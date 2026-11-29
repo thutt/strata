@@ -25,7 +25,7 @@ A page range needs a printer: name one in Printer | A page range, and the
  | queue.  With PDF viewer the message ends with the words "(the program that
  | opens the PDF has its own print dialog)".  The same
  | message begins with another phrase when the fault is another one:
- | {c:More than one copy}, {c:Double sided} or {c:Sort output pages}.  Name a queue, or
+ | {c:More than one copy}.  Name a queue, or
  | take the default values.
 Cannot find section number NAME | Print from Section or to Section names a
  | section that the document does not have.  Look at the numbers on the screen.
@@ -36,6 +36,11 @@ Contents Levels is a number from 1 to 99 | Table of Contents? is Yes and
  | Contents Levels is not a whole number from 1 to 99.
 Copies must be a number from 1 to 99 | Copies is not a whole number in that
  | range.
+Double sided: printer only | The end of the message line after a print to
+ | File only or PDF viewer when Print Double Sided? is Yes.  It is no fault:
+ | the PDF is made, with the pages in order, and the choice is for a printer.
+ | The words are "Sort: printer only" when Sort Output Pages? is Yes, and
+ | "Double sided and Sort: printer only" when both are.
 NAME is a directory | Output File names a directory.  Add a file name.
 "NAME" is not the name of a printer queue | The text typed as the printer
  | cannot be a queue: it begins with a minus, contains a space or one of /

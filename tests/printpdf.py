@@ -342,8 +342,29 @@ refused('copies 2 without a printer', ['DOWN', 'DOWN', 'text:2'],
     'More than one copy needs a printer')
 refused('page range without a printer', ['DOWN'] * 10 + ['text:1'],
     'A page range needs a printer')
-refused('double sided without a printer', ['DOWN'] * 3 + ['RIGHT'],
-    'Double sided needs a printer')
+# Double sided and Sort output pages are not refused for a print to a file:
+# the PDF is made, the pages in order, and the message says that a printer
+# is what these two choices are for (the choice No and the default say
+# nothing).
+for name, steps, note in (
+        ('double sided Yes', ['DOWN'] * 3 + ['RIGHT'],
+         'Double sided: printer only'),
+        ('double sided No', ['DOWN'] * 3 + ['RIGHT RIGHT'], None),
+        ('sort Yes', ['DOWN'] * 4 + ['RIGHT'], 'Sort: printer only'),
+        ('sort No', ['DOWN'] * 4 + ['RIGHT RIGHT'], None),
+        ('double sided Yes and sort Yes',
+         ['DOWN'] * 3 + ['RIGHT', 'DOWN', 'RIGHT'],
+         'Double sided and Sort: printer only')):
+    run, t, log, env = setup('f')
+    path = fresh(run, cns)
+    out = os.path.join(run, 'f.pdf')
+    d = edit(env, path, FINAL + ['text:' + out] + steps + ['INS'] + WAIT +
+        ['show'])
+    check('to a file: %s makes the PDF' % name, os.path.exists(out) and
+        'needs a printer' not in d[0], d[0])
+    check('to a file: %s, the message says %s' % (name, note or 'nothing'),
+        (note in d[0]) if note is not None else
+        ('printer only' not in d[0]), d[0])
 refused('first page after the last', ['DOWN', *tui.printer_steps('laser')] + ['DOWN'] * 9 +
     ['text:5', 'DOWN', 'text:2'], 'first page is after the last')
 refused('page 0', ['DOWN', *tui.printer_steps('laser')] + ['DOWN'] * 9 + ['text:0'],
@@ -552,6 +573,13 @@ check('cli: the answer of lp is in the line, the exit status is 0',
 check('cli: lp got the copies, queue, sides, order, pages and file',
     lg == ['lp|-d|laser|-n|4|-o|sides=two-sided-long-edge|-o|collate=true|'
     '-P|2-2|-t|c.doc|%s size=%d magic=%%PDF' % (o2, os.path.getsize(o2))], lg)
+for name, args in (('one and no', ['--sides', 'one', '--sort', 'no']),
+                   ('two and yes', ['--sides', 'two', '--sort', 'yes'])):
+    o3 = os.path.join(run, 'file-%s.pdf' % name.replace(' ', '-'))
+    rc, out, err = cli(env, ['--print', doc] + args + ['-o', o3])
+    check('cli: --sides and --sort %s without a printer make the file' % name,
+        rc == 0 and os.path.exists(o3) and 'needs a printer' not in err,
+        (rc, out, err))
 rc, out, err = cli(env, ['--print', doc, '--sides', 'one', '--sort', 'no',
     '--printer', 'office', '-o', o2])
 check('cli: one sided and not sorted', rc == 0 and '|-o|sides=one-sided|-o|'

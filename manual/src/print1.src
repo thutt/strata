@@ -186,10 +186,11 @@ Printer | File only, PDF viewer, a queue, System default printer | Where to
 Copies | 1 to 99 | The number of copies, given to {c:lp}.  Default 1.  More than
  one copy needs a queue.
 Print Double Sided? | Printer default, Yes, No | Yes requests two-sided output from {c:lp} on the long edge, No one-sided, Printer default gives {c:lp} no
- option.  Needs a queue.
+ option.  Without a queue it has no effect on the PDF.
 Sort Output Pages? | Printer default, Yes, No | Yes has {c:lp} collate copies
  (pages 1, 2, 3, 1, 2, 3 for three copies), No not to (1, 1, 1, 2, 2, 2).
- Means something only for more than one copy.  Needs a queue.
+ Means something only for more than one copy.  Without a queue it has no
+ effect on the PDF.
 Print Current Section Only? | No (default), Yes | Yes makes the section the
  cursor is in, with all the sections below it.  In an unstructured document
  the part is the block the cursor is in.
@@ -566,22 +567,25 @@ soon as the PDF is whole.  With PDF viewer the Editor opens the PDF instead.
 .table 20 40
 Printer field | What happens
 File only | The PDF is made and the print
- stops.  Copies, Print Double Sided?, Sort Output Pages? and the page range
- have nothing to act on, so they are rejected: "More than one copy needs
- a printer: name one in Printer" (the first words are "A page range", "Double
- sided" or "Sort output pages" for the others).  Print Double Spaced? works,
- because it changes the PDF.
+ stops.  More than one copy and the page range have nothing to act on, so
+ they are rejected: "More than one copy needs a printer: name one in Printer"
+ (the first words are "A page range" for the other).  Print Double Sided? and
+ Sort Output Pages? are accepted with every choice: the PDF is the same, and
+ the pages are in order.  When Print Double Sided? or Sort Output Pages? is
+ Yes, the message line ends with a note that the choice applies to a
+ printer only.  Print Double Spaced? works, because it changes the PDF.
 PDF viewer | The PDF is made and the Editor opens
  it in a program of the machine that shows PDF files, so that you print it
  from the dialog of that program or save it from there.  The Editor does not
  wait for the program.  The message line shows where the PDF is and that it was
- opened.  Copies, Print Double Sided?, Sort Output Pages? and the page range
- are refused as they are for File only, because the dialog of the program has
- its own: "More than one copy needs a printer: name one in Printer (the
- program that opens the PDF has its own print dialog)".  Print Double Spaced?
- works.  The setting {c:pdf_viewer} ({x:appcfg-key-pdf-viewer}) names another
- program.  If no program that shows PDF files is found, or the machine has no
- display, the PDF is saved and the message line reports this.
+ opened.  More than one copy and the page range are refused as they are for
+ File only, because the dialog of the program has its own: "More than one copy
+ needs a printer: name one in Printer (the program that opens the PDF has its
+ own print dialog)".  Print Double Sided? and Sort Output Pages? are accepted
+ as they are for File only.  Print Double Spaced? works.  The setting
+ {c:pdf_viewer} names another program ({n:appcfg-key-pdf-viewer}).  If no
+ program that shows PDF files is found, or the machine has no display, the
+ PDF is saved and the message line reports this.
 A queue name | The PDF is made and sent to that queue.
 A queue name from the settings that the system does not report | Kept as the
  value and shown as an entry; the PDF is sent to it.
@@ -758,8 +762,7 @@ Search for printers only looks for printers: choose File only, PDF viewer or a
  printer to print | The Printer field holds Search for printers... when the panel
  is accepted ({n:print-search}).
 A page range needs a printer: name one in Printer | A page range with File
- only.  The same message form for "More than one copy", "Double sided" and
- "Sort output pages".
+ only.  The same message form for "More than one copy".
 Only a structured document has sections | A range of sections for an
  unstructured document.
 Cannot find section number NUMBER | A section number that is not in the

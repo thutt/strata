@@ -280,14 +280,17 @@ pj_check(const PjOpts *o, char *err, size_t cap)
     if (pj_printer_wanted(o) == 0) {
         const char *what = NULL;
 
+        /*
+         * Double sided and Sort output pages are no reason to refuse a print
+         * that makes no job for a printer: the PDF has the pages in order,
+         * and the two choices are kept for a printer (the message of the
+         * print says so).  A page range and more than one copy cannot be
+         * honored in a file, so they need a printer.
+         */
         if (o->page_from != 0 || o->page_to != 0) {
             what = "A page range";
         } else if (o->copies > 1) {
             what = "More than one copy";
-        } else if (o->sides != PJ_DEFAULT) {
-            what = "Double sided";
-        } else if (o->sort != PJ_SORT_DEFAULT) {
-            what = "Sort output pages";
         }
 
         if (what != NULL && pj_open_wanted(o) != 0) {
@@ -2444,6 +2447,22 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
                  res->pages, res->pages == 1 ? "" : "s");
     } else {
         snprintf(res->msg, sizeof res->msg, "Wrote %s", out);
+    }
+
+    if (pj_printer_wanted(o) == 0 &&
+        (o->sides == PJ_TWO || o->sort == PJ_SORT_YES)) {
+        size_t at = strlen(res->msg);
+
+        if (o->sides == PJ_TWO && o->sort == PJ_SORT_YES) {
+            snprintf(res->msg + at, sizeof res->msg - at,
+                     " (Double sided and Sort: printer only)");
+        } else if (o->sides == PJ_TWO) {
+            snprintf(res->msg + at, sizeof res->msg - at,
+                     " (Double sided: printer only)");
+        } else {
+            snprintf(res->msg + at, sizeof res->msg - at,
+                     " (Sort: printer only)");
+        }
     }
 
     if (pj_open_wanted(o) != 0) {
