@@ -284,7 +284,7 @@ paint(void)
         if (U.mode == M_EDIT) {
             put_text(0, 5, W, "Correct word: ", 0);
             put_text(14, 5, W - 14, U.edit, TA_REVERSE);
-            term_cursor(14 + U.epos, 5, 1);
+            term_cursor_over(14 + U.epos, 5, 1);
         } else if (U.mode == M_ACCEPT) {
             put_text(0, 5, W, "Correct word: ", 0);
             put_text(14, 5, W - 14, U.hit.sug[0], TA_REVERSE);

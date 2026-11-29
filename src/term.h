@@ -330,6 +330,17 @@ term_cursor_box(int cx, int cy, int xoff, int yoff, int w, int h);
 
 
 /*
+ * The text cursor of a panel (a field, a line to edit).  A panel is drawn
+ * over the screen of the document, and the cursor of the document may be on a
+ * picture, which then has its frame (term_cursor_box); the frame of the
+ * picture must not replace the cursor of the panel, so it is forgotten here.
+ * The other arguments are the ones of term_cursor.
+ */
+void
+term_cursor_over(int x, int y, int vis);
+
+
+/*
  * Poll hook.  While one is set, term_getkey wakes up about every 200 ms and
  * calls it; it returns 1 when the screen must be drawn again, and
  * term_getkey then returns K_RESIZE.

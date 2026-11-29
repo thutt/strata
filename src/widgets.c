@@ -641,7 +641,7 @@ input_loop(const char *title, const char *label, char *buf, int cap, int name)
         }
 
         term_puts(x + 2, y + 3, "Enter accepts, Esc cancels", TA_DIM);
-        term_cursor(x + 2 + cpos - off, y + 2, 1);
+        term_cursor_over(x + 2 + cpos - off, y + 2, 1);
         term_present();
         int k = term_getkey(-1);
         if (k == K_F(1)) {
@@ -1338,8 +1338,8 @@ popup_form_nav(const char *title, WField *f, int n,
             }
         }
 
-        term_cursor(cx, y + 1 + focus * step,
-                    f[focus].kind == WF_TEXT);
+        term_cursor_over(cx, y + 1 + focus * step,
+                         f[focus].kind == WF_TEXT);
         term_present();
         int k = term_getkey(-1);
 

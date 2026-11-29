@@ -271,6 +271,14 @@ term_cursor(int x, int y, int vis)
 }
 
 
+void
+term_cursor_over(int x, int y, int vis)
+{
+    tb_cbox.valid = 0;
+    term_cursor(x, y, vis);
+}
+
+
 /* ------------------------------------------------- queue and recording */
 #define KEYQ_MAX 4096
 
