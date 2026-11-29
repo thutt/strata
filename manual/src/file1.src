@@ -82,7 +82,7 @@ Step | Place
 The directories of the steps 3 to 5 may hold subdirectories, down to four
 levels.  A name without a slash is looked for in the directory and in the
 subdirectories below it, so the name {c:label-us-5160} finds the file in
-{c:labels/avery/us}; the directory itself is looked in first, then the
+{c:labels/avery/us}.  The directory itself is looked in first, then the
 subdirectories in the order of their names.  A name with a slash that is not a
 path of the file system is a path below the directory, with the subdirectories
 separated by a slash, such as {c:labels/avery/us/label-us-5160}.  The first file that is found

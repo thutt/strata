@@ -251,7 +251,7 @@ panel that holds a name takes a letter that the keyboard gives, moves over it
 as one character, and Backspace and Del remove it whole.  The screen of the
 Editor has the characters of the document format, so a letter that is not in
 that set (a Chinese or Japanese character, for example) is shown as a question
-mark in the lists, the fields and the message line; the file is still found, and
+mark in the lists, the fields and the message line.  The file is still found, and
 choosing it from a checklist opens that file.  A name that is typed can have
 only the letters that the keyboard gives and the screen can show, and a name
 inside a document (the file of a Picture or an Include marker) is written in
@@ -456,7 +456,7 @@ Key | Effect in a choice field
 {k:Left} | The previous value; on the first value nothing happens.
 {k:Space} | The next value, and the first one after the last (the
  | values go round).
-{k:F2}, {k:Keypad +} | A list of all the values, from which {k:Enter}
+{k:F2}, {k:Keypad +} | A list of all the values: {k:Enter}
  | chooses one and {k:Esc} leaves the value as it was.
 .end
 .h3 Panels that refuse a value [file-panels-check]

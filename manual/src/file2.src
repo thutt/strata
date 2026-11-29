@@ -140,7 +140,7 @@ automatic rule applies.
 When the panel is accepted the Editor first tests the name.  If a file of
 that name exists, whatever the option is and even if it is the file of the
 document itself, the question "Overwrite old version on disk?" is asked, with
-the entries Yes and No ({n:file-panels-yn}); No leaves the panel's
+the entries Yes and No ({n:file-panels-yn}).  No leaves the panel's
 work undone and the document unchanged, except that the Working Directory has
 been remembered.  Then, in this order:
 .table 4 57

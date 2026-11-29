@@ -80,7 +80,7 @@ To begin with other settings, use a template ({n:file-templates}).
 .ix New, list of templates
 When there is at least one template in the directories of {x:file-templates-path},
 New first shows a list.  The first two entries are the built-in settings,
-Structured and Unstructured; then come the subdirectories that hold the
+Structured and Unstructured.  Then come the subdirectories that hold the
 templates, each as its name with a slash after it, and then the templates of
 the top directory, in the order of their names.  The templates that come with
 Strata are in the subdirectories envelopes, labels and letters
@@ -94,7 +94,7 @@ the subdirectories and the templates in it.  {k:Left}, or {k:Backspace} when no
 text has been typed, goes up one level, with the cursor on the subdirectory
 that was left.  Text that is typed selects the first entry of the open
 subdirectory that has a word that begins with it, in its name or its
-description; text that no entry of the open subdirectory has is looked for in
+description.  Text that no entry of the open subdirectory has is looked for in
 all the subdirectories, and the list shows the subdirectory of the first
 template that has it, so that the number of a sheet, such as 5160, finds its
 sheet from wherever the list was opened.  In the Editor the New File panel
@@ -103,12 +103,12 @@ the name of a document that does not exist; there {k:Ins} makes the document
 at once from the entry, with no panel and with the description and the author
 left blank, and {k:Enter} shows the New File panel first.  The description of
 a template is the Description of the document that is the template, the one
-that the Save File and New File panels have; it has at most 250 characters and
+that the Save File and New File panels have.  It has at most 250 characters and
 no control character, and a document that has more or has one is not opened.
 In the New File panel the field Template has the same list: {k:F2} (or
 {k:Keypad +}) opens it.  {k:Ins} on an entry puts it in the field and finishes
 the panel, as {k:Ins} does in any panel, so that the new document is made at
-once; {k:Enter} on an entry only puts it in the field, and the panel stays
+once.  {k:Enter} on an entry only puts it in the field, and the panel stays
 open for the other fields; {k:Esc} leaves the panel and the field as they
 were.  The entry Another file... opens a list of files and does not finish the
 panel.  Every other list of choices, such as the list of printers of a print
@@ -128,7 +128,7 @@ with the subdirectories us (58 sheets for US Letter paper) and a4 (43 sheets
 for A4 paper).  A template is named by its file name without the extension,
 such as {c:envelope-uk-dl} or {c:label-us-5160}, or by its path below the
 directory of the templates, such as {c:envelopes/envelope-uk-dl} or
-{c:labels/avery/us/label-us-5160}; both name the same file, and the
+{c:labels/avery/us/label-us-5160}.  Both name the same file, and the
 subdirectories of a person's own templates work the same way
 ({n:file-templates-path}).  The
 layout is Strata's own.  The templates that come with Strata hold the page
@@ -177,11 +177,12 @@ Template | What it is
  | millimetres, for Japan, addressed horizontally.
 .end
 A letter has the parts of a business letter in the style of the LaTeX letter
-class: the address of the sender at the right, the date below it, the name
-and address of the recipient at the left, the salutation, the paragraphs of
-the letter with a blank line between them and no indent, the closing and the
-signature at the right with room for a signature, and below them the lines
-{c:cc:}, {c:encl:} and {c:P.S.} (carbon copy, enclosures and postscript).  Every part has a named format of its own
+class.  From the top, the letter has the address of the sender at the right,
+the date below it, the name and address of the recipient at the left, and the
+salutation.  Then come the paragraphs of the letter with a blank line between
+them and no indent, and the closing and the signature at the right with room
+for a signature.  Below them are the lines {c:cc:}, {c:encl:} and {c:P.S.}
+(carbon copy, enclosures and postscript).  Every part has a named format of its own
 ({c:Sender}, {c:Date}, {c:Recipient}, {c:Salutation}, {c:Body}, {c:Closing},
 {c:Signature}, {c:Enclosure}, {c:Copy} and {c:Postscript}), so that a change
 of look is one change of the format.  The first page has no head; the pages
@@ -199,7 +200,7 @@ take the template of the same size: the sizes of continental Europe, Latin
 America and Australia are the sizes of the ISO series.  The place of the
 recipient in the templates of the United Kingdom, Germany, France, Australia,
 the United States and Japan follows the rules of the postal service or the
-standard of the country; the templates of continental Europe and Latin America
+standard of the country.  The templates of continental Europe and Latin America
 keep the margins of Royal Mail for it, because no rule of their own was found.
 In the German window envelope the window shows the recipient only: the sender
 is in the corner.  A Japanese envelope has no
@@ -228,7 +229,7 @@ Template | Sender | Recipient
 {c:envelope-jp-yougata-2} | none | 10, 15
 .end
 The first block of an envelope, the sender, is put by a block indent and by the
-top margin of the page, which is as large as the distance from the top; the
+top margin of the page, which is as large as the distance from the top.  The
 recipient is put by a block indent and by a Whitespace marker between the two
 blocks.  The cursor of a new envelope starts in the sender block (in the
 recipient block of a Japanese envelope).  Change the indents, the margin and
@@ -725,7 +726,7 @@ other signs that the document can show ({n:appchar-high}).  A Chinese
 character, a letter of an alphabet that the document does not have, or an
 emoji becomes a question mark, one for each character.  When the import is
 done the message line shows how many were not kept, for instance "Imported;
-3 characters not kept"; when none was lost the message line shows "Imported"
+3 characters not kept".  When none was lost the message line shows "Imported"
 and the name of the file, as for the other sets.  The older sets do not count.
 A mark that UTF-8 files may have at the start, to say that the text is
 UTF-8, is not text and is skipped.  A part of a UTF-8 file that is not valid

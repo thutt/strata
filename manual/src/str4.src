@@ -372,7 +372,7 @@ bottom says {c:PgUp/PgDn: Page}.  A line at the foot
 of the panel gives a few words about the field that has the focus.  At the right
 of a field its default is shown, when there is room; {k:Del} puts the default
 back.  A value is checked when you leave the field with {k:Up}, {k:Down} or
-{k:Tab}: a wrong value keeps the focus in the field and the reason is shown in
+{k:Tab}.  A wrong value keeps the focus in the field, and the reason is shown in
 the line at the foot in place of the words about the field.  Nothing that you
 typed in another field is lost.
 The panel is as high as a screen of 25 rows, with the line of the foot; in a
