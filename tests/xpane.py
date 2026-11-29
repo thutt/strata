@@ -151,7 +151,10 @@ HEADER = (b'*R3' + CRLF + b'MR1001' + CRLF + b'PP\\1\\\x00' + CRLF +
 LINES = [b'In order to win we need a lot of luck.',
          b'The report was written by the committee.',
          b'We saw the the tree.']
-ARROW = '►'
+# The sign of the focus is the arrow U+2192, or an asterisk when the font has no
+# arrow, since the sets of marks keep the focus apart from the mark of the tab;
+# the older triangle is kept for a font set by STRATA_MARKS=triangles.
+ARROW = ('\u2192', '*', '►')
 
 
 def rows_of(s):

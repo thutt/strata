@@ -2802,7 +2802,8 @@ d = session(msbase, tui.OPEN_SETUP + ['show'])
 SU = {'workdir': 0, 'backups': 1, 'autosave': 2, 'interval': 3, 'print_to': 4,
     'queue': 5, 'pdf_dir': 6, 'viewer': 7, 'paper': 8, 'language': 9,
     'undo': 10, 'rows': 11}
-SA = {'macro': 0, 'library': 1, 'charset': 2, 'editor': 3, 'help': 4}
+SA = {'macro': 0, 'library': 1, 'charset': 2, 'marks': 3, 'editor': 4,
+      'help': 5}
 def su_to(name):
     return ['DOWN'] * SU[name]
 def sa_to(name):
