@@ -641,7 +641,8 @@ x11:
 # missing the viewer is not built and the build says so, with the packages
 # that are missing and what is lost (the Preview); it is no error, because
 # the rest of Strata works without the viewer.  strata-build repeats it in
-# its closing lines.
+# its closing lines.  A viewer that an earlier build made is removed then, so
+# that a stale program is not listed as the Viewer.
 DVIVIEW_HEADERS := X11/Xlib.h:libx11-dev ft2build.h:libfreetype-dev \
                    png.h:libpng-dev
 dviview:
@@ -657,6 +658,7 @@ dviview:
 	if test -n "$$missing"; then \
 	    echo "dviview: NOT BUILT: header files are missing, so the" \
 	        "Preview cannot show its pages.  Install$$missing."; \
+	    rm -f $(O)/term/dviview $(O)/x11/dviview; \
 	    exit 0; \
 	fi; \
 	mkdir -p $(O)/term $(O)/x11; \

@@ -99,6 +99,15 @@ check('no viewer is left after the stop',
 check('a build that has the headers ends with the line of the viewer',
       '  Viewer:   ' in build('dviview', os.path.join(tmp, 'four'))[1])
 
+# 3a. A viewer that an earlier build made is stale when a header is gone
+# later: it is removed, and the closing lines do not list it.
+st, out = build('dviview DVIVIEW_HEADERS=no-such-header.h:libnone-dev', b1)
+check('a rebuild with a missing header is no error of the build', st == 0, out)
+check('the stale viewer of an earlier build is removed from both directories',
+      not os.path.exists(term) and not os.path.exists(x11))
+check('the closing lines do not list a stale viewer',
+      '  Viewer:   ' not in out and 'was NOT built' in out, out)
+
 # A machine that lacks nothing gets no note about missing tools at the start.
 have_all = subprocess.run([os.path.join(root, 'scripts', 'check-tools'),
     '--build', '--quiet'], stdout=subprocess.DEVNULL,
