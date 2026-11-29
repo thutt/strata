@@ -257,12 +257,18 @@ test_refusals(void)
                                               "printer");
     o.copies = 1;
     o.sides = PJ_TWO;
-    check(pj_check(&o, err, sizeof err) == -1, "refuse: sides without a "
-                                              "printer");
+    check(pj_check(&o, err, sizeof err) == 0, "accept: sides Yes without a "
+                                              "printer (a file)");
+    o.sides = PJ_ONE;
+    check(pj_check(&o, err, sizeof err) == 0, "accept: sides No without a "
+                                              "printer (a file)");
     o.sides = PJ_DEFAULT;
     o.sort = PJ_SORT_YES;
-    check(pj_check(&o, err, sizeof err) == -1, "refuse: sort without a "
-                                              "printer");
+    check(pj_check(&o, err, sizeof err) == 0, "accept: sort Yes without a "
+                                              "printer (a file)");
+    o.sort = PJ_SORT_NO;
+    check(pj_check(&o, err, sizeof err) == 0, "accept: sort No without a "
+                                              "printer (a file)");
     o.sort = PJ_SORT_DEFAULT;
     o.sides = 9;
     check(pj_check(&o, err, sizeof err) == -1, "refuse: an unknown sides");
