@@ -705,6 +705,7 @@ xtest: x11
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycap.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeytable.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycursor.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xpanelfields.py
 	PYTHONDONTWRITEBYTECODE=1 STRED_X11=$(O)/x11/stred \
 	STRATA_HELP=$(O)/strata.hlp $(PYT) tests/xclose.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 TBIN=$(O)/term \
