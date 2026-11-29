@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Logic Magicians Software
+#
+# The one list of the optional programs, files and libraries that Strata can
+# use.  The script strata-doctor, which is installed with Strata, and the
+# check of the install script (strata-install --check) both read this file,
+# so that they cannot disagree about a package or about what is lost without
+# it.  The file is installed as share/strata/prereqs.list.
+#
+# Every line has four fields, separated by a vertical bar: the kind, the
+# name, the Debian or Ubuntu packages (one or more, separated by blanks) and
+# what is lost when the item is missing.  The package names are the same on
+# Ubuntu 24.04 and Ubuntu 26.04.  The kinds are:
+#
+#   prog     A program, looked for in the folders in which Strata looks for
+#            it (/usr/bin, /bin, /usr/local/bin, /usr/sbin and a TeX Live
+#            installation made by hand).
+#   oneof    Several programs, of which one is enough; the names are
+#            separated by a slash.
+#   tex      A file that the program kpsewhich finds (a style, a class or a
+#            font metric of LaTeX).
+#   dir      A folder.
+#   library  A shared library that a program of Strata is linked with; it is
+#            given without its version.
+#
+# A line that starts with a number sign is a comment.  A field must not
+# hold a vertical bar.
+#
+prog|pdflatex|texlive-latex-base|printing to a PDF file or to a printer
+prog|latex|texlive-latex-base|Preview, and equations and LaTeX markers as images
+prog|dvipdfmx|texlive-binaries|printing to a PDF file or to a printer
+prog|dvipng|dvipng|equations as images in the window version
+prog|pdftoppm|poppler-utils|pictures, LaTeX markers and styled keycaps (window)
+prog|gs|ghostscript|pictures from PDF and EPS files
+prog|kpsewhich|texlive-binaries|finding the LaTeX fonts
+oneof|aspell/hunspell|hunspell hunspell-en-us|the spell check
+prog|lp|cups-client|printing on a printer
+prog|lpstat|cups-client|the list of printer queues in Setup
+prog|curl|curl|installing a font (Install Now)
+prog|unzip|unzip|installing a font (Install Now)
+tex|lmodern.sty|lmodern|the default LaTeX fonts
+tex|fancyhdr.sty|texlive-latex-base|headers, footers and the table of contents
+tex|adjustbox.sty|texlive-latex-extra|tables of the Printer
+tex|needspace.sty|texlive-latex-extra|printing to a PDF file
+tex|extarticle.cls|texlive-latex-extra|printing to a PDF file
+tex|pmboxdraw.sty|texlive-latex-extra|printing to a PDF file
+tex|tikz.sty|texlive-pictures|borders and pictures
+tex|ulem.sty|texlive-plain-generic|underlined text in a print
+tex|xcolor.sty|texlive-latex-recommended|colours in a print
+tex|setspace.sty|texlive-latex-recommended|the line spacing of a print
+tex|pdflscape.sty|texlive-latex-recommended|pages printed sideways
+tex|ptmr8t.tfm|texlive-fonts-recommended|the font Times of a print
+tex|phvb8t.tfm|texlive-fonts-recommended|the font Helvetica of a print
+tex|pplr8t.tfm|texlive-fonts-recommended|the font Palatino of a print
+tex|tgtermes.sty|tex-gyre|the TeX Gyre fonts of the font list
+dir|/usr/share/mythes|mythes-en-us|the thesaurus (Tools, Thesaurus)
+library|libX11.so|libx11-6|the X11 version of the Editor
+library|libXft.so|libxft2|the X11 version of the Editor
+library|libfreetype.so|libfreetype6|the X11 version of the Editor
+library|libfontconfig.so|libfontconfig1|the X11 version of the Editor
+library|libpng.so|libpng16-16t64|the X11 version of the Editor

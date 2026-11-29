@@ -1,0 +1,355 @@
+#!/bin/bash
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Lists the optional programs, files and libraries that Strata can use and
+# that this machine does not have, with the package of each one and the
+# feature that is lost without it.  It installs nothing.  It is installed
+# with Strata as strata-doctor and works for an ordinary user.
+#
+# The list of what Strata can use is the file prereqs.list (installed as
+# share/strata/prereqs.list), which the install script reads as well.  The
+# programs are looked for in the folders in which Strata looks for them: the
+# fixed system folders and a TeX Live installation made by hand.  PATH is
+# not read.
+#
+# Usage:  strata-doctor [--all] [--quiet]
+#
+# The exit status is 0 when nothing is missing, 1 when something is missing
+# and 2 when the list cannot be read or an option is wrong.
+#
+set -o pipefail;
+set -o nounset;
+set -o errexit;
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+show_all="no"
+quiet="no"
+list_file=""
+program_dirs=()
+missing_count=0
+present_count=0
+missing_packages=()
+
+
+# Prints the help text.
+function usage
+{
+    cat <<EOF
+usage: strata-doctor [--all] [--quiet]
+
+Lists the optional programs, files and libraries that Strata can use and that
+this machine does not have.  For each one it names the Debian or Ubuntu
+package and the feature that is lost without it.  Nothing is installed.
+
+  --all     Also list what is present.
+  --quiet   Print only the items that are missing, with no summary.
+  -h, --help  This text.
+
+The exit status is 0 when nothing is missing, 1 when something is missing
+and 2 when the list of items cannot be read or an option is wrong.
+EOF
+}
+
+
+# Prints a message on the error output and stops with status 2.
+function die
+{
+    echo "strata-doctor: ${*}" >&2
+    exit 2
+}
+
+
+# Finds the list of the items: the file that the variable STRATA_PREREQS
+# names (the tests use it), the file installed next to this script
+# (bin/../share/strata), or the file of a source tree (the folder of this
+# script).
+function find_list
+{
+    local candidate
+
+    if [ -n "${STRATA_PREREQS:-}" ]; then
+        list_file="${STRATA_PREREQS}"
+
+        return 0
+    fi
+
+    for candidate in "${script_dir}/../share/strata/prereqs.list" \
+                     "${script_dir}/prereqs.list"; do
+        if [ -r "${candidate}" ]; then
+            list_file="${candidate}"
+
+            return 0
+        fi
+    done
+
+    die "the list of items, share/strata/prereqs.list, was not found."
+}
+
+
+# Makes the list of the folders in which Strata looks for a program: the
+# fixed system folders, then the folders of a TeX Live installation that was
+# made by hand (the newest year first).  A debug or asan build of Strata also
+# reads STRATA_PROGRAM_DIRS (the tests use it), so it is read here too.
+function make_program_dirs
+{
+    local dir
+    local names
+
+    program_dirs=(/usr/bin /bin /usr/local/bin /usr/sbin)
+
+    while IFS= read -r dir; do
+        program_dirs+=("${dir}")
+    done < <(ls -d /usr/local/texlive/*/bin/* 2>/dev/null | sort -r || true)
+
+    if [ -n "${STRATA_PROGRAM_DIRS:-}" ]; then
+        IFS=':' read -r -a names <<<"${STRATA_PROGRAM_DIRS}"
+        program_dirs=("${names[@]}")
+    fi
+}
+
+
+# Succeeds when a program of this name is in one of the folders.
+function have_program
+{
+    local dir
+
+    for dir in "${program_dirs[@]}"; do
+        if [ -f "${dir}/${1}" ] && [ -x "${dir}/${1}" ]; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+
+# Succeeds when kpsewhich finds a LaTeX file.  It fails when there is no
+# kpsewhich.
+function have_tex_file
+{
+    local dir
+
+    for dir in "${program_dirs[@]}"; do
+        if [ -x "${dir}/kpsewhich" ]; then
+            [ -n "$("${dir}/kpsewhich" "${1}" 2>/dev/null)" ]
+
+            return
+        fi
+    done
+
+    return 1
+}
+
+
+# Succeeds when one of the programs of a list that is separated by slashes
+# is there.
+function have_one_of
+{
+    local name
+    local names
+
+    IFS='/' read -r -a names <<<"${1}"
+
+    for name in "${names[@]}"; do
+        if have_program "${name}"; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+
+# Succeeds when a program of Strata that is installed next to this script
+# asks for a shared library that the loader cannot find.  The argument is
+# the name of the library without its version.
+function library_missing
+{
+    local lib="${1}"
+    local program
+    local found="no"
+
+    command -v ldd >/dev/null 2>&1 || return 1
+
+    for program in str stred str-x11 stred-x11 dviview; do
+        [ -x "${script_dir}/${program}" ] || continue
+
+        if ldd "${script_dir}/${program}" 2>/dev/null |
+           grep -q "^[[:space:]]*${lib}[^ ]* => not found"; then
+            found="yes"
+        fi
+    done
+
+    [ "${found}" = "yes" ]
+}
+
+
+# Remembers each of the packages of a missing item, once.
+function remember_packages
+{
+    local package
+    local seen
+    local known
+
+    for package in ${1}; do
+        known="no"
+
+        for seen in "${missing_packages[@]+"${missing_packages[@]}"}"; do
+            if [ "${seen}" = "${package}" ]; then
+                known="yes"
+            fi
+        done
+
+        if [ "${known}" = "no" ]; then
+            missing_packages+=("${package}")
+        fi
+    done
+}
+
+
+# Prints a text folded to 80 columns with an indent of 8.
+function fold_text
+{
+    echo "${1}" | fold -s -w 70 | sed -e 's/ *$//' -e 's/^/        /'
+}
+
+
+# Prints the result for one item.  The arguments are whether it is present
+# (yes or no), the name, the packages and the feature.
+function show_item
+{
+    local present="${1}"
+    local name="${2}"
+    local packages="${3}"
+    local what="${4}"
+
+    if [ "${present}" = "yes" ]; then
+        present_count=$((present_count + 1))
+
+        if [ "${show_all}" = "yes" ]; then
+            printf '  %-8s %s\n' "present" "${name}"
+        fi
+
+        return 0
+    fi
+
+    missing_count=$((missing_count + 1))
+    remember_packages "${packages}"
+    printf '  %-8s %s\n' "MISSING" "${name}"
+    printf '      package: %s\n' "${packages}"
+    printf '      lost:\n'
+    fold_text "${what}"
+}
+
+
+# Reads the list and checks every item.
+function check_items
+{
+    local kind
+    local name
+    local packages
+    local what
+    local present
+
+    while IFS='|' read -r kind name packages what; do
+        case "${kind}" in
+            ''|'#'*) continue ;;
+        esac
+
+        present="no"
+
+        case "${kind}" in
+            prog)
+                if have_program "${name}"; then
+                    present="yes"
+                fi
+                ;;
+            oneof)
+                if have_one_of "${name}"; then
+                    present="yes"
+                fi
+                ;;
+            tex)
+                if have_tex_file "${name}"; then
+                    present="yes"
+                fi
+                ;;
+            dir)
+                if [ -d "${name}" ]; then
+                    present="yes"
+                fi
+                ;;
+            library)
+                if ! library_missing "${name}"; then
+                    present="yes"
+                fi
+                ;;
+            *)
+                die "the list has an unknown kind of item: ${kind}"
+                ;;
+        esac
+
+        show_item "${present}" "${name}" "${packages}" "${what}"
+    done < "${list_file}"
+}
+
+
+while [ ${#} -gt 0 ]; do
+    case "${1}" in
+        --all)
+            show_all="yes"
+            shift
+            ;;
+        --quiet)
+            quiet="yes"
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "strata-doctor: unknown option ${1}; try --help." >&2
+            exit 2
+            ;;
+    esac
+done
+
+find_list
+[ -r "${list_file}" ] || die "cannot read the list of items: ${list_file}"
+make_program_dirs
+
+if [ "${quiet}" != "yes" ]; then
+    echo "Optional programs that Strata can use (Debian and Ubuntu package"
+    echo "names; they are the same on Ubuntu 24.04 and 26.04)."
+    echo
+fi
+
+check_items
+
+if [ "${missing_count}" -eq 0 ]; then
+    if [ "${quiet}" != "yes" ]; then
+        echo
+        echo "Nothing is missing: every program that Strata can use is" \
+             "there."
+    fi
+
+    exit 0
+fi
+
+if [ "${quiet}" != "yes" ]; then
+    echo
+    echo "${missing_count} item(s) are missing.  Strata runs without them;" \
+         "each feature that"
+    echo "needs one reports that it is missing when the feature is used."
+    echo
+    echo "An administrator installs the packages with:"
+    echo
+    echo "    sudo apt-get install --no-install-recommends \\"
+    echo "${missing_packages[*]}" | fold -s -w 66 |
+        sed -e 's/ *$//' -e '$!s/$/ \\/' -e 's/^/        /'
+    echo
+    echo "If it fails with 404 Not Found, run sudo apt-get update first."
+fi
+
+exit 1

@@ -483,18 +483,115 @@ function report_libraries
 }
 
 
-# Gives the Debian package that holds a shared library, as far as Strata
-# uses libraries.
+# Finds the list of the optional items that Strata can use (prereqs.list):
+# in the payload, in the source tree (this script is in its scripts folder),
+# in the folder of this script, or in an earlier install.  Prints its path;
+# prints nothing when there is none.
+function find_prereq_list
+{
+    local candidate
+
+    for candidate in "${payload_dir}/share/strata/prereqs.list" \
+                     "${build_dir:+${tree_dir}/scripts/prereqs.list}" \
+                     "${script_dir}/prereqs.list" \
+                     "${destdir}${prefix}/share/strata/prereqs.list"; do
+        if [ -n "${candidate}" ] && [ -r "${candidate}" ]; then
+            echo "${candidate}"
+
+            return 0
+        fi
+    done
+
+    return 0
+}
+
+
+# Gives the Debian package that holds a shared library, from the list of the
+# optional items (the rows of the kind library).
 function library_package
 {
-    case "${1}" in
-        libX11.so*) echo "libx11-6" ;;
-        libXft.so*) echo "libxft2" ;;
-        libfreetype.so*) echo "libfreetype6" ;;
-        libfontconfig.so*) echo "libfontconfig1" ;;
-        libpng*.so*) echo "libpng16-16" ;;
-        *) echo "the package of ${1}" ;;
-    esac
+    local list
+    local kind
+    local name
+    local packages
+    local what
+
+    list="$(find_prereq_list)"
+
+    if [ -n "${list}" ]; then
+        while IFS='|' read -r kind name packages what; do
+            if [ "${kind}" = "library" ] && [[ "${1}" == "${name}"* ]]; then
+                echo "${packages}"
+
+                return 0
+            fi
+        done < "${list}"
+    fi
+
+    echo "the package of ${1}"
+}
+
+
+# Checks every item of the list of the optional items (prereqs.list), the
+# one list that strata-doctor reads as well.  The rows of the kind library
+# are checked by check_libraries.
+function check_listed_items
+{
+    local list
+    local kind
+    local name
+    local packages
+    local what
+    local program
+    local package
+    local present
+
+    list="$(find_prereq_list)"
+    [ -n "${list}" ] ||
+        die "the list of optional items, prereqs.list, was not found."
+
+    while IFS='|' read -r kind name packages what; do
+        case "${kind}" in
+            ''|'#'*|library) continue ;;
+        esac
+
+        case "${kind}" in
+            prog)
+                check_program optional "${name}" "${packages}" "${what}"
+                ;;
+            tex)
+                check_tex_file "${name}" "${packages}" "${what}"
+                ;;
+            oneof)
+                present="no"
+
+                while IFS= read -r program; do
+                    if program_present "${program}"; then
+                        present="yes"
+                    fi
+                done < <(echo "${name}" | tr '/' '\n')
+
+                if [ "${present}" = "yes" ]; then
+                    report ok "${what}" "${packages}" "${what}"
+                else
+                    for package in ${packages}; do
+                        report optional "${package}" "${package}" "${what}"
+                    done
+                fi
+                ;;
+            dir)
+                if [ -d "${name}" ] ||
+                   [ -d "${destdir}${prereq_dir}${name}" ]; then
+                    report ok "${what}" "${packages}" "${what}"
+                else
+                    report optional "${packages}" "${packages}" "${what}"
+                fi
+                ;;
+            *)
+                die "the list of optional items has an unknown kind: ${kind}"
+                ;;
+        esac
+    done < "${list}"
 }
 
 
@@ -532,67 +629,7 @@ function run_check
     fi
 
     report_libraries
-    check_program optional pdflatex texlive-latex-base \
-        "printing to a PDF file or to a printer"
-    check_program optional latex texlive-latex-base \
-        "Preview, and equations and LaTeX markers as images"
-    check_program optional dvipdfmx texlive-binaries \
-        "printing to a PDF file or to a printer"
-    check_program optional dvipng dvipng \
-        "equations as images in the window version"
-    check_program optional pdftoppm poppler-utils \
-        "pictures and LaTeX markers as images in the window version"
-    check_program optional gs ghostscript \
-        "pictures from PDF and EPS files"
-    check_program optional kpsewhich texlive-binaries \
-        "finding the LaTeX fonts"
-
-    if program_present aspell || program_present hunspell; then
-        report ok "the spell check" "hunspell" "the spell check"
-    else
-        report optional "hunspell" "hunspell" "the spell check"
-        report optional "hunspell-en-us" "hunspell-en-us" \
-            "the dictionary of the spell check"
-    fi
-
-    check_program optional lp cups-client "printing on a printer"
-    check_program optional lpstat cups-client \
-        "the list of printer queues in Setup"
-    check_program optional curl curl "installing a font (Install Now)"
-    check_program optional unzip unzip "installing a font (Install Now)"
-    check_tex_file lmodern.sty lmodern "the default LaTeX fonts"
-    check_tex_file fancyhdr.sty texlive-latex-base \
-        "headers, footers and the table of contents"
-    check_tex_file adjustbox.sty texlive-latex-extra "tables of the Printer"
-    check_tex_file needspace.sty texlive-latex-extra "printing to a PDF file"
-    check_tex_file extarticle.cls texlive-latex-extra \
-        "printing to a PDF file"
-    check_tex_file pmboxdraw.sty texlive-latex-extra "printing to a PDF file"
-    check_tex_file tikz.sty texlive-pictures "borders and pictures"
-    check_tex_file ulem.sty texlive-plain-generic \
-        "underlined text in a print"
-    check_tex_file xcolor.sty texlive-latex-recommended \
-        "colours in a print"
-    check_tex_file setspace.sty texlive-latex-recommended \
-        "the line spacing of a print"
-    check_tex_file pdflscape.sty texlive-latex-recommended \
-        "pages printed sideways"
-    check_tex_file ptmr8t.tfm texlive-fonts-recommended \
-        "the font Times of a print"
-    check_tex_file phvb8t.tfm texlive-fonts-recommended \
-        "the font Helvetica of a print"
-    check_tex_file pplr8t.tfm texlive-fonts-recommended \
-        "the font Palatino of a print"
-    check_tex_file tgtermes.sty tex-gyre \
-        "the TeX Gyre fonts of the font list"
-
-    if [ -d /usr/share/mythes ] ||
-       [ -d "${destdir}${prereq_dir}/usr/share/mythes" ]; then
-        report ok "thesaurus" "mythes-en-us" "the thesaurus"
-    else
-        report optional "thesaurus" "mythes-en-us" \
-            "the thesaurus (Tools, Thesaurus)"
-    fi
+    check_listed_items
 
     if [ "${check_missing_required}" -ne 0 ]; then
         warn "${check_missing_required} required item(s) missing."
@@ -894,6 +931,10 @@ function install_from_tree
     fi
 
     put_file 755 "$(make_launcher)" "${prefix}/bin/strata-run"
+    put_file 755 "${tree_dir}/scripts/strata-doctor" \
+             "${prefix}/bin/strata-doctor"
+    put_file 644 "${tree_dir}/scripts/prereqs.list" \
+             "${prefix}/share/strata/prereqs.list"
     put_file 644 "${build_dir}/strata.hlp" "${prefix}/share/strata/strata.hlp"
     put_file 644 "${build_dir}/version" "${prefix}/share/strata/VERSION"
     put_file 644 "${tree_dir}/COPYING" "${prefix}/share/doc/strata/COPYING"

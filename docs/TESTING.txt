@@ -28,9 +28,12 @@ The suites
                         are present, and the Debian package of each missing
                         one (scripts/check-tools; it installs nothing and
                         needs no build directory).  Run it first on a new
-                        machine.  tests/checktools.py tests the tool and
-                        tests/installtest.py the install script; both are
-                        part of 'strata-build test'.
+                        machine.  tests/checktools.py tests the tool,
+                        tests/installtest.py the install script and
+                        tests/prereqlist.py strata-doctor and the one list
+                        of optional programs (scripts/prereqs.list) that it
+                        shares with the install script; all three are part
+                        of 'strata-build test'.
 
 smoke: in parallel
 ------------------
