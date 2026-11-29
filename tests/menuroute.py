@@ -76,7 +76,7 @@ def route(first, group, index):
 
 # The command, its function key and its route in the menu.
 COMMANDS = [
-    ('Help', 'F1', ['F12', 'text:H']),
+    ('Help', 'F1', route('H', None, 0)),
     ('Split', 'F2', route('E', 'P', 0)),
     ('Copy', 'F3', route('E', 'B', 0)),
     ('Cut', 'F4', route('E', 'B', 1)),

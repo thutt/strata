@@ -3554,8 +3554,8 @@ def boxes_whole(text):
 
 
 levels = menu_levels()
-check('menus: the program lists its menu tree (24 levels)',
-      len(levels) == 24 and ['Print'] in [lv[0] for lv in levels], levels)
+check('menus: the program lists its menu tree (25 levels)',
+      len(levels) == 25 and ['Print'] in [lv[0] for lv in levels], levels)
 mtop = [lv for lv in levels if lv[0] == []][0][1]
 
 for mcols in (80, 100, 132):
