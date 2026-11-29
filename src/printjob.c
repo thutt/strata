@@ -2453,8 +2453,9 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
        out of the message line. */
     if (pj_printer_wanted(o) == 0 &&
         (o->sides == PJ_TWO || o->sort == PJ_SORT_YES)) {
-        char body[sizeof res->msg];
         const char *note = "Sort: printer only";
+        size_t head;
+        size_t len;
 
         if (o->sides == PJ_TWO && o->sort == PJ_SORT_YES) {
             note = "Double sided and Sort: printer only";
@@ -2462,8 +2463,21 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
             note = "Double sided: printer only";
         }
 
-        str_copy(body, sizeof body, res->msg);
-        snprintf(res->msg, sizeof res->msg, "%s.  %s", note, body);
+        /* The text moves right by the note, a period and two spaces; what
+           does not fit is cut off at the end. */
+        head = strlen(note) + 3;
+        len = strlen(res->msg);
+
+        if (head + len >= sizeof res->msg) {
+            len = sizeof res->msg - head - 1;
+        }
+
+        memmove(res->msg + head, res->msg, len);
+        res->msg[head + len] = '\0';
+        memcpy(res->msg, note, head - 3);
+        res->msg[head - 3] = '.';
+        res->msg[head - 2] = ' ';
+        res->msg[head - 1] = ' ';
     }
 
     if (pj_open_wanted(o) != 0) {
