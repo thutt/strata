@@ -226,6 +226,10 @@ Watermark Text | Empty (default), or 1 to 40 characters | The text that is print
  on every page, large and light, behind the text of the page, for example
  Draft or Confidential ({n:print-watermark}).  Empty means no watermark.  Typing
  stops at 40 characters.
+Watermark Darkness | 10 (default), a whole number from 0 to 100 | How dark the
+ watermark is, in percent of black: 100 is black, 0 is white, so that nothing
+ shows ({n:print-watermark}).  It has no effect while Watermark Text is empty.
+ Typing stops at 3 digits.
 Print Status | (shown, not a field) | Present only when {c:lp} is not found: "{c:lp}
  not found: only the PDF is made".
 .end
@@ -333,6 +337,8 @@ List of Pictures? | Yes or No, as the document says | As for Draft.
 List of Tables? | Yes or No, as the document says | As for Draft.
 Print in Black and White? | No (default), Yes | As for Draft ({n:print-colors}).
 Watermark Text | Empty (default), or 1 to 40 characters | As for Draft
+ ({n:print-watermark}).
+Watermark Darkness | 10 (default), a whole number from 0 to 100 | As for Draft
  ({n:print-watermark}).
 Print Status | (shown, not a field) | As for Draft.
 .end
@@ -524,14 +530,25 @@ spaces only is refused too.  A text that is long for the page is made smaller
 so that it fits along the diagonal; a short word is printed at the full size.
 The signs that TeX keeps for itself, such as {c:#}, {c:$}, {c:%} and {c:&}, are
 printed as they are typed.
-The watermark belongs to one print: the field is empty each time a panel opens,
-and the text is not kept in the document or in the settings.  The
+The field {b:Watermark Darkness} next to it gives the darkness of the watermark
+as a whole number of percent of black from 0 to 100.  The field shows 10 each time
+a panel opens: a light grey that does not hide the text.  100 prints the
+watermark black and 0 prints it white, so that nothing shows; a number
+outside 0 to 100, and a text that is not a whole number, are refused with a
+message.  The field stops taking digits at 3.  The darkness has no effect while
+Watermark Text is empty, and it is not looked at then.  The Preview shows the
+same grey as the print.
+The watermark belongs to one print: the fields are empty (the text) or show 10
+(the darkness) each time a panel opens,
+and neither is kept in the document or in the settings.  The
 section and the block Preview ({n:print-preview}) have no panel and print no
 watermark.  A Preview of the document with a watermark is kept in the cache of
 Preview ({n:print-preview-cache}) under its own fingerprint, so that another text
-makes a new Preview and the same text shows the pages again at once.
-For the command line the option is {c:--watermark TEXT}; a text that is not
-allowed ends the program with status 2.
+makes a new Preview and the same text shows the pages again at once; the
+darkness is part of the fingerprint too.
+For the command line the options are {c:--watermark TEXT} and
+{c:--watermark-darkness PERCENT}; a text or a number that is not allowed ends
+the program with status 2.
 
 .h2 Sending to a printer [print-sending]
 .ix lp

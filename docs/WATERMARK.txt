@@ -24,18 +24,65 @@ print (Print Double Spaced?, Print in Black and White?).
 
   Panel                         Field
   Print, Draft                  Watermark Text (empty: none)
+                                Watermark Darkness (0 to 100, start 10)
   Print, Final                  Watermark Text (empty: none)
+                                Watermark Darkness (0 to 100, start 10)
   Print, Preview, Document      Watermark Text (empty: none)
+                                Watermark Darkness (0 to 100, start 10)
   stred --print                 --watermark TEXT
+                                --watermark-darkness PERCENT
   strprint                      --watermark TEXT
+                                --watermark-darkness PERCENT
 
-There is one field and no choice that turns it on: an empty field is no
-watermark.  A choice and a text would need two rows, and the Final panel with
-its 21 fields fills a screen of 25 rows already; a panel of 24 rows covers the
-message line of the screen (tests/printpdf.py reads that line).  The field is
-the last one of the panels (after Print in Black and White?, after Error
-Log?), so that the keys that reach the earlier fields are the same as before.
+There is one field for the text and no choice that turns it on: an empty field
+is no watermark.  The fields are the last ones of the panels (after Print in
+Black and White?, after Error Log?), so that the keys that reach the earlier
+fields are the same as before; Watermark Darkness comes after Watermark Text.
 The Preview of a section and of a block has no panel and no watermark.
+
+THE DARKNESS (worklist W136)
+
+Watermark Darkness is a whole number from 0 to 100 in percent of black: 100 is
+black and 0 is white (nothing shows).  The grey that the Printer writes is
+(100 - percent) / 100, so 10 percent is the grey 0.90 and 14 percent is the grey
+0.86 that the first watermark had.  The default is 10 percent
+(LATEX_WM_DARKNESS_DEFAULT in src/latex.h, PJ_DARKNESS_DEFAULT in
+src/printjob.h); the field shows 10 each time a panel opens.
+
+  - The field takes at most 3 characters (WField.maxlen).  Its check
+    (pj_check_darkness in src/printjob.c) refuses a text that is not a whole
+    number of digits with "The watermark darkness is a whole number from 0 to
+    100" and a number above 100 with "The watermark darkness is from 0 to 100
+    percent".  A sign, a point and a space are not digits.
+  - The darkness does nothing while Watermark Text is empty: the check does
+    not look at the field then and the Printer is not given the option.
+  - strprint and stred --print have --watermark-darkness PERCENT with the same
+    rules.  A value outside 0 to 100 or not a whole number is refused with the
+    usage line and status 2, with or without --watermark.  The option does
+    nothing without --watermark.  The Printer writes
+    \newcommand{\strwmgrey}{...} with the grey (1 for 0 percent, 0.NN
+    otherwise) and the colour of the watermark is \color[gray]{\strwmgrey}.
+    LatexOpts.watermark_darkness is used when watermark_darkness_set is not 0;
+    a caller that clears the options gets the default.
+  - The Preview gives the darkness to the Printer
+    (preview_set_watermark_darkness) when the watermark has a text, and the
+    key of the panel has it, so that another darkness runs the Printer again
+    and the same darkness is served from the cache.
+  - The route by DVI draws the same grey: it is a colour special of the DVI
+    that the Viewer draws.
+
+THE ROOM IN THE PANEL
+
+The Final panel has 22 fields with the darkness, and its fields are a row
+apart.  A panel is the number of fields plus 3 rows high (the border above, the
+border below and a blank row above the lower border), which is 25 rows for 22
+fields and covers the message line of a screen of 25 rows (tests/printpdf.py
+reads that line).  A panel of fields that is one row apart and would not leave
+the last row of the screen free now omits the blank row (popup_form_nav in
+src/widgets.c), so that the Final panel is 24 rows high on a screen of 25
+rows.  No second row for the two watermark fields was needed.  Without lp
+there is a line more (Print Status): the panel is then 25 rows, as it was
+with 21 fields.
 
 THE TEXT
 
@@ -64,7 +111,8 @@ write_watermark in src/latex.c writes, after the banner of a failed print, one
 that the banner uses).  The material is put in the page box before the text,
 so it is behind it.
 
-  - Colour: \color[gray]{0.86}, set inside the box that holds the text (a
+  - Colour: \color[gray]{\strwmgrey} (0.90 for the default darkness of 10
+    percent; see THE DARKNESS), set inside the box that holds the text (a
     colour set outside a saved box does not reach the text in it).  With Print
     in Black and White? the colours are greys anyway.
   - Type: the bold sans serif of the document at its natural size (12 points)
@@ -91,7 +139,8 @@ pages and lighter on others, also when the PDF was printed from two machines.
 The grey value was the same on every page of the PDF (219 of 255 on all pages
 of a 23 page document), so the difference was in how the watermark was
 drawn.  The old construction set a font of 220 points (a Tf operator with
-219.18) in Latin Modern, with the colour outside the scale.  A test sheet
+219.18) in Latin Modern, with the colour outside the scale (the grey was 0.86
+then; see THE DARKNESS for the grey now).  A test sheet
 (eight pages, the word at 10 to 50 percent of black, made with the default
 fonts at the natural size scaled by \resizebox) printed evenly; the owner
 asked for that construction.  The text of the watermark is now a small font
@@ -123,12 +172,23 @@ FILES
   src/preview.c, .h          preview_set_watermark, the argument
   src/widgets.c, .h          WField.maxlen
   tools/dviview/src/render.c the scale of a glyph made by a special
+  src/widgets.c              the height of a panel of fields
   tests/printwatermark.py    the tests (in tests/smokerun.py)
   tests/mkspaceaudit.py, docs/SPACE-CHOICE-AUDIT.txt   the new fields
   manual/src/print1.src, print2.src, print7.src, appcmd3.src, messages2.src,
   messages5.src, help/60-print.txt   the documents
 
 TESTS
+
+The tests of W136 (the same file): the grey of the watermark pixels for 10,
+14, 25
+and 50 percent, the page of 0 percent is the page without a watermark, the
+default is 10 percent (also in the panels and in the LaTeX text), the route by
+DVI and the Viewer have the grey, the refusals by strprint and stred --print
+(status 2), the usage lines, the fields of the three panels, typing stops at 3
+digits, the messages, the field does nothing without a text, and the Preview
+(the option is given, another darkness runs the Printer again, the same one is
+served from the cache).
 
 tests/printwatermark.py checks: the LaTeX text has the watermark only when it
 is asked for and is otherwise the same; the pages have the same count and the

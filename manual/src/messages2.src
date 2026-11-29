@@ -49,6 +49,11 @@ The first page is after the last page | Print from Page is greater than to
 The first section is after the last | The sections named are in the wrong
  | order.
 The PDF cannot replace the document | Output File is the path of the document.
+The watermark darkness is a whole number from 0 to 100 | Watermark Darkness
+ | has a text that is not a whole number of at most 3 digits, or the value of
+ | {c:--watermark-darkness} is not one ({n:print-watermark}).
+The watermark darkness is from 0 to 100 percent | Watermark Darkness is a
+ | number above 100 ({n:print-watermark}).
 The watermark is 1 to 40 characters | The text of {c:--watermark} is empty or
  | has more than 40 characters ({n:print-watermark}).
 The watermark is ASCII text: the keys of the keyboard | Watermark Text has
