@@ -64,17 +64,45 @@ write_watermark in src/latex.c writes, after the banner of a failed print, one
 that the banner uses).  The material is put in the page box before the text,
 so it is behind it.
 
-  - Colour: \color[gray]{0.86}.  With Print in Black and White? the colours
-    are greys anyway.
-  - Type: bold sans serif, 220 points.  The box is limited to 78 percent of the
-    diagonal of the page (adjustbox, max width), so that a short word is
-    printed at 220 points and a long text is made smaller.
+  - Colour: \color[gray]{0.86}, set inside the box that holds the text (a
+    colour set outside a saved box does not reach the text in it).  With Print
+    in Black and White? the colours are greys anyway.
+  - Type: the bold sans serif of the document at its natural size (12 points)
+    in a saved box.  The box is scaled by \resizebox to the width of 220
+    points of type, or to 78 percent of the diagonal of the page when that is
+    less, so that a short word is as large as before and a long text is made
+    smaller.  The print has the text as outlines (Type 1), scaled by a matrix
+    of the page, with a plain gray operator: the content stream of a page
+    begins with q, the rotation, q, the scale, the gray operators, the text,
+    Q, Q.  There is no transparency (no gs, ca or CA), and no font of 220
+    points.
   - Angle: the angle of the diagonal of the page, atan2(height, width), computed
     when the page is shipped by pgfmath.  A landscape page is a portrait sheet
     that is turned when it is shown (strland), so the angle of the sheet is the
     angle of the page plus 90 degrees.
-  - The route by DVI (the Preview) draws it with the same code: rotatebox
-    and the grey colour are in the specials that the Viewer (dviview) draws.
+  - The route by DVI (the Preview) draws it with the same code: the rotation
+    and the scale are in the specials that the Viewer (dviview) draws, and the
+    grey colour is a colour special.
+
+WHY THIS CONSTRUCTION (worklist W134)
+
+The owner printed the watermark of a print on paper: it was missing on some
+pages and lighter on others, also when the PDF was printed from two machines.
+The grey value was the same on every page of the PDF (219 of 255 on all pages
+of a 23 page document), so the difference was in how the watermark was
+drawn.  The old construction set a font of 220 points (a Tf operator with
+219.18) in Latin Modern, with the colour outside the scale.  A test sheet
+(eight pages, the word at 10 to 50 percent of black, made with the default
+fonts at the natural size scaled by \resizebox) printed evenly; the owner
+asked for that construction.  The text of the watermark is now a small font
+that a matrix of the page scales, as the sheet has it.  The fonts of both
+are outlines (Type 1); pdffonts shows no Type 3 font in either.
+
+The Viewer: the DVI has the same scale as a special (x:scale).  The Viewer
+gave the scale to the rasteriser as a matrix of the outline of a glyph of
+12 points, and the rasteriser stopped with an overflow, so no letter was drawn.
+The Viewer now takes a scale of the map into the size of the glyph
+(render.c, draw_glyph), so the outline is made at the size that is drawn.
 
 THE PREVIEW
 
@@ -94,6 +122,7 @@ FILES
   src/printmenu.c            the fields, watermark_read, check_preview
   src/preview.c, .h          preview_set_watermark, the argument
   src/widgets.c, .h          WField.maxlen
+  tools/dviview/src/render.c the scale of a glyph made by a special
   tests/printwatermark.py    the tests (in tests/smokerun.py)
   tests/mkspaceaudit.py, docs/SPACE-CHOICE-AUDIT.txt   the new fields
   manual/src/print1.src, print2.src, print7.src, appcmd3.src, messages2.src,
@@ -106,7 +135,11 @@ is asked for and is otherwise the same; the pages have the same count and the
 same words; the grey is on the diagonal from the lower left to the upper right
 corner of a portrait page and of a landscape page (a window at a quarter and
 at three quarters of the way, against the other diagonal); the text is as dark
-as without the watermark (it lies in front); the route by DVI; 40 characters
+as without the watermark (it lies in front); the construction of W134 (no Type 3
+font, a small font scaled by a matrix, no transparency, the gray operators
+before the text, the same grey on 5 pages and the grey that was set, the angle
+of the diagonal on a portrait and a landscape page, and the Viewer drawing the
+DVI); the route by DVI; 40 characters
 are printed and the signs of TeX; 41 characters, an empty text, spaces only
 and a letter that is not ASCII are refused by strprint and stred --print; the
 panels have the field, the Final panel is not taller than the screen, and the

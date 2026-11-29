@@ -5154,10 +5154,13 @@ write_banner(Ctx *c, Buf *b, int mt)
  * The watermark of every page.  The text is put on the page when the page
  * is shipped, behind the text, so that nothing in the layout changes: it is
  * a light grey word that runs from the lower left to the upper right corner
- * of the page.  The size is 220 points; a text that is longer than 78
- * percent of the diagonal of the page is made smaller to fit.  A landscape
- * page is a portrait sheet that is turned when it is shown, so the angle of
- * the sheet is the angle of the page plus 90 degrees.
+ * of the page.  The word is set at the natural size of 12 points in a saved
+ * box (with its colour) and the box is scaled to the width of 220 points of
+ * type; a text that is wider than 78 percent of the diagonal of the page is
+ * scaled to that width.  This is the construction of a test sheet that
+ * printed evenly: outlines scaled by a matrix of the page, not a font of 220
+ * points.  A landscape page is a portrait sheet that is turned when it is
+ * shown, so the angle of the sheet is the angle of the page plus 90 degrees.
  */
 static void
 write_watermark(Ctx *c, Buf *b)
@@ -5181,7 +5184,8 @@ write_watermark(Ctx *c, Buf *b)
     }
 
     buf_puts(b, "}\n");
-    buf_puts(b, "\\AtBeginShipout{\\AtBeginShipoutUpperLeft{%\n"
+    buf_puts(b, "\\newlength{\\strwmwid}\\newsavebox{\\strwmbox}\n"
+                "\\AtBeginShipout{\\AtBeginShipoutUpperLeft{%\n"
                 " \\pgfmathsetmacro{\\strwmlen}{0.78*veclen(\\paperwidth,"
                 "\\paperheight)}%\n"
                 " \\ifstrland\n"
@@ -5191,12 +5195,18 @@ write_watermark(Ctx *c, Buf *b)
                 "  \\pgfmathsetmacro{\\strwmang}{atan2(\\paperheight,"
                 "\\paperwidth)}%\n"
                 " \\fi\n"
+                " \\sbox{\\strwmbox}{\\fontsize{12}{14}\\selectfont"
+                "\\color[gray]{0.86}\\sffamily\\bfseries \\strwmtext}%\n"
+                " \\setlength{\\strwmwid}{\\dimexpr\\wd\\strwmbox*55/3"
+                "\\relax}%\n"
+                " \\ifdim\\strwmwid>\\strwmlen pt\n"
+                "  \\setlength{\\strwmwid}{\\strwmlen pt}%\n"
+                " \\fi\n"
                 " \\raisebox{-0.5\\paperheight}[0pt][0pt]{\\hspace*{"
                 "0.5\\paperwidth}\\makebox[0pt]{%\n"
-                "  \\rotatebox[origin=c]{\\strwmang}{\\adjustbox{max width="
-                "\\strwmlen pt}{%\n"
-                "   \\color[gray]{0.86}\\fontsize{220}{220}\\selectfont"
-                "\\sffamily\\bfseries \\strwmtext}}}}}}\n");
+                "  \\rotatebox[origin=c]{\\strwmang}{\\resizebox{"
+                "\\strwmwid}{!}{%\n"
+                "   \\usebox{\\strwmbox}}}}}}}\n");
 }
 
 

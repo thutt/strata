@@ -303,6 +303,7 @@ draw_glyph(const Rc *rc, const Item *it)
         double dx;
         double dy;
         double k = v->eff / 72.0;
+        double scale;
         const Glyph *g;
 
         if (it->xf > 0) {
@@ -328,10 +329,28 @@ draw_glyph(const Rc *rc, const Item *it)
         lin.e = 0.0;
         lin.f = 0.0;
 
-        if (mat_is_ident(&lin)) {
-            g = glyph_get(it->font, it->ch, v->ppu);
+        /*
+         * A map that scales is folded into the size of the glyph, so that
+         * the outline is made at the size that is drawn.  A small font that
+         * a special scales up (a watermark) would otherwise be scaled by
+         * the map of the outline, and the rasteriser stops with an overflow
+         * for such a glyph.
+         */
+        scale = sqrt(fabs(lin.a * lin.d - lin.b * lin.c));
+
+        if (scale > 1.0e-6 && (scale > 1.5 || scale < 0.67)) {
+            lin.a /= scale;
+            lin.b /= scale;
+            lin.c /= scale;
+            lin.d /= scale;
         } else {
-            g = glyph_get_xf(it->font, it->ch, v->ppu, &lin);
+            scale = 1.0;
+        }
+
+        if (mat_is_ident(&lin)) {
+            g = glyph_get(it->font, it->ch, v->ppu * scale);
+        } else {
+            g = glyph_get_xf(it->font, it->ch, v->ppu * scale, &lin);
         }
 
         if (g->a != NULL) {

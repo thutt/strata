@@ -29,7 +29,7 @@ not served from the cache.
     STRATA_BUILD_DIR=... python3 -I -B tests/printwatermark.py
 """
 import sys as _s; _s.dont_write_bytecode = True
-import os, re, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile, time
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -138,6 +138,92 @@ def diagonal(with_wm, without):
     return d > 0.3 and a < 0.05
 
 
+def streams(pdf):
+    """The decoded content streams of the pages (pdfTeX writes one plain
+    flate stream for each page)."""
+    import zlib
+    raw = open(pdf, 'rb').read()
+    out = []
+    for m in re.finditer(rb'stream\r?\n', raw):
+        end = raw.find(b'endstream', m.end())
+        try:
+            out.append(zlib.decompress(raw[m.end():end]).decode('latin1'))
+        except zlib.error:
+            pass
+
+    return [t for t in out if re.search(r'\bTf\b', t) and ' Td' in t]
+
+
+def fonts(pdf):
+    """The font types that pdffonts lists for the PDF."""
+    lines = run(['pdffonts', pdf]).stdout.split('\n')[2:]
+
+    return [l.split()[1] + (' 3' if l.split()[1] == 'Type' else '')
+            for l in lines if l.strip() and len(l.split()) > 2]
+
+
+def grey_mode(pg):
+    """The most frequent grey level between 100 and 250 on the page: the
+    area of the watermark is larger than any other grey area."""
+    w, h, g = pg
+    n = {}
+    for v in g:
+        if 100 <= v <= 250:
+            n[v] = n.get(v, 0) + 1
+    if not n:
+        return -1
+
+    return max(n, key=lambda v: n[v])
+
+
+def axis_angle(pg, level):
+    """The angle in degrees (0 to 180, from the lower left towards the upper
+    right) of the main axis of the pixels that have the grey level."""
+    import math
+    w, h, g = pg
+    pts = [(x, h - 1 - y) for y in range(h) for x in range(w)
+           if abs(g[y * w + x] - level) <= 1]
+    if len(pts) < 50:
+        return -1
+    mx = sum(p[0] for p in pts) / len(pts)
+    my = sum(p[1] for p in pts) / len(pts)
+    sxx = sum((p[0] - mx) ** 2 for p in pts)
+    syy = sum((p[1] - my) ** 2 for p in pts)
+    sxy = sum((p[0] - mx) * (p[1] - my) for p in pts)
+
+    return math.degrees(0.5 * math.atan2(2 * sxy, sxx - syy)) % 180
+
+
+def viewer_grey(dvi, level):
+    """How many pixels of the Viewer's window have the grey level, or -1 when
+    there is no X server (Xvfb) or no screen shot program."""
+    if not (shutil.which('Xvfb') and shutil.which('import')):
+        return -1
+    rfd, wfd = os.pipe()
+    xs = subprocess.Popen(['Xvfb', '-displayfd', str(wfd), '-screen', '0',
+        '700x800x24'], pass_fds=(wfd,), stderr=subprocess.DEVNULL)
+    os.close(wfd)
+    try:
+        disp = ':' + os.read(rfd, 16).decode().strip()
+        env = dict(os.environ, DISPLAY=disp)
+        vw = subprocess.Popen([os.path.join(bdir, 'term', 'dviview'), dvi,
+            '-p', '1', '-d', '60'], env=env, stderr=subprocess.DEVNULL)
+        try:
+            time.sleep(3)
+            pic = subprocess.run(['import', '-window', 'root', '-colorspace',
+                'Gray', '-depth', '8', 'pgm:-'], env=env, capture_output=True,
+                timeout=60).stdout
+        finally:
+            vw.kill()
+            vw.wait(timeout=30)
+        head = pic.split(b'\n', 3)
+        return sum(1 for v in head[3] if v == level)
+    finally:
+        xs.kill()
+        xs.wait(timeout=30)
+        os.close(rfd)
+
+
 def make(doc, pdf, *extra):
     return run([strprint, doc, '-o', pdf] + list(extra))
 
@@ -158,7 +244,7 @@ check('without the option the text has no watermark',
 check('with the option the text has the watermark, set with the TeX '
     'special escaped', '\\newcommand{\\strwmtext}{Top Secret \\#1}' in tb and
     '\\strwmang' in tb, tb[:200])
-cut = re.compile(r'\\newcommand\{\\strwmtext\}.*?strwmtext\}\}\}\}\}\}\n',
+cut = re.compile(r'\\newcommand\{\\strwmtext\}.*?usebox\{\\strwmbox\}\}\}\}\}\}\}\n',
                  re.S)
 check('and the text is the same otherwise', cut.sub('', tb, 1) == ta)
 
@@ -187,6 +273,50 @@ for pg in range(1, pages(p1) + 1):
             gains(pixels(p1, pg), pixels(p0, pg)))
 check('the document has a landscape page', land >= 1, land)
 
+# ---- the construction (worklist W134) ---------------------------------------
+# The watermark is outline text, scaled by a matrix, set with a plain gray
+# operator, no transparency, behind the text, with the same grey on every page.
+ft = run(['pdffonts', p1]).stdout
+check('no font of the print is a Type 3 (bitmap) font', 'Type 3' not in ft,
+    ft)
+ss = streams(p1)
+check('the print has the content streams of its pages', len(ss) >= 5, len(ss))
+first = [re.search(r'([\d.]+) 0 0 [\d.]+ 0 0 cm\s+[^B]*?BT\s*/F\d+ '
+          r'([\d.]+) Tf', t, re.S) for t in ss]
+check('every page draws the watermark as a small font scaled by a matrix '
+    '(not as a font of 220 points)', all(first) and
+    all(float(m.group(2)) <= 24 and float(m.group(1)) > 5 for m in first),
+    [m.groups() if m else None for m in first][:3])
+check('the watermark uses no transparency: no gs operator, no ca, no CA',
+    not any(re.search(r'\bgs\b|/ca\b|/CA\b', t) for t in ss))
+check('the grey is set by the gray operators, before the first text of the '
+    'page, which is the watermark',
+    all(0 <= t.find('0.86 g 0.86 G') < re.search(r'\bTf\b', t).start()
+        for t in ss[:5]))
+
+greys = []
+for pg in range(1, 6):
+    greys.append(grey_mode(pixels(p1, pg)))
+want = round(0.86 * 255)
+check('the grey of the watermark is the same on each of 5 pages and is the '
+    'grey that was set (%d)' % want, set(greys) == {want}, greys)
+
+ang = axis_angle(pixels(p1, 1, 40), want)
+import math
+pw, ph = pixels(p1, 1, 40)[:2]
+dg = math.degrees(math.atan2(ph, pw))
+check('a portrait page: the watermark lies along the diagonal of the page',
+    abs(ang - dg) < 4, (ang, dg))
+for pg in range(1, pages(p1) + 1):
+    q = pixels(p1, pg, 40)
+    if q[0] > q[1]:
+        ang = axis_angle(q, want)
+        dg = math.degrees(math.atan2(q[1], q[0]))
+        check('landscape page %d: the watermark lies along the diagonal of '
+            'the page (%.0f degrees)' % (pg, dg), abs(ang - dg) < 4,
+            (ang, dg))
+        break
+
 # Behind the text: the black of the text is as black as without it.
 dark0 = sum(1 for v in pixels(p0, 1, 100)[2] if v < 110)
 dark1 = sum(1 for v in pixels(p1, 1, 100)[2] if v < 110)
@@ -199,6 +329,16 @@ make(good, pv, '--pdf-via-dvi', '--watermark', WM)
 check('the route by DVI has the watermark on the diagonal',
     diagonal(pixels(pv, 1), pixels(p0, 1)), gains(pixels(pv, 1),
     pixels(p0, 1)))
+
+# The Viewer (dviview) draws the watermark of the DVI: a small font that a
+# special scales up (worklist W134).
+dv = os.path.join(tmp, 'wm.dvi')
+make(good, dv, '--dvi', '--watermark', 'Draft')
+grey = viewer_grey(dv, round(0.86 * 255))
+if grey >= 0:
+    check('the Viewer draws the watermark of the DVI in the grey that was set',
+        grey > 5000, grey)
+
 
 # A text of 40 characters fits the page, a text with TeX specials is printed.
 long40 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijkl.'
