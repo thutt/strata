@@ -170,15 +170,18 @@ shows the panel and checks them.
 .h3 Word [spell-word]
 .ix Spell, Word
 .ix Ctrl-C, spell check of a word
-.ix Spelled correctly
 .ix Word is too long
 {k:F12}, Tools, Spell, Word, and the key {k:Ctrl-C} anywhere in the text, check
 the word at the cursor, with the same rules for what a word is as in
-{x:spell-words}.  A box titled Spell Word shows the word and then one of
-these.
+{x:spell-words}.  A word that is spelled right opens no box: the message line
+shows "No misspelled word at the cursor".  When the cursor is not on a word
+(on a marker, on a space or on the border of a table), no box opens either,
+and the message line shows "No word at the cursor".  Each message stays until
+the next key.  A word that is not spelled right opens a box titled Spell Word
+that shows the word and then one of these.  The box stays open until a key is
+pressed; letting go of {k:Ctrl} does not close it.
 .table 26 34
 The box shows | When
-Spelled correctly | The word is known.  Any key closes the box.
 Not found in dictionary | The word is unknown and the checker has no
  | suggestion.  Any key closes the box.
 Not found in dictionary, then | The word is unknown and there are
@@ -190,8 +193,7 @@ Word is too long - maximum length | The word has more than 65 letters.
  is 65 characters |
 .end
 The cursor can be anywhere in the word.  A replacement keeps the attributes
-of the old word and marks the document as changed.  When the cursor is not
-on a word the box shows "There is no word at the cursor".
+of the old word and marks the document as changed.
 
 .h2 The spell check screen [spell-screen]
 .ix Spell check screen
@@ -342,12 +344,12 @@ Corrected line: | The box of the command
  | Line.
 A tab or a marker cannot be changed here | Line, for a line that has
  | one.
-Spelled correctly | The word under {k:Ctrl-C} is
- | right.
+No misspelled word at the cursor | The message line of Spell Word, for a word
+ | that is right.
 Not found in dictionary | Spell Word: the word is
  | unknown.
 Suggested alternatives: | Spell Word: the list.
-There is no word at the cursor | Spell Word, with no word.
+No word at the cursor | The message line of Spell Word, with no word.
 Word is too long - maximum length is 65 characters | Spell Word: a longer word.
 The spelling checker stopped. | The checker program ended
  | in the middle of a check.
@@ -398,8 +400,8 @@ of {c:section} is a word of its own and the highlight covers that part); a
 marker ends a word.  If the cursor is on spaces, on a marker, after trailing
 spaces or after a full stop, the lookup goes back along the same line to the
 word before the cursor.  When the line has no word before the cursor (an
-empty line, or the cursor in the leading spaces), a box titled Thesaurus shows
-"No word selected".  A word longer than 63 letters is cut at 63.
+empty line, or the cursor in the leading spaces), the message line shows
+"No word selected" and no panel opens.  A word longer than 63 letters is cut at 63.
 
 .h3 The panel [spell-thes-panel]
 .ix Thesaurus panel

@@ -170,9 +170,14 @@ reverse video block at the bottom:
 
 1.4 Spell Word (Ctrl-C and Tools, Spell, Word)
 ----------------------------------------------
-[V][H] A box with the title Spell Word, the word of the cursor, then either
-"Spelled correctly" and "Press any key to continue", or "Not found in
-dictionary", the line "Suggested alternatives:" with the words in a row (the
+W132: a word that is spelled right opens no box: the message line (the
+status line) shows "No misspelled word at the cursor" until the next key.
+The cursor not on a word (a marker, a space, the border of a table) opens no
+box either: "No word at the cursor".  The release of a modifier key (Ctrl) is
+not a key press and never closes a box or a message (the X11 window reports
+the release as a redraw event; the messages that wait for a key skip it).
+[V][H] A word that is not spelled right: a box with the title Spell Word, the
+word of the cursor, "Not found in dictionary", the line "Suggested alternatives:" with the words in a row (the
 first one highlighted) and "Press Ins to select word".  Left and Right
 choose, Ins replaces the word in the document (the document is marked as
 changed, "*" before its name), Esc cancels.  A word of more than 65

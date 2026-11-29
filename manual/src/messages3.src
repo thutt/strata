@@ -49,12 +49,21 @@ The spelling checker PROGRAM did not start for the language LANG: its
  | | or aspell-en.  Install it, or choose another Dictionary Language in Setup.
 The spelling checker stopped. | Spell Check, Spell Word | The checker ended in
  | | the middle of a check.  The check is ended; start it again.
-There is no word at the cursor | Spell Word | The cursor is on spaces, a
- | | marker, or a place with no letters.  Move onto a word.
+.end
+.h3 On the message line [msg-spell-line]
+.ix Message line, spell check
+.ix No misspelled word at the cursor
+.ix No word at the cursor
+These texts are shown on the message line until the next key.  No box opens.
+.table 24 12 24
+Text | Command | Meaning and what to do
+No misspelled word at the cursor | Spell Word | The word under the cursor is
+ | | spelled right.
+No word at the cursor | Spell Word | The cursor is on spaces, a marker, or a
+ | | place with no letters.  Move onto a word.
 .end
 .h3 On the check screen and in the word panel [msg-spell-screen]
 .ix Check screen, texts
-.ix Spelled correctly
 .ix Unknown word
 These texts are shown on the screen, in the top two rows (the bar) or in the
 body.  None of them is an error.
@@ -83,8 +92,6 @@ Select word | The bar of suggestions (Guess): choose with the cursor and press
  | {k:Enter}.
 Spell Check completed | The end box: the check reached the end.
 Spell Check terminated | The end box: the check was ended with Quit.
-Spelled correctly | The title of the word panel of Spell Word for a word that
- | is right.
 Undo is off: Undo Levels is 0 | Undo or Redo when the setting Undo Levels is
  | 0 ({n:edit-b-undo}).
 Undone: and Redone: | The name of the operation that Undo or Redo made, such as
@@ -101,7 +108,8 @@ Word is too long - maximum length is 65 characters | The title of the word
 .table 23 12 25
 Text | Title | Meaning and what to do
 No word selected | Thesaurus | There is no word before the cursor on its line.
- | | Move to a word.
+ | | The message line shows it until the next key, and no panel opens.  Move to
+ | | a word.
 The thesaurus is not installed.  Install the package mythes-en-us; the install
  script of Strata installs it. | Thesaurus | The data of the thesaurus is not
  | | found.  Install the package, or run the install script again.

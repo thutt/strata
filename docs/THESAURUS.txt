@@ -42,8 +42,8 @@ A cursor on a space or in a gap of spaces, on a marker, at the end of a line
 after a full stop or after trailing spaces looks BACK over what is not a
 letter, on the same line, to the word before it [V].  A cursor with no word
 before it on its line (an empty line, a line that starts with spaces and the
-cursor in them) gives the message "No word selected" [V]: a box titled
-"Thesaurus" with the text and "Press Any Key to Continue".  Letters, an
+cursor in them) gives the message "No word selected" [V]: since W132 it is shown on the
+message line until the next key, and no box opens.  Letters, an
 apostrophe or a hyphen between letters make one word ("don't", "re-enter" were
 looked up whole) [V]; digits are not part of a word ("123": the word before
 was used) [V].  An attribute change ends a word: in "sec" (bold) "tion"

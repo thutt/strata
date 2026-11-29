@@ -154,10 +154,12 @@ See [[Spell Word]].
 = Spell Word
 ~ Menu:Tools:Spell:Word
 ~ Spell Check:Line
-{Ctrl-C} checks the word at the cursor.  The box shows Spelled correctly, or Not
-found in dictionary, and when there are suggestions it shows them in a row:
-choose one with {Left} and {Right} and press {Enter} to replace the word, or
-{Esc} to cancel.
+{Ctrl-C} checks the word at the cursor.  A word that is spelled right, or a
+cursor that is not on a word (on a marker, for example), opens no box: the
+message line shows why until the next key.  A word that is not found opens a box
+that stays open, and when there are suggestions it shows them in a row: choose
+one with {Left} and {Right} and press {Enter} to replace the word, or {Esc} to
+cancel.
 
 = Thesaurus
 ~ Menu:Tools:Thesaurus
