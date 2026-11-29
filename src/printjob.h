@@ -72,6 +72,17 @@ enum {
 int
 pj_check_watermark(const char *text, char *err, size_t cap);
 
+/* The default of the watermark darkness, in percent of black. */
+#define PJ_DARKNESS_DEFAULT 10
+
+/*
+ * Checks the text of a watermark darkness: a whole number of one to three
+ * digits from 0 to 100 (percent of black).  Returns 0 and the number in
+ * *val, or -1 with a message in err.
+ */
+int
+pj_check_darkness(const char *text, int *val, char *err, size_t cap);
+
 
 /* A part of the print that the document decides (see PjOpts). */
 #define PJ_AUTO (-1)
@@ -95,6 +106,12 @@ typedef struct {
      * 1 to PJ_WATERMARK_MAX characters of ASCII, not only spaces.
      */
     char watermark[PJ_WATERMARK_MAX + 1];
+    /*
+     * The darkness of the watermark in percent of black, 0 to 100
+     * (strprint --watermark-darkness).  It does nothing while watermark is
+     * empty.
+     */
+    int darkness;
     /*
      * 1 (the default): the PDF is written to out.  0: when a queue is named
      * and lp is there the PDF is made in the private temporary folder, sent,

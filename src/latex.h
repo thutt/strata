@@ -38,6 +38,14 @@
  */
 #define LATEX_WATERMARK_MAX 40
 
+/*
+ * The darkness of the watermark in percent of black: 0 (white, nothing
+ * shows) to 100 (black).  The default is LATEX_WM_DARKNESS_DEFAULT.  The grey
+ * of the print is (100 - darkness) / 100.
+ */
+#define LATEX_WM_DARKNESS_MAX 100
+#define LATEX_WM_DARKNESS_DEFAULT 10
+
 /* The highest marker type that has a counter of long-form uses. */
 #define LATEX_MAXTYPE 41
 
@@ -80,6 +88,14 @@ typedef struct {
      * letters 32 to 126), at most LATEX_WATERMARK_MAX characters.
      */
     const char *watermark;
+    /*
+     * The darkness of the watermark in percent of black, 0 to
+     * LATEX_WM_DARKNESS_MAX, used when watermark_darkness_set is not 0; a
+     * caller that clears the options gets LATEX_WM_DARKNESS_DEFAULT.  It does
+     * nothing while the watermark is empty.
+     */
+    int watermark_darkness;
+    int watermark_darkness_set;
     /*
      * The deepest level of headline that the table of contents lists, or 0
      * for no table of contents.  The page after the title page (or the

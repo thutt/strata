@@ -393,23 +393,30 @@ search_printers(char *val UNUSED, size_t cap UNUSED, int arg UNUSED)
 
 
 /*
- * The text of the watermark of a panel into out (cap bytes): empty when the
- * field Watermark Text is empty, which means no watermark.  Returns 0, or -1
- * with the message in err when the text is not allowed.
+ * The text of the watermark of a panel into out (cap bytes) and its darkness
+ * in *dark: empty when the field Watermark Text is empty, which means no
+ * watermark (and the field Watermark Darkness is not looked at).  Returns 0,
+ * or -1 with the message in err when the text or the darkness is not allowed.
  */
 static int
-watermark_read(const WField *f, int n, char *out, size_t cap, char *err,
-               size_t errcap)
+watermark_read(const WField *f, int n, char *out, size_t cap, int *dark,
+               char *err, size_t errcap)
 {
     const WField *t = find_field(f, n, "Watermark Text");
+    const WField *d = find_field(f, n, "Watermark Darkness");
 
     out[0] = '\0';
+    *dark = PJ_DARKNESS_DEFAULT;
 
     if (t == NULL || t->val[0] == '\0') {
         return 0;
     }
 
     if (pj_check_watermark(t->val, err, errcap) != 0) {
+        return -1;
+    }
+
+    if (d != NULL && pj_check_darkness(d->val, dark, err, errcap) != 0) {
         return -1;
     }
 
@@ -420,18 +427,22 @@ watermark_read(const WField *f, int n, char *out, size_t cap, char *err,
 
 
 /*
- * The field of the watermark at f[0]: a text of at most PJ_WATERMARK_MAX
- * characters, empty for no watermark.  There is one field and not a choice
- * and a text because the Final panel fills a screen of 25 rows already.
- * Returns 1.
+ * The fields of the watermark at f[0] and f[1]: a text of at most
+ * PJ_WATERMARK_MAX characters, empty for no watermark, and the darkness in
+ * percent of black (at most three digits, 10 at the start).  There is no
+ * choice that turns the watermark on: the Final panel fills a screen of 25
+ * rows.  Returns 2.
  */
 static int
 watermark_fields(WField *f)
 {
     set_field(&f[0], "Watermark Text", WF_TEXT);
     f[0].maxlen = PJ_WATERMARK_MAX;
+    set_field(&f[1], "Watermark Darkness", WF_TEXT);
+    f[1].maxlen = 3;
+    snprintf(f[1].val, sizeof f[1].val, "%d", PJ_DARKNESS_DEFAULT);
 
-    return 1;
+    return 2;
 }
 
 
@@ -482,8 +493,8 @@ read_opts(const WField *f, int n, PjOpts *o, char *err, size_t cap)
     x = find_field(f, n, "Print in Black and White?");
     o->black_white = x != NULL && x->sel != 0;
 
-    if (watermark_read(f, n, o->watermark, sizeof o->watermark, err, cap) !=
-        0) {
+    if (watermark_read(f, n, o->watermark, sizeof o->watermark, &o->darkness,
+                       err, cap) != 0) {
         return -1;
     }
 
@@ -561,8 +572,9 @@ static int
 check_preview(const WField *f, int n, char *err, int errcap)
 {
     char wm[PJ_WATERMARK_MAX + 1];
+    int dark;
 
-    if (watermark_read(f, n, wm, sizeof wm, err, usz(errcap)) != 0) {
+    if (watermark_read(f, n, wm, sizeof wm, &dark, err, usz(errcap)) != 0) {
         return 0;
     }
 
@@ -921,9 +933,10 @@ printmenu_preview(Editor *e, PreviewKind kind)
     char from_val[64] = "";
     char to_val[64] = "";
     char wm[PJ_WATERMARK_MAX + 1] = "";
+    int dark = PJ_DARKNESS_DEFAULT;
 
     if (kind == PV_DOCUMENT) {
-        WField f[5];
+        WField f[6];
 
         set_field(&f[0], "Preview Title Page?", WF_CHOICE);
         f[0].sel = 1;
@@ -934,11 +947,11 @@ printmenu_preview(Editor *e, PreviewKind kind)
         watermark_fields(&f[4]);
         panel_doc = e->doc;
 
-        if (popup_form("Preview Document", f, 5, check_preview) == 0) {
+        if (popup_form("Preview Document", f, 6, check_preview) == 0) {
             return;
         }
 
-        watermark_read(f, 5, wm, sizeof wm, perr, sizeof perr);
+        watermark_read(f, 6, wm, sizeof wm, &dark, perr, sizeof perr);
 
         error_log = f[3].sel;
         title_sel = f[0].sel;
@@ -963,12 +976,13 @@ printmenu_preview(Editor *e, PreviewKind kind)
     }
 
     {
-        char key[256];
+        char key[400];
 
         if (kind == PV_DOCUMENT) {
             snprintf(key, sizeof key, "document title=%d from=%s to=%s "
-                     "error-log=%d watermark=%s", title_sel, from_val, to_val,
-                     error_log, wm);
+                     "error-log=%d watermark=%s darkness=%d", title_sel,
+                     from_val, to_val, error_log, wm, wm[0] != '\0' ?
+                                                          dark : 0);
         } else if (kind == PV_BLOCK) {
             snprintf(key, sizeof key, "block");
         } else {
@@ -979,9 +993,11 @@ printmenu_preview(Editor *e, PreviewKind kind)
     }
 
     preview_set_watermark(wm);
+    preview_set_watermark_darkness(dark);
     preview_run(e, &part, error_log, NULL);
     preview_set_key("");
     preview_set_watermark("");
+    preview_set_watermark_darkness(PJ_DARKNESS_DEFAULT);
 
     doc_part_free(&part);
 }

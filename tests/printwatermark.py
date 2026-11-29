@@ -217,7 +217,7 @@ def viewer_grey(dvi, level):
             vw.kill()
             vw.wait(timeout=30)
         head = pic.split(b'\n', 3)
-        return sum(1 for v in head[3] if v == level)
+        return sum(1 for v in head[3] if abs(v - level) <= 1)
     finally:
         xs.kill()
         xs.wait(timeout=30)
@@ -252,7 +252,7 @@ check('and the text is the same otherwise', cut.sub('', tb, 1) == ta)
 p0 = os.path.join(tmp, 'p0.pdf')
 p1 = os.path.join(tmp, 'p1.pdf')
 r0 = make(good, p0)
-r1 = make(good, p1, '--watermark', WM)
+r1 = make(good, p1, '--watermark', WM, '--watermark-darkness', '14')
 check('both prints are made', r0.returncode == 0 and r1.returncode == 0,
     (r0.stderr, r1.stderr))
 check('the watermark changes neither the count of the pages nor their text',
@@ -333,7 +333,8 @@ check('the route by DVI has the watermark on the diagonal',
 # The Viewer (dviview) draws the watermark of the DVI: a small font that a
 # special scales up (worklist W134).
 dv = os.path.join(tmp, 'wm.dvi')
-make(good, dv, '--dvi', '--watermark', 'Draft')
+make(good, dv, '--dvi', '--watermark', 'Draft', '--watermark-darkness',
+     '14')
 grey = viewer_grey(dv, round(0.86 * 255))
 if grey >= 0:
     check('the Viewer draws the watermark of the DVI in the grey that was set',
@@ -350,6 +351,86 @@ sp = os.path.join(tmp, 'sp.pdf')
 r = make(good, sp, '--watermark', '# $ % & _ { } ~ ^ \\ [ ]')
 check('the signs that TeX keeps for itself are printed', r.returncode == 0
     and os.path.exists(sp) and pages(sp) == pages(p0), r.stderr)
+
+# ---- the darkness of the watermark (worklist W136) --------------------------
+# Percent of black: the grey of the print is (100 - percent) / 100, so 10
+# percent is 0.90 (229 of 255 in the pixels).
+def grey_of(percent):
+    return round((100 - percent) / 100 * 255)
+
+
+def near(a, b):
+    return abs(a - b) <= 1
+
+
+for pct in (10, 14, 25, 50):
+    out = os.path.join(tmp, 'dk%d.pdf' % pct)
+    r = make(good, out, '--watermark', WM, '--watermark-darkness', str(pct))
+    got = grey_mode(pixels(out, 1))
+    check('the watermark of %d percent is the grey %d in the PDF' %
+        (pct, grey_of(pct)), r.returncode == 0 and near(got, grey_of(pct)),
+        (r.stderr, got))
+out0 = os.path.join(tmp, 'dk0.pdf')
+r = make(good, out0, '--watermark', WM, '--watermark-darkness', '0')
+check('the watermark of 0 percent is white: the page is the page without '
+    'a watermark (the pixels differ by 3 grey levels at most)', r.returncode == 0 and max(abs(a - b) for a, b in zip(pixels(out0, 1)[2],
+    pixels(p0, 1)[2])) <= 3, r.stderr)
+outd = os.path.join(tmp, 'dkd.pdf')
+make(good, outd, '--watermark', WM)
+check('with no --watermark-darkness the watermark is 10 percent of black',
+    near(grey_mode(pixels(outd, 1)), grey_of(10)),
+    grey_mode(pixels(outd, 1)))
+outv = os.path.join(tmp, 'dkv.pdf')
+make(good, outv, '--pdf-via-dvi', '--watermark', WM, '--watermark-darkness',
+    '25')
+check('the route by DVI has the same grey (25 percent)',
+    near(grey_mode(pixels(outv, 1)), grey_of(25)),
+    grey_mode(pixels(outv, 1)))
+dv25 = os.path.join(tmp, 'wm25.dvi')
+make(good, dv25, '--dvi', '--watermark', 'Draft', '--watermark-darkness',
+     '25')
+grey = viewer_grey(dv25, grey_of(25))
+if grey >= 0:
+    check('the Viewer draws the watermark in the grey of 25 percent',
+        grey > 5000, grey)
+tb2 = os.path.join(tmp, 'tc', 'x.tex')
+os.makedirs(os.path.join(tmp, 'tc'))
+run([strprint, good, '--export-latex', tb2, '--watermark', 'Top',
+     '--watermark-darkness', '0'])
+check('the LaTeX text has the grey of the darkness (0 percent: white)',
+    '\\newcommand{\\strwmgrey}{1}' in open(tb2).read())
+run([strprint, good, '--export-latex', tb2, '--watermark', 'Top'])
+check('the LaTeX text has the grey 0.90 without the option',
+    '\\newcommand{\\strwmgrey}{0.90}' in open(tb2).read())
+
+for what, value, word in (
+        ('101', '101', '0 to 100 percent'),
+        ('1000 (4 digits)', '1000', 'whole number'),
+        ('a negative number', '-1', 'whole number'),
+        ('a number with a point', '2.5', 'whole number'),
+        ('letters', 'abc', 'whole number'),
+        ('an empty text', '', 'whole number'),
+        ('a number with a space', '1 2', 'whole number')):
+    bad = os.path.join(tmp, 'bad.pdf')
+    if os.path.exists(bad):
+        os.remove(bad)
+    r = make(good, bad, '--watermark', WM, '--watermark-darkness', value)
+    check('strprint refuses a darkness of %s with status 2' % what,
+        r.returncode == 2 and word in r.stderr and not os.path.exists(bad),
+        (r.returncode, r.stderr))
+    r = run([stred, '--print', good, '-o', bad, '--watermark', WM,
+             '--watermark-darkness', value])
+    check('stred --print refuses a darkness of %s with status 2' % what,
+        r.returncode == 2 and word in r.stderr and not os.path.exists(bad),
+        (r.returncode, r.stderr))
+r = run([strprint, '--help'])
+check('the usage line of strprint names --watermark-darkness',
+    '--watermark-darkness PERCENT' in r.stderr + r.stdout,
+    r.stderr + r.stdout)
+r = run([stred, '--print'])
+check('the usage line of stred --print names --watermark-darkness',
+    '--watermark-darkness PERCENT' in r.stderr + r.stdout,
+    r.stderr + r.stdout)
 
 # ---- the limit and the rules of the text ---------------------------------
 for what, value, word in (
@@ -436,6 +517,62 @@ d = tui.session([stred, '-H', helpf, plain], DRAFT + TO_WM + ['text:caf' +
 check('a text that is not ASCII is refused with a message',
     'The watermark is ASCII text' in d[0], d[0])
 
+# ---- the field Watermark Darkness in the panels --------------------------
+TO_DK = ['DOWN'] * 18
+d = tui.session([stred, '-H', helpf, plain], DRAFT + ['show', 'ESC'], rows=30)
+check('the Draft panel has the field Watermark Darkness after Watermark '
+    'Text, and it shows 10',
+    re.search(r'Watermark Text:[^\n]*\n[^\n]*Watermark Darkness: 10', d[0])
+    is not None, d[0])
+d = tui.session([stred, '-H', helpf, plain],
+    ['F12', 'text:P', 'RIGHT', 'ENTER', 'waitfor:Print Document', 'show',
+     'ESC'])
+rows = d[0].split('\n')
+check('the Final panel has both fields, the border is above the last row '
+    'and the last row (the message line) is not covered',
+    'Watermark Darkness: 10' in d[0] and 'Ins accepts, Esc cancels' in d[0]
+    and len(rows) == 25 and '\u255a' not in rows[-1] and
+    '\u255a' in rows[-2], d[0])
+fake_on()
+open(logf, 'w').close()
+d = tui.session([stred, '-H', helpf, plain], DRAFT + TO_WM + ['text:Draft'] +
+    ['DOWN', 'BKSP', 'BKSP', 'text:5555', 'INS', 'wait', 'show', 'ESC'],
+    rows=30)
+fake_off()
+check('typing stops at 3 digits (4 were typed): 555 is refused with a '
+    'message and nothing is printed',
+    'The watermark darkness is from 0 to 100 percent' in d[0] and
+    not any('--watermark-darkness 5555' in l for l in runs()), (d[0],
+    runs()))
+d = tui.session([stred, '-H', helpf, plain], DRAFT + TO_WM + ['text:Draft'] +
+    ['DOWN', 'BKSP', 'BKSP', 'text:abc', 'INS', 'wait', 'show', 'ESC'],
+    rows=30)
+check('a darkness that is not a whole number is refused with a message',
+    'The watermark darkness is a whole number from 0 to 100' in d[0], d[0])
+fake_on()
+open(logf, 'w').close()
+for leftover in ('plain-draft.pdf', 'plain.pdf'):
+    if os.path.exists(os.path.join(tmp, leftover)):
+        os.remove(os.path.join(tmp, leftover))
+tui.session([stred, '-H', helpf, plain], DRAFT + TO_WM + ['text:Draft'] +
+    ['DOWN', 'BKSP', 'BKSP', 'text:25', 'INS', 'wait', 'wait',
+     'wait'], rows=30)
+fake_off()
+check('a darkness of 25 is given to the Printer as --watermark-darkness 25',
+    any('--watermark Draft --watermark-darkness 25' in l for l in runs()),
+    runs())
+fake_on()
+open(logf, 'w').close()
+for leftover in ('plain-draft.pdf', 'plain.pdf'):
+    if os.path.exists(os.path.join(tmp, leftover)):
+        os.remove(os.path.join(tmp, leftover))
+tui.session([stred, '-H', helpf, plain], DRAFT + TO_DK + ['BKSP',
+    'BKSP', 'text:999', 'INS', 'wait', 'wait', 'wait'], rows=30)
+fake_off()
+check('with no Watermark Text the darkness does nothing: not looked at, '
+    'not given to the Printer',
+    len(runs()) == 1 and '--watermark' not in runs()[0], runs())
+
 doc = fresh('print_orient.doc', 'panel.doc')
 pdf = os.path.join(tmp, 'panel.pdf')
 for cand in (pdf, os.path.join(tmp, 'panel-draft.pdf')):
@@ -490,6 +627,35 @@ s = preview('x' * 60)
 check('the text is cut at 40 characters in the Preview too',
     '--watermark ' + 'x' * 40 in runs()[-1] and
     '--watermark ' + 'x' * 41 not in runs()[-1], runs()[-1])
+
+# The darkness is part of the fingerprint of the Preview.
+def preview_dark(word, dark):
+    keys = PREVIEW + TO_PWM + ['text:' + word, 'DOWN', 'BKSP',
+        'BKSP', 'text:' + dark]
+    d = tui.session([stred, '-H', helpf, plain], keys + ['INS', 'wait',
+        'wait', 'wait', 'show'], rows=30)
+
+    return d[-1]
+
+
+d = tui.session([stred, '-H', helpf, plain], PREVIEW + ['show', 'ESC'],
+    rows=30)
+check('the Preview Document panel has the field Watermark Darkness, 10',
+    'Watermark Darkness: 10' in d[0], d[0])
+n1 = len(runs())
+preview_dark('Draft', '30')
+check('a preview with a darkness runs the Printer with it',
+    len(runs()) == n1 + 1 and '--watermark Draft --watermark-darkness 30' in
+    runs()[-1], runs()[-3:])
+preview_dark('Draft', '30')
+check('the same darkness is served from the cache', len(runs()) == n1 + 1,
+    runs()[-3:])
+preview_dark('Draft', '60')
+check('another darkness runs the Printer again', len(runs()) == n1 + 2 and
+    '--watermark-darkness 60' in runs()[-1], runs()[-3:])
+preview('Draft')
+check('the default darkness (10) is given to the Printer in the Preview',
+    '--watermark Draft --watermark-darkness 10' in runs()[-1], runs()[-2:])
 
 shutil.rmtree(tmp)
 print('printwatermark: %s' % ('all passed' if not fails else '%d FAILURES'

@@ -104,7 +104,7 @@ usage(void)
           "       [--from SECTION] [--to SECTION] [--from-page N] "
           "[--to-page N]\n"
           "       [--no-title] [--double-spaced] [--black-and-white]\n"
-          "       [--watermark TEXT]\n"
+          "       [--watermark TEXT] [--watermark-darkness PERCENT]\n"
           "       [--recover]\n"
           "       [--index] [--list-figures] [--list-pictures] "
           "[--list-tables] [--no-index] [--no-list-figures] "
@@ -270,6 +270,13 @@ print_cli(int argc, char **argv)
             }
 
             str_copy(o.watermark, sizeof o.watermark, argv[i]);
+        } else if (strcmp(a, "--watermark-darkness") == 0 && more) {
+            if (pj_check_darkness(argv[++i], &o.darkness, err, sizeof err) !=
+                0) {
+                fprintf(stderr, "stred: %s\n", err);
+
+                return EXIT_USAGE;
+            }
         } else if (strcmp(a, "--recover") == 0) {
             recover = 1;
         } else if (strcmp(a, "--index") == 0) {

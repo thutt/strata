@@ -5153,7 +5153,8 @@ write_banner(Ctx *c, Buf *b, int mt)
 /*
  * The watermark of every page.  The text is put on the page when the page
  * is shipped, behind the text, so that nothing in the layout changes: it is
- * a light grey word that runs from the lower left to the upper right corner
+ * a light grey word (10 percent of black unless the options say another
+ * darkness) that runs from the lower left to the upper right corner
  * of the page.  The word is set at the natural size of 12 points in a saved
  * box (with its colour) and the box is scaled to the width of 220 points of
  * type; a text that is wider than 78 percent of the diagonal of the page is
@@ -5166,11 +5167,21 @@ static void
 write_watermark(Ctx *c, Buf *b)
 {
     const char *p = c->o->watermark;
+    int dark = c->o->watermark_darkness_set != 0 ?
+                   c->o->watermark_darkness : LATEX_WM_DARKNESS_DEFAULT;
+    int grey;
 
     if (p == NULL || p[0] == '\0') {
         return;
     }
 
+    if (dark < 0) {
+        dark = 0;
+    } else if (dark > LATEX_WM_DARKNESS_MAX) {
+        dark = LATEX_WM_DARKNESS_MAX;
+    }
+
+    grey = LATEX_WM_DARKNESS_MAX - dark;
     buf_puts(b, "\\newcommand{\\strwmtext}{");
 
     for (; *p != '\0'; p++) {
@@ -5181,6 +5192,18 @@ write_watermark(Ctx *c, Buf *b)
         } else if (*p >= 32 && *p < 127) {
             buf_putc(b, *p);
         }
+    }
+
+    buf_puts(b, "}\n");
+    buf_puts(b, "\\newcommand{\\strwmgrey}{");
+
+    if (grey >= 100) {
+        buf_puts(b, "1");
+    } else {
+        char num[16];
+
+        snprintf(num, sizeof num, "0.%02d", grey);
+        buf_puts(b, num);
     }
 
     buf_puts(b, "}\n");
@@ -5196,7 +5219,7 @@ write_watermark(Ctx *c, Buf *b)
                 "\\paperwidth)}%\n"
                 " \\fi\n"
                 " \\sbox{\\strwmbox}{\\fontsize{12}{14}\\selectfont"
-                "\\color[gray]{0.86}\\sffamily\\bfseries \\strwmtext}%\n"
+                "\\color[gray]{\\strwmgrey}\\sffamily\\bfseries \\strwmtext}%\n"
                 " \\setlength{\\strwmwid}{\\dimexpr\\wd\\strwmbox*55/3"
                 "\\relax}%\n"
                 " \\ifdim\\strwmwid>\\strwmlen pt\n"

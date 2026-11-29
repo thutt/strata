@@ -53,6 +53,7 @@ pj_opts_init(PjOpts *o)
     o->list_pictures = PJ_AUTO;
     o->list_tables = PJ_AUTO;
     o->contents = PJ_AUTO;
+    o->darkness = PJ_DARKNESS_DEFAULT;
 }
 
 
@@ -196,8 +197,50 @@ pj_check_watermark(const char *text, char *err, size_t cap)
 
 
 int
+pj_check_darkness(const char *text, int *val, char *err, size_t cap)
+{
+    size_t n = strlen(text);
+    int v = 0;
+
+    if (n == 0 || n > 3) {
+        snprintf(err, cap, "The watermark darkness is a whole number from 0 "
+                 "to 100");
+
+        return -1;
+    }
+
+    for (size_t i = 0; i < n; i++) {
+        if (text[i] < '0' || text[i] > '9') {
+            snprintf(err, cap, "The watermark darkness is a whole number "
+                     "from 0 to 100");
+
+            return -1;
+        }
+
+        v = v * 10 + (text[i] - '0');
+    }
+
+    if (v > 100) {
+        snprintf(err, cap, "The watermark darkness is from 0 to 100 percent");
+
+        return -1;
+    }
+
+    *val = v;
+
+    return 0;
+}
+
+
+int
 pj_check(const PjOpts *o, char *err, size_t cap)
 {
+    if (o->darkness < 0 || o->darkness > 100) {
+        snprintf(err, cap, "The watermark darkness is from 0 to 100 percent");
+
+        return -1;
+    }
+
     if (o->watermark[0] != '\0' &&
         pj_check_watermark(o->watermark, err, cap) != 0) {
         return -1;
@@ -2125,6 +2168,8 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
     char a_bw[] = "--black-and-white";
     char a_watermark[] = "--watermark";
     char a_wmtext[PJ_WATERMARK_MAX + 1];
+    char a_wmdark[] = "--watermark-darkness";
+    char a_wmdarkv[16];
     char a_index[] = "--index";
     char a_lfig[] = "--list-figures";
     char a_lpic[] = "--list-pictures";
@@ -2242,6 +2287,9 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
         str_copy(a_wmtext, sizeof a_wmtext, o->watermark);
         argv[n++] = a_watermark;
         argv[n++] = a_wmtext;
+        snprintf(a_wmdarkv, sizeof a_wmdarkv, "%d", o->darkness);
+        argv[n++] = a_wmdark;
+        argv[n++] = a_wmdarkv;
     }
 
     if (o->index != PJ_AUTO) {

@@ -111,6 +111,7 @@ typedef struct {
     int double_spaced;
     int black_white; /* 1: the colours of the print are greys. */
     const char *watermark; /* The text of the watermark, or NULL. */
+    int darkness; /* The darkness of the watermark, percent of black. */
     int recover; /* 1: a damaged document: print the part that can be read */
     int index; /* 1: the index at the end; 0: none; LATEX_AUTO: see below. */
     int list_figures; /* 1: the list of figures (likewise). */
@@ -150,6 +151,7 @@ usage(void)
           "[--position-comments] [--check-latex] [--source-name NAME] "
           "[--source-path PATH] [--keep] [--draft] "
           "[--double-spaced] [--black-and-white] [--watermark TEXT] "
+          "[--watermark-darkness PERCENT] "
           "[--recover] "
           "[--contents LEVEL] [--index | --no-index] "
           "[--list-figures | --no-list-figures] "
@@ -1035,6 +1037,45 @@ first_error(const char *log, char *l1, char *l2, size_t cap)
 
 
 /*
+ * Checks the text of --watermark-darkness: a whole number from 0 to 100 (the
+ * percent of black).  Returns 0 and the number in *val, or -1 after a
+ * message.
+ */
+static int
+darkness_check(const char *t, int *val)
+{
+    size_t n = strlen(t);
+    int v = 0;
+
+    for (size_t i = 0; i < n && n <= 3; i++) {
+        if (t[i] < '0' || t[i] > '9') {
+            n = 0;
+        } else {
+            v = v * 10 + (t[i] - '0');
+        }
+    }
+
+    if (n == 0 || n > 3) {
+        fputs("strprint: --watermark-darkness is a whole number from 0 to "
+              "100\n", stderr);
+
+        return -1;
+    }
+
+    if (v > LATEX_WM_DARKNESS_MAX) {
+        fputs("strprint: --watermark-darkness is from 0 to 100 percent\n",
+              stderr);
+
+        return -1;
+    }
+
+    *val = v;
+
+    return 0;
+}
+
+
+/*
  * Checks the text of --watermark: one to LATEX_WATERMARK_MAX characters of
  * ASCII (32 to 126), not only spaces.  Returns 0, or -1 after a message.
  */
@@ -1080,6 +1121,7 @@ parse_args(int argc, char **argv, Args *a)
     memset(a, 0, sizeof *a);
     a->error_log = 1;
     a->banner = 1;
+    a->darkness = LATEX_WM_DARKNESS_DEFAULT;
     /* The document decides the parts that no option says anything about. */
     a->contents = LATEX_AUTO;
     a->index = LATEX_AUTO;
@@ -1132,6 +1174,11 @@ parse_args(int argc, char **argv, Args *a)
             a->watermark = argv[++i];
 
             if (watermark_check(a->watermark) != 0) {
+                return -1;
+            }
+        } else if (strcmp(argv[i], "--watermark-darkness") == 0 &&
+                   i + 1 < argc) {
+            if (darkness_check(argv[++i], &a->darkness) != 0) {
                 return -1;
             }
         } else if (strcmp(argv[i], "--recover") == 0) {
@@ -2119,6 +2166,8 @@ run(const Args *ap, DiagList *all)
     o.contents = a.contents;
     o.black_white = a.black_white;
     o.watermark = a.watermark;
+    o.watermark_darkness = a.darkness;
+    o.watermark_darkness_set = 1;
     o.index = a.index;
     o.list_figures = a.list_figures;
     o.list_pictures = a.list_pictures;

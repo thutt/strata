@@ -66,6 +66,15 @@ preview_set_banner(int on);
 void
 preview_set_watermark(const char *text);
 
+/*
+ * The darkness of the watermark of the next preview in percent of black (0
+ * to 100).  It is given to the Printer as --watermark-darkness when the
+ * watermark has a text.  The caller puts it in the key of the panel for the
+ * fingerprint.
+ */
+void
+preview_set_watermark_darkness(int percent);
+
 
 /*
  * Draw the wait panel of a run of strprint: the title of the box, the

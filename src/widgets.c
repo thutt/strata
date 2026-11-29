@@ -1362,7 +1362,10 @@ popup_form_nav(const char *title, WField *f, int n,
 
         /* Fields are a row apart, or two when the panel fits that way. */
         int step = shown * 2 + 3 <= R - 2 ? 2 : 1;
-        int h = shown * step + 3;
+        /* One row apart and no room for a blank row above the border: the
+           panel stays one row short of the screen, so that the message
+           line is not covered. */
+        int h = shown * step + (step == 1 && shown + 3 > R - 1 ? 2 : 3);
         int x = (C - w) / 2;
         int y = (R - h) / 2;
         int vx = x + 3 + lw + 2;

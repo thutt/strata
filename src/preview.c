@@ -542,11 +542,21 @@ static char part_key[256];
 /* The text of the watermark of the next preview, or empty. */
 static char watermark_text[LATEX_WATERMARK_MAX + 1];
 
+/* The darkness of the watermark of the next preview, percent of black. */
+static int watermark_darkness = LATEX_WM_DARKNESS_DEFAULT;
+
 
 void
 preview_set_watermark(const char *text)
 {
     str_copy(watermark_text, sizeof watermark_text, text != NULL ? text : "");
+}
+
+
+void
+preview_set_watermark_darkness(int percent)
+{
+    watermark_darkness = percent;
 }
 
 
@@ -592,6 +602,8 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     char a_nolog[] = "--no-error-log";
     char a_nobanner[] = "--no-banner";
     char a_watermark[] = "--watermark";
+    char a_wmdark[] = "--watermark-darkness";
+    char a_wmdarkv[16];
     int n = 0;
     int status = 0;
     int cancelled = 0;
@@ -702,6 +714,9 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     if (watermark_text[0] != '\0') {
         argv[n++] = a_watermark;
         argv[n++] = watermark_text;
+        snprintf(a_wmdarkv, sizeof a_wmdarkv, "%d", watermark_darkness);
+        argv[n++] = a_wmdark;
+        argv[n++] = a_wmdarkv;
     }
 
     nfixed = n;
