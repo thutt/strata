@@ -929,6 +929,50 @@ core_has_glyph(const XFontStruct *fs, unsigned cp)
 }
 
 
+/*
+ * The first cell and the number of cells of the keycap that has the cell x
+ * of the row y in the cells given: the cells of a keycap are the neighbours
+ * of the cell that have the attribute TA_KEY.  A cell that is not of a
+ * keycap is a span of one cell.
+ */
+static void
+key_span(const TC *cells, int y, int x, int *first, int *count)
+{
+    int a = x;
+    int b = x;
+
+    if ((cells[y * tb_C + x].attr & TA_KEY) != 0) {
+        while (a > 0 && (cells[y * tb_C + a - 1].attr & TA_KEY) != 0) {
+            a--;
+        }
+
+        while (b + 1 < tb_C && (cells[y * tb_C + b + 1].attr & TA_KEY) != 0) {
+            b++;
+        }
+    }
+
+    *first = a;
+    *count = b - a + 1;
+}
+
+
+/*
+ * The box of the keycap of n cells that start at x, y, drawn once for the
+ * whole keycap in the color of the text of its first cell: a keycap is drawn
+ * in runs of cells that have the same look (the cursor, a highlight), and
+ * a box for each run would break the keycap into boxes.
+ */
+static void
+draw_key_box(int x, int y, int n, int attr)
+{
+    CellLook lk;
+
+    color_look(color_active(), attr, &lk);
+    mark_dirty(x * cw, y * chh, n * cw, chh);
+    draw_keycap_box(x, y, n, pixel_of(lk.fg));
+}
+
+
 static void
 draw_run(int x, int y, int n, int attr)
 {
@@ -980,10 +1024,6 @@ draw_run(int x, int y, int n, int attr)
 
         if (lk.under != 0) {
             XftDrawRect(xd, fgc, x * cw, y * chh + asc + 1, uns(n * cw), 1);
-        }
-
-        if (lk.key != 0) {
-            draw_keycap_box(x, y, n, fgp);
         }
 
         return;
@@ -1042,10 +1082,6 @@ draw_run(int x, int y, int n, int attr)
     }
 
     free(s);
-
-    if (lk.key != 0) {
-        draw_keycap_box(x, y, n, fgp);
-    }
 }
 
 
@@ -1294,8 +1330,20 @@ term_present(void)
 
     if (pvis != 0 && (pcx != tb_cx || pcy != tb_cy || cvis == 0) &&
         pcx >= 0 && pcy >= 0 && pcx < tb_C && pcy < tb_R) {
-        tb_front[pcy * tb_C + pcx].cp = 0xFFFF;
+        int f0;
+        int fn;
+
+        /* The cursor covers the entire keycap, so the whole keycap is drawn
+           again when the cursor leaves it. */
+        key_span(tb_front, pcy, pcx, &f0, &fn);
+
+        for (int i = 0; i < fn; i++) {
+            tb_front[pcy * tb_C + f0 + i].cp = 0xFFFF;
+        }
     }
+
+    /* The cells of a row that were drawn in this frame. */
+    unsigned char *touched = calloc(usz(tb_C > 0 ? tb_C : 1), 1);
 
     for (int y = 0; y < tb_R; y++) {
         int x = 0;
@@ -1328,11 +1376,41 @@ term_present(void)
 
             for (int i = 0; i < n; i++) {
                 tb_front[y * tb_C + x + i] = tb_back[y * tb_C + x + i];
+                touched[x + i] = 1;
             }
 
             x += n;
         }
+
+        /* The box of a keycap is drawn once for the whole keycap, when one
+           of its cells was drawn in this frame. */
+        for (int c = 0; c < tb_C;) {
+            if ((tb_back[y * tb_C + c].attr & TA_KEY) == 0) {
+                c++;
+                continue;
+            }
+
+            int f0;
+            int fn;
+            int any = 0;
+
+            key_span(tb_back, y, c, &f0, &fn);
+
+            for (int i = 0; i < fn; i++) {
+                any |= touched[f0 + i];
+            }
+
+            if (any != 0) {
+                draw_key_box(f0, y, fn, iun(tb_back[y * tb_C + f0].attr));
+            }
+
+            c = f0 + fn;
+        }
+
+        memset(touched, 0, usz(tb_C));
     }
+
+    free(touched);
 
     paint_images();
 
@@ -1353,8 +1431,19 @@ term_present(void)
 
     if (cvis != 0 && tb_cx >= 0 && tb_cy >= 0 && tb_cx < tb_C &&
         tb_cy < tb_R) {
-        draw_run(tb_cx, tb_cy, 1,
-                 iun(tb_back[tb_cy * tb_C + tb_cx].attr & 0xFF) | TS_CURSOR);
+        int f0;
+        int fn;
+        int ca = iun(tb_back[tb_cy * tb_C + tb_cx].attr & 0xFF) | TS_CURSOR;
+
+        /* The cursor on a keycap covers the entire keycap, which stays
+           whole: its cells are drawn in the colors of the cursor and its
+           box once around all of them. */
+        key_span(tb_back, tb_cy, tb_cx, &f0, &fn);
+        draw_run(f0, tb_cy, fn, ca);
+
+        if ((ca & TA_KEY) != 0) {
+            draw_key_box(f0, tb_cy, fn, ca);
+        }
     }
 
     /* Show what changed, all at once. */

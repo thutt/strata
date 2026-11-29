@@ -213,9 +213,10 @@ its ink the foreground of normal text, so that an equation follows the colors
 that you choose.  Underlined text has a line one pixel below the baseline,
 in the color of its text.  A Keycap marker of the standard look is drawn as
 its legend in a box with round corners, in the colors of the window
-({n:marker-keycap}).  Where a picture is on the screen (an equation, a
-picture, a keycap or a LaTeX marker) the cursor is drawn as a frame around the
-picture.
+({n:marker-keycap}); when the cursor is on such a keycap, the whole keycap is
+drawn in the colors of the cursor.  Where a picture is on the screen (an
+equation, a picture, a keycap made by LaTeX or a LaTeX marker) the cursor is
+drawn as a frame around the picture.
 
 .h2 The keyboard [appx11-keys]
 .ix Keyboard, X11
