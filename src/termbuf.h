@@ -63,6 +63,17 @@ extern TImage *tb_img;
 extern int tb_nimg;
 
 
+/*
+ * The set of marks that the user chose for the end of a line, the tab and the
+ * focus: MARKS_TRIANGLES, MARKS_QUOTES or MARKS_ASCII (layout.h), or
+ * MARKS_AUTO when the user chose none.  The variable STRATA_MARKS (auto,
+ * triangles, quotes, ascii) decides first, then the setting marks of the
+ * configuration file.
+ */
+int
+term_marks_setting(void);
+
+
 /* Makes the next presentation draw every cell (the colors changed). */
 void
 tb_invalidate(void);

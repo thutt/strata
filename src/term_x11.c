@@ -778,6 +778,10 @@ term_beep(void)
 static unsigned long dump_draws;
 
 
+static unsigned
+dump_mark(unsigned cp);
+
+
 static void
 dump_screen(void)
 {
@@ -811,7 +815,9 @@ dump_screen(void)
             /* The cells of the logo of the name LaTeX are the letters a
                and e for a reader of the dump. */
             cp = cp == TERM_LOGO_A ? 'a' : cp == TERM_LOGO_E ? 'e' : cp;
-            utf8_put(f, cp);
+
+            /* The marks are written as the window draws them. */
+            utf8_put(f, dump_mark(cp));
         }
 
         fputc('\n', f);
@@ -973,6 +979,84 @@ draw_key_box(int x, int y, int n, int attr)
 }
 
 
+/* Whether cp is one of the marks that have sets (layout_mark_best). */
+static int
+is_mark(unsigned cp)
+{
+    return cp == 0x25C4 || cp == 0x25BA || cp == TERM_FOCUS_MARK;
+}
+
+
+/*
+ * The character that is drawn for the mark cp with the font of the X server
+ * fs.  The set of marks is the one that the user chose (term_marks_setting)
+ * or, when the user chose none, the first set of which the font has all the
+ * glyphs: the triangles, the angle quotation marks, the ASCII signs.
+ */
+static unsigned
+core_mark_of(const XFontStruct *fs, unsigned cp)
+{
+    int set = term_marks_setting();
+    int tri = set == MARKS_TRIANGLES;
+    int quo = set == MARKS_QUOTES;
+
+    if (set == MARKS_AUTO) {
+        tri = core_has_glyph(fs, 0x25C4) != 0 &&
+              core_has_glyph(fs, 0x25BA) != 0;
+        quo = core_has_glyph(fs, 0x00AB) != 0 &&
+              core_has_glyph(fs, 0x00BB) != 0;
+    }
+
+    return layout_mark_best(cp, tri, quo, core_has_glyph(fs, 0x2192));
+}
+
+
+#ifdef HAVE_XFT
+/* Whether the font f, or the font that is used for what f lacks, has cp. */
+static int
+xft_has(XftFont *f, unsigned cp)
+{
+    return XftCharExists(dpy, f, cp) != 0 ||
+           (xf_fb != NULL && XftCharExists(dpy, xf_fb, cp) != 0);
+}
+
+
+/* The same as core_mark_of, for a font of Xft. */
+static unsigned
+xft_mark_of(XftFont *f, unsigned cp)
+{
+    int set = term_marks_setting();
+    int tri = set == MARKS_TRIANGLES;
+    int quo = set == MARKS_QUOTES;
+
+    if (set == MARKS_AUTO) {
+        tri = xft_has(f, 0x25C4) != 0 && xft_has(f, 0x25BA) != 0;
+        quo = xft_has(f, 0x00AB) != 0 && xft_has(f, 0x00BB) != 0;
+    }
+
+    return layout_mark_best(cp, tri, quo, xft_has(f, 0x2192));
+}
+#endif
+
+
+/* What is drawn for the mark cp with the regular font, for the dump. */
+static unsigned
+dump_mark(unsigned cp)
+{
+    if (is_mark(cp) == 0) {
+        return cp;
+    }
+
+#ifdef HAVE_XFT
+    if (use_xft != 0) {
+        return xft_mark_of(xf[0], cp);
+    }
+#endif
+
+    return core_mark_of(fnt[0], cp);
+}
+
+
 static void
 draw_run(int x, int y, int n, int attr)
 {
@@ -1008,6 +1092,10 @@ draw_run(int x, int y, int n, int attr)
 
             XftFont *ff = f;
 
+            if (is_mark(c) != 0) {
+                c = xft_mark_of(f, c);
+            }
+
             if (XftCharExists(dpy, f, c) == 0) {
                 if (xf_fb != NULL && XftCharExists(dpy, xf_fb, c) != 0) {
                     ff = xf_fb;
@@ -1041,6 +1129,10 @@ draw_run(int x, int y, int n, int attr)
 
         if (cp == TERM_LOGO_A || cp == TERM_LOGO_E) {
             cp = cp == TERM_LOGO_A ? 'A' : 'E';
+        }
+
+        if (is_mark(cp) != 0) {
+            cp = core_mark_of(fnt[lk.bold != 0 ? 1 : 0], cp);
         }
 
         /* A character that the font has no glyph for is drawn as its ASCII

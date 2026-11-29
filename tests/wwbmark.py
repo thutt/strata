@@ -77,8 +77,9 @@ def make(lines=LINES, person=False):
     return path
 
 
-def run(doc, steps, rows=30):
+def run(doc, steps, rows=30, extra=None):
     env = {'STRATA_HOME': os.path.join(tmp, 'home'), 'LANG': 'en_US.UTF-8'}
+    env.update(extra or {})
     os.makedirs(env['STRATA_HOME'], exist_ok=True)
     return tui.session([stred, doc, '-H', helpf], ['wait'] + steps, rows=rows,
                        env=env)
@@ -233,11 +234,11 @@ check('in the pane the finding cannot be changed',
 d = run(orig, OPEN + ['show', 'C-w', 'show', 'C-w', 'show'])
 
 
-# The UTF-8 mode writes the angle quotation mark U+00BB for the arrow
-# U+25BA of the code page (src/term.c, utf8_mark_of), so the arrow of the
-# focus is seen on the screen as that mark.
+# The UTF-8 mode writes the arrow U+2192 for the focus of a window
+# (src/layout.c, layout_mark_best), a character that is not the mark of the
+# tab, so the arrow of the focus is seen on the screen as that character.
 def arrow_row(s):
-    rows = [i for i, l in enumerate(s.split('\n')) if l.startswith('\u00bb')]
+    rows = [i for i, l in enumerate(s.split('\n')) if l.startswith('\u2192')]
     return rows[0] if rows else -1
 
 
@@ -246,6 +247,17 @@ check('the window with the focus has the arrow in its status line, and '
       'Ctrl-W moves it',
       0 <= arrow_row(d[0]) < pane_row and arrow_row(d[1]) == pane_row and
       0 <= arrow_row(d[2]) < pane_row, [arrow_row(x) for x in d])
+# The set of marks is a setting; the arrow of the focus is a character of
+# its own in each set, never the mark of the tab of that set (W127).
+for name, focus, tab in (('quotes', '\u2192', '\u00bb'),
+                         ('triangles', '\u2192', '\u25ba'),
+                         ('ascii', '*', '>')):
+    d = run(orig, OPEN + ['show'], extra={'STRATA_MARKS': name})
+    rows = d[0].split('\n')
+    check('STRATA_MARKS=%s: the focus of the window is %s, not the mark of '
+          'the tab %s' % (name, focus, tab),
+          any(l.startswith(focus) for l in rows[:pane_row]) and
+          not any(l.startswith(tab) for l in rows[:pane_row]), d[0])
 d = run(orig, OPEN + ['C-w', 'DOWN', 'DOWN', 'show'])
 check('the cursor moves in the pane', 'FINDING' in d[0], d[0])
 d = run(orig, OPEN + ['ESC', 'show'])

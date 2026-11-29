@@ -18,6 +18,7 @@
 #include "util.h"
 #include "layout.h"
 #include "marker.h"
+#include "term.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -89,6 +90,10 @@ const char cp437_ascii[256 + 1] =
 char
 layout_ascii_of(unsigned cp)
 {
+    if (cp == TERM_FOCUS_MARK) {
+        cp = 0x25BA;
+    }
+
     if (cp >= 0x20 && cp < 0x7F) {
         return chr(iun(cp));
     }
@@ -100,6 +105,37 @@ layout_ascii_of(unsigned cp)
     }
 
     return cp == 0 ? ' ' : '?';
+}
+
+
+/*
+ * The character that is drawn for the mark cp, one of the end of a line
+ * (U+25C4), the tab (U+25BA) and the focus (TERM_FOCUS_MARK); any other
+ * character is returned as it is.  The arguments say what the font has: tri
+ * both triangles, quo both angle quotation marks, arrow the arrow U+2192.
+ * The set is the first that the font has: the triangles; then U+00AB and
+ * U+00BB; then the ASCII signs '<' and '>'.  The focus is drawn as the arrow
+ * U+2192 in the first two sets and as '*' in the third, so that it is never
+ * the same character as the tab mark of its set.
+ */
+unsigned
+layout_mark_best(unsigned cp, int tri, int quo, int arrow)
+{
+    int ascii = tri == 0 && quo == 0;
+
+    if (cp == TERM_FOCUS_MARK) {
+        return ascii == 0 && arrow != 0 ? 0x2192 : '*';
+    }
+
+    if (cp == 0x25C4) {
+        return tri != 0 ? 0x25C4 : quo != 0 ? 0x00AB : '<';
+    }
+
+    if (cp == 0x25BA) {
+        return tri != 0 ? 0x25BA : quo != 0 ? 0x00BB : '>';
+    }
+
+    return cp;
 }
 
 

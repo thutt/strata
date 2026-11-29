@@ -459,6 +459,13 @@ set_value(Config *c, const char *key, const char *val)
         } else {
             c->terminal_charset[0] = '\0';
         }
+    } else if (strcmp(key, "marks") == 0) {
+        if (strcmp(val, "triangles") == 0 || strcmp(val, "quotes") == 0 ||
+            strcmp(val, "ascii") == 0 || strcmp(val, "auto") == 0) {
+            str_copy(c->marks, sizeof c->marks, val);
+        } else {
+            c->marks[0] = '\0';
+        }
     } else if (strcmp(key, "default_paper") == 0) {
         if (strcmp(val, "a4") == 0) {
             str_copy(c->default_paper, sizeof c->default_paper, val);
@@ -741,6 +748,10 @@ config_save(const Config *c, char *err, int errcap)
 
     if (c->terminal_charset[0] != '\0') {
         fprintf(f, "terminal_charset=%s\n", c->terminal_charset);
+    }
+
+    if (c->marks[0] != '\0') {
+        fprintf(f, "marks=%s\n", c->marks);
     }
 
     if (c->default_paper[0] != '\0') {

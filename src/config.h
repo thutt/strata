@@ -73,6 +73,8 @@ typedef struct {
     int terminal_rows; /* Setup: most rows of the terminal, 0 for all */
     /* Setup, Terminal Characters: "" is automatic, or utf8, or ascii */
     char terminal_charset[8];
+    /* Setup, Marks: "" or auto, triangles, quotes or ascii */
+    char marks[10];
     /* Setup, Paper for New Documents: "" is Letter, or a4 */
     char default_paper[8];
 

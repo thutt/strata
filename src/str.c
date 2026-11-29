@@ -97,6 +97,8 @@ static int x11_rows_val;
 static int term_rows_val;
 /* Setup: terminal_charset: auto, ascii, vt100, utf8; vt100 is the default. */
 static char charset_val[8];
+/* Setup: marks: auto, triangles, quotes, ascii. */
+static char marks_val[10];
 static char paper_val[8]; /* Setup: default_paper: "" for Letter, or a4 */
 static int undo_levels_val; /* Setup: the operations that Undo keeps. */
 static int backups_val; /* Setup: the numbered backups that a save keeps. */
@@ -131,6 +133,8 @@ conf_load(void)
     str_copy(charset_val, sizeof charset_val,
              cfg.terminal_charset[0] != '\0' ? cfg.terminal_charset :
                                                 "vt100");
+    str_copy(marks_val, sizeof marks_val,
+             cfg.marks[0] != '\0' ? cfg.marks : "auto");
     str_copy(paper_val, sizeof paper_val, cfg.default_paper);
     undo_levels_val = cfg.undo_levels;
     backups_val = cfg.backups;
@@ -171,6 +175,8 @@ conf_save(void)
     cfg.x11_rows = x11_rows_val;
     cfg.terminal_rows = term_rows_val;
     str_copy(cfg.terminal_charset, sizeof cfg.terminal_charset, charset_val);
+    str_copy(cfg.marks, sizeof cfg.marks,
+             strcmp(marks_val, "auto") == 0 ? "" : marks_val);
     str_copy(cfg.default_paper, sizeof cfg.default_paper, paper_val);
     cfg.undo_levels = undo_levels_val;
     cfg.backups = backups_val;
@@ -2334,6 +2340,7 @@ enum {
     SU_A_MACRO_SET,
     SU_A_LIBRARY,
     SU_A_CHARSET,
+    SU_A_MARKS,
     SU_A_EDITOR,
     SU_A_HELP,
     SU_A_TEMPLATES,
@@ -2600,6 +2607,8 @@ do_setup(void)
     static const char *papers[] = {"Letter", "A4"};
     static const char *charset_choices[] = {"Automatic", "ASCII", "VT100",
                                             "UTF-8"};
+    static const char *marks_choices[] = {"Automatic", "Triangles", "Quotes",
+                                          "ASCII"};
 
     pj_queues(&q);
     setup_queues = q.pending != 0 ? SETUP_QUEUES_PENDING : q.n;
@@ -2721,6 +2730,18 @@ do_setup(void)
                "How the terminal draws its screen: Automatic, ASCII, VT100 or "
                "UTF-8.",
                "VT100", NULL);
+    field_init(&f[SU_A_MARKS], "Line and Tab Marks:",
+               strcmp(marks_val, "triangles") == 0 ? "Triangles" :
+               strcmp(marks_val, "quotes") == 0    ? "Quotes" :
+               strcmp(marks_val, "ascii") == 0     ? "ASCII" :
+                                                     "Automatic",
+               0, NULL);
+    f[SU_A_MARKS].choices = marks_choices;
+    f[SU_A_MARKS].nchoices = 4;
+    field_hint(&f[SU_A_MARKS],
+               "The signs for the end of a line, a tab and the window that "
+               "has the focus: Automatic, Triangles, Quotes or ASCII.",
+               "Automatic", NULL);
     field_init(&f[SU_A_EDITOR], "Editor program:", msed_path, 0, NULL);
     field_hint(&f[SU_A_EDITOR],
                "The Editor that this program starts; the install sets it.",
@@ -2808,6 +2829,11 @@ do_setup(void)
              strcmp(f[SU_A_CHARSET].val, "VT100") == 0 ? "vt100" :
              strcmp(f[SU_A_CHARSET].val, "ASCII") == 0 ? "ascii" :
                                                       "auto");
+    str_copy(marks_val, sizeof marks_val,
+             strcmp(f[SU_A_MARKS].val, "Triangles") == 0 ? "triangles" :
+             strcmp(f[SU_A_MARKS].val, "Quotes") == 0    ? "quotes" :
+             strcmp(f[SU_A_MARKS].val, "ASCII") == 0     ? "ascii" :
+                                                           "auto");
     str_copy(paper_val, sizeof paper_val,
              strcmp(f[SU_PAPER].val, "A4") == 0 ? "a4" : "");
     backups_val = kept;

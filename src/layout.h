@@ -164,6 +164,19 @@ extern const char cp437_ascii[256 + 1];
 /* The ASCII look-alike of the Unicode character of a cell. */
 char layout_ascii_of(unsigned cp);
 
+
+/*
+ * The sets of marks for the end of a line, the tab and the focus of a
+ * window, in the order of preference: the triangles, the angle quotation
+ * marks, the ASCII signs.  MARKS_AUTO lets the version decide.
+ */
+#define MARKS_AUTO 0
+#define MARKS_TRIANGLES 1
+#define MARKS_QUOTES 2
+#define MARKS_ASCII 3
+
+unsigned layout_mark_best(unsigned cp, int tri, int quo, int arrow);
+
 /*
  * Names of files are UTF-8 and the screen has the cells of the code page of
  * the document format, one byte for a cell.  utf8_cell returns the cell of

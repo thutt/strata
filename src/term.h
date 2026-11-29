@@ -302,6 +302,15 @@ term_idle(void);
 #define TERM_LOGO_A 0xE001
 #define TERM_LOGO_E 0xE002
 
+/*
+ * The arrow at the start of the status line of the window that has the
+ * focus.  It is a code of its own (term_putu) so that a mode with sets of
+ * marks can draw it differently from the mark of a tab, which is the same
+ * character of the code page.  A mode that has no set of marks draws it as
+ * that character, U+25BA.
+ */
+#define TERM_FOCUS_MARK 0xE003
+
 int
 term_gui_info(int *cell_w, int *cell_h, unsigned *fg, unsigned *bg);
 

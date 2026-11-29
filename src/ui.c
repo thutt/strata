@@ -350,7 +350,7 @@ draw_windows(void)
         /* The window that has the focus has an arrow at the start of its
            status line. */
         if (w == A->wcur) {
-            term_put(0, top, 0x10, TA_BOLD);
+            term_putu(0, top, TERM_FOCUS_MARK, TA_BOLD);
         }
     }
 

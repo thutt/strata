@@ -172,6 +172,10 @@ vt100_of(unsigned cp, int *graphic, int *block)
     *graphic = 0;
     *block = 0;
 
+    if (cp == TERM_FOCUS_MARK) {
+        cp = 0x25BA;
+    }
+
     if (cp >= 0x20 && cp < 0x7F) {
         return chr(iun(cp));
     }
@@ -1177,23 +1181,21 @@ term_gui_info(int *cell_w UNUSED, int *cell_h UNUSED, unsigned *fg UNUSED,
 
 /*
  * The character that the UTF-8 mode writes for the character cp of a cell.
- * The marks of the end of a line (U+25C4) and of a tab (U+25BA) have no glyph
- * in several monospace fonts, which then draw a box.  The angle quotation
- * marks U+00AB and U+00BB are in every monospace font that was checked and
- * are the same direction, so they are written in place of the two marks.
+ * The marks of the end of a line (U+25C4), of a tab (U+25BA) and of the focus
+ * of a window have no glyph in several monospace fonts, which then draw a
+ * box, and the terminal cannot be asked which font it has.  The set of marks
+ * is therefore a setting (term_marks_setting): the angle quotation marks
+ * U+00AB and U+00BB, which every monospace font that was checked has, unless
+ * the user chose the triangles or the ASCII signs.  The focus has its own
+ * character in each set (layout_mark_best).
  */
 static unsigned
 utf8_mark_of(unsigned cp)
 {
-    if (cp == 0x25C4) {
-        return 0x00AB;
-    }
+    int set = term_marks_setting();
 
-    if (cp == 0x25BA) {
-        return 0x00BB;
-    }
-
-    return cp;
+    return layout_mark_best(cp, set == MARKS_TRIANGLES,
+                            set == MARKS_AUTO || set == MARKS_QUOTES, 1);
 }
 
 

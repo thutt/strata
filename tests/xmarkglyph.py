@@ -14,7 +14,7 @@
 # Copyright (c) 2026 Logic Magicians Software
 
 """The end of line mark and the tab mark in the X11 version, with a font that
-has no glyph for them.
+has no glyph for them (worklist W127: the marks are chosen by the font).
 
     python3 -I -B tests/xmarkglyph.py
 
@@ -23,11 +23,16 @@ the triangle U+25BA.  A font without those glyphs draws a box for each one.
 The test runs the Editor under Xvfb with a fontconfig that knows one font
 only, a font that has neither triangle, takes a picture of the window and
 compares the cell of each mark with the cell of the ASCII look-alike typed in
-the same document ('<' and '>').  The cells must have the same ink, apart from
-the bold of the marks: no box and no empty cell.  A
-second run with the usual fonts checks that a font that has the glyphs still
-draws the triangles, so that they differ from the look-alikes.  The test is
-skipped when there is no font without the glyphs or no X tool."""
+the same document: the order of the sets is the triangles, then the angle
+quotation marks U+00AB and U+00BB, then the signs '<' and '>', so that the
+marks of a font without the triangles must look like the quotation marks typed
+in the document when the font has them, and like '<' and '>' otherwise.  The
+cells must have the same ink, apart from the bold of the marks: no box and no
+empty cell.  The variable STRATA_MARKS (quotes, ascii, triangles) chooses the
+set whatever the font has.  A second run with the usual fonts checks that a
+font that has the glyphs still draws the triangles, so that they differ from
+the look-alikes.  The test is skipped when there is no font without the
+glyphs or no X tool."""
 import sys as _s; _s.dont_write_bytecode = True
 import os, re, sys, time, shutil, struct, subprocess, tempfile
 
@@ -96,7 +101,8 @@ with open(conf, 'w') as f:
 
 # The document: a line with a tab and a line end (the ruler shows the tab
 # mark, the line the end of line mark), then a line with '<' and a line with
-# '>', the look-alikes.
+# '>', the look-alikes, then a line with the quotation marks U+00AB and
+# U+00BB (the bytes AE and AF of the code page of the document).
 HEADER = (b'*R3' + CRLF + b'MR1001' + CRLF + b'PP\\1\\\x00' + CRLF +
           b'P1C33' + CRLF + b'FHA1' + CRLF + b'FTT5' + CRLF +
           b'DP0,8500,11000' + CRLF)
@@ -113,7 +119,7 @@ def doc_of(lines):
 
 doc = os.path.join(tmp, 'm.doc')
 with open(doc, 'wb') as f:
-    f.write(doc_of([b'x' + TAB + b'x', b'<', b'>']))
+    f.write(doc_of([b'x' + TAB + b'x', b'<', b'>', b'\xae', b'\xaf']))
 
 dfd_r, dfd_w = os.pipe()
 xvfb = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(dfd_w),
@@ -195,10 +201,13 @@ def core_font():
     return None
 
 
-def run(extra_env):
+def run(extra_env, marks=('\u25c4', '\u25ba'), refs=('<', '>')):
     """Start the Editor on the document with the environment, return the
-    pictures masks of the cells: (end of line mark, '<', tab mark, '>')
-    and the screen text."""
+    pictures masks of the cells: (end of line mark, reference of the end of
+    line mark, tab mark, reference of the tab mark) and the screen text.  The
+    marks are the characters that the screen text has for the two marks (the
+    dump of the window has what is drawn), the refs the characters that start
+    the lines of the document that hold the signs to compare with."""
     if os.path.exists(dump):
         os.remove(dump)
     env = dict(os.environ, DISPLAY=disp, STRATA_X11_DUMP=dump,
@@ -220,7 +229,7 @@ def run(extra_env):
     s = ''
     while time.time() < end:
         s = screen()
-        if '\u25c4' in s and '\u25ba' in s:
+        if marks[0] in s and marks[1] in s:
             break
         time.sleep(0.1)
     time.sleep(0.8)
@@ -238,50 +247,64 @@ def run(extra_env):
     cw, chh = int(m.group(3)), int(m.group(4))
     rows = s.split('\x01')[0].split('\n')
     re0 = [i for i, r in enumerate(rows) if r.startswith('x') and
-           '\u25c4' in r]
-    rt = [i for i, r in enumerate(rows) if '\u25ba' in r]
-    r1 = [i for i, r in enumerate(rows) if r.startswith('<')]
-    r2 = [i for i, r in enumerate(rows) if r.startswith('>')]
+           marks[0] in r]
+    rt = [i for i, r in enumerate(rows) if marks[1] in r]
+    r1 = [i for i, r in enumerate(rows) if r.startswith(refs[0])]
+    r2 = [i for i, r in enumerate(rows) if r.startswith(refs[1])]
     if not re0 or not rt or not r1 or not r2:
         return None, s
     pic = Pic(data)
-    eol = rows[re0[0]].index('\u25c4')
-    tab = rows[rt[0]].index('\u25ba')
+    eol = rows[re0[0]].index(marks[0])
+    tab = rows[rt[0]].index(marks[1])
     return ((mask(pic, eol, re0[0], cw, chh), mask(pic, 0, r1[0], cw, chh),
              mask(pic, tab, rt[0], cw, chh), mask(pic, 0, r2[0], cw, chh)), s)
 
 
 try:
-    # 1. The only font has neither triangle.
-    got, s = run({'FONTCONFIG_FILE': conf, 'STRATA_X11_XFT': family})
-    check('the Editor starts with the font %s and shows both marks' % family,
-        got is not None, s)
-    if got is not None:
-        eol, lt, tab, gt = got
-        check('the look-alike < has ink', len(lt) > 0)
-        # The marks are drawn in bold, so the ink of a mark is a little more
-        # than the ink of the typed sign, and not the same.
-        check('the end of line mark is drawn as the look-alike <, not as a '
-            'box or as nothing (%.2f)' % overlap(eol, lt),
-            overlap(eol, lt) >= SAME, (len(eol), len(lt)))
-        check('the tab mark is drawn as the look-alike >, not as a box or as '
-            'nothing (%.2f)' % overlap(tab, gt), overlap(tab, gt) >= SAME,
-            (len(tab), len(gt)))
-
-    # 2. The fonts of the server (no Xft) with a font that has no glyph for
-    # the triangles.
-    core = core_font()
-    if core is not None:
-        got, s = run({'STRATA_X11_XFT': '0', 'STRATA_X11_FONT': core})
-        check('the server font %s: the Editor shows both marks' % core,
-            got is not None, s)
+    # 1. The only font has neither triangle: its marks are the quotation
+    # marks when it has them, else the signs < and >.  The setting chooses
+    # the other sets.
+    quo = fontfile in files_with(':charset=ab') & files_with(':charset=bb')
+    QU = ('\u00ab', '\u00bb')
+    AS = ('<', '>')
+    sets = [({}, QU if quo else AS, 'automatic')]
+    sets += [({'STRATA_MARKS': 'ascii'}, AS, 'STRATA_MARKS=ascii')]
+    if quo:
+        sets += [({'STRATA_MARKS': 'quotes'}, QU, 'STRATA_MARKS=quotes')]
+    for extra, ref, why in sets:
+        env = {'FONTCONFIG_FILE': conf, 'STRATA_X11_XFT': family}
+        env.update(extra)
+        got, s = run(env, marks=ref, refs=ref)
+        check('%s, font %s: the Editor starts and shows both marks as %s'
+            % (why, family, ref), got is not None, s)
         if got is not None:
             eol, lt, tab, gt = got
-            check('the server font: the end of line mark is the look-alike '
-                '<, not a box (%.2f)' % overlap(eol, lt),
+            check('%s: the reference sign %s has ink' % (why, ref[0]),
+                len(lt) > 0)
+            # The marks are drawn in bold, so the ink of a mark is a little
+            # more than the ink of the typed sign, and not the same.
+            check('%s: the end of line mark is drawn as %s, not as a box or '
+                'as nothing (%.2f)' % (why, ref[0], overlap(eol, lt)),
+                overlap(eol, lt) >= SAME, (len(eol), len(lt)))
+            check('%s: the tab mark is drawn as %s, not as a box or as '
+                'nothing (%.2f)' % (why, ref[1], overlap(tab, gt)),
+                overlap(tab, gt) >= SAME, (len(tab), len(gt)))
+
+    # 2. The fonts of the server (no Xft) with a font that has no glyph for
+    # the triangles but has the quotation marks (Latin 1).
+    core = core_font()
+    if core is not None:
+        got, s = run({'STRATA_X11_XFT': '0', 'STRATA_X11_FONT': core},
+                     marks=QU, refs=QU)
+        check('the server font %s: the Editor shows both marks as the '
+            'quotation marks' % core, got is not None, s)
+        if got is not None:
+            eol, lt, tab, gt = got
+            check('the server font: the end of line mark is the quotation '
+                'mark, not a box (%.2f)' % overlap(eol, lt),
                 overlap(eol, lt) >= CORE_SAME, (len(eol), len(lt)))
-            check('the server font: the tab mark is the look-alike >, not a '
-                'box (%.2f)' % overlap(tab, gt),
+            check('the server font: the tab mark is the quotation mark, not '
+                'a box (%.2f)' % overlap(tab, gt),
                 overlap(tab, gt) >= CORE_SAME, (len(tab), len(gt)))
     else:
         print('SKIP: no server font of fixed width in Latin 1')

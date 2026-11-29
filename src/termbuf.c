@@ -19,10 +19,45 @@
 #include "term.h"
 #include "termbuf.h"
 #include "layout.h" /* cp437_uni */
+#include "config.h"
+#include <string.h>
 #include <stdlib.h>
 
 TC *tb_front;
 TC *tb_back;
+/* The value of a name of a set of marks, or MARKS_AUTO. */
+static int
+marks_of_name(const char *v)
+{
+    return strcmp(v, "triangles") == 0 ? MARKS_TRIANGLES :
+           strcmp(v, "quotes") == 0    ? MARKS_QUOTES :
+           strcmp(v, "ascii") == 0     ? MARKS_ASCII :
+                                         MARKS_AUTO;
+}
+
+
+int
+term_marks_setting(void)
+{
+    static int chosen = -1;
+
+    if (chosen < 0) {
+        const char *env = getenv("STRATA_MARKS");
+
+        if (env != NULL && env[0] != '\0') {
+            chosen = marks_of_name(env);
+        } else {
+            Config cfg;
+
+            config_load(&cfg);
+            chosen = marks_of_name(cfg.marks);
+        }
+    }
+
+    return chosen;
+}
+
+
 int tb_R = 25;
 int tb_C = 80;
 int tb_cx;
