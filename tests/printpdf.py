@@ -343,7 +343,7 @@ refused('copies 2 without a printer', ['DOWN', 'DOWN', 'text:2'],
 refused('page range without a printer', ['DOWN'] * 10 + ['text:1'],
     'A page range needs a printer')
 # Double sided and Sort output pages are not refused for a print to a file:
-# the PDF is made, the pages in order, and the message says that a printer
+# the PDF is made, the pages in order, and the message line notes that a printer
 # is what these two choices are for (the choice No and the default say
 # nothing).
 for name, steps, note in (
@@ -362,7 +362,7 @@ for name, steps, note in (
         ['show'])
     check('to a file: %s makes the PDF' % name, os.path.exists(out) and
         'needs a printer' not in d[0], d[0])
-    check('to a file: %s, the message says %s' % (name, note or 'nothing'),
+    check('to a file: %s, the message line has %s' % (name, note or 'nothing'),
         (note in d[0]) if note is not None else
         ('printer only' not in d[0]), d[0])
 refused('first page after the last', ['DOWN', *tui.printer_steps('laser')] + ['DOWN'] * 9 +
