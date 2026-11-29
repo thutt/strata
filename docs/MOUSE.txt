@@ -31,8 +31,34 @@ Status (branch development-2.mouse)
       sends nothing to the terminal and takes no mouse input.
     - Tests: tests/xmouse.py (Xvfb and xdotool), the dviview test of the
       wheel, tests/mousetui.py (no mouse mode in the terminal).
+  Panels with fields (W131, branch mouse-fields): MOUSE_PANEL is a mode of
+  term_getkey_mouse that returns button 1 as K_CLICK and drops the wheel.
+  Two loops of fields take it: popup_form_nav (src/widgets.c, the panels of
+  the Editor and the Global menus) and form (src/str.c, the panels of the
+  Document Manager, Setup among them), and the one-line prompts
+  (input_loop).  A click in an edit field gives it the focus and puts the
+  cursor on the character clicked (widgets_text_place: one cell for each
+  UTF-8 character of a name; a click right of the text is the end of it);
+  a click on the label gives only the focus; a click on a field of choices
+  gives it the focus and a second click on the entry shown gives the next
+  entry, as Space does; in a row of two edit fields (str) the field
+  clicked is chosen; a click outside the panel, on a line of text or on a
+  custom page does nothing.  Test: tests/xmousefield.py.
+  The panels and their clicks:
+    Panel                      Fields                       Click
+    popup_form_nav             text, choice, info           as above (info
+      (Print, Preview, Search,                              fields and
+       Replace, Options, the                                fields that are
+       file and Global menus)                               not active do
+                                                            nothing)
+    form of str (Setup and     text, choice, row of two     as above
+      the other panels of str)
+    input_loop (Go To, the     one text field               cursor to the
+      one-line prompts)                                     character
+    lists, grids, menus,       no edit field                unchanged
+      pagers, Help
   Not built: stage 3 (the terminal), selection by dragging, double and
-  triple clicks, clicks in menus, panels, lists and the strip, PRIMARY and
+  triple clicks, clicks in menus, lists and the strip, PRIMARY and
   CLIPBOARD (stage 4).  The study below is unchanged.
 
 This is the result of the exploration in the worklist item "Mouse

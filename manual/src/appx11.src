@@ -421,9 +421,17 @@ Left button | A click in the text puts the cursor on the character
   | cursor, as {k:Ctrl-W} does, and a click in its text also puts the
   | cursor on the character.  No window changes while text is
   | highlighted.
+Panel click | In a panel that has fields, a click in an edit field gives that
+  | field the focus and puts the cursor on the character under the mouse
+  | arrow; a click after the end of the text puts it at the end.  A click
+  | on the name of a field gives only the focus.  A click on a field of
+  | choices gives it the focus, and a second click on the entry that is
+  | shown gives the next entry, as {k:Space} does.  In a row of two edit
+  | fields the one that is clicked is chosen.  A click outside the panel
+  | does nothing, and the text of the panel is not changed by a click.
 .end
-Everything else is ignored: a click in a menu, in a box that asks for a
-choice or for text, on the status line, on the lines that separate the
+Everything else is ignored: a click in a menu, in a list, in a box that
+shows a message, on the status line, on the lines that separate the
 sections, or on the keys at the foot; the other buttons; and the wheel in a
 menu or in a box that is not a list.
 Dragging does not select text, and the double click has no meaning.  The
