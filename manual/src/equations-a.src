@@ -241,6 +241,7 @@ Viewing an equation needs the X11 version | The terminal version.
 {c:latex} and {c:dvipng} are needed to typeset an equation | The X11 version, and {c:latex}
  or {c:dvipng} is not in the system directories.
 .end
+The program {c:strata-doctor} names the package that is missing.
 
 .h3 Marker display modes [eq-modes]
 .ix Marker Display Modes

@@ -75,11 +75,20 @@ def check(name, ok, detail=''):
             print(detail)
 
 
+# The first word of the version text is the name of the branch, which may
+# hold a word that the checks look for (missing, for one); it is taken out
+# of every output.
+version_name = ''
+
+
 def run(cmd, env, cwd, timeout=300):
     """Run a command; return (status, output of both streams)."""
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                        env=env, cwd=cwd, timeout=timeout)
-    return r.returncode, r.stdout.decode('utf-8', 'replace')
+    out = r.stdout.decode('utf-8', 'replace')
+    if version_name != '':
+        out = out.replace(version_name, '')
+    return r.returncode, out
 
 
 def snapshot(top):
@@ -109,6 +118,9 @@ if os.getuid() == 0:
 if not build or not os.path.isdir(build):
     print('installuser: STRATA_BUILD_DIR must name the build directory')
     sys.exit(2)
+
+with open(os.path.join(build, 'version')) as vf:
+    version_name = vf.read().split()[0]
 
 tmp = tempfile.mkdtemp(prefix='su.', dir=os.environ.get('TMPDIR') or '/tmp')
 home = os.path.join(tmp, 'home')
@@ -329,7 +341,7 @@ check('optional: the block names each missing package with what is lost '
           'texlive-latex-base', 'printing to a PDF file or to a printer',
           'dvipng', 'equations as images in the window version',
           'poppler-utils',
-          'pictures and LaTeX markers as images in the window version',
+          'pictures, LaTeX markers and styled keycaps (window)',
           'ghostscript', 'pictures from PDF and EPS files', 'hunspell',
           'hunspell-en-us', 'the spell check', 'cups-client',
           'printing on a printer', 'curl', 'unzip',
@@ -385,7 +397,7 @@ check('optional: with only pdftoppm missing the block names poppler-utils '
       'with what is lost and the command of the administrator has it, and '
       'no other package but the thesaurus when it is missing; status 0',
       st == 0 and blk is not None and 'poppler-utils' in flat and
-      'pictures and LaTeX markers as images in the window version'
+      'pictures, LaTeX markers and styled keycaps (window)'
       in flat and 'poppler-utils' in cmd and
       all(w not in flat for w in ('texlive', 'dvipng', 'ghostscript',
                                   'hunspell', 'curl', 'unzip',

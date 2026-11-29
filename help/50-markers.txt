@@ -162,7 +162,8 @@ only, and it stays right when sections are moved.
 A formula typeset as mathematics.  Its text is edited in an editor of its own
 ({Ctrl-W} opens it) and is written in TeX math.  In the X11 version the
 equation is drawn on the screen; in the terminal version it shows as a label
-with its text.  See [[Writing Equations]].
+with its text.  See [[Writing Equations]].  The picture needs latex and
+dvipng; the program strata-doctor names what is missing.
 
 = Writing Equations
 ~ Equation

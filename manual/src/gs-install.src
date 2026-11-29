@@ -72,6 +72,7 @@ directory:
 Directory | What the directory is for
 {c:bin} | The programs: the Document Manager, the Editor, the Printer and the
  Viewer, and the window versions of the Document Manager and the Editor.
+ Also {c:strata-doctor}, which lists the optional programs that are missing.
 {c:share/strata} | The help file, and the manifest, which lists what the
  install made.
 {c:share/strata/doc} | The documents of Strata, in the format of Strata: open

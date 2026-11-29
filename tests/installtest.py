@@ -710,6 +710,12 @@ def user_prereq_test():
                                                       'stred')), out[-300:])
         head = 'Optional programs are missing:'
         early, _, late = out.partition(head)
+
+        # The name of the branch is a part of the version text, and a branch
+        # may be named with the word missing: it is not a message.
+        with open(os.path.join(build, 'version')) as vf:
+            early = early.replace(vf.read().split()[0], '')
+
         check('user: the warning is the end of the output and names the '
               'packages and the command of an administrator',
               head in out and 'texlive-latex-base' in late and

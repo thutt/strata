@@ -63,7 +63,10 @@ the programs that Strata needs at run time and, after a question, installs the
 ones that are missing (see below).  Options: --prefix DIR, --destdir DIR (for a
 package: the files go under DIR/PREFIX), --check (only the check), --no-prereqs
 (install Strata alone), --yes, --list-prereqs, --dry-run, --quiet and
---uninstall.
+--uninstall.  The install also puts the program strata-doctor in the bin
+directory: it lists the optional programs that are missing, with the package
+and the feature that each one gives, and its exit status is 1 when something
+is missing.
 
 The layout under the prefix:
 
