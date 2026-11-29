@@ -2449,20 +2449,21 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
         snprintf(res->msg, sizeof res->msg, "Wrote %s", out);
     }
 
+    /* The note is put first, so that a long path of the file cannot push it
+       out of the message line. */
     if (pj_printer_wanted(o) == 0 &&
         (o->sides == PJ_TWO || o->sort == PJ_SORT_YES)) {
-        size_t at = strlen(res->msg);
+        char body[sizeof res->msg];
+        const char *note = "Sort: printer only";
 
         if (o->sides == PJ_TWO && o->sort == PJ_SORT_YES) {
-            snprintf(res->msg + at, sizeof res->msg - at,
-                     " (Double sided and Sort: printer only)");
+            note = "Double sided and Sort: printer only";
         } else if (o->sides == PJ_TWO) {
-            snprintf(res->msg + at, sizeof res->msg - at,
-                     " (Double sided: printer only)");
-        } else {
-            snprintf(res->msg + at, sizeof res->msg - at,
-                     " (Sort: printer only)");
+            note = "Double sided: printer only";
         }
+
+        str_copy(body, sizeof body, res->msg);
+        snprintf(res->msg, sizeof res->msg, "%s.  %s", note, body);
     }
 
     if (pj_open_wanted(o) != 0) {

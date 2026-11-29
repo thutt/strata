@@ -148,8 +148,9 @@ Printer").  Print Double Sided? and Sort Output Pages? are not refused (W135:
 the check refused every choice but the default, so even the choice No gave
 the error): with File only or PDF viewer
 the PDF is made as usual, and when Double sided or Sort is Yes the message
-line ends with "(Double sided: printer only)", "(Sort: printer only)" or
-"(Double sided and Sort: printer only)".
+line starts with "Double sided: printer only.", "Sort: printer only." or
+"Double sided and Sort: printer only." (the note is first, so that a long
+path of the file cannot push it out of the line).
 
 Removed from the original's panel, with the reason:
   Print Quality                 CUPS has no portable setting that a program

@@ -572,7 +572,7 @@ File only | The PDF is made and the print
  (the first words are "A page range" for the other).  Print Double Sided? and
  Sort Output Pages? are accepted with every choice: the PDF is the same, and
  the pages are in order.  When Print Double Sided? or Sort Output Pages? is
- Yes, the message line ends with a note that the choice applies to a
+ Yes, the message line starts with a note that the choice applies to a
  printer only.  Print Double Spaced? works, because it changes the PDF.
 PDF viewer | The PDF is made and the Editor opens
  it in a program of the machine that shows PDF files, so that you print it

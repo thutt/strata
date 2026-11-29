@@ -36,7 +36,7 @@ Contents Levels is a number from 1 to 99 | Table of Contents? is Yes and
  | Contents Levels is not a whole number from 1 to 99.
 Copies must be a number from 1 to 99 | Copies is not a whole number in that
  | range.
-Double sided: printer only | The end of the message line after a print to
+Double sided: printer only | The start of the message line after a print to
  | File only or PDF viewer when Print Double Sided? is Yes.  It is no fault:
  | the PDF is made, with the pages in order, and the choice is for a printer.
  | The words are "Sort: printer only" when Sort Output Pages? is Yes, and
