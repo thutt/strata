@@ -298,12 +298,13 @@ They show how the document is made up.
 Mark | Unicode | Shown for
 A diamond | U+2666 | A marker that is shown in the form of its mark.
 A right triangle | U+25BA | The tab (in the ruler too), when the option of
- | | marks is on.  A terminal in the UTF-8 mode shows the sign U+00BB
- | | in its place.
+ | | marks is on.  The set of marks that is drawn depends on the font and
+ | | the setting Line and Tab Marks ({n:appchar-marks}).
 A left triangle | U+25C4 | The end of a line (the key {k:Enter}), when the
- | | same option is on.  A terminal in the UTF-8 mode shows the sign
- | | U+00AB in its place.
-An arrow to the right | U+2192 | The text indent character.
+ | | same option is on.  The same sets as for the tab.
+An arrow to the right | U+2192 | The text indent character, and the sign at
+ | | the start of the status line of the window that has the focus, when
+ | | two windows are open.
 A small dot | U+00B7 | A space, when Display Dots for Spaces is on.
 A cap | U+2229 | A no-break space ({n:edit-nbsp}).
 A small triangle that points down, dim | U+25BC | A soft hyphen ({n:edit-shy}).
@@ -311,6 +312,29 @@ Single and double rules | U+2500, U+2550 | The lines between sections and
  | | blocks.
 Vertical lines | U+2502, U+2551 | The sides of boxes, tables and panels.
 .end
+.h3 The marks of the end of a line, the tab and the focus [appchar-marks]
+.ix Marks, line and tab
+.ix Line and Tab Marks, setting
+.ix Focus mark
+Many fonts of a terminal have no glyph for the two triangles, and show a
+box in their place.  The sign of each mark therefore comes from one of three
+sets, in this order of preference:
+.table 16 12 12 12
+Set | End of a line | Tab | Focus of a window
+Triangles | U+25C4 | U+25BA | U+2192
+Quotes | U+00AB | U+00BB | U+2192
+ASCII | {c:<} | {c:>} | {c:*}
+.end
+In the focus of a window the sign is never the sign of the tab of the same
+set.  The X11 window asks its font and takes the first set of which the font
+has all the glyphs; the Setup field Line and Tab Marks (Automatic, Triangles,
+Quotes, ASCII) or the variable {c:STRATA_MARKS} ({c:auto}, {c:triangles},
+{c:quotes}, {c:ascii}) takes the set that you choose, whatever the font has.
+A terminal in the UTF-8 mode cannot ask its font, so Automatic means Quotes
+there, which every font of fixed width that was tried has.  The VT100 and
+the ASCII screens of the terminal draw the marks as before, and the focus as
+the sign of the tab.
+
 The rules and the marks are not part of the text.  A screen image made by
 Export ({n:file}) has no rules between the blocks, but it has the borders
 that a block was given, drawn with the box characters of the character set.

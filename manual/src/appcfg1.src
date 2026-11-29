@@ -302,6 +302,8 @@ backups | 0 to 99 | 3 | Editor, Document Manager: Backups Kept.
  | | | version.
 {c:terminal_charset} | {c:auto}, {c:ascii}, {c:vt100}, {c:utf8} | empty (vt100) | Document Manager, Editor:
  | | | how the terminal version draws its screen.
+{c:marks} | {c:auto}, {c:triangles}, {c:quotes}, {c:ascii} | empty (auto) | Document Manager, Editor: the signs for the end of a line, the tab and the focus
+ | | | ({n:appchar-marks}).
 {c:default_paper} | letter, a4 | empty (letter) | Document Manager, Editor: the paper
  | | | of a document that is made new, without a template.
 {c:undo_levels} | 0 to 500 | empty (100) | Editor: the operations that Undo keeps;
@@ -434,6 +436,19 @@ so it means {c:vt100}.
 The variable {c:STRATA_ASCII} (1 or 0) overrules the setting.  Setup writes the
 line with the value that was chosen, so that Automatic is saved as {c:auto}: a
 missing line is VT100.  The X11 version ignores it.
+.h3 marks [appcfg-key-marks]
+.ix marks, setting
+.ix Line and Tab Marks, setting
+Values: {c:auto}, {c:triangles}, {c:quotes} or {c:ascii}; no line means
+{c:auto}.  The field Line and Tab Marks of the Setup panel, whose choices are
+Automatic, Triangles, Quotes and ASCII in that order.  The value chooses the
+set of signs for the end of a line, the tab and the window that has the focus
+({n:appchar-marks}): {c:auto} lets the X11 window take the first set of which
+its font has all the glyphs, and makes a terminal in the UTF-8 mode draw the
+angle quotation marks; the other values choose the set whatever the font has.
+An unknown value is read as no line.  The variable {c:STRATA_MARKS} overrules
+the setting.  Setup writes the line with the value that was chosen, and
+writes none for Automatic.
 .h3 default_paper [appcfg-key-paper]
 .ix default_paper, setting
 .ix Paper, new documents

@@ -10,7 +10,7 @@ Action | What is written
 Setup accepted in the Document Manager | {c:config}, all its lines.  These
  | come from the panel ({c:print_to}, {c:print_queue}, {c:pdf_dir}, {c:spell_language},
  | workdir, the Editor, autosave, {c:autosave_seconds}, {c:x11_rows}, {c:terminal_rows},
- | {c:terminal_charset}, {c:default_paper}, {c:undo_levels}, backups, {c:pdf_viewer}); the others
+ | {c:terminal_charset}, {c:marks}, {c:default_paper}, {c:undo_levels}, backups, {c:pdf_viewer}); the others
  | are taken from the file as it is at that moment.
 Options accepted in the Editor | {c:config}, all its lines.  Five come from
  | the panel ({k:F12}, Global, Options, Ins); the others are taken from the
@@ -101,6 +101,9 @@ Window Rows, Terminal | {c:terminal_rows} | The same.  Empty is saved as no
 Terminal Characters | {c:terminal_charset} | One of four choices, so no check.
  | | Automatic is saved as {c:auto}, ASCII as {c:ascii}, VT100
  | | as {c:vt100} and UTF-8 as {c:utf8}; no line means VT100.
+Line and Tab Marks | {c:marks} | One of four choices, so no check.  Triangles
+ | | is saved as {c:triangles}, Quotes as {c:quotes} and ASCII as
+ | | {c:ascii}; Automatic is saved as no line.
 Undo Levels (0 to 500) | {c:undo_levels} | A whole number, else the reason "Undo
  | | Levels is a whole number from 0 to 500".  A number above 500 is
  | | saved as 500; 100 is saved as no line.

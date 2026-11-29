@@ -405,6 +405,8 @@ Field | Value shown
 Initial Macro Set | Empty, or the saved name of a macro file.
 Initial Library | Empty, or the saved name of a library file.
 Terminal Characters | Automatic, ASCII, VT100 or UTF-8: VT100 at the start.
+Line and Tab Marks | Automatic, Triangles, Quotes or ASCII: Automatic at the
+ | start.
 Editor program | The Editor that was found, or the saved path.
 Help File | The help file that was found, or empty.
 .end
@@ -556,6 +558,13 @@ Terminal Characters | How the terminal version draws its screen.  The choices
  | version is not concerned.  Saved as {c:terminal_charset}, with the value
  | that was chosen; a settings file with no line for it means VT100
  | ({n:appterm-charset}).
+Line and Tab Marks | The signs for the end of a line, the tab and the window that
+ | has the focus: Automatic, Triangles, Quotes or ASCII.  Automatic lets the
+ | X11 window take the first of the three sets of which its font has all the
+ | glyphs, and makes a terminal in the UTF-8 mode draw the angle quotation
+ | marks, because a terminal cannot be asked for its font.  {k:Space} goes
+ | through the choices.  Saved as {c:marks}; no line means Automatic
+ | ({n:appchar-marks}).
 Undo Levels (0 to 500) | The number of operations that the Editor keeps
  | for Undo ({n:edit-b-undo}).  0 turns Undo off.  A number above 500 is
  | made 500.  The Editor uses it at the next start.  Saved as

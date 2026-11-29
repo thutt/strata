@@ -286,7 +286,9 @@ concerned.
 
 The check cannot test the font.  A terminal that reads UTF-8 but has a font
 without the shapes shows squares in place of the lines, the bars and the
-triangle.  That is not a fault of the program, and the check cannot see it.
+triangle.  The marks of the end of a line and of the tab are an exception, for
+they come from a set that you can choose, with the angle quotation marks as
+the default ({n:appchar-marks}).  That is not a fault of the program, and the check cannot see it.
 Two cures exist: give the terminal a font that has the shapes, or set the field
 Terminal Characters of Setup to VT100 (the default: the lines are then drawn by
 the terminal itself), or start with {c:STRATA_ASCII=1} in the environment.  A
