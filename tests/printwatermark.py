@@ -58,7 +58,8 @@ def check(name, cond, extra=''):
 
 
 def run(args, **kw):
-    return subprocess.run(args, capture_output=True, text=True, cwd=tmp, **kw)
+    return subprocess.run(args, capture_output=True, text=True, cwd=tmp,
+        timeout=kw.pop('timeout', 600), **kw)
 
 
 def fresh(src, name):
@@ -96,7 +97,8 @@ def same_text(without, with_wm):
 def pixels(pdf, page, dpi=30):
     """The (width, height, list of grey values) of a page."""
     ppm = subprocess.run(['pdftoppm', '-r', str(dpi), '-gray', '-f', str(page),
-        '-l', str(page), pdf], capture_output=True, cwd=tmp).stdout
+        '-l', str(page), pdf], capture_output=True, cwd=tmp,
+        timeout=600).stdout
     head = ppm.split(b'\n', 3)
     w, h = (int(v) for v in head[1].split())
     px = head[3]
