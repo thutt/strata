@@ -160,8 +160,49 @@ valid_queue(const char *q)
 
 
 int
+pj_check_watermark(const char *text, char *err, size_t cap)
+{
+    size_t n = strlen(text);
+    int blank = 1;
+
+    if (n == 0 || n > PJ_WATERMARK_MAX) {
+        snprintf(err, cap, "The watermark is 1 to %d characters",
+                 PJ_WATERMARK_MAX);
+
+        return -1;
+    }
+
+    for (size_t i = 0; i < n; i++) {
+        if (text[i] < 32 || text[i] > 126) {
+            snprintf(err, cap, "The watermark is ASCII text: the keys of the "
+                     "keyboard");
+
+            return -1;
+        }
+
+        if (text[i] != ' ') {
+            blank = 0;
+        }
+    }
+
+    if (blank != 0) {
+        snprintf(err, cap, "The watermark is not only spaces");
+
+        return -1;
+    }
+
+    return 0;
+}
+
+
+int
 pj_check(const PjOpts *o, char *err, size_t cap)
 {
+    if (o->watermark[0] != '\0' &&
+        pj_check_watermark(o->watermark, err, cap) != 0) {
+        return -1;
+    }
+
     if (o->copies < 1 || o->copies > PJ_COPIES_MAX) {
         snprintf(err, cap, "Copies must be a number from 1 to %d",
                  PJ_COPIES_MAX);
@@ -2071,7 +2112,7 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
     char srcpath[PATH_MAX];
     char err[256];
     char buf[4096];
-    char *argv[32 + VARS_ARGC];
+    char *argv[34 + VARS_ARGC];
     char errfile[1200];
     char a_srcpath[] = "--source-path";
     char a_errors[] = "--errors";
@@ -2082,6 +2123,8 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
     char a_draft[] = "--draft";
     char a_double[] = "--double-spaced";
     char a_bw[] = "--black-and-white";
+    char a_watermark[] = "--watermark";
+    char a_wmtext[PJ_WATERMARK_MAX + 1];
     char a_index[] = "--index";
     char a_lfig[] = "--list-figures";
     char a_lpic[] = "--list-pictures";
@@ -2195,6 +2238,12 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
         argv[n++] = a_bw;
     }
 
+    if (o->watermark[0] != '\0') {
+        str_copy(a_wmtext, sizeof a_wmtext, o->watermark);
+        argv[n++] = a_watermark;
+        argv[n++] = a_wmtext;
+    }
+
     if (o->index != PJ_AUTO) {
         argv[n++] = o->index != 0 ? a_index : a_noindex;
     }
@@ -2235,7 +2284,7 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
     argv[n++] = a_errors;
     argv[n++] = errfile;
 
-    n = vars_args(vars_process(), argv, n, 21 + VARS_ARGC);
+    n = vars_args(vars_process(), argv, n, 23 + VARS_ARGC);
     argv[n] = NULL;
 
     if (pv_job_start(&w.job, argv, w.dir) != 0) {

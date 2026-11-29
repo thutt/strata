@@ -392,6 +392,49 @@ search_printers(char *val UNUSED, size_t cap UNUSED, int arg UNUSED)
 }
 
 
+/*
+ * The text of the watermark of a panel into out (cap bytes): empty when the
+ * field Watermark Text is empty, which means no watermark.  Returns 0, or -1
+ * with the message in err when the text is not allowed.
+ */
+static int
+watermark_read(const WField *f, int n, char *out, size_t cap, char *err,
+               size_t errcap)
+{
+    const WField *t = find_field(f, n, "Watermark Text");
+
+    out[0] = '\0';
+
+    if (t == NULL || t->val[0] == '\0') {
+        return 0;
+    }
+
+    if (pj_check_watermark(t->val, err, errcap) != 0) {
+        return -1;
+    }
+
+    str_copy(out, cap, t->val);
+
+    return 0;
+}
+
+
+/*
+ * The field of the watermark at f[0]: a text of at most PJ_WATERMARK_MAX
+ * characters, empty for no watermark.  There is one field and not a choice
+ * and a text because the Final panel fills a screen of 25 rows already.
+ * Returns 1.
+ */
+static int
+watermark_fields(WField *f)
+{
+    set_field(&f[0], "Watermark Text", WF_TEXT);
+    f[0].maxlen = PJ_WATERMARK_MAX;
+
+    return 1;
+}
+
+
 /* Read the options from the fields of a print panel.  Returns 0 or -1. */
 static int
 read_opts(const WField *f, int n, PjOpts *o, char *err, size_t cap)
@@ -438,6 +481,12 @@ read_opts(const WField *f, int n, PjOpts *o, char *err, size_t cap)
                                  LK_TABLE);
     x = find_field(f, n, "Print in Black and White?");
     o->black_white = x != NULL && x->sel != 0;
+
+    if (watermark_read(f, n, o->watermark, sizeof o->watermark, err, cap) !=
+        0) {
+        return -1;
+    }
+
     x = find_field(f, n, "Table of Contents?");
 
     {
@@ -500,6 +549,20 @@ check_print(const WField *f, int n, char *err, int errcap)
     if (panel_doc->path != NULL && strcmp(o.out, panel_doc->path) == 0) {
         snprintf(err, usz(errcap), "The PDF cannot replace the document");
 
+        return 0;
+    }
+
+    return check_sections(f, n, err, errcap);
+}
+
+
+/* The check of the Preview Document panel: the sections and the watermark. */
+static int
+check_preview(const WField *f, int n, char *err, int errcap)
+{
+    char wm[PJ_WATERMARK_MAX + 1];
+
+    if (watermark_read(f, n, wm, sizeof wm, err, usz(errcap)) != 0) {
         return 0;
     }
 
@@ -733,6 +796,7 @@ printmenu_print(Editor *e, int draft)
 
     set_field(&f[n], "Print in Black and White?", WF_CHOICE);
     f[n++].sel = last.valid != 0 && last.bw != 0;
+    n += watermark_fields(&f[n]);
     panel_lp = pj_find_lp(lp, sizeof lp) == 0;
 
     /* The Output File is only active when the print leaves a PDF: with a
@@ -856,9 +920,10 @@ printmenu_preview(Editor *e, PreviewKind kind)
     int title_sel = 0;
     char from_val[64] = "";
     char to_val[64] = "";
+    char wm[PJ_WATERMARK_MAX + 1] = "";
 
     if (kind == PV_DOCUMENT) {
-        WField f[4];
+        WField f[5];
 
         set_field(&f[0], "Preview Title Page?", WF_CHOICE);
         f[0].sel = 1;
@@ -866,11 +931,14 @@ printmenu_preview(Editor *e, PreviewKind kind)
         set_field(&f[2], "to Section", WF_TEXT);
         set_field(&f[3], "Error Log?", WF_CHOICE);
         f[3].sel = 1;
+        watermark_fields(&f[4]);
         panel_doc = e->doc;
 
-        if (popup_form("Preview Document", f, 4, check_sections) == 0) {
+        if (popup_form("Preview Document", f, 5, check_preview) == 0) {
             return;
         }
+
+        watermark_read(f, 5, wm, sizeof wm, perr, sizeof perr);
 
         error_log = f[3].sel;
         title_sel = f[0].sel;
@@ -899,7 +967,8 @@ printmenu_preview(Editor *e, PreviewKind kind)
 
         if (kind == PV_DOCUMENT) {
             snprintf(key, sizeof key, "document title=%d from=%s to=%s "
-                     "error-log=%d", title_sel, from_val, to_val, error_log);
+                     "error-log=%d watermark=%s", title_sel, from_val, to_val,
+                     error_log, wm);
         } else if (kind == PV_BLOCK) {
             snprintf(key, sizeof key, "block");
         } else {
@@ -909,8 +978,10 @@ printmenu_preview(Editor *e, PreviewKind kind)
         preview_set_key(key);
     }
 
+    preview_set_watermark(wm);
     preview_run(e, &part, error_log, NULL);
     preview_set_key("");
+    preview_set_watermark("");
 
     doc_part_free(&part);
 }

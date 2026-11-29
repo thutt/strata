@@ -22,6 +22,7 @@
  *           [--sides one|two] [--sort yes|no] [-o OUT.pdf]
  *           [--from SECTION] [--to SECTION] [--from-page N] [--to-page N]
  *           [--no-title] [--double-spaced] [--contents LEVEL] [--draft]
+ *           [--watermark TEXT]
  *           [-v]
  *
  * The document is typeset to a PDF with strprint and, with --printer, sent

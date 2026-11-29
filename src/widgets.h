@@ -131,6 +131,11 @@ typedef struct WField {
     char val[512]; /* WF_TEXT and WF_INFO */
     const char *const *choices; /* WF_CHOICE, ending with NULL */
     int sel; /* WF_CHOICE */
+    /*
+     * WF_TEXT: the most characters that can be typed into the field, 0 for
+     * as many as val holds.  Typing stops at the limit.
+     */
+    int maxlen;
     int pick; /* PICK_* for a text field */
     const char *suffixes; /* PICK_FILE: suffixes such as ".doc .set", or "" */
     const char *const *list; /* PICK_LIST: the names, ending with NULL */

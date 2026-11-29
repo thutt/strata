@@ -59,6 +59,15 @@ preview_set_banner(int on);
 
 
 /*
+ * The text of the watermark of the next preview ("" for none).  It is given
+ * to the Printer as --watermark and it is part of the fingerprint of the
+ * pages, so that another text is not served from the cache.
+ */
+void
+preview_set_watermark(const char *text);
+
+
+/*
  * Draw the wait panel of a run of strprint: the title of the box, the
  * stage (the third stage, after LaTeX, is called last), the page, the gauge
  * and the line of hints (NULL for "Esc cancels").  Print uses it too.

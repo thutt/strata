@@ -48,7 +48,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'termstate.py', 'conditional.py', 'tocpdf.py', 'include.py',
            'utf8s0.py', 'nbsp.py', 'shy.py', 'keys.py', 'joins.py', 'hyphlist.py', 'lineno.py', 'runlog.py', 'keep.py', 'tablehead.py',
            'condmanual.py', 'mathcheat.py', 'lastcol.py', 'sheets.py',
-           'printcolor.py', 'headfoot.py', 'indexlist.py', 'pagenumlevel.py', 'printfield.py',
+           'printcolor.py', 'printwatermark.py', 'headfoot.py', 'indexlist.py', 'pagenumlevel.py', 'printfield.py',
            'levelindent.py', 'winding.py', 'romanbig.py', 'borderprint.py',
            'attrtable.py', 'picturecolour.py', 'numrun.py', 'termlag.py',
            'sectionmark.py', 'autolists.py', 'templates.py', 'labels.py', 'hyctest.py', 'pbspace.py',

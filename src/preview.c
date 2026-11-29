@@ -539,6 +539,16 @@ preview_set_banner(int on)
 /* The kind of part and the fields of the panel, for the fingerprint. */
 static char part_key[256];
 
+/* The text of the watermark of the next preview, or empty. */
+static char watermark_text[LATEX_WATERMARK_MAX + 1];
+
+
+void
+preview_set_watermark(const char *text)
+{
+    str_copy(watermark_text, sizeof watermark_text, text != NULL ? text : "");
+}
+
 
 void
 preview_set_key(const char *key)
@@ -567,7 +577,7 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     char docdir[1024];
     char workdir[PATH_MAX];
     char buf[4096];
-    char *argv[20 + VARS_ARGC];
+    char *argv[22 + VARS_ARGC];
     char errfile[1200];
     char srcpath[PATH_MAX];
     char a_srcpath[] = "--source-path";
@@ -581,6 +591,7 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     char a_workdir[] = "--workingdir";
     char a_nolog[] = "--no-error-log";
     char a_nobanner[] = "--no-banner";
+    char a_watermark[] = "--watermark";
     int n = 0;
     int status = 0;
     int cancelled = 0;
@@ -688,8 +699,13 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
         argv[n++] = a_nobanner;
     }
 
+    if (watermark_text[0] != '\0') {
+        argv[n++] = a_watermark;
+        argv[n++] = watermark_text;
+    }
+
     nfixed = n;
-    n = vars_args(vars_process(), argv, n, 19 + VARS_ARGC);
+    n = vars_args(vars_process(), argv, n, 21 + VARS_ARGC);
     argv[n] = NULL;
 
     /*

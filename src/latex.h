@@ -32,6 +32,12 @@
 /* The most characters that latex_write lists as missing. */
 #define LATEX_MAXMISSING 256
 
+/*
+ * The most characters of the watermark (see LatexOpts.watermark).  The
+ * Printer, the Print panels and stred --print use the same limit.
+ */
+#define LATEX_WATERMARK_MAX 40
+
 /* The highest marker type that has a counter of long-form uses. */
 #define LATEX_MAXTYPE 41
 
@@ -66,6 +72,14 @@ typedef struct {
     int list_pictures;
     int list_tables;
     int black_white;
+    /*
+     * The text of the watermark, or NULL or empty for none.  It is printed
+     * on every page, large, in a light grey and behind the text, from the
+     * lower left to the upper right corner of the page, so that the layout
+     * and the number of pages stay as they are.  The text is ASCII (the
+     * letters 32 to 126), at most LATEX_WATERMARK_MAX characters.
+     */
+    const char *watermark;
     /*
      * The deepest level of headline that the table of contents lists, or 0
      * for no table of contents.  The page after the title page (or the

@@ -5150,6 +5150,56 @@ write_banner(Ctx *c, Buf *b, int mt)
 }
 
 
+/*
+ * The watermark of every page.  The text is put on the page when the page
+ * is shipped, behind the text, so that nothing in the layout changes: it is
+ * a light grey word that runs from the lower left to the upper right corner
+ * of the page.  The size is 220 points; a text that is longer than 78
+ * percent of the diagonal of the page is made smaller to fit.  A landscape
+ * page is a portrait sheet that is turned when it is shown, so the angle of
+ * the sheet is the angle of the page plus 90 degrees.
+ */
+static void
+write_watermark(Ctx *c, Buf *b)
+{
+    const char *p = c->o->watermark;
+
+    if (p == NULL || p[0] == '\0') {
+        return;
+    }
+
+    buf_puts(b, "\\newcommand{\\strwmtext}{");
+
+    for (; *p != '\0'; p++) {
+        const char *sp = special_text(*p);
+
+        if (sp != NULL) {
+            buf_puts(b, sp);
+        } else if (*p >= 32 && *p < 127) {
+            buf_putc(b, *p);
+        }
+    }
+
+    buf_puts(b, "}\n");
+    buf_puts(b, "\\AtBeginShipout{\\AtBeginShipoutUpperLeft{%\n"
+                " \\pgfmathsetmacro{\\strwmlen}{0.78*veclen(\\paperwidth,"
+                "\\paperheight)}%\n"
+                " \\ifstrland\n"
+                "  \\pgfmathsetmacro{\\strwmang}{atan2(\\paperwidth,"
+                "\\paperheight)+90}%\n"
+                " \\else\n"
+                "  \\pgfmathsetmacro{\\strwmang}{atan2(\\paperheight,"
+                "\\paperwidth)}%\n"
+                " \\fi\n"
+                " \\raisebox{-0.5\\paperheight}[0pt][0pt]{\\hspace*{"
+                "0.5\\paperwidth}\\makebox[0pt]{%\n"
+                "  \\rotatebox[origin=c]{\\strwmang}{\\adjustbox{max width="
+                "\\strwmlen pt}{%\n"
+                "   \\color[gray]{0.86}\\fontsize{220}{220}\\selectfont"
+                "\\sffamily\\bfseries \\strwmtext}}}}}}\n");
+}
+
+
 /* ------------------------------------------------- headers and footers */
 /*
  * The header and the footer of the page layouts.  The records P<n>HB<k> and
@@ -5684,6 +5734,7 @@ write_preamble(Ctx *c, Buf *b)
     put_lines(b, logo_def_lines);
     put_lines(b, lms_def_lines);
     write_banner(c, b, mt);
+    write_watermark(c, b);
     lineno_package(c, b);
     hyphenation_list(b);
     buf_puts(b, "\\begin{document}\n");

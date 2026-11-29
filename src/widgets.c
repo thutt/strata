@@ -1531,7 +1531,8 @@ popup_form_nav(const char *title, WField *f, int n,
 
                     cur->sel = cnt > 0 ? (cur->sel + 1) % cnt : 0;
                 } else if (cur->kind == WF_TEXT && k >= 32 && k <= 255 &&
-                           (k & ~0xFF) == 0 && len < isz(sizeof cur->val) - 1) {
+                           (k & ~0xFF) == 0 && len < isz(sizeof cur->val) - 1 &&
+                           (cur->maxlen <= 0 || len < cur->maxlen)) {
                     if (first != 0) {
                         cur->val[0] = '\0';
                         len = 0;

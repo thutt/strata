@@ -29,7 +29,7 @@ each field (the panel of a level repeats the definitions):
   50 format fields and 14 page-layout fields: choice 24, number 29,
   text 6, info 5
 Other panels (the table below, one row may name several
-fields): 72 rows: choice 35, list 2, number 8, text 14, name 9, info 4
+fields): 74 rows: choice 35, list 2, number 8, text 16, name 9, info 4
 
 Space already changed every field of kind choice or list
 above except the two of TeX Font Association, which are the
@@ -51,6 +51,7 @@ Print, Final / Draft       choice   List of Figures?
 Print, Final / Draft       choice   List of Pictures?
 Print, Final / Draft       choice   List of Tables?
 Print, Final / Draft       choice   Print in Black and White?
+Print, Final / Draft       text     Watermark Text
 Print, Final / Draft       name     Output File
 Print, Final / Draft       number   Copies
 Print, Final / Draft       number   Contents Levels
@@ -61,6 +62,7 @@ Print, Final / Draft       number   to Page
 Print, Final / Draft       info     Print Status
 Print, Preview             choice   Preview Title Page?
 Print, Preview             choice   Error Log?
+Print, Preview             text     Watermark Text
 Print, Preview             text     Preview from Section
 Print, Preview             text     to Section
 Search                     choice   Find

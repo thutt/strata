@@ -110,6 +110,7 @@ typedef struct {
     int draft;
     int double_spaced;
     int black_white; /* 1: the colours of the print are greys. */
+    const char *watermark; /* The text of the watermark, or NULL. */
     int recover; /* 1: a damaged document: print the part that can be read */
     int index; /* 1: the index at the end; 0: none; LATEX_AUTO: see below. */
     int list_figures; /* 1: the list of figures (likewise). */
@@ -148,7 +149,8 @@ usage(void)
           "[--tex-only | --export-latex FILE.tex] [--pictures copy | keep] "
           "[--position-comments] [--check-latex] [--source-name NAME] "
           "[--source-path PATH] [--keep] [--draft] "
-          "[--double-spaced] [--black-and-white] [--recover] "
+          "[--double-spaced] [--black-and-white] [--watermark TEXT] "
+          "[--recover] "
           "[--contents LEVEL] [--index | --no-index] "
           "[--list-figures | --no-list-figures] "
           "[--list-pictures | --no-list-pictures] "
@@ -1032,6 +1034,46 @@ first_error(const char *log, char *l1, char *l2, size_t cap)
 }
 
 
+/*
+ * Checks the text of --watermark: one to LATEX_WATERMARK_MAX characters of
+ * ASCII (32 to 126), not only spaces.  Returns 0, or -1 after a message.
+ */
+static int
+watermark_check(const char *t)
+{
+    size_t n = strlen(t);
+    int blank = 1;
+
+    if (n == 0 || n > LATEX_WATERMARK_MAX) {
+        fprintf(stderr, "strprint: --watermark is 1 to %d characters\n",
+                LATEX_WATERMARK_MAX);
+
+        return -1;
+    }
+
+    for (size_t i = 0; i < n; i++) {
+        if (t[i] < 32 || t[i] > 126) {
+            fputs("strprint: --watermark is ASCII text (characters 32 to "
+                  "126)\n", stderr);
+
+            return -1;
+        }
+
+        if (t[i] != ' ') {
+            blank = 0;
+        }
+    }
+
+    if (blank != 0) {
+        fputs("strprint: --watermark is not only spaces\n", stderr);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+
 static int
 parse_args(int argc, char **argv, Args *a)
 {
@@ -1086,6 +1128,12 @@ parse_args(int argc, char **argv, Args *a)
             a->double_spaced = 1;
         } else if (strcmp(argv[i], "--black-and-white") == 0) {
             a->black_white = 1;
+        } else if (strcmp(argv[i], "--watermark") == 0 && i + 1 < argc) {
+            a->watermark = argv[++i];
+
+            if (watermark_check(a->watermark) != 0) {
+                return -1;
+            }
         } else if (strcmp(argv[i], "--recover") == 0) {
             a->recover = 1;
         } else if (strcmp(argv[i], "--index") == 0) {
@@ -2070,6 +2118,7 @@ run(const Args *ap, DiagList *all)
     o.double_spaced = a.double_spaced;
     o.contents = a.contents;
     o.black_white = a.black_white;
+    o.watermark = a.watermark;
     o.index = a.index;
     o.list_figures = a.list_figures;
     o.list_pictures = a.list_pictures;

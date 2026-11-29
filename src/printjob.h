@@ -62,6 +62,17 @@ enum {
     PJ_SORT_NO /* Not sorted: collate=false. */
 };
 
+/* The most characters of the watermark (the same as LATEX_WATERMARK_MAX). */
+#define PJ_WATERMARK_MAX 40
+
+/*
+ * Checks a text for the watermark: 1 to PJ_WATERMARK_MAX characters, ASCII
+ * (32 to 126), not only spaces.  Returns 0, or -1 with a message in err.
+ */
+int
+pj_check_watermark(const char *text, char *err, size_t cap);
+
+
 /* A part of the print that the document decides (see PjOpts). */
 #define PJ_AUTO (-1)
 
@@ -79,6 +90,11 @@ typedef struct {
     int draft; /* 1: strprint --draft. */
     int double_spaced; /* 1: strprint --double-spaced. */
     int black_white; /* 1: strprint --black-and-white (greys, no colours). */
+    /*
+     * The text of the watermark (strprint --watermark), or empty for none:
+     * 1 to PJ_WATERMARK_MAX characters of ASCII, not only spaces.
+     */
+    char watermark[PJ_WATERMARK_MAX + 1];
     /*
      * 1 (the default): the PDF is written to out.  0: when a queue is named
      * and lp is there the PDF is made in the private temporary folder, sent,
