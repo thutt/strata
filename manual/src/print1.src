@@ -222,6 +222,10 @@ List of Tables? | Yes or No, as the document says | The same for the Table marke
 Print in Black and White? | No (default), Yes | Yes prints every color of the
  print as a grey, for a printer that has no color ({n:print-colors}).  It
  changes the PDF, so it works with File only too.
+Watermark Text | Empty (default), or 1 to 40 characters | The text that is printed
+ on every page, large and light, behind the text of the page, for example
+ Draft or Confidential ({n:print-watermark}).  Empty means no watermark.  Typing
+ stops at 40 characters.
 Print Status | (shown, not a field) | Present only when {c:lp} is not found: "{c:lp}
  not found: only the PDF is made".
 .end
@@ -328,6 +332,8 @@ List of Figures? | Yes or No, as the document says | As for Draft.
 List of Pictures? | Yes or No, as the document says | As for Draft.
 List of Tables? | Yes or No, as the document says | As for Draft.
 Print in Black and White? | No (default), Yes | As for Draft ({n:print-colors}).
+Watermark Text | Empty (default), or 1 to 40 characters | As for Draft
+ ({n:print-watermark}).
 Print Status | (shown, not a field) | As for Draft.
 .end
 
@@ -497,6 +503,35 @@ and a picture that has color is printed in color.  A print in black and white of
 nothing in color (no error, no banner) is the same print.  A Draft and a Final
 print have the same rule.  The same choice for the command line is
 {c:--black-and-white}.
+
+.h2 Watermark [print-watermark]
+.ix Watermark
+.ix Watermark Text
+.ix Draft, watermark
+.ix Confidential, watermark
+A watermark is a word or a short text, such as Draft or Confidential, that is
+printed across every page.  It is large, in a light grey, and it runs from the
+lower left corner of the page to the upper right corner.  It lies behind the
+text, so the text is as dark and as easy to read as without it, and the layout
+and the number of pages do not change.  A landscape page has it along its own
+diagonal too.
+Type the text in the field {b:Watermark Text} of the panel of Draft, Final or
+Preview Document.  The field is empty at the start, and an empty field means no
+watermark.  The text has 1 to 40 characters; the field stops taking characters
+at 40.  The characters are those of the keyboard
+(ASCII, characters 32 to 126), so a letter with an accent is refused.  A text of
+spaces only is refused too.  A text that is long for the page is made smaller
+so that it fits along the diagonal; a short word is printed at the full size.
+The signs that TeX keeps for itself, such as {c:#}, {c:$}, {c:%} and {c:&}, are
+printed as they are typed.
+The watermark belongs to one print: the field is empty each time a panel opens,
+and the text is not kept in the document or in the settings.  The
+section and the block Preview ({n:print-preview}) have no panel and print no
+watermark.  A Preview of the document with a watermark is kept in the cache of
+Preview ({n:print-preview-cache}) under its own fingerprint, so that another text
+makes a new Preview and the same text shows the pages again at once.
+For the command line the option is {c:--watermark TEXT}; a text that is not
+allowed ends the program with status 2.
 
 .h2 Sending to a printer [print-sending]
 .ix lp

@@ -314,6 +314,13 @@ if the machine has the conversion programs.
     The route by DVI (Preview) cannot do it: a Preview keeps picture colours.
     Tests: tests/picturecolour.py (PNG and JPEG, Final, Draft, black and white).  The screen colours of Setup are
     not printed.
+  - The watermark: DONE (W106; docs/WATERMARK.txt).  The Print panels (Draft
+    and Final) and the Preview Document panel have the field Watermark Text
+    (empty for none, or 1 to 40 characters of ASCII); strprint and stred --print
+    have --watermark TEXT.  The field watermark of LatexOpts makes
+    write_watermark put the text on every page in the shipout, behind the
+    text, in a light grey, along the diagonal of the page.  Tests:
+    tests/printwatermark.py.
   - The index and the lists: DONE (src/latex.c scan_lists, emit_index,
     emit_list;
     the Print fields Index?, List of Figures?, List of Pictures?, List of

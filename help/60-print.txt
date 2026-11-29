@@ -42,6 +42,8 @@ panel has these fields:
   document.  See [[Index and Lists]].
 - Print in Black and White?: Yes prints every colour of the print as a grey,
   for a printer that has no colour.  See [[Colours in Print]].
+- Watermark Text: a text of 1 to 40 characters is printed on every page, large
+  and light, behind the text; empty is no watermark.  See [[Watermark]].
 
 If the file exists you are asked whether to replace it; a print to a queue
 asks nothing, because it makes no file.  See [[Print Draft]],
@@ -63,6 +65,19 @@ Figure markers (and the names of pictures) and the Table markers, with the page
 of each.  The markers print nothing at their places when their list is made.
 A document with no marker of a kind gets nothing for it.  See [[Table of
 Contents]].
+
+= Watermark
+~ Print Document:Watermark Text
+~ Draft Print:Watermark Text
+~ Preview Document:Watermark Text
+A watermark is a word such as Draft or Confidential that is printed across every
+page in a light grey, from the lower left corner to the upper right corner,
+behind the text.  The layout and the number of pages do not change.  Type the
+text in Watermark Text in the panel of Draft, Final or Preview Document: 1 to
+40 characters, no more can be typed, and only the characters of the keyboard
+(no letter with an accent).  An empty field is no watermark.  A long text is
+made smaller to fit.  The panel does not keep the text: the field is empty each
+time.  The Preview of a section or a block has no watermark.
 
 = Colours in Print
 ~ Print Document:Print in Black and White?
@@ -117,8 +132,8 @@ sections.
 ~ Preview Document:Preview Title Page?
 Preview shows the pages on the screen, in the Viewer, and writes no file that
 you keep.  Choose Document, Block or Section.  The panel for Document asks for
-the Preview Title Page?, the Preview from Section, to Section, and the Error
-Log?.
+the Preview Title Page?, the Preview from Section, to Section, the Error
+Log?, and the Watermark Text.
 
 The Viewer needs an X display.  In the Viewer: {N}, {Space} or {PgDn} for the
 next

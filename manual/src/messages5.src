@@ -197,7 +197,8 @@ usage: <Editor> [options] [file.doc] | The first line of the text that the
 {c:usage: <Editor> --print FILE.doc [--printer QUEUE] [--copies N]}
  {c:[--sides one|two] [--sort yes|no] [-o OUT.pdf] [--from SECTION]}
  {c:[--to SECTION] [--from-page N] [--to-page N] [--no-title]}
- {c:[--double-spaced] [--black-and-white] [--recover] [--index]}
+ {c:[--double-spaced] [--black-and-white] [--watermark TEXT]}
+ {c:[--recover] [--index]}
  {c:[--list-figures] [--list-pictures] [--list-tables] [--no-index]}
  {c:[--no-list-figures] [--no-list-pictures] [--no-list-tables]}
  {c:[--contents LEVEL] [--draft] [--no-error-log] [--no-banner]}
@@ -214,7 +215,8 @@ Message | Meaning and what to do
  {c:[--tex-only | --export-latex FILE.tex] [--pictures copy | keep]}
  {c:[--position-comments] [--check-latex] [--source-name NAME]}
  {c:[--source-path PATH] [--keep] [--draft] [--double-spaced]}
- {c:[--black-and-white] [--recover] [--contents LEVEL]}
+ {c:[--black-and-white] [--watermark TEXT] [--recover]}
+ {c:[--contents LEVEL]}
  {c:[--index | --no-index] [--list-figures | --no-list-figures]}
  {c:[--list-pictures | --no-list-pictures]}
  {c:[--list-tables | --no-list-tables] [--long-list] [--progress]}

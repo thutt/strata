@@ -41,6 +41,9 @@ Error Log? | Yes (default), No | Yes ends the pages with the Error Log when the
  document has errors or warnings ({n:print-errlog}).  The faults are
  marked in the text either way, and the banner and the marks are in the
  pages either way ({n:print-failed}).
+Watermark Text | Empty (default), or 1 to 40 characters | The text that is shown
+ on every page as a watermark, as in a print ({n:print-watermark}).  Empty means
+ no watermark.
 .end
 The checks and the messages are those of Final ({n:print-final}): "Only
 a structured document has sections", "Cannot find section number NUMBER" and
@@ -98,7 +101,8 @@ The part that is shown | The whole text of the part, with the settings of the
  | document (Global) and the markers, as they are in the Editor, saved or
  | not.
 The Preview panel | Preview Title Page?, the sections of the range, Error Log?,
- | and whether the part is the document, a block or a section.
+ | the watermark, and whether the part is the document, a block or a
+ | section.
 Settings and variables | The settings that the Printer reads (LaTeX markers
  | allowed or not, the hyphenation list, the font list), the variables of the
  | run, the names and values of the environment variables that LaTeX reads

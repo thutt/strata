@@ -122,6 +122,9 @@ Option | Meaning
 {c:--no-title} | Leave out the title page.
 {c:--double-spaced} | Double the line spacing.
 {c:--black-and-white} | Print every color as a grey (Print in Black and White?).
+{c:--watermark TEXT} | Print TEXT on every page as a watermark (Watermark Text;
+ {n:print-watermark}).  TEXT is 1 to 40 characters of ASCII and not
+ only spaces: any other text is refused and the program ends with status 2.
 {c:--recover} | Print the part of a damaged document that can be read; the error
  output says what was left out.  Without it a damaged file is refused.
 {c:--index}, {c:--no-index} | Make the index at the end, or leave it out; the

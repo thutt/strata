@@ -7,11 +7,11 @@ import os
 import sys
 
 CROP = (0, 0, 800, 560)
-# The Draft panel has fourteen fields since the index, the lists and the
-# black and white setting were added.
-TALL = (0, 0, 800, 830)
+# The Draft panel is tall: it has the index, the lists, the black and white
+# setting and the watermark.
+TALL = (0, 0, 800, 846)
 # The Final panel has four more fields than the Draft panel.
-FINAL = (0, 0, 800, 890)
+FINAL = (0, 0, 800, 906)
 
 RAW = [
     ("print-menu", "stred", ["@/report.doc"], "F12 text:p", CROP),
@@ -22,7 +22,7 @@ RAW = [
     ("print-preview-menu", "stred", ["@/report.doc"],
      "F12 text:p text:p", CROP),
     ("print-preview-doc-panel", "stred", ["@/report.doc"],
-     "F12 text:p text:p text:d", (0, 0, 800, 580)),
+     "F12 text:p text:p text:d", (0, 0, 800, 596)),
 ]
 
 SCENES = list(RAW)

@@ -1,0 +1,116 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Copyright (c) 2026 Logic Magicians Software
+
+WATERMARK.txt - the watermark of a print and of a preview (worklist W106)
+=========================================================================
+
+WHAT IT IS
+
+A watermark is a text that the user gives, for example Draft or Confidential,
+printed on every page: large, in a light grey, behind the text of the page,
+from the lower left corner to the upper right corner.  It changes neither the
+layout nor the number of pages.
+
+WHERE THE OPTION LIVES
+
+The option belongs to one print.  It is not part of the document, so the file
+format (docs/DOC-FORMAT.txt) is not changed and its version is not changed,
+and it is not kept in the settings.  This follows the other options of a
+print (Print Double Spaced?, Print in Black and White?).
+
+  Panel                         Field
+  Print, Draft                  Watermark Text (empty: none)
+  Print, Final                  Watermark Text (empty: none)
+  Print, Preview, Document      Watermark Text (empty: none)
+  stred --print                 --watermark TEXT
+  strprint                      --watermark TEXT
+
+There is one field and no choice that turns it on: an empty field is no
+watermark.  A choice and a text would need two rows, and the Final panel with
+its 21 fields fills a screen of 25 rows already; a panel of 24 rows covers the
+message line of the screen (tests/printpdf.py reads that line).  The field is
+the last one of the panels (after Print in Black and White?, after Error
+Log?), so that the keys that reach the earlier fields are the same as before.
+The Preview of a section and of a block has no panel and no watermark.
+
+THE TEXT
+
+  - 1 to 40 characters, or none when the field is empty
+    (LATEX_WATERMARK_MAX in src/latex.h and
+    PJ_WATERMARK_MAX in src/printjob.h; the two numbers are the same).
+  - ASCII only, the characters 32 to 126.  A character that the fonts of the
+    print might not have, and a letter with an accent, are refused: the
+    watermark is a short word, and a character that is not printed would be an
+    error that the user finds on the page.
+  - Not only spaces.
+  - The widget stops taking characters at the limit (WField.maxlen); a text
+    that is longer or not allowed is refused by the check of the panel with a
+    message: "The watermark is ASCII text: the keys of the keyboard" and "The
+    watermark is not only spaces".  strprint and stred --print apply the same
+    rules (and refuse an empty text: "The watermark is 1 to 40 characters")
+    and end with the usage line and status 2.
+  - The signs that TeX keeps for itself (# $ % & _ { } ~ ^ \ [ ]) are written
+    with the same escapes as the text of the document (special_text in
+    src/latex.c), so that they are printed as typed.
+
+THE LOOK
+
+write_watermark in src/latex.c writes, after the banner of a failed print, one
+\AtBeginShipout{\AtBeginShipoutUpperLeft{...}} (the same package, atbegshi,
+that the banner uses).  The material is put in the page box before the text,
+so it is behind it.
+
+  - Colour: \color[gray]{0.86}.  With Print in Black and White? the colours
+    are greys anyway.
+  - Type: bold sans serif, 220 points.  The box is limited to 78 percent of the
+    diagonal of the page (adjustbox, max width), so that a short word is
+    printed at 220 points and a long text is made smaller.
+  - Angle: the angle of the diagonal of the page, atan2(height, width), computed
+    when the page is shipped by pgfmath.  A landscape page is a portrait sheet
+    that is turned when it is shown (strland), so the angle of the sheet is the
+    angle of the page plus 90 degrees.
+  - The route by DVI (the Preview) draws it with the same code: rotatebox
+    and the grey colour are in the specials that the Viewer (dviview) draws.
+
+THE PREVIEW
+
+preview_set_watermark (src/preview.c) gives the text to the run, which passes
+--watermark to the Printer.  The text is also part of the key of the panel
+that goes into the fingerprint of the cache (docs/PREVIEW-VIEWER.txt), so that
+a Preview with another text runs the Printer again and a Preview with the same
+text is served from the cache.
+
+FILES
+
+  src/latex.h, src/latex.c   LatexOpts.watermark, write_watermark
+  src/strprint.c             --watermark and its check
+  src/printjob.h, .c         PjOpts.watermark, pj_check_watermark, the
+                             argument of the run
+  src/printcli.c, .h         stred --print --watermark
+  src/printmenu.c            the fields, watermark_read, check_preview
+  src/preview.c, .h          preview_set_watermark, the argument
+  src/widgets.c, .h          WField.maxlen
+  tests/printwatermark.py    the tests (in tests/smokerun.py)
+  tests/mkspaceaudit.py, docs/SPACE-CHOICE-AUDIT.txt   the new fields
+  manual/src/print1.src, print2.src, print7.src, appcmd3.src, messages2.src,
+  messages5.src, help/60-print.txt   the documents
+
+TESTS
+
+tests/printwatermark.py checks: the LaTeX text has the watermark only when it
+is asked for and is otherwise the same; the pages have the same count and the
+same words; the grey is on the diagonal from the lower left to the upper right
+corner of a portrait page and of a landscape page (a window at a quarter and
+at three quarters of the way, against the other diagonal); the text is as dark
+as without the watermark (it lies in front); the route by DVI; 40 characters
+are printed and the signs of TeX; 41 characters, an empty text, spaces only
+and a letter that is not ASCII are refused by strprint and stred --print; the
+panels have the field, the Final panel is not taller than the screen, and the
+typing stops at 40 characters; a text that is not allowed is refused with a
+message; an empty field is no watermark; the Draft panel makes the PDF; the
+Preview gives the text to the Printer, a repeated Preview is served from the
+cache, and another text runs the Printer again.

@@ -49,6 +49,13 @@ The first page is after the last page | Print from Page is greater than to
 The first section is after the last | The sections named are in the wrong
  | order.
 The PDF cannot replace the document | Output File is the path of the document.
+The watermark is 1 to 40 characters | The text of {c:--watermark} is empty or
+ | has more than 40 characters ({n:print-watermark}).
+The watermark is ASCII text: the keys of the keyboard | Watermark Text has
+ | a character that is not on the keyboard, such as a letter with an accent.
+ | Type the text with ASCII characters.
+The watermark is not only spaces | Watermark Text has nothing but spaces (an
+ | empty field is no watermark).
 There is no current section | Print Current Section Only? (box titled Print)
  | and the cursor is in no section.
 .end
