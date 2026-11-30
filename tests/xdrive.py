@@ -203,7 +203,7 @@ class Drive:
     def flat(s):
         """The text of a screen on one line: the frames of boxes are dropped
         and the white space is one blank."""
-        return ' '.join(re.sub('[║╔╗╚╝═]', ' ',
+        return ' '.join(re.sub('[\u2551\u2554\u2557\u255a\u255d\u2550]', ' ',
                                s).split())
 
     def message(self, s):

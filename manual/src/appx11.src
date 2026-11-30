@@ -373,13 +373,16 @@ lower edge or its corner.  The height changes in whole rows, from 20 rows to as
 many as the screen holds, and the Editor follows it as the terminal version
 follows its terminal: the text is laid out again, the status line stays at the
 top and the key labels stay at the foot.  The width cannot be changed: a width
-that the window manager gives all the same is not used.  The text is laid out
-in at most 80 columns and at least 40, whatever the grid.  A window needs the
-room that its grid takes on the screen.  A cell is higher than the pixel size
-of the font, so a grid of 50 rows does not fit a screen that is 768 pixels
-high with the default font: use fewer rows (for example 80 by 35) or a smaller
-font, or make the window lower.  Boxes and panels are as in the terminal
-version ({n:appterm-size}); the tallest, the Typeface List, needs about 24 rows.
+that the window manager gives all the same is not used.  A height that is not
+a whole number of rows (a tiling window manager gives such a height) leaves a
+strip below the last row; the strip has the background color of the text.
+The text is laid out in at most 80 columns and at least 40, whatever the grid.
+A window needs the room that its grid takes on the screen.  A cell is higher
+than the pixel size of the font, so a grid of 50 rows does not fit a screen
+that is 768 pixels high with the default font: use fewer rows (for example 80
+by 35) or a smaller font, or make the window lower.  Boxes and panels are as
+in the terminal version ({n:appterm-size}); the tallest, the Typeface List,
+needs about 24 rows.
 .h3 The height is kept [appx11-size-kept]
 .ix Window height, kept
 .ix Height of the window, kept

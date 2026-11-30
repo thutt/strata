@@ -128,3 +128,55 @@ in both windows; another finding replaces the pane), Print and Draft, the
 export, the search, the roundtrip and a reader that does not know the records.
 Mutations: a run that adds without removing, a run that removes the comments
 of people and a run that changes the text each fail it.
+
+tests/xwwbmark.py (the X11 window, in make xtest): see section 7.
+
+7. THE X11 WINDOW (tried 2026-11-30, worklist W108)
+
+The markers were made and tested in the terminal.  They were tried in the
+window of the Editor (the x11 build under Xvfb, the keys and the mouse from
+xdotool, the screen as the text that the program writes to STRATA_X11_DUMP and
+as pixels from xwd) on the sample of the Writing Tools Tutorial and on every
+document of tests/samples and manual/doc.  What was tried and what was seen:
+
+  - The run from Tools, Writing, Marks, Mark the findings: 31 findings on the
+    sample, as the tutorial says; the markers are drawn in the color of the
+    markers, which the text around does not have; a second run gives the same
+    message and the same markers, no marker twice.  On the 17 documents
+    (the samples, the cheat sheets, Getting Started, the file format, the
+    tutorial) the run, three Next finding, Ctrl-F12 and Clear all findings
+    ended without a stop of the program.  A marker in a narrow column of a
+    table is wrapped inside the column.
+  - Next finding and Previous finding: the cursor is on the marker, the view
+    follows it, the header shows the place, and the wrap at the end and at the
+    start has its message.  Shift-F8 and Shift-F7 go through the findings with
+    the message "Comment N of M (Writing Aids finding)".  Ctrl-Home and
+    Ctrl-End are the start and the end of the block, not of the document:
+    Shift-Home and Shift-End are those.
+  - The pane (Ctrl-F12): the status FINDING, the arrow on the status line of
+    the window that has the focus, Ctrl-W between the windows, text typed in
+    the upper window while the pane is open, a key in the pane refused with
+    its message, Esc closes it from the text.  After the window was made
+    smaller (600 pixels) and larger again the pane and the cursor are there.
+  - A click on a marker puts the cursor at the start of the marker (the cursor
+    is never inside a marker), a click on the text puts it on the character.
+  - The wheel and PgUp and PgDn scroll a marked document as an unmarked one.
+  - The display modes of the Comment marker: Diamond draws one small diamond
+    for each marker, in the color of the markers; Hidden draws nothing and
+    Next finding still goes to each finding; Long shows the word COMMENT.
+  - The defect that was found: the strip below the last row of the window.
+    A window manager that ignores the size hints (a tiling window manager)
+    gives a height that is not a whole number of rows.  The window is never
+    cleared by the server, so the strip kept a part of a line after the
+    window was made smaller and was black after it was made larger.  The
+    program now paints the strips that the picture does not cover (term_x11.c,
+    paint_margin) after each change of the size and each exposure.
+
+tests/xwwbmark.py pins the behavior above that is not a defect (it had no
+test in the X11 window); tests/xresizestrip.py is the test of the strip, with
+the module tests/xdrive.py that the two share: they wait for the redraw that
+follows each key and each change of the size, never for a fixed time.
+Mutations: a marker drawn in the color of the text, a run that does not remove
+the markers of the last run and a Clear this finding that removes nothing each
+fail tests/xwwbmark.py; the program without paint_margin fails
+tests/xresizestrip.py in all four sizes.
