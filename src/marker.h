@@ -26,6 +26,7 @@
  */
 #ifndef MARKER_H
 #define MARKER_H
+#include <time.h>
 #include "msdoc.h"
 #include <stdint.h>
 
@@ -72,6 +73,23 @@ typedef struct {
     const MField *fields;
     size_t nfields;
 } MInfo;
+
+/*
+ * The time that the markers Date and Time print when the document has no
+ * file: SOURCE_DATE_EPOCH if that variable holds a number (a build that must
+ * give the same bytes every time sets it), else the time of now.
+ */
+time_t
+marker_now(void);
+
+/*
+ * The broken-down time of t for a marker: the local time, or UTC when
+ * SOURCE_DATE_EPOCH is set, so that a build gives the same date in every
+ * time zone.
+ */
+struct tm
+marker_tm(time_t t);
+
 
 /* The description of a marker type, or NULL for a type that is not known. */
 const MInfo *

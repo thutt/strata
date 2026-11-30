@@ -455,7 +455,7 @@ pvc_fingerprint(const PvcInput *in, char out[PVC_HEX])
     char dir[PATH_MAX];
     char path[PATH_MAX];
     char latex[PATH_MAX];
-    time_t now = time(NULL);
+    time_t now = marker_now();
     struct tm tmv;
     char when[48];
 
@@ -506,7 +506,9 @@ pvc_fingerprint(const PvcInput *in, char out[PVC_HEX])
     }
 
     /* The markers that print today, the time or the time of the file. */
-    if (w.date != 0 && localtime_r(&now, &tmv) != NULL) {
+    tmv = marker_tm(now);
+
+    if (w.date != 0) {
         strftime(when, sizeof when, w.time != 0 ? "%Y-%m-%d %H:%M" :
                                                   "%Y-%m-%d", &tmv);
         add_text(&h, "today", when);

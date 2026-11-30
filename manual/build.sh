@@ -648,6 +648,7 @@ case "${target}" in
     check-strata) check-strata ;;
     check-latexspace) check-latexspace ;;
     check-overfull) check-overfull ;;
+    source-date) echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-} FORCE_SOURCE_DATE=${FORCE_SOURCE_DATE:-}" ;;
     check-tables) check-tables ;;
     check-impl) check-impl ;;
     check-tree) check-tree ;;

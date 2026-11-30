@@ -277,6 +277,39 @@ marker_menu(int i)
 }
 
 
+time_t
+marker_now(void)
+{
+    const char *e = getenv("SOURCE_DATE_EPOCH");
+    char *end = NULL;
+    long long v;
+
+    if (e != NULL && *e != '\0') {
+        v = strtoll(e, &end, 10);
+
+        if (*end == '\0' && v >= 0) {
+            return (time_t) v;
+        }
+    }
+
+    return time(NULL);
+}
+
+
+struct tm
+marker_tm(time_t t)
+{
+    struct tm tmv;
+
+    if (getenv("SOURCE_DATE_EPOCH") != NULL &&
+        gmtime_r(&t, &tmv) != NULL) {
+        return tmv;
+    }
+
+    return *localtime(&t);
+}
+
+
 const MInfo *
 marker_info(int type)
 {
@@ -1668,14 +1701,13 @@ marker_value(const Tok *k, char *buf, int cap)
         case 12:
         case 14: {
             struct stat st;
-            time_t t = time(NULL);
+            time_t t = marker_now();
             struct tm tm;
-
             if (file_path() != NULL && stat(file_path(), &st) == 0) {
                 t = st.st_mtime;
             }
 
-            tm = *localtime(&t);
+            tm = marker_tm(t);
             mp_parse(&p, marker_info(tok_mtype(k)), tok_mdata(k), tok_mlen(k));
 
             if (tok_mtype(k) == 12) {
@@ -1903,8 +1935,8 @@ marker_render(const Tok *k, char *buf, int cap)
     MRender r = MR_BRACKET;
     size_t bc = usz(cap);
     char tmp[96];
-    time_t now = time(NULL);
-    struct tm tm = *localtime(&now);
+    time_t now = marker_now();
+    struct tm tm = marker_tm(now);
 
     buf[0] = '\0';
     mp_parse(&p, mi, tok_mdata(k), tok_mlen(k));

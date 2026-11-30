@@ -548,6 +548,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexname.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/srcwords.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexspace.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/reproducible.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT_LONG) tests/installtest.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/gsdoc.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/wtdoc.py
