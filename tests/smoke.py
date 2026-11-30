@@ -428,7 +428,7 @@ def printed(keys, name, pre=[], src=None):
     pr = os.path.join(tmp, name + '.doc')
     shutil.copy(src or PLAN, pr)
     d = fm(pr, pre + ['F12', 'text:P'] + keys[0] + ['text:' + out] + keys[1]
-        + ['INS'] + ['wait'] * 10 + ['show'])
+        + ['INS', 'idle', 'show'])
     return pdftext(out), d[0], out
 sdoc = os.path.join(here, 'data', 'sections_se.doc')
 d = fm(fresh('prp.doc'), ['F12', 'text:P', 'RIGHT', 'ENTER', 'show', 'ESC'])
@@ -497,7 +497,7 @@ for kind, kk in (('Final', ['RIGHT', 'ENTER']), ('Draft', ['ENTER'])):
     shutil.copy(PLAN, odoc)
     forget_print_choices()
     d = fm(odoc, ['F12', 'text:P'] + kk + ['text:' + outp, 'DOWN', 'F2',
-        'DOWN', 'ENTER', 'INS'] + ['wait'] * 10 + ['show'])
+        'DOWN', 'ENTER', 'INS', 'idle', 'show'])
     time.sleep(0.8)
     lg = read(oplog).decode('latin-1')
     check('print: %s with PDF viewer makes the PDF and opens it' % kind,
@@ -2700,7 +2700,8 @@ if real_spell_path is None:
     import shutil as _sh
     if _sh.which('aspell') or _sh.which('hunspell'):
         # The real checker is started by the program: wait for its answer.
-        d = session(sbase, GO + ['text:g', 'waitfor:quick', 'show'])
+        d = session(sbase, SPELL + ['text:d', 'wait', 'INS',
+            'waitfor:Unknown word: quikc', 'text:g', 'waitfor:quick', 'show'])
         check('spell: with the real checker quikc is unknown and quick is '
             'suggested', 'Unknown word: quikc' in d[0]
             and 'quick' in d[0].split('\n')[0], d[0])
@@ -2737,8 +2738,8 @@ check('str: the entries for Print, Preview, spelling and Batch Print are gone',
 # TeX Font Association: the list of the LaTeX fonts of the font numbers
 # The panel looks for each font on the disk before it is drawn, which takes
 # several seconds, so the test waits longer than usual.
-d = session(msbase, ['DOWN'] * 4 + ['ENTER'] + ['wait'] * 12 + ['show'],
-    rows=30)
+d = session(msbase, ['DOWN'] * 4 + ['ENTER', 'waitfor:Latin Modern Roman',
+    'show'], rows=30)
 check('str: TeX Font Association lists the fonts of the numbers',
     all(w in d[0] for w in ('Latin Modern Roman', 'Times', 'Helvetica',
     'Palatino', 'TeX Gyre Pagella', 'Lato', 'lmodern', 'helvet',
@@ -3448,8 +3449,8 @@ open(fnamed, 'wb').write(b'*R3\r\nMR1001\r\nPP\\1\\\x00\r\nP1C33\r\nFHA1\r\n'
 fnstamp = time.mktime((2001, 2, 3, 4, 5, 0, 0, 0, -1))
 os.utime(fnamed, (fnstamp, fnstamp))
 fnout = os.path.join(tmp, 'fname-out.pdf')
-d = fm(fnamed, ['F12', 'text:P', 'ENTER', 'text:' + fnout, 'INS'] +
-    ['wait'] * 10 + ['show'])
+d = fm(fnamed, ['F12', 'text:P', 'ENTER', 'text:' + fnout, 'INS', 'idle',
+    'show'])
 fntext = ''.join(pdftext(fnout).split())
 check('markers: a Draft print of a named file shows its name, path, date and '
     'time', 'MyReport.doc' in fntext.replace('MYREPORT.DOC', 'MyReport.doc')

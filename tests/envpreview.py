@@ -181,8 +181,9 @@ if shutil.which('Xvfb') and shutil.which('xdotool') and \
                              stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL)
         got = (0, 0)
-        for _ in range(30):
-            time.sleep(0.3)
+        end = time.time() + 60.0
+        while time.time() < end:
+            time.sleep(0.1)
             out = subprocess.run(['xdotool', 'search', '--onlyvisible',
                 '--name', 'a.dvi'], env=env, capture_output=True,
                 text=True, timeout=600).stdout.split()
