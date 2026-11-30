@@ -56,6 +56,9 @@ while not num.endswith(b'\n'):
     num += chunk
 os.close(dfd_r)
 disp = ':' + num.decode().strip()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xkeymap
+xkeymap.one_level_function_keys(disp)
 tmp = tempfile.mkdtemp()
 fails = 0
 CRLF = b'\r\n'
