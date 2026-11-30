@@ -42,6 +42,25 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults);
 
 
 /*
+ * 1 makes the next Previews wait until the viewer ends, without a control
+ * socket (the preview mode of the Editor, stred --preview); 0 is the
+ * default, the viewer stays open (docs/PREVIEW-OPEN.txt).
+ */
+void
+preview_set_wait(int on);
+
+
+/*
+ * Called after each key of the Editor: reaps the viewers that the Editor
+ * started and tells the viewer of the pages of this document, once, that the
+ * document was changed after them (docs/PREVIEW-OPEN.txt).  It does nothing
+ * while no viewer is known.
+ */
+void
+preview_note_edit(Editor *e);
+
+
+/*
  * Names the kind of part and the fields of the panel of the next preview
  * (for example "document title=1 from=2 to=3"); the text is part of the
  * fingerprint of the preview cache (pvcache.h).

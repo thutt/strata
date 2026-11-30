@@ -705,6 +705,8 @@ xtest: x11
 	$(PYT) tests/xsmoke.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xlogo.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xmarkglyph.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
+	$(PYT) tests/xpvopen.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycap.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeywrap.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xdisplaygone.py

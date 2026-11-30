@@ -6565,6 +6565,8 @@ app_run(App *a, const char *initial)
             layout_after_key(&before);
         }
 
+        preview_note_edit(ED);
+
         if (a->quit != 0) {
             break;
         }
@@ -6646,6 +6648,7 @@ preview_file(App *a, const char *path)
     memcpy(part.items, d->items, usz(d->nitems) * sizeof *part.items);
     diag_list_init(&faults);
     preview_set_banner(a->banner);
+    preview_set_wait(1);
     preview_run(e, &part, a->error_log, &faults);
     doc_part_free(&part);
 

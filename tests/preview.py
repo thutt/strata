@@ -646,8 +646,10 @@ def viewer_args(name, extra):
 
 d, args, argc = viewer_args('argsnone', [])
 check('viewer arguments: with no variable they are the file, --report and '
-      'its file', argc == '3' and len(args) == 3 and args[1] == '--report',
-      (argc, args))
+      'its file, then --control, --own and --ready-fd with their values',
+      argc == '9' and len(args) == 9 and args[1] == '--report' and
+      args[3] == '--control' and args[5] == '--own' and
+      args[7] == '--ready-fd', (argc, args))
 check('viewer arguments: with no variable the viewer is started',
       'cannot run the viewer' not in d[0], d[0])
 
@@ -655,8 +657,9 @@ d, args, argc = viewer_args('argsvars', ['--var', 'ONE', '1', '--special',
                                          '.STRATA_TWO', '2'])
 check('viewer arguments: the variables of the run follow the report option '
       'and the list ends after them',
-      argc == '9' and args[1:2] == ['--report'] and
-      args[3:] == ['--var', 'ONE', '1', '--special', '.STRATA_TWO', '2'],
+      argc == '15' and args[1:2] == ['--report'] and
+      args[7:8] == ['--ready-fd'] and
+      args[9:] == ['--var', 'ONE', '1', '--special', '.STRATA_TWO', '2'],
       (argc, args))
 check('viewer arguments: with variables the viewer is started',
       'cannot run the viewer' not in d[0], d[0])

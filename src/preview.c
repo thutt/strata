@@ -28,14 +28,20 @@
 #include "widgets.h"
 #include "log.h"
 #include "vars.h"
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
 #include <sys/wait.h>
 #include <termios.h>
+#include <time.h>
 #include <unistd.h>
 
 #define PANEL_W 50
@@ -346,90 +352,555 @@ read_viewer_report(const char *path, ViewerReport *vr)
 
 
 /*
- * Run the viewer on the file and wait until it ends.  In a terminal the
- * terminal is given back to the shell meanwhile and taken again afterwards;
- * with the X11 terminal the editor goes on serving its window.  Returns the
- * exit status of the viewer, 127 when it could not run, or -1 when a signal
- * stopped the wait.
+ * The viewers that are open (docs/PREVIEW-OPEN.txt).  A viewer is a program of
+ * its own with a control socket in a private directory; a second Preview of
+ * the same document (the key: the real path and the key of the panel) asks
+ * the open viewer to show the new pages, so that the Editor starts one
+ * viewer for a document and is not blocked while it is open.
+ */
+#define VIEW_MAX 8
+#define VIEW_READY_S 30
+#define VIEW_REPLY_MS 5000
+#define VIEW_KEY_LEN 16
+#define VIEW_NAME_MAX 100
+
+typedef struct {
+    int used;
+    pid_t pid; /* The viewer that this Editor started (to reap), or 0. */
+    char key[VIEW_KEY_LEN + 1];
+    char sock[256];
+    const void *doc; /* The document of the pages: only compared. */
+    unsigned gen; /* The change counter of the document at the preview. */
+    int stale_sent;
+    unsigned long age;
+} OpenView;
+
+static OpenView views[VIEW_MAX];
+static unsigned long view_clock;
+static int wait_mode; /* 1: the Preview of --preview waits for the viewer. */
+
+
+/*
+ * With 1 the Preview waits until the viewer ends and uses no control socket:
+ * the preview mode of the Editor (--preview) has no editing screen, so there
+ * is nothing to go on with and the program returns when the Viewer is closed.
+ */
+void
+preview_set_wait(int on)
+{
+    wait_mode = on;
+}
+
+
+/* The directory part of a path, "/" for a file in the root. */
+static void
+dir_of(const char *path, char *out, size_t cap)
+{
+    const char *sl = strrchr(path, '/');
+
+    if (sl == NULL) {
+        str_copy(out, cap, ".");
+    } else if (sl == path) {
+        str_copy(out, cap, "/");
+    } else {
+        size_t n = lsz(sl - path);
+
+        n = n < cap - 1 ? n : cap - 1;
+        memcpy(out, path, n);
+        out[n] = '\0';
+    }
+}
+
+
+/*
+ * The private directory of the viewer sockets: $STRATA_VIEW_DIR, else
+ * $XDG_RUNTIME_DIR/strata-view, else /tmp/strata-view-UID; made with the
+ * mode 0700.  It must be a directory (not a link) of the user and closed to
+ * the others.  Returns 0, or -1 with the reason in why.
  */
 static int
-run_viewer(Run *r, const char *viewer, const char *dvi, const char *report)
+view_dir(char *out, size_t cap, char *why, size_t wcap)
+{
+    const char *over = getenv("STRATA_VIEW_DIR");
+    const char *xdg = getenv("XDG_RUNTIME_DIR");
+    struct stat st;
+    uid_t uid = getuid();
+
+    if (over != NULL && over[0] == '/') {
+        str_copy(out, cap, over);
+    } else if (xdg != NULL && xdg[0] == '/') {
+        snprintf(out, cap, "%s/strata-view", xdg);
+    } else {
+        snprintf(out, cap, "/tmp/strata-view-%u", uid);
+    }
+
+    /* The name of a socket must fit an address. */
+    if (strlen(out) + 2 + VIEW_KEY_LEN + 5 > VIEW_NAME_MAX) {
+        snprintf(out, cap, "/tmp/strata-view-%u", uid);
+    }
+
+    if (mkdir(out, 0700) != 0 && errno != EEXIST) {
+        snprintf(why, wcap, "%s: %s", out, strerror(errno));
+
+        return -1;
+    }
+
+    if (lstat(out, &st) != 0 || S_ISDIR(st.st_mode) == 0 ||
+        st.st_uid != uid || (st.st_mode & 077) != 0) {
+        snprintf(why, wcap, "%s is not a directory of yours closed to "
+                 "others", out);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+
+/* The key of the viewer of this document and this kind of part. */
+static void
+view_key(Editor *e, const char *docpath, const char *pkey,
+         char out[VIEW_KEY_LEN + 1])
+{
+    PvcHash h;
+    char hex[PVC_HEX];
+    char id[96];
+    const void *doc = e->doc;
+
+    pvc_hash_init(&h);
+
+    if (docpath != NULL) {
+        pvc_hash_add(&h, docpath, strlen(docpath));
+    } else {
+        snprintf(id, sizeof id, "unnamed %d %p", getpid(), doc);
+        pvc_hash_add(&h, id, strlen(id));
+    }
+
+    pvc_hash_add(&h, "\0", 1);
+    pvc_hash_add(&h, pkey, strlen(pkey));
+    pvc_hash_hex(&h, hex);
+    memcpy(out, hex, VIEW_KEY_LEN);
+    out[VIEW_KEY_LEN] = '\0';
+}
+
+
+/*
+ * One request to a viewer, one line in and one line out.  Returns 0 and the
+ * reply (without the new line), -1 when nothing listens at the socket and -2
+ * when the viewer does not answer in time.
+ */
+static int
+view_request(const char *sock, const char *line, char *reply, size_t cap,
+             int ms)
+{
+    union {
+        struct sockaddr_un un;
+        struct sockaddr any;
+    } sa;
+    size_t n = 0;
+    size_t left = strlen(line);
+    const char *p = line;
+    int fd;
+    int got_nl = 0;
+
+    if (strlen(sock) >= sizeof sa.un.sun_path) {
+        return -1;
+    }
+
+    fd = socket(AF_UNIX, SOCK_STREAM, 0);
+
+    if (fd < 0) {
+        return -1;
+    }
+
+    fcntl(fd, F_SETFD, FD_CLOEXEC);
+    memset(&sa, 0, sizeof sa);
+    sa.un.sun_family = AF_UNIX;
+    str_copy(sa.un.sun_path, sizeof sa.un.sun_path, sock);
+
+    if (connect(fd, &sa.any, sizeof sa.un) != 0) {
+        close(fd);
+
+        return -1;
+    }
+
+    while (left > 0) {
+        ssize_t k = write(fd, p, left);
+
+        if (k <= 0) {
+            close(fd);
+
+            return -2;
+        }
+
+        p += k;
+        left -= lsz(k);
+    }
+
+    if (write(fd, "\n", 1) != 1) {
+        close(fd);
+
+        return -2;
+    }
+
+    reply[0] = '\0';
+
+    while (n + 1 < cap && got_nl == 0) {
+        struct pollfd pf;
+        char ch;
+
+        pf.fd = fd;
+        pf.events = POLLIN;
+        pf.revents = 0;
+
+        if (poll(&pf, 1, ms) <= 0 || read(fd, &ch, 1) != 1) {
+            break;
+        }
+
+        if (ch == '\n') {
+            got_nl = 1;
+        } else {
+            reply[n++] = ch;
+        }
+    }
+
+    reply[n] = '\0';
+    close(fd);
+
+    return got_nl != 0 ? 0 : -2;
+}
+
+
+/* Forget a viewer that is gone. */
+static void
+view_forget(OpenView *v)
+{
+    if (v->pid > 0) {
+        int st;
+
+        waitpid(v->pid, &st, WNOHANG);
+    }
+
+    memset(v, 0, sizeof *v);
+}
+
+
+/* The record of a key, or NULL. */
+static OpenView *
+view_find(const char *key)
+{
+    for (int i = 0; i < VIEW_MAX; i++) {
+        if (views[i].used != 0 && strcmp(views[i].key, key) == 0) {
+            return &views[i];
+        }
+    }
+
+    return NULL;
+}
+
+
+/* A free record: the oldest one is given up when all are used. */
+static OpenView *
+view_slot(void)
+{
+    OpenView *old = &views[0];
+
+    for (int i = 0; i < VIEW_MAX; i++) {
+        if (views[i].used == 0) {
+            return &views[i];
+        }
+
+        if (views[i].age < old->age) {
+            old = &views[i];
+        }
+    }
+
+    view_forget(old);
+
+    return old;
+}
+
+
+/* Remember the viewer of a document and the state of the pages it shows. */
+static void
+view_note(Editor *e, const char *key, const char *sock, pid_t pid)
+{
+    OpenView *v = view_find(key);
+
+    if (v == NULL) {
+        v = view_slot();
+        memset(v, 0, sizeof *v);
+        v->used = 1;
+        str_copy(v->key, sizeof v->key, key);
+        str_copy(v->sock, sizeof v->sock, sock);
+    }
+
+    if (pid > 0) {
+        v->pid = pid;
+    }
+
+    v->doc = e->doc;
+    v->gen = e->doc->gen;
+    v->stale_sent = 0;
+    v->age = ++view_clock;
+}
+
+
+/*
+ * Called after each key: reaps the viewers that this Editor started and that
+ * have ended, and tells a viewer that the document of its pages was changed
+ * (once).  Nothing is done while no viewer is known.
+ */
+void
+preview_note_edit(Editor *e)
+{
+    for (int i = 0; i < VIEW_MAX; i++) {
+        OpenView *v = &views[i];
+        char reply[64];
+        int rc;
+
+        if (v->used == 0) {
+            continue;
+        }
+
+        if (v->pid > 0) {
+            int st;
+
+            if (waitpid(v->pid, &st, WNOHANG) == v->pid) {
+                memset(v, 0, sizeof *v);
+
+                continue;
+            }
+        }
+
+        if (v->doc != e->doc || v->stale_sent != 0 || v->gen == e->doc->gen) {
+            continue;
+        }
+
+        rc = view_request(v->sock, "STALE", reply, sizeof reply, 500);
+
+        if (rc == -1) {
+            view_forget(v);
+        } else {
+            v->stale_sent = 1;
+        }
+    }
+}
+
+
+/* Copy the files of a directory (one level) to another; 0, or -1. */
+static int
+copy_pages(const char *from, const char *to)
+{
+    DIR *dp = opendir(from);
+    struct dirent *de;
+    int rc = 0;
+
+    if (dp == NULL) {
+        return -1;
+    }
+
+    while ((de = readdir(dp)) != NULL && rc == 0) {
+        char src[1200];
+        char dst[1200];
+        char buf[16384];
+        struct stat st;
+        int in;
+        int out;
+        ssize_t got;
+
+        if (de->d_name[0] == '.') {
+            continue;
+        }
+
+        path_join(src, sizeof src, from, de->d_name);
+        path_join(dst, sizeof dst, to, de->d_name);
+
+        if (lstat(src, &st) != 0 || S_ISREG(st.st_mode) == 0) {
+            continue;
+        }
+
+        in = open(src, O_RDONLY);
+        out = open(dst, O_WRONLY | O_CREAT | O_EXCL, 0600);
+
+        if (in < 0 || out < 0) {
+            rc = -1;
+        }
+
+        while (rc == 0 && (got = read(in, buf, sizeof buf)) > 0) {
+            if (write(out, buf, lsz(got)) != got) {
+                rc = -1;
+            }
+        }
+
+        if (in >= 0) {
+            close(in);
+        }
+
+        if (out >= 0 && close(out) != 0) {
+            rc = -1;
+        }
+    }
+
+    closedir(dp);
+
+    return rc;
+}
+
+
+/*
+ * Start the viewer on the file and wait until its window is open (the line
+ * that it writes to the descriptor ready) or it ends.  The viewer runs in a
+ * session of its own, so that it stays when the terminal or the Editor goes.
+ * Returns 0 when the window is open, the exit status of a viewer that ended
+ * at once (a viewer that has no control socket, as a test double, ends
+ * after it showed the file), 127 when it could not run, -1 when a signal
+ * stopped the wait and -2 after a message was given.
+ */
+static int
+start_viewer(Editor *e, Run *r, const char *viewer, const char *dvi,
+             const char *report, const char *sock, const char *own,
+             pid_t *pid_out)
 {
     int gui = term_is_gui();
+    int rd[2];
     int status = 0;
     pid_t pid;
+    time_t t0 = time(NULL);
+    char line[4];
+    int ready = 0;
 
-    if (gui == 0) {
-        term_close();
-        fflush(stdout);
+    if (pipe(rd) != 0) {
+        return 127;
     }
 
     pid = fork();
 
     if (pid == 0) {
-        char *vargv[5 + VARS_ARGC];
+        char *vargv[12 + VARS_ARGC];
         char a_view[1024];
         char a_dvi[1100];
         char a_opt[] = "--report";
         char a_report[1200];
+        char a_ctl[] = "--control";
+        char a_sock[256];
+        char a_own_o[] = "--own";
+        char a_own[1100];
+        char a_fd_o[] = "--ready-fd";
+        char a_fd[16];
         int n;
+        int null = open("/dev/null", O_RDWR);
 
-        setpgid(0, 0);
+        setsid();
+
+        if (null >= 0) {
+            dup2(null, 0);
+            dup2(null, 1);
+            dup2(null, 2);
+        }
+
+        for (int fd = 3; fd < 256; fd++) {
+            if (fd != rd[1]) {
+                close(fd);
+            }
+        }
+
         str_copy(a_view, sizeof a_view, viewer);
         str_copy(a_dvi, sizeof a_dvi, dvi);
+        str_copy(a_report, sizeof a_report, report);
+        str_copy(a_sock, sizeof a_sock, sock);
+        str_copy(a_own, sizeof a_own, own);
+        snprintf(a_fd, sizeof a_fd, "%d", rd[1]);
         vargv[0] = a_view;
         vargv[1] = a_dvi;
-        str_copy(a_report, sizeof a_report, report);
         vargv[2] = a_opt;
         vargv[3] = a_report;
+        n = 4;
+
+        /* A viewer that is waited for needs no socket and says nothing. */
+        if (sock[0] != '\0') {
+            vargv[n++] = a_ctl;
+            vargv[n++] = a_sock;
+            vargv[n++] = a_own_o;
+            vargv[n++] = a_own;
+            vargv[n++] = a_fd_o;
+            vargv[n++] = a_fd;
+        }
 
         /*
-         * The variables of the run follow the report option.  The list of
+         * The variables of the run follow the options.  The list of
          * arguments must end after them: vars_args overwrites the place
          * where a terminator was written before, so the end of the list
          * is written at the place that it returns.
          */
-        n = vars_args(vars_process(), vargv, 4, 5 + VARS_ARGC);
+        n = vars_args(vars_process(), vargv, n, 12 + VARS_ARGC);
         vargv[n] = NULL;
         execv(a_view, vargv);
         _exit(127);
     }
 
-    if (pid > 0) {
-        setpgid(pid, pid);
-        r->viewer = pid;
-        pv_sig_set(0, pid);
+    close(rd[1]);
 
-        for (;;) {
-            pid_t w = waitpid(pid, &status, WNOHANG);
+    if (pid < 0) {
+        close(rd[0]);
 
-            if (w == pid || (w < 0 && errno != EINTR)) {
-                /* Reaped: finish has nothing to wait for. */
-                r->viewer = 0;
-                break;
-            }
-
-            if (pv_sig_caught() != 0) {
-                status = -1;
-
-                break;
-            }
-
-            if (gui != 0) {
-                term_idle();
-            }
-
-            usleep(30000);
-        }
-
-        pv_sig_set(0, 0);
-    } else {
-        status = 127 << 8;
+        return 127;
     }
 
-    if (gui == 0) {
-        term_open();
-        tcflush(0, TCIFLUSH);
+    setpgid(pid, pid);
+    r->viewer = pid;
+    pv_sig_set(0, pid);
+
+    for (;;) {
+        struct pollfd pf;
+        pid_t w = waitpid(pid, &status, WNOHANG);
+
+        if (w == pid) {
+            /* It ended before its window was open: or at once, as a double. */
+            r->viewer = 0;
+            break;
+        }
+
+        if (pv_sig_caught() != 0) {
+            status = -1;
+
+            break;
+        }
+
+        pf.fd = rd[0];
+        pf.events = POLLIN;
+        pf.revents = 0;
+
+        if (poll(&pf, 1, 50) > 0 && read(rd[0], line, 1) == 1) {
+            ready = 1;
+            r->viewer = 0;
+            break;
+        }
+
+        if (gui != 0) {
+            term_idle();
+        }
+
+        if (sock[0] != '\0' && time(NULL) - t0 > VIEW_READY_S) {
+            kill(-pid, SIGTERM);
+            waitpid(pid, &status, 0);
+            r->viewer = 0;
+            ed_msg(e, "Preview: the viewer did not open its window in %d "
+                   "seconds", VIEW_READY_S);
+            pv_sig_set(0, 0);
+            close(rd[0]);
+
+            return -2;
+        }
+    }
+
+    pv_sig_set(0, 0);
+    close(rd[0]);
+
+    if (ready != 0) {
+        *pid_out = pid;
+
+        return 0;
     }
 
     if (status == -1) {
@@ -437,6 +908,133 @@ run_viewer(Run *r, const char *viewer, const char *dvi, const char *report)
     }
 
     return WIFEXITED(status) ? WEXITSTATUS(status) : 128;
+}
+
+
+/*
+ * Show the pages in a viewer: the one that is open for this document when
+ * there is one (the request OPEN), else a new one.  The pages are in the
+ * directory of dvi (the directory of the run, or of a cache entry).  The
+ * viewer owns the directory that it is given and removes it when it is
+ * replaced or ends; the directory of a run is given away (r->dir is
+ * emptied), and the pages of a cache entry are copied first, because the
+ * entry may be replaced.  The result is that of start_viewer.
+ */
+static int
+show_in_viewer(Editor *e, Run *r, const char *viewer, const char *dvi,
+               int cached, const char *docpath, const char *pkey,
+               char *report, size_t rcap)
+{
+    char vd[128];
+    char why[300];
+    char key[VIEW_KEY_LEN + 1];
+    char sock[256];
+    char own[1024];
+    char shown[1100];
+    char cmd[3600];
+    char reply[1300];
+    OpenView *v;
+    pid_t pid = 0;
+    int rc;
+    int copied = 0;
+
+    if (wait_mode != 0) {
+        path_join(report, rcap, r->dir, "viewer.txt");
+
+        return start_viewer(e, r, viewer, dvi, report, "", "", &pid);
+    }
+
+    if (view_dir(vd, sizeof vd, why, sizeof why) != 0) {
+        log_error("stred: the directory for the viewer sockets is not safe: "
+                  "%s", why);
+        ed_msg(e, "Preview: the directory for the viewer sockets is not "
+               "private");
+
+        return -2;
+    }
+
+    view_key(e, docpath, pkey, key);
+    snprintf(sock, sizeof sock, "%s/v%s.sock", vd, key);
+
+    if (cached != 0) {
+        char from[1024];
+
+        dir_of(dvi, from, sizeof from);
+
+        if (pv_mkdtemp(own, sizeof own) != 0 || copy_pages(from, own) != 0) {
+            ed_msg(e, "Preview: cannot copy the pages for the viewer: %s",
+                   strerror(errno));
+
+            if (own[0] != '\0') {
+                pv_rmtree(own);
+            }
+
+            return -2;
+        }
+
+        copied = 1;
+        path_join(shown, sizeof shown, own, "preview.dvi");
+    } else {
+        str_copy(own, sizeof own, r->dir);
+        str_copy(shown, sizeof shown, dvi);
+    }
+
+    path_join(report, rcap, own, "viewer.txt");
+    snprintf(cmd, sizeof cmd, "OPEN\t%s\t%s\t%s", shown, own, report);
+    rc = view_request(sock, cmd, reply, sizeof reply, VIEW_REPLY_MS);
+
+    if (rc == 0 && strncmp(reply, "OK", 2) == 0) {
+        view_note(e, key, sock, 0);
+
+        if (copied == 0) {
+            r->dir[0] = '\0';
+        }
+
+        log_note("stred: the viewer that is open for %s shows the new pages "
+                 "(%s)", docpath != NULL ? docpath : "the document with no "
+                 "name", reply);
+
+        return 0;
+    }
+
+    if (rc != -1) {
+        ed_msg(e, "Preview: the viewer cannot show the new pages: %s",
+               rc == 0 ? (strncmp(reply, "ERR ", 4) == 0 ? reply + 4 : reply) :
+               "it did not answer");
+
+        if (copied != 0) {
+            pv_rmtree(own);
+        }
+
+        return -2;
+    }
+
+    /* Nobody listens: a socket file that was left is removed. */
+    unlink(sock);
+    v = view_find(key);
+
+    if (v != NULL) {
+        view_forget(v);
+    }
+
+    rc = start_viewer(e, r, viewer, shown, report, sock, own, &pid);
+
+    /* A viewer that ended at once, with status 0, has nothing to own. */
+    if (rc == 0 && pid > 0) {
+        view_note(e, key, sock, pid);
+
+        if (copied == 0) {
+            r->dir[0] = '\0';
+        }
+
+        return 0;
+    }
+
+    if (copied != 0) {
+        pv_rmtree(own);
+    }
+
+    return rc;
 }
 
 
@@ -875,9 +1473,16 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
     prog.stage = PV_VIEWER;
     draw_panel(&prog, cached != 0 ? "Nothing changed: the pages are shown at "
                                     "once." :
-                                    "Close the viewer to return.");
-    path_join(report, sizeof report, r.dir, "viewer.txt");
-    viewer_status = run_viewer(&r, viewer, dvi, report);
+                                    "The viewer shows the pages.");
+    viewer_status = show_in_viewer(e, &r, viewer, dvi, cached, docpath,
+                                   part_key, report, sizeof report);
+
+    if (viewer_status == -2) {
+        finish(&r);
+
+        return;
+    }
+
     read_viewer_report(report, &vr);
     log_note("stred: the viewer ended with status %d, %d things it could not "
              "show and %d failures", viewer_status, vr.notes, vr.fails);

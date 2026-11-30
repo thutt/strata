@@ -54,7 +54,7 @@ SCRIPT_LIMIT = 1800
 # order of the output is the order of this list.  smoke.py is cut into the
 # parts of tests/smokepart.py, 'smoke.py 3/7' and so on, which run at the same
 # time like the other scripts (SMOKE_WHOLE=1 runs it in one piece).
-SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.py', 'ownmenu.py', 'boxtitle.py', 'undokeys.py', 'printpdf.py', 'preview.py', 'pvcache.py', 'xlatex.py',
+SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.py', 'ownmenu.py', 'boxtitle.py', 'undokeys.py', 'printpdf.py', 'preview.py', 'pvcache.py', 'pvctl.py', 'pvopen.py', 'xlatex.py',
            'latexmarker.py', 'errlog.py', 'secnum.py', 'banner.py',
            'termstate.py', 'conditional.py', 'tocpdf.py', 'include.py',
            'utf8s0.py', 'nbsp.py', 'shy.py', 'keys.py', 'joins.py', 'hyphlist.py', 'lineno.py', 'runlog.py', 'termgone.py', 'keep.py', 'tablehead.py',

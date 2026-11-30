@@ -1,0 +1,182 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
+PREVIEW THAT STAYS OPEN: EDIT WHILE THE VIEWER IS OPEN (W107)
+=============================================================
+
+Files: src/preview.c (preview_run, show_in_viewer), src/pvview.c and
+src/pvview.h (the keys of the viewers, the private directory, the requests),
+tools/dviview/src/control.c and main.c (the control channel of the Viewer),
+src/ui.c (one call in the key loop), tests/pvopen.py (the Editor on a pty),
+tests/xpvopen.py (the Editor in the X11 window), tests/pvctl.py (the protocol).
+The cache of the pages is in docs/PREVIEW-VIEWER.txt, the older design of
+Preview, the Printer and the Viewer in docs/PRINT-LATEX.txt.
+
+Owner (2026-11-26): "It should be possible to continue editing while the
+preview is open, and perhaps a following preview should simply update the
+preview that is already open."
+
+1. WHAT PREVIEW DID, AND DOES
+
+Before: preview_run ran the Printer, then ran the Viewer (dviview) and waited
+until the Viewer ended (run_viewer).  The Editor served no key meanwhile (the
+X11 window only repainted), and the temporary directory with the pages was
+deleted when the Viewer had ended.
+
+Now: when the pages are ready (made by the Printer, or taken from the cache)
+the Viewer is shown them and the Editor goes on at once:
+
+  - no Viewer is open for this document: the Editor starts one, detached from
+    its terminal and its process group, waits until the Viewer says that its
+    window is open (at most 30 seconds), and returns to the keys;
+  - a Viewer is open for this document: the Editor asks it to show the new
+    pages (request OPEN, section 3); the Viewer keeps its page number (or the
+    last page when the new document is shorter), its zoom and its scroll
+    position; the Editor starts no second Viewer.
+
+The preview mode of the Editor (stred --preview) has no editing screen and
+nothing to go on with: it keeps the old way (the Viewer gets only the file,
+--report and its file and no control socket, the Editor waits until the Viewer
+ends, then removes the directory).  preview_set_wait(1) in preview_file does
+it.
+
+The Viewer is a program of its own and ends when its window is closed (q or
+Escape or the close button of the window).  It does not end when the Editor
+ends or when the document is closed in the Editor: it stays open with the
+pages it shows, and removes what it owns (the temporary directory and its
+control socket) when it ends.
+
+2. ONE VIEWER FOR A DOCUMENT
+
+The key of a Viewer is the SHA-256 of the real path of the document and of the
+key of the panel that made the part (preview_set_key: "block" for a Block,
+the item of the cursor for a Section, the choices of the panel for the whole
+document, empty for the Document Manager).  A Preview of a Block and a
+Preview of the whole document of the same file are therefore two Viewers.  A
+document with no name has the key of the Editor process and the document.
+
+The control socket of a Viewer is the file VIEWKEY.sock in the private
+directory of the user, where VIEWKEY is the first 16 hexadecimal digits of the
+key.  The private directory is $STRATA_VIEW_DIR when it is set (tests), else
+$XDG_RUNTIME_DIR/strata-view, else /tmp/strata-view-UID.  It is made with the
+mode 0700; it must belong to the user, must be a directory (not a link) and
+must not be open to others, else Preview is refused with a message.  The
+socket has the mode 0600.  A name that would not fit a socket address (more
+than 100 characters) moves the directory to /tmp/strata-view-UID.
+
+The Editor remembers the Viewers it started (at most 8, the oldest is
+forgotten first): the key, the socket, the document and its change counter
+(Doc.gen).  A Viewer that does not answer (the socket is not there, or
+nobody listens: connection refused) is forgotten and a new one is started; the
+old socket file is removed.
+
+3. THE PROTOCOL
+
+One request per connection on the Unix stream socket, one line of ASCII ended
+by a new line (at most 4000 characters), one line of reply, then the Viewer
+closes the connection.  The Editor waits for the reply for at most 5 seconds.
+
+  OPEN DVI OWN REPORT    Show the DVI file DVI (an absolute path).  The three
+                         fields are separated by one tab.  OWN is the
+                         directory that the Viewer owns and removes when it
+                         is finished with it (the next OPEN, or the end), or
+                         the character - for none.  REPORT is the file for
+                         its report from now on.  Reply: OK PAGES PAGE, the
+                         pages of the new file and the page that is shown;
+                         or ERR TEXT (the old pages stay shown).
+  STALE                  The document was changed after these pages were made:
+                         the Viewer says OUT OF DATE in its bar and its
+                         title.  Reply: OK.
+  FRESH                  The mark is taken away (an OPEN does it too).
+                         Reply: OK.
+  PING                   Reply: OK PID.
+
+The Viewer is started with these options in addition to the ones it had:
+--control SOCKET (the control socket), --own DIR (the directory that it owns),
+--ready-fd N (it writes one line R to this descriptor once the window is open
+and the socket listens, then closes it).
+
+4. THE FILES AND THEIR LIFE
+
+The Viewer reads pictures from the directory of the DVI file (the Printer
+copies them there), so the pages and the pictures must live as long as the
+Viewer shows them.  The directory that the Printer worked in (strpv.XXXXXX
+under $TMPDIR) is given to the Viewer (it owns it) after the pages were
+stored in the cache; the Editor does not delete it.  A preview that comes from
+the cache is copied (files, one level) into a new private directory, because
+the entry of the cache may be replaced.  The Viewer removes its directory
+(files and the directory, nothing else, only a name that begins with strpv.)
+when it ends and when a newer OPEN replaced it.  A Preview that fails keeps
+the Viewer as it is: the old directory stays, the message line says why, as
+it did.
+
+5. WHAT THE VIEWER REPORTS BACK
+
+The report file (notes of things it could not show, failures) is in the
+directory that the Viewer owns.  The Editor reads it once the window is open
+and after each OPEN and tells in the message line what it finds, as it told
+at the end of the viewing before.  The Viewer sends nothing else to the Editor:
+there is no click that moves the cursor of the Editor, so there is no cursor
+position that could be out of date.  A later version that sends a position
+must send the change counter (or the fingerprint of the pages) with it, and
+the Editor must refuse a position whose counter is not that of the document.
+
+6. EDITING AFTER A PREVIEW
+
+After a preview the Editor compares the change counter of the document with
+the one the preview had.  At the first change it sends STALE to the Viewer of
+this document (once; a new Preview sends nothing because OPEN clears the
+mark).  The check is one comparison for each key, made only when a Viewer is
+known.
+
+7. THE CASES
+
+  - second Preview of the same document: the same Viewer shows the new pages
+    (also of a Block or a Section, with their own keys);
+  - Preview that finds no change (cache): the Viewer shows the cached pages
+    again at the page it was on;
+  - Preview that fails: the Viewer is not touched;
+  - the person closes the Viewer: the next Preview starts a new one;
+  - the Editor ends (Alt-X or terminal gone): the Viewer stays;
+  - the document is closed or another file is opened: the Viewer stays open
+    with the old pages; a Preview of the same file updates it;
+  - no DISPLAY: Preview is refused as before;
+  - the terminal Editor and the X11 Editor behave alike; the terminal is not
+    given back to the shell any more (the Viewer has a window of its own).
+
+8. THE ERRORS
+
+The messages of the Preview that the Editor writes (the manual lists them in
+the tables of the messages): "Preview: the viewer cannot show the new pages:
+TEXT" (the Viewer that is open refused them), "Preview: the viewer did not
+open its window in 30 seconds" and "Preview: the directory for the viewer
+sockets is not private" (the log has the path and the reason).  The Viewer
+logs the errors of its socket in the log of its run.
+
+9. THE TESTS
+
+tests/pvctl.py starts the real dviview under Xvfb on a DVI file and speaks the
+protocol: OPEN of another file (the page and the zoom are kept), STALE and
+FRESH (the title), PING, a bad request, an OPEN of a file that is no DVI
+file (ERR and the old pages stay), the socket is gone and the directory is
+removed when the Viewer ends.  tests/pvopen.py runs the Editor on a pty with a
+fake Printer (tests/fakeprinter.sh) and the real Viewer: the Editor takes keys
+while the Viewer is open, a second Preview starts no second Viewer, a Viewer
+that was closed is started again, Block and Section previews have their own
+Viewers, the failing Preview keeps the Viewer, the Editor ends and the Viewer
+stays, no file remains when all Viewers are closed.  tests/xpvopen.py does the
+same in the X11 window.  No test waits for a time: each waits for a file, a
+screen line or an answer, with a timeout.
