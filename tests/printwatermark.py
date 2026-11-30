@@ -106,34 +106,47 @@ def pixels(pdf, page, dpi=30):
     return w, h, list(px[:w * h])
 
 
-def win(pg, fx, fy):
+# The default darkness of the watermark in percent of black.
+DEFAULT_PERCENT = 35
+
+
+def band(percent):
+    """The grey values (of 255) that the pixels of a watermark of this
+    darkness have, with room for the rounding of the page images."""
+    g = round((100 - percent) / 100 * 255)
+
+    return g - 24, g + 24
+
+
+def win(pg, fx, fy, percent):
     """The share of light grey pixels (the watermark) in a window around the
     point (fx, fy) of the page, the fractions of its width and height."""
     w, h, g = pg
+    low, high = band(percent)
     cx, cy, rr = int(fx * w), int(fy * h), int(0.08 * w)
     n = t = 0
     for y in range(max(0, cy - rr), min(h, cy + rr)):
         for x in range(max(0, cx - rr), min(w, cx + rr)):
             t += 1
-            if 205 <= g[y * w + x] <= 240:
+            if low <= g[y * w + x] <= high:
                 n += 1
     return n / t
 
 
-def gains(with_wm, without):
+def gains(with_wm, without, percent=DEFAULT_PERCENT):
     """How much more light grey the page has with the watermark: around the
     diagonal from the lower left to the upper right corner (two windows,
     at a quarter and at three quarters of the way) and around the other."""
-    d = (win(with_wm, .25, .75) - win(without, .25, .75) +
-         win(with_wm, .75, .25) - win(without, .75, .25))
-    a = (win(with_wm, .25, .25) - win(without, .25, .25) +
-         win(with_wm, .75, .75) - win(without, .75, .75))
+    d = (win(with_wm, .25, .75, percent) - win(without, .25, .75, percent) +
+         win(with_wm, .75, .25, percent) - win(without, .75, .25, percent))
+    a = (win(with_wm, .25, .25, percent) - win(without, .25, .25, percent) +
+         win(with_wm, .75, .75, percent) - win(without, .75, .75, percent))
 
     return d, a
 
 
-def diagonal(with_wm, without):
-    d, a = gains(with_wm, without)
+def diagonal(with_wm, without, percent=DEFAULT_PERCENT):
+    d, a = gains(with_wm, without, percent)
 
     return d > 0.3 and a < 0.05
 
@@ -260,8 +273,8 @@ check('the watermark changes neither the count of the pages nor their text',
     (pages(p0), pages(p1)))
 check('a portrait page: the grey is on the diagonal from the lower left to '
     'the upper right and not on the other',
-    diagonal(pixels(p1, 1), pixels(p0, 1)), gains(pixels(p1, 1),
-    pixels(p0, 1)))
+    diagonal(pixels(p1, 1), pixels(p0, 1), 14), gains(pixels(p1, 1),
+    pixels(p0, 1), 14))
 
 land = 0
 for pg in range(1, pages(p1) + 1):
@@ -269,8 +282,8 @@ for pg in range(1, pages(p1) + 1):
         land += 1
         check('landscape page %d: the grey is on the diagonal from the '
             'lower left to the upper right' % pg,
-            diagonal(pixels(p1, pg), pixels(p0, pg)),
-            gains(pixels(p1, pg), pixels(p0, pg)))
+            diagonal(pixels(p1, pg), pixels(p0, pg), 14),
+            gains(pixels(p1, pg), pixels(p0, pg), 14))
 check('the document has a landscape page', land >= 1, land)
 
 # ---- the construction (worklist W134) ---------------------------------------
@@ -378,7 +391,7 @@ check('the watermark of 0 percent is white: the page is the page without '
 outd = os.path.join(tmp, 'dkd.pdf')
 make(good, outd, '--watermark', WM)
 check('with no --watermark-darkness the watermark is 35 percent of black',
-    near(grey_mode(pixels(outd, 1)), grey_of(35)),
+    near(grey_mode(pixels(outd, 1)), grey_of(DEFAULT_PERCENT)),
     grey_mode(pixels(outd, 1)))
 outv = os.path.join(tmp, 'dkv.pdf')
 make(good, outv, '--pdf-via-dvi', '--watermark', WM, '--watermark-darkness',
@@ -521,8 +534,8 @@ check('a text that is not ASCII is refused with a message',
 TO_DK = ['DOWN'] * 18
 d = tui.session([stred, '-H', helpf, plain], DRAFT + ['show', 'ESC'], rows=30)
 check('the Draft panel has the field Watermark Darkness after Watermark '
-    'Text, and it shows 10',
-    re.search(r'Watermark Text:[^\n]*\n[^\n]*Watermark Darkness: 10', d[0])
+    'Text, and it shows 35',
+    re.search(r'Watermark Text:[^\n]*\n[^\n]*Watermark Darkness: 35', d[0])
     is not None, d[0])
 d = tui.session([stred, '-H', helpf, plain],
     ['F12', 'text:P', 'RIGHT', 'ENTER', 'waitfor:Print Document', 'show',
@@ -530,7 +543,7 @@ d = tui.session([stred, '-H', helpf, plain],
 rows = d[0].split('\n')
 check('the Final panel has both fields, the border is above the last row '
     'and the last row (the message line) is not covered',
-    'Watermark Darkness: 10' in d[0] and 'Ins accepts, Esc cancels' in d[0]
+    'Watermark Darkness: 35' in d[0] and 'Ins accepts, Esc cancels' in d[0]
     and len(rows) == 25 and '\u255a' not in rows[-1] and
     '\u255a' in rows[-2], d[0])
 fake_on()
@@ -640,8 +653,8 @@ def preview_dark(word, dark):
 
 d = tui.session([stred, '-H', helpf, plain], PREVIEW + ['show', 'ESC'],
     rows=30)
-check('the Preview Document panel has the field Watermark Darkness, 10',
-    'Watermark Darkness: 10' in d[0], d[0])
+check('the Preview Document panel has the field Watermark Darkness, 35',
+    'Watermark Darkness: 35' in d[0], d[0])
 n1 = len(runs())
 preview_dark('Draft', '30')
 check('a preview with a darkness runs the Printer with it',
