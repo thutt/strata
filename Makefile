@@ -113,6 +113,9 @@ else
 $(error STRATA_BUILD_TYPE is $(STRATA_BUILD_TYPE): use debug, release or asan)
 endif
 CFLAGS   = $(OPT) $(WARN) $(WARNOFF) -DSTRATA_VERSION=\"$(VERSION_Q)\"
+# The tests run in no desktop: a desktop name would move the keys that the desktop
+# keeps (docs/KEY-ASSIGN.txt) and the tests send the keys as shipped.
+unexport XDG_CURRENT_DESKTOP DESKTOP_SESSION
 SRC      = src
 BIN     ?= $(O)/term
 DOCSRC  ?= tests/samples
@@ -235,7 +238,7 @@ UIOBJ    = $(BIN)/help.o $(BIN)/widgets.o $(BIN)/ui.o $(BIN)/export.o \
         $(BIN)/spellui.o $(BIN)/thesmenu.o \
         $(BIN)/errlist.o \
         $(BIN)/dictmenu.o $(BIN)/comparemenu.o $(BIN)/compare.o \
-        $(BIN)/dictlist.o \
+        $(BIN)/dictlist.o $(BIN)/keybind.o \
            $(BIN)/main.o \
            $(BIN)/$(TERMO).o \
            $(BIN)/termbuf.o
@@ -371,6 +374,12 @@ $(BIN)/calctest: tests/calctest.c $(BIN)/calc.o | $(BIN)
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
 
+# The table of the keys of the commands (Tools, Keys).
+$(BIN)/keybindtest: tests/keybindtest.c $(BIN)/keybind.o | $(BIN)
+	$(Q)echo "  LD   $@"
+	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
+	    $(filter %.c %.o,$^) $(LDLIBS)
+
 $(BIN)/backuptest: tests/backuptest.c $(LIBOBJ) $(BIN)/config.o | $(BIN)
 	$(Q)echo "  LD   $@"
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
@@ -483,7 +492,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
         $(BIN)/cmptest $(BIN)/colortest $(BIN)/undotest $(BIN)/listtest \
         $(BIN)/backuptest \
         $(BIN)/calctest $(BIN)/bordertest $(BIN)/recovertest \
-        $(BIN)/lmtest $(BIN)/dicttest $(BIN)/wwbtest \
+        $(BIN)/keybindtest $(BIN)/lmtest $(BIN)/dicttest $(BIN)/wwbtest \
         $(BIN)/searchtest $(BIN)/pngtest $(BIN)/loadtest $(BIN)/vertest \
         $(O)/strata.hlp
 	rm -rf $(O)/testhome
@@ -495,6 +504,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	$(BIN)/listtest
 	$(BIN)/backuptest
 	$(BIN)/calctest
+	$(BIN)/keybindtest $(O)/testhome
 	$(BIN)/lmtest
 	$(BIN)/bordertest
 	$(BIN)/recovertest tests/data
