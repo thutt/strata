@@ -6,7 +6,7 @@
 # Software Foundation, either version 3 of the License, or (at your option)
 # any later version.
 #
-# The Writing Tutorial is a document of its own that teaches the writing tools
+# The Writing Tools Tutorial is a document of its own that teaches the writing tools
 # (Tools, Writing) on a sample text.  This test keeps its facts true:
 #
 #   - the document is made of the three parts wt-begin, wt-reports and
@@ -63,7 +63,7 @@ def read(*path):
 
 def load():
     """The sources of the document, by name."""
-    t = {"main": read(SRC, "WritingTutorial.src")}
+    t = {"main": read(SRC, "WritingToolsTutorial.src")}
     for p in PARTS:
         t[p] = read(SRC, p)
     t["all"] = "\n".join(t[p] for p in PARTS)
@@ -130,17 +130,17 @@ def check_registered(t):
     readme = read(TREE, "README.md")
     edit = read(TREE, "manual", "checkeditorial.py")
     bad = []
-    if re.search(r"^- WritingTutorial Writing Tutorial$", master, re.M) is None:
+    if re.search(r"^- WritingToolsTutorial Writing Tools Tutorial$", master, re.M) is None:
         bad.append("master.txt")
-    if re.search(r"^cardnames=.* WritingTutorial\"$", build, re.M) is None:
+    if re.search(r"^cardnames=.* WritingToolsTutorial\"$", build, re.M) is None:
         bad.append("build.sh cardnames")
-    if re.search(r"manual_documents=\(.*\n\s+WritingTutorial\n", inst) is None:
+    if re.search(r"manual_documents=\(.*\n\s+WritingToolsTutorial\n", inst) is None:
         bad.append("strata-install manual_documents")
-    if re.search(r"manual_pdfs=\(.*\n\s+WritingTutorial\n", inst) is None:
+    if re.search(r"manual_pdfs=\(.*\n\s+WritingToolsTutorial\n", inst) is None:
         bad.append("strata-install manual_pdfs")
-    if "`WritingTutorial`" not in readme:
+    if "`WritingToolsTutorial`" not in readme:
         bad.append("README.md")
-    if '"wt-"' not in edit or '"WritingTutorial"' not in edit:
+    if '"wt-"' not in edit or '"WritingToolsTutorial"' not in edit:
         bad.append("checkeditorial.py")
     return bad == [], "not in: " + ", ".join(bad)
 

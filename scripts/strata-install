@@ -96,10 +96,10 @@ x11_programs=(str stred)
 # is the one list: the tarball is made from it, and tests/installtarball.py
 # proves that it is the set of the documents that the install delivers.
 manual_documents=(GettingStarted cheat cheat-short mathcheat errata
-                  WritingTutorial
+                  WritingToolsTutorial
                   strata-reference-manual terminal-keys challenge/challenge)
 manual_pdfs=(GettingStarted cheat cheat-short mathcheat errata
-             WritingTutorial
+             WritingToolsTutorial
              strata-reference-manual challenge)
 
 

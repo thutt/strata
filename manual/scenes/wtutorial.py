@@ -1,7 +1,7 @@
-# Scenes of the Writing Tutorial: the sample writing.doc with the findings of
-# the Writing Aids in the text.  Tools is the fifth entry of the bar that
-# F12 opens (four Right keys from the first), Writing is its last entry (End)
-# and Marks is the last entry of Writing (End).
+# Scenes of the Writing Tools Tutorial: the sample writing.doc with the
+# findings of the Writing Aids in the text.  Tools is the fifth entry of the
+# bar that F12 opens (four Right keys from the first), Writing is its last
+# entry (End) and Marks is the last entry of Writing (End).
 
 SCENES = [
     ("wt-marks-menu", "stred", ["@/writing.doc"],

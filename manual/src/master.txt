@@ -21,7 +21,7 @@ F glossary Glossary
 - mathcheat Math Symbols
 - GettingStarted Getting Started
 - errata Errata
-- WritingTutorial Writing Tutorial
+- WritingToolsTutorial Writing Tools Tutorial
 - tutorial Tutorial
 - prereq Prerequisites
 - strata-file-format Strata File Formats
