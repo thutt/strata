@@ -72,6 +72,24 @@ set -o errexit;
 # option -I of python3 ignores the variable, so every call has -B as well.
 export PYTHONDONTWRITEBYTECODE=1
 
+# The PDF files of the manuals are made by pdfTeX, which writes the time of
+# the run into every file (the dates and the identifier of the file).  A
+# release must have the same bytes whenever and wherever it is made, so the
+# time is fixed: SOURCE_DATE_EPOCH if it is set (the tarball tool uses the
+# same variable for the tar), else the time of the commit of the source.  A
+# tree that is not in git keeps the time of the run.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+    commit_time=$(git -C "$(dirname "${0}")" log -1 --format=%ct \
+                      2>/dev/null || true)
+    if [ -n "${commit_time}" ]; then
+        export SOURCE_DATE_EPOCH=${commit_time}
+    fi
+fi
+
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    export FORCE_SOURCE_DATE=1
+fi
+
 here=$(cd "$(dirname "${0}")" && pwd)
 src=${here}/src
 srcdoc=${here}/doc
