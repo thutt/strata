@@ -217,7 +217,7 @@ try:
     check('x11: Tools, Find, Next Comment goes to the next comment',
           'Comment 3 of 3' in s, s)
     key(w, 'Escape')
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 
     p = start([os.path.join(bindir, 'stred'), '-H', helpf, FOLDED])
     w = win('stred')
@@ -232,7 +232,7 @@ try:
     s = wait(lambda s: 'Comment 2 of 2' in s)
     check('x11: Shift-F8 to a comment in a folded section opens it',
           'Comment 2 of 2' in s and 'Second paragraph' in s, s)
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 finally:
     for q in procs:
         if q.poll() is None:

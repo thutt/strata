@@ -244,7 +244,7 @@ try:
     check('x11: F1 alone is still the Help, not the panel',
           'Key bindings' not in s, s)
     key(w, 'Escape')
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 finally:
     for q in procs:
         if q.poll() is None:

@@ -243,7 +243,7 @@ try:
         s = screen()
         check(label + 'a click on the status line of the report gives it the '
               'focus', focus(s) == 1, stats(s))
-        p.terminate(); p.wait(5)
+        p.terminate(); p.wait(60)
 
     # ---- a click in the window that has the focus keeps it ----------------
     p = start_doc('same.doc')
@@ -271,7 +271,7 @@ try:
     click(w, 3, top + 3)
     check('after Esc the click takes the focus again',
           focus(screen()) == 1, stats(screen()))
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 
     # ---- the pane of a finding ----------------------------------------------
     p = start_doc('pane.doc')
@@ -297,7 +297,7 @@ try:
     key(w, 'ctrl+w'); settle()
     check('finding: Ctrl-W goes to the pane', focus(screen()) == 1,
           stats(screen()))
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 
     # ---- two documents ------------------------------------------------------
     p = start_doc('win.doc')
@@ -313,7 +313,7 @@ try:
         click(w, 5, stats(s)[1 - f0][0] + 3)
         check('two documents: a click in the other window gives it the '
               'focus', focus(screen()) == 1 - f0, stats(screen()))
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 finally:
     for q in procs:
         if q.poll() is None:

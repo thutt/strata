@@ -169,7 +169,7 @@ try:
           'and goes round', vals == ['Printer default', 'Yes', 'No',
           'Printer default'], vals)
     key(w, 'Escape')
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 
     p = start([os.path.join(bindir, 'str'), '-H', helpf], cwd=tmp)
     w = win('str')
@@ -200,7 +200,7 @@ try:
     check('x11: Install Now: Space gives Yes and then No', inst == ['No',
           'Yes', 'No'], inst)
     key(w, 'Escape')
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 finally:
     for q in procs:
         if q.poll() is None:

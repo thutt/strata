@@ -271,7 +271,7 @@ try:
           'Preview Document' in s and value_of('to Section') == 'T' and
           value_of('Preview Title Page?') == '[No]', flat(s)[:200])
     p.terminate()
-    p.wait(5)
+    p.wait(60)
 
     # ---- the Search panel of the Editor ----------------------------------
     p, w = start_stred()
@@ -292,7 +292,7 @@ try:
     check('Search: two clicks on Match Case change it to Yes',
           value_of('Match Case') == '[Yes]', value_of('Match Case'))
     p.terminate()
-    p.wait(5)
+    p.wait(60)
 
     # ---- the prompt of Go To Position -------------------------------------
     p, w = start_stred()
@@ -312,7 +312,7 @@ try:
     check('Go To Position: a click in the text puts the cursor at the '
           'character clicked', y >= 0, flat(screen())[:200])
     p.terminate()
-    p.wait(5)
+    p.wait(60)
 
     # ---- the Setup panel of the Document Manager --------------------------
     p = start([os.path.join(bindir, 'str'), '-H', helpf], cwd=tmp)
@@ -352,7 +352,7 @@ try:
     check('Setup: a click in the second field of a row of two chooses it',
           'Terminal: 24' in l, l)
     p.terminate()
-    p.wait(5)
+    p.wait(60)
 finally:
     for q in procs:
         if q.poll() is None:

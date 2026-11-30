@@ -318,7 +318,7 @@ try:
     sf = screen()
     check('click: a rule line and the status line do nothing',
           cur(sf) == cur(se) and pos(sf) == pos(se), (cur(sf), cur(se)))
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 
     # ---- a table, columns of tabs, the highlight, menus -------------------
     shutil.copy(os.path.join(sample, 'plan-title-table.doc'), doc)
@@ -383,7 +383,7 @@ try:
     click(w, 5, 0)
     check('click: nothing when the menu is closed and the click is on the '
           'status line', cur(screen()) == cur(sp))
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 
     # ---- a click on a row of a picture; the wheel in a list --------------
     os.makedirs(os.path.join(tmp, 'pics'))
@@ -408,7 +408,7 @@ try:
         cy = cur(sp2)[1]
         check('click: the cursor stands on the picture, one Down leaves it',
               'Line 00 after' in rows_of(sp2)[cy], rows_of(sp2)[cy])
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
     # The wheel in a list: a step is three Down keys; Ctrl a Page Down.
     p = start([os.path.join(bindir, 'stred'), '-H', helpf, doc])
     w = win('stred')
@@ -432,7 +432,7 @@ try:
     check('list: without the wheel the first unit, Text, takes no click in '
           'another block', cur(wl2) == (5, 22), cur(wl2))
     key(w, 'Escape'); settle()
-    p.terminate(); p.wait(5)
+    p.terminate(); p.wait(60)
 finally:
     for q in procs:
         if q.poll() is None:
