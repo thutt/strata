@@ -190,9 +190,13 @@ check('a second preview of the unchanged document does not run the Printer '
       'and still runs the Viewer', counts(c) == (1, 2), counts(c))
 check('the message line reports that nothing changed since the last preview',
       'nothing changed since the last preview' in s, s)
-check('the Viewer was given the DVI file of the cache',
-      c.views()[-1].endswith('preview-cache/' + c.cache()[0] +
-      '/preview.dvi'), c.views())
+# The Viewer is given a copy of the pages, in a folder that it owns (W107):
+# the file is not the entry of the cache, which a later Preview may replace.
+shown = c.views()[-1].split(' ', 1)[-1]
+check('the Viewer was given a copy of the DVI file of the cache',
+      shown.endswith('/preview.dvi') and 'preview-cache' not in shown and
+      (not os.path.exists(shown) or open(shown, 'rb').read() ==
+       open(os.path.join(ent, 'preview.dvi'), 'rb').read()), c.views())
 s = c.go(DOCUMENT + DOCUMENT)
 check('two previews in one session: the second one does not run the Printer',
       counts(c) == (1, 4), counts(c))
