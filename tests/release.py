@@ -491,10 +491,11 @@ def scenarios(tool_text, label):
           r.tags() == tags_before and not os.path.exists(r.wt_dir('2.0.0'))
           and r.worktrees() == 1, (r.tags(), tags_before))
     check('%s: --rebuild prints the commit of the tag, the SHA-256 and says '
-          'that the bytes differ from a release made elsewhere, and does '
-          'not tell to push' % label, r.good in out and 'SHA-256:' in out
-          and 'differ from a release made on another machine' in out and
-          'git push' not in out, out)
+          'that the bytes are those of the published file when the tools '
+          'are the same, and does not tell to push' % label,
+          r.good in out and 'SHA-256:' in out
+          and 'are those of the published file when this machine has the '
+          'same' in out and 'git push' not in out, out)
     check('%s: --rebuild built the tag: the order is build, manual, install'
           % label, os.path.exists(os.path.join(rb, 'order.log')) and
           read(os.path.join(rb, 'order.log')).split() ==

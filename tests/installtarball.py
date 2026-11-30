@@ -308,6 +308,14 @@ st, out, second = make()
 check('same: a second run, two seconds later, gives the same bytes',
       st == 0 and first != '' and first == second, (first, second))
 
+# The umask, the time zone and the language of the maker do not change a byte.
+old_umask = os.umask(0o077)
+st, out, third = make(scripts, dict(env, TZ='Asia/Tokyo', LANG='C'))
+os.umask(old_umask)
+check('same: a run under umask 077, in the time zone Asia/Tokyo and the '
+      'language C, gives the same bytes',
+      st == 0 and first != '' and first == third, (first, third))
+
 # ---- INSTALL.txt -----------------------------------------------------------
 with tarfile.open(tarball, 'r:xz') as tf:
     f = tf.extractfile(name + '/INSTALL.txt')
@@ -585,6 +593,21 @@ if spoil('strata-install-tarball', '"--mtime=@${epoch}" ', ''):
           'not the same twice', a != '' and b != '' and a != b)
 else:
     check('mutation: the text of the time option is in the script', False)
+restore('strata-install-tarball')
+
+# The mode of the top directory is not fixed: a maker with another umask makes
+# other bytes.
+if spoil('strata-install-tarball', 'chmod 755 -- "${stage}"\n', ''):
+    st, out, a = make(mut, menv)
+    old_umask = os.umask(0o077)
+    st2, out2, b = make(mut, menv)
+    os.umask(old_umask)
+    check('mutation: a tarball whose top directory has the mode of the umask '
+          'is not the same under another umask', a != '' and b != '' and
+          a != b)
+else:
+    check('mutation: the text of the mode of the top directory is in the '
+          'script', False)
 restore('strata-install-tarball')
 
 # INSTALL.txt tells the reader to use sh.

@@ -19,9 +19,10 @@
 # With --rebuild the tag vVERSION must exist already (an annotated tag): no
 # tag is made, moved or removed, and the tarball and its checksum file are
 # made again from the tree of that tag, on this machine.  The bytes of such a
-# tarball differ from those of the release made on another machine, because
-# the programs and the PDF files are made by the tools of the machine; the
-# checksum that counts is the one of the file that was published.
+# tarball are those of the published file when this machine has the same
+# tools (the C compiler, TeX Live, xz): the times are those of the commit and
+# the time zone, the language, the umask and the directories do not matter.
+# The checksum that counts is the one of the file that was published.
 #
 set -o pipefail;
 set -o nounset;
@@ -64,11 +65,11 @@ error.
   --rebuild           make the tarball again from the EXISTING annotated tag
                       vVERSION: no tag is made, moved or removed, and the
                       commit is the one of the tag (--commit is an error
-                      with it).  The bytes of the tarball differ from those
-                      of a release made on another machine, because the
-                      programs and the PDF files are made by the tools of
-                      this machine; the checksum that counts is the one of
-                      the file that was published.
+                      with it).  The bytes of the tarball are those of
+                      the published file when this machine has the same
+                      tools (the C compiler, TeX Live, xz); the checksum
+                      that counts is the one of the file that was
+                      published.
 
 The build root is the one of the environment: source scripts/setup first (for
 example: source scripts/setup -b release /tmp/strata).  The tarball and its
@@ -447,8 +448,8 @@ echo "${pdf_list}" | sed -e 's/^/  /';
 
 if [ "${rebuild}" = "yes" ]; then
     echo "The tag v${version} was not changed.  The bytes of this tarball";
-    echo "differ from a release made on another machine, so the checksum";
-    echo "that counts is the one of the file that was published.";
+    echo "are those of the published file when this machine has the same";
+    echo "tools; compare the SHA-256 above with the published one.";
 else
     echo "Next, by hand (the tool pushes nothing):";
     echo "  git push github v${version}";

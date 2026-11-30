@@ -355,10 +355,19 @@ tag is built in the scratch worktree, not the working tree), and step 2 is
 left out: no tag is made, moved or removed, whatever happens, and the tool
 checks at the end that the tag is the object that it was.  Steps 3 to 5 are
 the same, and the closing lines say that the tag was not changed and that
-the bytes of the tarball differ from those of a release made on another
-machine, because the programs and the PDF files are made by the tools of the
-machine (the tar itself uses the time of the commit and sorted names): the
-checksum that counts is the one of the file that was published.  A failure
+the bytes of the tarball are those of the published file when the tools of
+this machine are the same as those of the machine that made the release (the
+C compiler, TeX Live and xz).  Everything that depends on the maker is fixed:
+the time of every entry of the tar and of every PDF file is the time of the
+commit (SOURCE_DATE_EPOCH, which manual/build.sh sets from the commit when
+it is not set, with FORCE_SOURCE_DATE=1), the markers Date and Time print
+that time in UTC, the names are sorted, the owner is root and the mode of the
+top directory is fixed; the time zone, the language, the umask and the
+directories of the build do not change a byte (tests/reproducible.py and
+tests/installtarball.py).  A machine with other versions of the tools makes
+other programs or PDF files: the checksum that counts is the one of the file
+that was published, and a rebuild is checked by comparing its SHA-256 with
+that one.  A failure
 removes the tarball, the scratch worktree and the build root that the tool
 made, and never the tag.
 
