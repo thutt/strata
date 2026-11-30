@@ -5645,11 +5645,17 @@ keylist_add(int n, const char *key, const char *desc)
         return n;
     }
 
+    /*
+     * The precisions keep the text inside the line and say so to the
+     * compiler: a line that is too long is cut, as it always was.
+     */
     if (key == NULL) {
-        snprintf(keylist_text[n], sizeof keylist_text[n], "%s", desc);
+        snprintf(keylist_text[n], sizeof keylist_text[n], "%.*s",
+                 KEYLIST_WIDTH, desc);
     } else {
-        snprintf(keylist_text[n], sizeof keylist_text[n], "  %-*s %s",
-                 KEYLIST_KEYCOL, key, desc);
+        snprintf(keylist_text[n], sizeof keylist_text[n], "  %-*.*s %.*s",
+                 KEYLIST_KEYCOL, KEYLIST_KEYCOL, key,
+                 KEYLIST_WIDTH - KEYLIST_KEYCOL - 3, desc);
     }
 
     return n + 1;
