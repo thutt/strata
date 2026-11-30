@@ -59,8 +59,10 @@ wwb_analyse, and wwbm_apply puts the markers in:
     lists of the result (WwbFinding.end, set by the analysis: the end of the
     sentence for a long sentence and an expletive opening, of the participle
     for a passive, of the second word for a doubled word and of the last
-    word of a phrase); the lists hold at most 200 findings of each kind, as
-    the reports do, and the message line says how many more are not marked;
+    word of a phrase); the lists hold every finding, with no limit (the
+    analysis keeps all of them; only the report lists the first 200 of a
+    kind and counts the rest), and the message line gives the number
+    marked and the number in places that cannot hold a marker;
   - the characters are counted as the report counts them (wwb_locate): the
     markers are no characters, so the numbers of the places do not change;
   - the comments of people and the text are never touched.

@@ -233,8 +233,9 @@ docs/NOT-IMPLEMENTED.txt.
     Of the markers only the keycap is read; a cross-reference, a date or a
     LaTeX marker that prints a word or a number is not counted (a sentence
     that begins with one starts at its next word).
-  - The cap of the lists: 200 findings of a kind are listed and the rest is
-    counted ("N more are not listed").
+  - The cap of the report: 200 findings of a kind are listed and the rest is
+    counted ("N more are not listed").  The result of the analysis holds
+    every finding; the markers of the text mark them all.
   - A highlighted block cannot be read (the menu and the highlight exclude
     each other): the block of the cursor is read instead.
 

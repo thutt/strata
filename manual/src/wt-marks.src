@@ -19,8 +19,8 @@ document has not changed; you can undo the whole run with {k:Ctrl-/}.
 
 Choose {b:Mark the findings} again and the markers of the last Writing Aids run
 are replaced by those of the new run.  Your own comments are never
-touched.  A run marks at most 200 findings of each kind, and the message line
-shows how many more were left.  A marker is shown with all its text on the
+touched.  A run marks every finding of the part that it read, however many
+there are, and the message line shows how many were marked.  A marker is shown with all its text on the
 screen, which makes a document with many findings hard to read; the display
 mode of the markers ({b:Global}, {b:Marker}) can show a single sign instead.
 .h2 Reading a finding [wt-s5-read]

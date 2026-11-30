@@ -807,8 +807,8 @@ Aids and the time of the run.  Its text is the finding in plain words: the
 rule, the measure and the advice, for example "Long sentence.  52 words, more
 than the limit of 40.  Cut it into two sentences, or take out the words that
 add nothing."  Comments of people are never touched by a run or by the
-commands that clear.  Each kind of finding is marked up to 200 times, as the
-reports list it, and the message line gives the number that are not marked.
+commands that clear.  Every finding of the part that was read is marked, with
+no limit, and the message line gives the number of markers.
 
 To read a finding, put the cursor on its marker (Next finding goes there) and
 press the marker key, {k:Ctrl-F12}.  The screen is split.  The text stays in
@@ -839,8 +839,8 @@ Aids shows them as comments with the text of the finding.
   ends a sentence when a capital follows it.  A list of items or captions
   without full stops, in one block, is read as one sentence.
 - The text of notes and other markers is not read.
-- Each list shows at most 200 lines, and the report says how many more
-  there are.
+- Each list of a report shows at most 200 lines, and the report says how many
+  more there are.  The markers have no such limit: every finding is marked.
 - The Writing Aids do not correct the text.  They mark it only when Marks
   is chosen.
 

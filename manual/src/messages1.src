@@ -98,8 +98,9 @@ Marker type {i:N} cannot be edited | The cursor is on a marker whose type is
 Moved | Move: {k:Enter} kept the columns, blocks or sections where they are.
 Moving: the cursor keys move it, Enter accepts, Esc cancels | Move: a key that is not a cursor key was pressed while the area moves.
 N findings marked in the text | Marks, Mark the findings put N markers in the
- | text; "; M more are not marked" says how many findings the lists of the
- | report do not hold.  {c:1 finding} for one.
+ | text; "; M in places that cannot hold a marker" says how many findings
+ | lie where a marker cannot be put.  Every other finding is marked, with no
+ | limit.  {c:1 finding} for one.
 N findings removed | Clear all findings removed N markers of the Writing
  | Aids.  {c:1 finding} for one.
 No comment in the document. | Shift-F8 or Shift-F7 found no Comment marker.
