@@ -35,6 +35,8 @@ right place, and a picture taller than the window is scrolled through with
 Page Down and Page Up before the cursor leaves it."""
 import sys as _s; _s.dont_write_bytecode = True
 import os, re, sys, time, shutil, struct, subprocess, tempfile, zlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xrest
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bindir = os.environ.get('XBIN', os.path.join(os.environ.get('STRATA_BUILD_DIR',
     ''), 'x11'))
@@ -145,19 +147,26 @@ def quiet(s):
     return s
 
 
+# The process id of the program that the test runs now (set by start()).
+PID = [0]
+
+
+def at_rest(limit=60.0):
+    """Wait for the event that the program has done what the key asked."""
+    return xrest.at_rest(PID[0], limit)
+
+
 def settle(env, prev):
-    """Wait for the screen to change after a key and then to stay as it is,
-    and then for the pictures in view to be drawn: a picture is made by
-    LaTeX in the background and shows as its label, [PIC name], until it is
-    ready, which a slow or loaded machine does late.  The wait ends when no
-    label is left on the screen (a picture that is never made ends it after
-    a minute, and the checks of the test fail, as they must)."""
-    end = time.time() + 1.2
-    s = screen()
-    while s == prev and time.time() < end:
-        time.sleep(0.05)
-        s = screen()
-    s = quiet(s)
+    """Wait for the program to be at rest after a key, and for the screen to
+    stay as it is, and then for the pictures in view to be drawn: a picture
+    is made by LaTeX in the background and shows as its label, [PIC name],
+    until it is ready, which a slow or loaded machine does late.  The wait
+    ends when no label is left on the screen (a picture that is never made
+    ends it after a minute, and the checks of the test fail, as they must).
+    The old wait of at most 1.2 seconds for the screen to change read a
+    screen that was not drawn yet when the machine was loaded."""
+    at_rest()
+    s = quiet(screen())
     end = time.time() + 60
     while '[PIC ' in s.split('\x01')[0] and time.time() < end:
         time.sleep(0.1)
@@ -256,6 +265,7 @@ try:
             env=env, cwd=tmp, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL)
         procs.append(pr)
+        PID[0] = pr.pid
         win = None
         for _ in range(100):
             win = subprocess.run(['xdotool', 'search', '--name', '^stred$'],
