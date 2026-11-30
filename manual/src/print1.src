@@ -532,14 +532,17 @@ so that it fits along the diagonal; a short word is printed at the full size.
 The signs that TeX keeps for itself, such as {c:#}, {c:$}, {c:%} and {c:&}, are
 printed as they are typed.
 The field {b:Watermark Darkness} next to it gives the darkness of the watermark
-as a whole number of percent of black from 0 to 100.  The field shows 10 each time
-a panel opens: a light grey that does not hide the text.  100 prints the
+as a whole number of percent of black from 0 to 100.  The field shows 35 each time
+a panel opens: a medium grey that does not hide the text.  100 prints the
 watermark black and 0 prints it white, so that nothing shows; a number
 outside 0 to 100, and a text that is not a whole number, are refused with a
 message.  The field stops taking digits at 3.  The darkness has no effect while
 Watermark Text is empty, and it is not looked at then.  The Preview shows the
-same grey as the print.
-The watermark belongs to one print: the fields are empty (the text) or show 10
+same grey as the print.  On some printers a watermark of less than about 20
+percent of black prints faintly, or on some pages not at all; if a print
+shows too little of it, raise the darkness.  The file of the print has the
+watermark on every page.
+The watermark belongs to one print: the fields are empty (the text) or show 35
 (the darkness) each time a panel opens,
 and neither is kept in the document or in the settings.  The
 section and the block Preview ({n:print-preview}) have no panel and print no

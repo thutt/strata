@@ -5153,7 +5153,7 @@ write_banner(Ctx *c, Buf *b, int mt)
 /*
  * The watermark of every page.  The text is put on the page when the page
  * is shipped, behind the text, so that nothing in the layout changes: it is
- * a light grey word (10 percent of black unless the options say another
+ * a grey word (35 percent of black unless the options say another
  * darkness) that runs from the lower left to the upper right corner
  * of the page.  The word is set at the natural size of 12 points in a saved
  * box (with its colour) and the box is scaled to the width of 220 points of

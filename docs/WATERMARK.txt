@@ -24,11 +24,11 @@ print (Print Double Spaced?, Print in Black and White?).
 
   Panel                         Field
   Print, Draft                  Watermark Text (empty: none)
-                                Watermark Darkness (0 to 100, start 10)
+                                Watermark Darkness (0 to 100, start 35)
   Print, Final                  Watermark Text (empty: none)
-                                Watermark Darkness (0 to 100, start 10)
+                                Watermark Darkness (0 to 100, start 35)
   Print, Preview, Document      Watermark Text (empty: none)
-                                Watermark Darkness (0 to 100, start 10)
+                                Watermark Darkness (0 to 100, start 35)
   stred --print                 --watermark TEXT
                                 --watermark-darkness PERCENT
   strprint                      --watermark TEXT
@@ -207,3 +207,34 @@ typing stops at 40 characters; a text that is not allowed is refused with a
 message; an empty field is no watermark; the Draft panel makes the PDF; the
 Preview gives the text to the Printer, a repeated Preview is served from the
 cache, and another text runs the Printer again.
+
+THE FIRST PAGES OF A LONG PRINT (worklist W139)
+
+The owner printed the Writing Tools Tutorial (12 pages) with the watermark
+Draft and found no watermark on the first two pages; the later pages had it,
+faintly (the default darkness was 10 percent then).  The file of the
+Printer was examined page by page, and it is the same on every page:
+
+  - The content stream of every page begins with the same watermark block (the
+    translation, q, the rotation, q, the scale, the grey, the text Draft, Q,
+    Q), for the Final and for the Draft print, with a table of contents, lists
+    and an index, for the route by DVI, and for a print that failed (the
+    Error Log page has it too).
+  - Rendered by pdftoppm and by Ghostscript, and drawn by the Viewer from the
+    DVI, the first two pages show the grey of the watermark like the others.
+  - The pages that hold a screen shot (pages 3, 8 and 9 of the tutorial) show
+    little of it, because the picture is an opaque rectangle and the watermark
+    lies behind the page.
+  - The grey of the file is the grey that was set (0.90 at 10 percent, 0.65 at
+    35 percent) on every page.
+
+So the Printer does not leave the first pages without the watermark, and the
+cause of the print on paper was not found in the file.  The cause that fits is
+the light grey: 10 percent of black (229 of 255) is at the limit of what some
+printers put on paper, and it can be lost on a page and faint on another.  The
+default was raised to 35 percent (worklist W138) and the manual says that a
+watermark of less than about 20 percent can print faintly or not at all.
+tests/wmpages.py keeps the fact that the file has the watermark on every page,
+for the tutorial: the content streams, the rendering of the pages without a
+picture, and a mutation check with a print whose first two pages have no
+watermark.
