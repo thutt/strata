@@ -1570,10 +1570,16 @@ layout_column(const Fmt *f, Text *t, int width, ColLayout *out, int fix)
                 }
 
                 if (mr == MR_KEYCAP) {
+                    /*
+                     * The keycap is one word: the spaces of its padding and
+                     * of its legend are not places to break the line, or
+                     * the box would be split and its first cell would be
+                     * left alone at the end of the row.
+                     */
                     for (char *p = lb; *p != '\0'; p++) {
                         Cell ck = {u8(*p), DA_KEY, i};
 
-                        flow_put(&fl, ck, *p == ' ', i);
+                        flow_put(&fl, ck, 0, i);
                     }
 
                     break;
