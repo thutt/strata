@@ -84,7 +84,7 @@ OBJS    = $(BUILD)/main.o $(BUILD)/dvi.o $(BUILD)/font.o $(BUILD)/tfm.o \
           $(BUILD)/pk.o $(BUILD)/fontmap.o $(BUILD)/util.o \
           $(BUILD)/gfx.o $(BUILD)/gstate.o $(BUILD)/psi.o \
           $(BUILD)/jpeg.o $(BUILD)/image.o $(BUILD)/special.o \
-          $(BUILD)/render.o $(BUILD)/log.o \
+          $(BUILD)/render.o $(BUILD)/log.o $(BUILD)/control.o \
           $(BUILD)/mkfont.o $(BUILD)/sysprog.o
 
 .PHONY: all test clean help

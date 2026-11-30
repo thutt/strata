@@ -68,6 +68,10 @@ static int plain;
 /* The colour of the status area of a failed print. */
 #define STATUS_RED 0xc00000UL
 static int show_legend = 1;
+static int stale; /* The Editor said that the document was changed. */
+static const char *control_path;
+static const char *own_path;
+static int ready_fd = -1;
 static int entering;
 static char entry[16];
 static int entry_len;
@@ -166,8 +170,8 @@ set_title(const Ui *ui)
     if (plain != 0) {
         char t[600];
 
-        snprintf(t, sizeof t, "%s - page %ld/%ld - %ld%%", base, page,
-                 dvi->npages, zoom);
+        snprintf(t, sizeof t, "%s - page %ld/%ld - %ld%%%s", base, page,
+                 dvi->npages, zoom, stale != 0 ? " - OUT OF DATE" : "");
 
         /* The tests read the work of the font maker from the title. */
         if (mk_status() != NULL) {
@@ -275,8 +279,21 @@ draw_bar(const Ui *ui)
     /* While a bitmap font is made (mkfont.c) the bar shows so. */
     bar_text(ui, 6, 0, t);
 
+    /* The Editor changed the document after these pages were made. */
+    if (entering == 0 && stale != 0) {
+        long w = XTextWidth(ui->font, t, to_int(to_long(strlen(t))));
+
+        XSetForeground(ui->dpy, ui->bar_gc, STATUS_RED);
+        bar_text(ui, 6 + w + 24, 0, "OUT OF DATE");
+        XSetForeground(ui->dpy, ui->bar_gc, 0x000000UL);
+    }
+
     if (entering == 0 && mk_status() != NULL) {
         long w = XTextWidth(ui->font, t, to_int(to_long(strlen(t))));
+
+        if (stale != 0) {
+            w += XTextWidth(ui->font, "OUT OF DATE", 11) + 24;
+        }
 
         bar_text(ui, 6 + w + 24, 0, mk_status());
     }
@@ -551,6 +568,12 @@ parse_args(int argc, char **argv)
             dpi = atol(argv[++i]);
         } else if (strcmp(argv[i], "--report") == 0 && i + 1 < argc) {
             viewer_report_to(argv[++i]);
+        } else if (strcmp(argv[i], "--control") == 0 && i + 1 < argc) {
+            control_path = argv[++i];
+        } else if (strcmp(argv[i], "--own") == 0 && i + 1 < argc) {
+            own_path = argv[++i];
+        } else if (strcmp(argv[i], "--ready-fd") == 0 && i + 1 < argc) {
+            ready_fd = atoi(argv[++i]);
         } else if ((strcmp(argv[i], "--var") == 0 ||
                     strcmp(argv[i], "--special") == 0) && i + 2 < argc) {
             /*
@@ -697,13 +720,110 @@ handle_event(Ui *ui, XEvent *ev)
 }
 
 
-/* Removes the temporary pictures when the program is stopped. */
+/*
+ * Removes the temporary pictures, the control socket and the directory that
+ * the Viewer owns when the program is stopped.
+ */
 static void
 on_signal(int sig)
 {
     image_cleanup();
     mk_stop();
+    control_stop();
+    own_remove();
     _exit(128 + sig);
+}
+
+
+/*
+ * Shows another DVI file in the window: the page number (the last page when
+ * the new file is shorter), the zoom and the scroll position stay.  Returns
+ * 0, or -1 with the reason in err and the old pages still shown.
+ */
+static int
+reload_dvi(const Ui *ui, const char *path, char *err, size_t cap)
+{
+    Dvi *old = dvi;
+    Dvi *fresh = dvi_open(path);
+
+    if (fresh == NULL) {
+        /* dvi_open sets the directory of the pictures before it fails. */
+        image_set_dir(old->dir);
+        snprintf(err, cap, "ERR cannot read %.1000s as a DVI file", path);
+
+        return -1;
+    }
+
+    dvi = fresh;
+    file_name = fresh->path;
+    page = clamp(page, 1, dvi->npages);
+    glyph_flush();
+    image_flush();
+    load_page();
+    clamp_scroll(ui);
+    stale = 0;
+    dvi_release(old);
+    set_title(ui);
+
+    return 0;
+}
+
+
+/*
+ * Answers one request of the Editor (docs/PREVIEW-OPEN.txt, section 3).  The
+ * fields of OPEN are separated by a tab.  Sets *dirty when the window must be
+ * drawn again.
+ */
+static void
+control_service(const Ui *ui, int *dirty)
+{
+    char line[4096];
+    char reply[1300];
+
+    if (control_request(line, sizeof line) == 0) {
+        return;
+    }
+
+    if (strncmp(line, "OPEN\t", 5) == 0) {
+        char *path = line + 5;
+        char *own = strchr(path, '\t');
+        char *report = NULL;
+
+        if (own != NULL) {
+            *own++ = '\0';
+            report = strchr(own, '\t');
+        }
+
+        if (report != NULL) {
+            *report++ = '\0';
+        }
+
+        if (path[0] != '/') {
+            control_reply("ERR the path of the DVI file is not absolute");
+        } else if (reload_dvi(ui, path, reply, sizeof reply) != 0) {
+            control_reply(reply);
+        } else {
+            own_set(own);
+
+            if (report != NULL && report[0] != '\0') {
+                viewer_report_to(report);
+            }
+
+            snprintf(reply, sizeof reply, "OK %ld %ld", dvi->npages, page);
+            control_reply(reply);
+            *dirty = 1;
+        }
+    } else if (strcmp(line, "STALE") == 0 || strcmp(line, "FRESH") == 0) {
+        stale = line[0] == 'S' ? 1 : 0;
+        set_title(ui);
+        control_reply("OK");
+        *dirty = 1;
+    } else if (strcmp(line, "PING") == 0) {
+        snprintf(reply, sizeof reply, "OK %ld", (long)getpid());
+        control_reply(reply);
+    } else {
+        control_reply("ERR unknown request");
+    }
 }
 
 
@@ -734,6 +854,8 @@ main(int argc, char **argv)
     plain = getenv("DVIVIEW_PLAIN") != NULL;
     atexit(image_cleanup);
     atexit(mk_stop);
+    atexit(control_stop);
+    atexit(own_remove);
     signal(SIGTERM, on_signal);
     signal(SIGINT, on_signal);
     signal(SIGHUP, on_signal);
@@ -751,6 +873,16 @@ main(int argc, char **argv)
         return 1;
     }
 
+    if (control_path != NULL && control_start(control_path) != 0) {
+        return 1;
+    }
+
+    if (own_path != NULL) {
+        own_set(own_path);
+    }
+
+    ready_signal(ready_fd);
+
     while (!quit) {
         XEvent ev;
 
@@ -760,15 +892,22 @@ main(int argc, char **argv)
          * has its bitmap.  The window answers all the time.
          */
         if (mk_active()) {
-            struct pollfd pf;
+            struct pollfd pf[2];
 
-            pf.fd = ConnectionNumber(ui.dpy);
-            pf.events = POLLIN;
-            pf.revents = 0;
+            pf[0].fd = ConnectionNumber(ui.dpy);
+            pf[0].events = POLLIN;
+            pf[0].revents = 0;
+            pf[1].fd = control_fd();
+            pf[1].events = POLLIN;
+            pf[1].revents = 0;
 
             if (XPending(ui.dpy) == 0) {
                 XFlush(ui.dpy);
-                poll(&pf, 1, 100);
+                poll(pf, control_fd() >= 0 ? 2 : 1, 100);
+
+                if (control_fd() >= 0 && pf[1].revents != 0) {
+                    control_service(&ui, &dirty);
+                }
             }
 
             if (mk_poll() > 0) {
@@ -783,6 +922,36 @@ main(int argc, char **argv)
 
             /* The title tells the work (and that it is over). */
             set_title(&ui);
+
+            if (XPending(ui.dpy) == 0) {
+                if (dirty) {
+                    render(&ui);
+                    dirty = 0;
+                }
+
+                continue;
+            }
+        }
+
+        /*
+         * With a control socket the wait is for the window or the socket,
+         * whichever has something first.
+         */
+        if (control_fd() >= 0 && XPending(ui.dpy) == 0) {
+            struct pollfd pf[2];
+
+            XFlush(ui.dpy);
+            pf[0].fd = ConnectionNumber(ui.dpy);
+            pf[0].events = POLLIN;
+            pf[0].revents = 0;
+            pf[1].fd = control_fd();
+            pf[1].events = POLLIN;
+            pf[1].revents = 0;
+            poll(pf, 2, -1);
+
+            if (pf[1].revents != 0) {
+                control_service(&ui, &dirty);
+            }
 
             if (XPending(ui.dpy) == 0) {
                 if (dirty) {

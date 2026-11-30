@@ -717,3 +717,23 @@ dvi_open(const char *path)
 
     return d;
 }
+
+
+/*
+ * Frees the file of a DVI document that another one has replaced.  The
+ * font table and the interpreter are not freed: the fonts are shared by the
+ * documents, and what is left is a few kilobytes for each reload.
+ */
+void
+dvi_release(Dvi *d)
+{
+    if (d == NULL) {
+        return;
+    }
+
+    free(d->data);
+    free(d->offs);
+    free(d->dir);
+    free(d->path);
+    free(d);
+}

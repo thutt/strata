@@ -179,6 +179,16 @@ const char *mk_status(void);
 size_t to_size(long v);
 long to_long(size_t v);
 
+/* The control channel of the Viewer and the directory it owns. */
+int control_start(const char *path);
+int control_fd(void);
+int control_request(char *line, size_t cap);
+void control_reply(const char *text);
+void control_stop(void);
+void own_set(const char *dir);
+void own_remove(void);
+void ready_signal(int fd);
+
 /* An affine matrix: x' = a*x + c*y + e and y' = b*x + d*y + f. */
 typedef struct {
     double a;
@@ -409,6 +419,7 @@ typedef struct {
 } Dvi;
 
 Dvi *dvi_open(const char *path);
+void dvi_release(Dvi *d);
 int dvi_page(Dvi *d, long page, ItemList *out);
 void dvi_report_special(const char *kind);
 
