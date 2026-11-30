@@ -34,7 +34,11 @@
 /* The sentence length (in words) above which a sentence is long. */
 #define WWB_LONG_WORDS 40
 
-/* The most findings of one kind that the report lists. */
+/*
+ * The most findings of one kind that a report lists.  The lists of the
+ * result hold every finding, so that the markers in the text can mark them
+ * all.
+ */
 #define WWB_LIST_MAX 200
 
 /* What the report holds. */

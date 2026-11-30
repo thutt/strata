@@ -1780,10 +1780,7 @@ add_finding_text(WwbList *l, int *count, long pos, long end, int kind,
                  const char *sect, int words, const char *text)
 {
     (*count)++;
-
-    if (l->n < WWB_LIST_MAX) {
-        list_add(l, pos, end, kind, sect, words, text);
-    }
+    list_add(l, pos, end, kind, sect, words, text);
 }
 
 

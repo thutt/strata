@@ -94,18 +94,23 @@ wl_addf(WwbLines *l, int headline, const char *fmt, ...)
 }
 
 
-/* The lines of a list of findings, and what is not listed. */
+/*
+ * The lines of a list of findings: the first WWB_LIST_MAX of them, and the
+ * count of those that are not listed.
+ */
 static void
 wl_list(WwbLines *l, const WwbList *list, int total)
 {
-    for (int i = 0; i < list->n; i++) {
+    int shown = list->n < WWB_LIST_MAX ? list->n : WWB_LIST_MAX;
+
+    for (int i = 0; i < shown; i++) {
         const WwbFinding *f = &list->v[i];
 
         wl_addf(l, 0, "Pos %ld  Sect %s  %.1100s", f->pos, f->sect, f->text);
     }
 
-    if (total > list->n) {
-        wl_addf(l, 0, "%d more are not listed.", total - list->n);
+    if (total > shown) {
+        wl_addf(l, 0, "%d more are not listed.", total - shown);
     }
 }
 

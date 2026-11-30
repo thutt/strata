@@ -58,9 +58,9 @@ wwbm_count(const Doc *d);
  * Replaces the finding markers of the document by those of the result r (a
  * run of the analysis of the items lo to hi): every old marker is removed
  * first, whatever its place, and the comments of people are never touched.
- * One marker is put at the end of each finding that the lists of r hold;
- * *unmarked is the number of findings that the lists do not hold.  Returns
- * the number of markers inserted.  The text of the document is not changed.
+ * One marker is put at the end of each finding that the lists of r hold, with
+ * no limit; *unmarked is the number of findings in a place that cannot hold
+ * a marker.  Returns the number of markers inserted.  The text of the document is not changed.
  */
 int
 wwbm_apply(Editor *e, const WwbResult *r, int long_words, int *unmarked);

@@ -1258,8 +1258,8 @@ wwb_mark(void)
     if (n == 0) {
         ed_msg(ED, "No findings in %s; the old markers are gone", scope);
     } else if (unmarked > 0) {
-        ed_msg(ED, "%d findings marked; %d more are not marked", n,
-               unmarked);
+        ed_msg(ED, "%d finding%s marked in the text; %d in places that cannot "
+               "hold a marker", n, n == 1 ? "" : "s", unmarked);
     } else {
         ed_msg(ED, "%d finding%s marked in the text", n, n == 1 ? "" : "s");
     }
