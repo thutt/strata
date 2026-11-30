@@ -1,8 +1,9 @@
-# Writing Tools Tutorial, part 3: the markers, the revision, what is wrong and what
-# others see.
+# Writing Tools Tutorial, part 3: the markers, the revision, what is wrong and
+# what others see.
 .h1 Session 5: The findings in the text [wt-s5]
 A report is a list in another window.  The markers put each finding in the text
-itself.  You will mark the sample, read a finding, and go from one to the next.
+itself.  In this session you will learn to mark the sample, to read a finding,
+to go from one finding to the next and to remove a finding.
 .h2 Marking the findings [wt-s5-mark]
 1. Choose {b:Tools}, {b:Writing}, {b:Marks}.  A box titled {b:Findings in the
    Text} has five entries.
@@ -16,7 +17,8 @@ of a long sentence, after the passive verb, after the phrase.  The text of the
 document has not changed; you can undo the whole run with {k:Ctrl-/}.
 .pic pictures/wt-marked.png 5.5 The sample with the findings marked.
 
-A new run replaces the markers of the last run.  Your own comments are never
+Choose {b:Mark the findings} again and the markers of the last Writing Aids run
+are replaced by those of the new run.  Your own comments are never
 touched.  A run marks at most 200 findings of each kind, and the message line
 shows how many more were left.  A marker is shown with all its text on the
 screen, which makes a document with many findings hard to read; the display
@@ -48,10 +50,11 @@ many.  Clear a marker when you have mended its sentence, or when you have
 decided that it is wrong.  Comments of people are never removed.
 
 .h1 Session 6: Revising with the findings [wt-s6]
-You will mend a paragraph of the sample with the markers, and then look at the
-revised document to see what the tools say about a text with none.
-1. With the findings marked ({k:Ctrl-/} undoes a change), go to the first
-   finding with {b:Next finding} and open it with {k:Ctrl-F12}.
+In this session you will learn to mend a paragraph of the sample with the
+markers, and to see what the tools say about the same text with its faults
+mended.
+1. With the findings marked, go to the first finding with {b:Next finding} and
+   open it with {k:Ctrl-F12}.
 2. Mend the sentence in the text above: "There is a lot of news in the life of
    the club that never reaches the members who cannot come to the meetings, and
    it is clear that the members who live far away are the ones who feel it most"
@@ -80,35 +83,48 @@ Kincaid grade | 10.6 | 5.4
 Flesch reading ease | 70.0 | 82.0
 .end
 The revised text has more sentences and fewer words.  A text with no finding is
-not a good text, and the tools do not say it is; they say that it has none of
-the faults that they know.
+not necessarily a good text: the tools find only the faults that they are made
+to find, and the revised text has none of them.
 
 .h1 Session 7: When a finding is wrong [wt-s7]
-The tools are rules, and a rule is wrong where a text is not what it was made
-for.  These are the cases that you will meet, and what to do.
-.table 22 38
-Finding | What is wrong, and what to do
-Doubled words | A pair of keycaps, a name and its description, or a pair
- | across the end of a cell or a line is no doubled word.  Leave it, and
- | clear the marker.
-The author, number of, kind of | These are phrases of the list, and in your
- | text they are often names: the Author is a field, the number of a
- | page is a count, a kind of document is a noun.  Leave them, or dismiss
- | the phrase in {c:strata.phrases} with {c:!the author}.
-There is, There are | A message that the text quotes must keep its words:
- | "There is no ..." is a sentence of the program.  Leave it.
-A long sentence | A list after a colon, or a cell of a table, may be counted as one
- | long sentence.  Read it before you split it.
-Passive | "Is unstructured" is an adjective.  The tool takes it for a passive.
-.end
+The tools apply fixed rules to the words, and a rule cannot know what you
+mean.  Some findings are therefore not faults.  In this session you will learn
+to recognize those findings and what to do with each.
+.h2 Doubled words [wt-s7-doubled]
+A pair of keycaps, a name and its description, or a pair across the end of a
+cell or a line is not a doubled word.  Example: in a table, "Alt Alt" may be
+the keycap of a key and its name.  Leave the text as it is, and clear the
+marker.
+.h2 Phrases that are names [wt-s7-names]
+The phrases "the author", "number of" and "kind of" are on the list of wordy
+phrases, and in your text they are often not wordy: the Author is a field of a
+document, the number of a page is a count, and a kind of document is a noun.
+Leave them, or stop the tools from listing a phrase for good: add the line
+{c:!the author} to the file {c:strata.phrases}, as Session 3 shows.  A line
+that starts with {c:!} turns off the phrase that follows it.
+.h2 Sentences of the program [wt-s7-quoted]
+A message that the text quotes must keep its words.  Example: "There is no
+...", a sentence that the program writes, is listed as a sentence that begins
+with {c:There is}.  Leave it.
+.h2 Long sentences that are lists [wt-s7-long]
+A list after a colon, or a cell of a table, may be counted as one long
+sentence.  Read it before you split it.
+.h2 Passive words that are not passive [wt-s7-passive]
+A word such as "unstructured" ends in {c:ed} and follows a form of {c:to be},
+as in "Is unstructured" in a table, and the tools take it for a passive.  It is
+an adjective.  Leave it.
+.h2 A rule that is mostly wrong [wt-s7-mostly]
 A marker that is wrong costs you a decision, and a rule that is mostly wrong
 fills the document with markers.  Choose {b:Clear all findings}, and read the
 report of that rule instead: the report does not change the text.
 
 .h1 Session 8: What another reader sees [wt-s8]
-The markers are part of the document.  They are in the file, as comments are,
-and a person who opens the file in the Editor finds them there.  Before a document is
-sent on, clear them.
+In this session you will learn what happens to the markers when a document goes
+to another reader, and how to remove them.  The markers are part of the
+document.  They are in the file, as comments are, and a person who opens the
+file in the Editor finds them there.  Leave them in a document that goes to
+someone who is to mend it; clear them before a document goes to someone who is
+only to read it.
 1. Choose {b:Tools}, {b:Writing}, {b:Marks}, {b:Clear all findings}.  The
    message line shows how many markers were removed.
 2. Save the document with {k:Ctrl-S}.

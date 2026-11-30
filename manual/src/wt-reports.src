@@ -1,6 +1,7 @@
 # Writing Tools Tutorial, part 2: the reports.
 .h1 Session 1: The Report [wt-s1]
-You will open the sample, ask for a report on it and read the Summary.
+In this session you will learn to open the sample, to ask for a report on it
+and to read the Summary at the top of the report.
 .h2 Opening the sample [wt-s1-open]
 1. Start the Document Manager.
 2. Choose {b:Edit / Preview / Print Document}.  The panel starts on the
@@ -39,26 +40,56 @@ Short sentences, Long sentences | 7 sentences of fewer than 14 words,
 Passive sentences | 12, which is 63.2 percent of the sentences
 Expletive openers, Doubled words, Phrases | 4, 1 and 8
 .end
-The average sentence length is the first number to look at: the shorter the
-sentences, the easier the text.  The sample has 28.7 words on the average, and
-six of its sentences have more than 40.
+The lines are these:
+.table 30 30
+Line | What it is, and how to read it
+Paragraphs, Sentences, Words | The size of the text.  They are counts, and
+ | not good or bad.
+Average sentence length | The words of the text divided by its sentences.
+ | The lower, the easier the text.
+Longest sentence | The words of the longest sentence, and where it is.
+ | A very long sentence is hard to follow.
+Short sentences, Long sentences | The sentences of fewer than 14 words, and
+ | those of more than 40.  A text of only
+ | short sentences is choppy; many long ones
+ | tire the reader.
+Passive sentences | The sentences in which the subject receives the
+ | action: "The newsletter was suggested by a
+ | member".  Fewer is better.
+Expletive openers | The sentences that begin with "There is", "There
+ | are" or "It is", which put off the real
+ | subject.  Fewer is better.
+Doubled words | The same word twice in a row.  Each one is
+ | probably a slip.
+Phrases | Wordy phrases that have a shorter form.  Fewer
+ | is better.
+.end
+There is no pass mark.  The numbers tell you where to look, and they are most
+useful to compare two drafts of one text: Session 6 shows the same proposal
+mended, with an average sentence length of 14.4 words and no passive sentence.
+The sample has 28.7 words on the average, and six of its sentences have more
+than 40.
 The line {b:Passive sentences} is an estimate: the tools look for a form of
 {c:to be} and a word that ends in {c:ed} or is a known participle, and they
-sometimes take a word that is no passive.  The syllables are an estimate too.
-.h2 What the Count says [wt-s1-count]
-{b:Tools}, {b:Writing}, {b:Count} is the old word count.  It shows a box with
-the total number of words of the document.  The number is not the number of
-the Summary: the Count takes every word of the document, with the headlines,
-and the Summary reads the words of the sentences.  Press any key to close the
-box.
+sometimes take a word that is not a passive.  The syllables are an estimate
+too.
+.h2 Counting the words [wt-s1-count]
+{b:Tools}, {b:Writing}, {b:Count} shows a box with the number of words of the
+document, the headlines included.  Use it when a text has a limit on its
+length, such as an essay of 500 words.  The number is not the Words of the
+Summary: the Count takes every word of the document, and the Summary reads
+only the words of the sentences.  Press any key to close the box.
 
 .h1 Session 2: The grades [wt-s2]
-You will read the four readability grades of the sample.
+In this session you will learn what the four readability grades are, how to
+read them and what they are good for.
 1. Choose {b:Tools}, {b:Writing}, {b:Grades}, and then {b:Document}.  The report
    that opens has only the Summary.
 2. Read the four lines that follow the line {b:Readability grades}.
 
-For the sample they are:
+A readability grade is a number that is worked out from the lengths of the
+words and of the sentences, to estimate how hard a text is to read.  For the
+sample they are:
 .table 30 30
 Grade | Value for the sample
 Kincaid grade | 10.6
@@ -66,17 +97,25 @@ Automated Readability Index | 11.8
 Coleman-Liau grade | 6.7
 Flesch reading ease | 70.0
 .end
-The first three give a school grade: the higher the number, the harder the text.
-The Flesch reading ease is the other way round: the higher, the easier, and a
-number from 60 to 70 is plain English.  The grades of the sample do not agree
+The first three give a school grade of the United States: 10 is the grade of a
+student in the tenth year of school, and the higher the number, the harder the
+text.  Writers of texts for the general public often aim at a grade of 8 or
+lower.  The Flesch reading ease is not a grade: it is a scale from 0 to 100,
+the other way round.  The higher, the easier, and a number from 60 to 70 is
+plain English.  The grades of the sample do not agree
 with each other, which is usual: each formula looks at other things (the
 Kincaid grade and the Flesch ease depend on the syllables and the length of the
-sentences, the Coleman-Liau grade on the letters).  Use the grades to compare
-two drafts of one text, as the last session does, and not to judge a text.  The
-formulas are in the report, and {x:spell-writing-grades} gives them.
+sentences, the Coleman-Liau grade on the letters).  The grades are most
+useful to compare two drafts of one text: when you shorten the sentences and
+the words, the grades fall and the Flesch ease rises, and the text has become
+easier to read.  They do not tell you whether a text is good, because an easy
+text can still say nothing.  Session 6 compares the sample with the mended
+text.  The formulas are in the report, and the Reference Manual gives them in
+{x:spell-writing-grades}.
 
 .h1 Session 3: Phrases [wt-s3]
-You will find the wordy phrases of the sample and decide what to do about them.
+In this session you will learn to find the wordy phrases of the sample, to
+decide what to do with each, and to keep a list of phrases of your own.
 1. Choose {b:Tools}, {b:Writing}, {b:Phrases}, and {b:Document}.
 
 Each line of the report has the place, a few words of the text with the phrase
@@ -90,8 +129,9 @@ is the section.  The sample has 8 findings.  Five of them have a plain
 replacement: "in order to" is "to", "due to the fact that" is "because", "at
 this point in time" is "now", "in the event that" is "if", and "it is clear
 that" is "clearly".  Two tell you that "there is" and "there are" are dead
-phrases, and the last says that "a lot of" is often better as "many".  The advice is a suggestion.  A phrase is not an error, and some are
-right where they stand.
+phrases, and the last says that "a lot of" is often better as "many".  The
+advice is a suggestion.  A phrase is not an error, and some are right where
+they stand.
 .h2 Going to the place [wt-s3-goto]
 1. Press {k:Ctrl-W} to go to the report, and put the cursor on the line of the
    first finding.
@@ -99,13 +139,16 @@ right where they stand.
    the place, and the cursor goes to that window.  The Reference Manual
    describes this in {x:spell-writing-goto}.
 .h2 A phrase of your own [wt-s3-own]
-A club may have phrases to find, or phrases for the tools to leave alone.  They are in the text file {c:strata.phrases}: a line
-{c:phrase | replacement} adds a phrase with its advice, and a line
-{c:!phrase} dismisses a phrase, so that it is no longer listed.
+A club may have phrases to find, or phrases for the tools to leave alone.
+They are in the text file {c:strata.phrases}: a line {c:phrase | replacement}
+adds a phrase with its advice, and a line {c:!phrase} dismisses a phrase, so
+that it is no longer listed.
 {x:spell-writing-file} gives the rules.
 
 .h1 Session 4: Sentences and doubled words [wt-s4]
-You will read the three lists of the Sentences report and the Doubled words.
+In this session you will learn to read the three lists of the Sentences report
+and the list of the doubled words, and to judge which of their findings are
+errors.
 .h2 Sentences [wt-s4-sentences]
 1. Choose {b:Tools}, {b:Writing}, {b:Sentences}, and {b:Document}.
 
