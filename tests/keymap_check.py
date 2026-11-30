@@ -141,7 +141,8 @@ check('docs/KEY-MAP.txt is what tests/keymap.py makes now',
 ui = open(os.path.join(ROOT, 'src', 'ui.c'), encoding='utf-8').read()
 a0 = ui.index('static const FKey fkeys[] = {')
 rows = re.findall(r'\{"([^"]+)",\s*(\d),\s*(\d+),\s*\w+,'
-                  r'\s*"[^"]*"\}', ui[a0:ui.index('};', a0) + 2])
+                  r'\s*"[^"]*",\s*"[^"]*",\s*\w+,\s*"[^"]*"\}',
+                  ui[a0:ui.index('};', a0) + 2])
 missing = []
 
 for name, mod, n in rows:

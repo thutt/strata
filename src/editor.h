@@ -179,6 +179,21 @@ void
 ed_status_at(Editor *e, int w, int y0, int strip);
 
 
+/*
+ * The labels of the key strip (the twelve function keys, in the four modes
+ * Plain, Ctrl, Alt and Shift) follow the keys of the commands: the Editor
+ * clears them and sets one for each command that has a key.  Exactly one of
+ * shift, ctrl and alt is 1 for a mode other than Plain; a combination of
+ * modifiers has no row and is ignored.
+ */
+void
+ed_clear_key_labels(void);
+
+
+void
+ed_set_key_label(int shift, int ctrl, int alt, int n, const char *label);
+
+
 /* Move the clipboard of one Editor to another (the other one loses its own). */
 void
 ed_clip_move(Editor *from, Editor *to);

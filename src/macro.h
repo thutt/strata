@@ -36,6 +36,11 @@ void
 macro_learn(Editor *e);
 
 
+/* The name of the key that ends a recording, for the message of Learn. */
+void
+macro_set_end_key_name(const char *name);
+
+
 void
 macro_save(Editor *e);
 

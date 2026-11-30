@@ -47,6 +47,8 @@
 #include "wwb.h"
 #include "wwbmark.h"
 #include "spell.h"
+#include "keybind.h"
+#include <errno.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -4122,6 +4124,14 @@ equations_init(void)
 static int
 fkey_run(int mod, int n);
 
+/* Help, Assign Key, Remove Key, Environment (entry 0, 1, 2). */
+static void
+keys_menu(int entry);
+
+/* The hint with the keys that work now in its brackets; see keys_hint. */
+static const char *
+keys_hint(const char *hint, char *buf, size_t cap);
+
 static const MenuItem file_items[] = {
     MI("Save", "Save the current document on the disk [Ctrl-S]", 1),
     MI("Retrieve", "Retrieve a new document file from the disk [Ctrl-R]", 1),
@@ -4317,7 +4327,10 @@ static const MenuItem tools_items[] = {
 
 static const MenuItem help_items[] = {
     MI("Help", "Show the help [F1]", 1),
-    MI("Keys", "List the key bindings [Shift-F1]", 1)};
+    MI("Keys", "List the key bindings [Shift-F1]", 1),
+    MI("Assign Key", "Give a command another function key", 1),
+    MI("Remove Key", "Give a command back the key that you took away", 1),
+    MI("Environment", "Fit the keys to the desktop or the terminal", 1)};
 
 static const MenuItem top_items[] = {
     MSUB("File", "Save, Retrieve, New, Delete, Import, Export", 1,
@@ -4330,7 +4343,8 @@ static const MenuItem top_items[] = {
          print_items),
     MSUB("Tools", "Macros, Library, Spell, Thesaurus, Autosort, Undo, Find, "
                   "Math, Writing", 1, tools_items),
-    MSUB("Help", "Help, Keys", 1, help_items),
+    MSUB("Help", "Help, Keys, Assign Key, Remove Key, Environment", 1,
+         help_items),
     MI("Quit", "Return to the Document Manager [Ctrl-Q]", 1)};
 
 
@@ -4473,8 +4487,10 @@ dump_level(FILE *out, const char *path, const MenuItem *items, int n)
     fprintf(out, "\n");
 
     for (int i = 0; i < n; i++) {
+        char hint[200];
+
         fprintf(out, "item\t%s\t%s\t%s\n", path, items[i].name,
-                items[i].hint);
+                keys_hint(items[i].hint, hint, sizeof hint));
     }
 }
 
@@ -4723,6 +4739,7 @@ menu_bar(void)
                 run_group_key(find_keys, 6, path[2]);
             } else if (path[1] == TOOLS_MATH) {
                 fkey_run(1, 2);
+
             } else if (path[1] == 4 && path[2] == 0) {
                 ed_sort_sections(ED, 0);
             } else if (path[1] == 4) {
@@ -4734,6 +4751,8 @@ menu_bar(void)
         case TOP_HELP:
             if (path[1] == 1) {
                 fkey_run(3, 1);
+            } else if (path[1] >= 2) {
+                keys_menu(path[1] - 2);
             } else {
                 fkey_run(0, 1);
             }
@@ -4899,6 +4918,9 @@ typedef struct {
     int n; /* the number of the function key, 1 to 12 */
     void (*run)(void);
     const char *desc; /* what the key does, for the list of the key bindings */
+    const char *id; /* the name in the file of the keys, see keybind.h */
+    int fixed; /* KB_FREE, KB_FIXED_KEY or KB_KEEPS_KEY */
+    const char *strip; /* the label in the key strip */
 } FKey;
 
 
@@ -5166,51 +5188,218 @@ fk_replace(void)
 
 
 static const FKey fkeys[] = {
-    {"Help", 0, 1, fk_help, "Help (the screen or the field)"},
-    {"Split", 0, 2, fk_split, "Split column, block or section"},
-    {"Copy", 0, 3, fk_copy, "Copy text, column, block or section"},
-    {"Cut", 0, 4, fk_cut, "Cut text, column, block or section"},
-    {"Paste", 0, 5, fk_paste, "Paste"},
-    {"Format", 0, 6, fk_format, "Block or column format"},
-    {"Move", 0, 7, fk_move, "Move text, column, block or section"},
-    {"Table", 0, 8, fk_table, "Add or split a column"},
-    {"Search", 0, 9, fk_search, "Search panel"},
-    {"Menu", 0, 12, fk_menu, "The F12 menu bar"},
-    {"Learn", 1, 1, fk_learn, "Record a macro (ends it too)"},
-    {"Math", 1, 2, fk_math, "Calculate in a column or table"},
-    {"Lib Copy", 1, 3, fk_libcopy, "Copy to the library"},
-    {"Lib Cut", 1, 4, fk_libcut, "Cut to the library"},
-    {"Lib Paste", 1, 5, fk_libpaste, "Paste from the library"},
-    {"Case", 1, 6, fk_case, "Change the case of highlighted text"},
-    {"Prev Error", 1, 7, fk_preverr, "Previous print error"},
-    {"Next Error", 1, 8, fk_nexterr, "Next print error"},
-    {"Search Again", 1, 9, fk_searchagain, "Search again"},
-    {"Undo", 1, 10, fk_undo, "Undo"},
-    {"Redo", 1, 11, fk_redo, "Redo"},
-    {"Marker", 1, 12, fk_marker, "Marker menu, or edit the marker here"},
-    {"Append", 2, 2, fk_append, "Append column, block or section"},
-    {"Join", 2, 3, fk_join, "Join columns, blocks or sections"},
-    {"Delete", 2, 4, fk_delete, "Delete the highlighted area"},
-    {"Overtype", 2, 5, fk_overtype, "Overtype on and off"},
-    {"Set Attribute", 2, 6, fk_setattr, "Attribute menu"},
-    {"Go To", 2, 7, fk_goto, "Go to a section or a page"},
-    {"Border", 2, 8, fk_border, "Border panel"},
-    {"Replace", 2, 9, fk_replace, "Replace panel"},
-    {"Marker", 2, 12, fk_marker, "Marker menu, or edit the marker here"},
-    {"Keys", 3, 1, fk_keylist, "Show the key bindings"},
-    {"Prev Cmnt", 3, 7, fk_prevcomment, "Previous comment marker"},
-    {"Next Cmnt", 3, 8, fk_nextcomment, "Next comment marker"}};
+    {"Help", 0, 1, fk_help, "Help (the screen or the field)",
+     "help", KB_FIXED_KEY, "Help"},
+    {"Split", 0, 2, fk_split, "Split column, block or section",
+     "split", KB_FREE, "Split"},
+    {"Copy", 0, 3, fk_copy, "Copy text, column, block or section",
+     "copy", KB_FREE, "Copy"},
+    {"Cut", 0, 4, fk_cut, "Cut text, column, block or section",
+     "cut", KB_FREE, "Cut"},
+    {"Paste", 0, 5, fk_paste, "Paste",
+     "paste", KB_FREE, "Paste"},
+    {"Format", 0, 6, fk_format, "Block or column format",
+     "format", KB_FREE, "Format"},
+    {"Move", 0, 7, fk_move, "Move text, column, block or section",
+     "move", KB_FREE, "Move"},
+    {"Table", 0, 8, fk_table, "Add or split a column",
+     "table", KB_FREE, "Table"},
+    {"Search", 0, 9, fk_search, "Search panel",
+     "search", KB_FREE, "Search"},
+    {"Menu", 0, 12, fk_menu, "The F12 menu bar",
+     "menu", KB_FIXED_KEY, "Menu"},
+    {"Learn", 1, 1, fk_learn, "Record a macro (ends it too)",
+     "learn", KB_KEEPS_KEY, "Learn"},
+    {"Math", 1, 2, fk_math, "Calculate in a column or table",
+     "math", KB_FREE, "Math"},
+    {"Lib Copy", 1, 3, fk_libcopy, "Copy to the library",
+     "lib-copy", KB_FREE, "Lib Copy"},
+    {"Lib Cut", 1, 4, fk_libcut, "Cut to the library",
+     "lib-cut", KB_FREE, "Lib Cut"},
+    {"Lib Paste", 1, 5, fk_libpaste, "Paste from the library",
+     "lib-paste", KB_FREE, "Lib Paste"},
+    {"Case", 1, 6, fk_case, "Change the case of highlighted text",
+     "case", KB_FREE, "Case"},
+    {"Prev Error", 1, 7, fk_preverr, "Previous print error",
+     "prev-error", KB_FREE, "Prev Error"},
+    {"Next Error", 1, 8, fk_nexterr, "Next print error",
+     "next-error", KB_FREE, "Next Error"},
+    {"Search Again", 1, 9, fk_searchagain, "Search again",
+     "search-again", KB_FREE, "Again"},
+    {"Undo", 1, 10, fk_undo, "Undo",
+     "undo", KB_FREE, "Undo"},
+    {"Redo", 1, 11, fk_redo, "Redo",
+     "redo", KB_FREE, "Redo"},
+    {"Marker", 1, 12, fk_marker, "Marker menu, or edit the marker here",
+     "marker", KB_FREE, "Marker"},
+    {"Append", 2, 2, fk_append, "Append column, block or section",
+     "append", KB_FREE, "Append"},
+    {"Join", 2, 3, fk_join, "Join columns, blocks or sections",
+     "join", KB_FREE, "Join"},
+    {"Delete", 2, 4, fk_delete, "Delete the highlighted area",
+     "delete", KB_FREE, "Delete"},
+    {"Overtype", 2, 5, fk_overtype, "Overtype on and off",
+     "overtype", KB_FREE, "Overtype"},
+    {"Set Attribute", 2, 6, fk_setattr, "Attribute menu",
+     "set-attribute", KB_FREE, "Set Attr"},
+    {"Go To", 2, 7, fk_goto, "Go to a section or a page",
+     "go-to", KB_FREE, "Go To"},
+    {"Border", 2, 8, fk_border, "Border panel",
+     "border", KB_FREE, "Border"},
+    {"Replace", 2, 9, fk_replace, "Replace panel",
+     "replace", KB_FREE, "Replace"},
+    {"Marker", 2, 12, fk_marker, "Marker menu, or edit the marker here",
+     "marker-2", KB_FREE, "Marker"},
+    {"Keys", 3, 1, fk_keylist, "Show the key bindings",
+     "keys", KB_FREE, "Keys"},
+    {"Prev Cmnt", 3, 7, fk_prevcomment, "Previous comment marker",
+     "prev-comment", KB_FREE, "Prev Cmnt"},
+    {"Next Cmnt", 3, 8, fk_nextcomment, "Next comment marker",
+     "next-comment", KB_FREE, "Next Cmnt"}};
 
 #define FKEY_COUNT ((int) (sizeof fkeys / sizeof fkeys[0]))
 
 
-/* The name of the key of an entry: F3, Ctrl-F9, Alt-F2. */
-static void
-fkey_keyname(const FKey *f, char *out, size_t cap)
-{
-    static const char *const prefix[4] = {"", "Ctrl-", "Alt-", "Shift-"};
+/*
+ * The keys of the commands.  fkeys[] holds the command and the key that it
+ * ships with; the table kbinds (keybind.h) holds the key that runs it now,
+ * which an environment or the person may have changed (Help, Assign Key; the file
+ * keys of the settings directory; docs/KEY-ASSIGN.txt).  What the keys run
+ * and what the lists show are both made from kbinds, so they cannot differ.
+ */
+static KeyCmd fkey_cmds[FKEY_COUNT];
+static KeyBinds kbinds;
+static int kbinds_ready;
+static char keys_file[PATH_MAX];
 
-    snprintf(out, cap, "%sF%d", prefix[f->mod & 3], f->n);
+
+/* The key of a table row as a KeySpec: mod 0 plain, 1 Ctrl, 2 Alt, 3 Shift. */
+static KeySpec
+fkey_default(const FKey *f)
+{
+    KeySpec k = {0, f->n};
+
+    k.mods = f->mod == 1 ? KB_CTRL : f->mod == 2 ? KB_ALT :
+             f->mod == 3 ? KB_SHIFT : 0;
+
+    return k;
+}
+
+
+/* The modifiers of a key that the terminal gave, as KB_ flags. */
+static int
+key_mods(int k)
+{
+    return ((k & KM_SHIFT) != 0 ? KB_SHIFT : 0) |
+           ((k & KM_CTRL) != 0 ? KB_CTRL : 0) |
+           ((k & KM_ALT) != 0 ? KB_ALT : 0);
+}
+
+
+static int
+mods_key(int mods)
+{
+    return ((mods & KB_SHIFT) != 0 ? KM_SHIFT : 0) |
+           ((mods & KB_CTRL) != 0 ? KM_CTRL : 0) |
+           ((mods & KB_ALT) != 0 ? KM_ALT : 0);
+}
+
+
+/* The desktop that the Editor runs in, as the session says it, or NULL. */
+static const char *
+keys_desktop(void)
+{
+    const char *d = getenv("XDG_CURRENT_DESKTOP");
+
+    if (d == NULL || d[0] == '\0') {
+        d = getenv("DESKTOP_SESSION");
+    }
+
+    return d;
+}
+
+
+/* A line of the file of the keys that is not used goes to the log. */
+static void
+keys_error(void *ctx, int line, const char *msg)
+{
+    const char *file = ctx;
+
+    log_warn("the file of the keys %s has a line that is not used: line %d, "
+             "%s",
+             file, line, msg);
+}
+
+
+/*
+ * Makes the labels of the key strip and the key that ends a recording follow
+ * the keys of the commands.
+ */
+static void
+keys_publish(void)
+{
+    int learn = kb_find_cmd(&kbinds, "learn");
+
+    ed_clear_key_labels();
+
+    for (int i = 0; i < FKEY_COUNT; i++) {
+        KeySpec k = kbinds.key[i];
+
+        if (k.n > 0) {
+            ed_set_key_label((k.mods & KB_SHIFT) != 0, (k.mods & KB_CTRL) != 0,
+                             (k.mods & KB_ALT) != 0, k.n, fkeys[i].strip);
+        }
+    }
+
+    if (learn >= 0 && kbinds.key[learn].n > 0) {
+        char name[24];
+
+        term_record_end_key(K_F(kbinds.key[learn].n) |
+                            mods_key(kbinds.key[learn].mods));
+        keyspec_name(kbinds.key[learn], name, sizeof name);
+        macro_set_end_key_name(name);
+    }
+}
+
+
+/* Reads the keys once: the table, the environment and the file. */
+static void
+keys_setup(void)
+{
+    char dir[PATH_MAX - 64];
+
+    if (kbinds_ready != 0) {
+        return;
+    }
+
+    for (int i = 0; i < FKEY_COUNT; i++) {
+        fkey_cmds[i].id = fkeys[i].id;
+        fkey_cmds[i].def = fkey_default(&fkeys[i]);
+        fkey_cmds[i].fixed = fkeys[i].fixed;
+    }
+
+    kb_init(&kbinds, fkey_cmds, FKEY_COUNT);
+    kbinds_ready = 1;
+    keys_file[0] = '\0';
+
+    if (config_directory(dir, sizeof dir) == 0) {
+        snprintf(keys_file, sizeof keys_file, "%s/keys", dir);
+        (void) kb_load(&kbinds, keys_file, getenv("TERM"), keys_desktop(),
+                       keys_error, keys_file);
+    } else {
+        (void) kb_env_apply(&kbinds, "auto", getenv("TERM"), keys_desktop());
+    }
+
+    keys_publish();
+}
+
+
+/* The name of the key of command i: F3, Ctrl-F9, or none. */
+static void
+fkey_keyname(int i, char *out, size_t cap)
+{
+    keys_setup();
+    keyspec_name(kbinds.key[i], out, cap);
 }
 
 
@@ -5230,13 +5419,127 @@ fkey_run(int mod, int n)
 }
 
 
+/* Runs the command that has this key now; 1 when there is one. */
+static int
+fkey_press(int mods, int n)
+{
+    KeySpec k = {mods, n};
+    int c;
+
+    keys_setup();
+    c = kb_find_key(&kbinds, k);
+
+    if (c < 0) {
+        return 0;
+    }
+
+    fkeys[c].run();
+
+    return 1;
+}
+
+
+/*
+ * A function key that no command has: the message line shows where the
+ * command of that key went, when the key is the key of one as shipped.
+ */
+static void
+fkey_moved_message(int mods, int n)
+{
+    KeySpec k = {mods, n};
+
+    for (int i = 0; i < FKEY_COUNT; i++) {
+        KeySpec d = fkey_default(&fkeys[i]);
+
+        if (keyspec_equal(d, k) != 0 &&
+            keyspec_equal(kbinds.key[i], d) == 0) {
+            char key[24];
+
+            keyspec_name(kbinds.key[i], key, sizeof key);
+
+            if (kbinds.key[i].n > 0) {
+                ed_msg(ED, "%s is on %s now", fkeys[i].name, key);
+            } else {
+                ed_msg(ED, "%s has no key now (F12, Help, Assign Key)",
+                       fkeys[i].name);
+            }
+
+            return;
+        }
+    }
+}
+
+
+/*
+ * The hints below the menu bar name the keys as shipped, in brackets:
+ * [Ctrl-F9].  Where the key of that command is another key now, the bracket
+ * shows the key that works.
+ */
+static const char *
+keys_hint(const char *hint, char *buf, size_t cap)
+{
+    size_t o = 0;
+    const char *p = hint;
+
+    if (strchr(hint, '[') == NULL) {
+        return hint;
+    }
+
+    keys_setup();
+
+    while (*p != '\0' && o + 1 < cap) {
+        size_t len = *p == '[' ? strcspn(p + 1, "]") : 0;
+
+        if (*p == '[' && p[1 + len] == ']' && len > 0 && len < 24) {
+            char word[24];
+            KeySpec k = {0, 0};
+            int c = -1;
+
+            memcpy(word, p + 1, len);
+            word[len] = '\0';
+
+            if (keyspec_parse(word, &k) == 0) {
+                for (int i = 0; i < FKEY_COUNT; i++) {
+                    if (fkeys[i].fixed != KB_FIXED_KEY &&
+                        keyspec_equal(fkey_default(&fkeys[i]), k) != 0) {
+                        c = i;
+                        break;
+                    }
+                }
+            }
+
+            if (c >= 0) {
+                char name[24];
+                int w;
+
+                keyspec_name(kbinds.key[c], name, sizeof name);
+                w = snprintf(buf + o, cap - o, "[%s]",
+                             kbinds.key[c].n > 0 ? name : "no key");
+                o += w > 0 && usz(w) < cap - o ? usz(w) : 0;
+                p += len + 2;
+
+                continue;
+            }
+        }
+
+        buf[o++] = *p++;
+    }
+
+    buf[o] = '\0';
+
+    return buf;
+}
+
+
 void
 ui_print_fkeys(void)
 {
+    keys_setup();
+
     for (int i = 0; i < FKEY_COUNT; i++) {
         char key[24];
 
-        fkey_keyname(&fkeys[i], key, sizeof key);
+        fkey_keyname(i, key, sizeof key);
         printf("%s\t%s\n", fkeys[i].name, key);
     }
 }
@@ -5323,7 +5626,7 @@ enum {
 
 /* The most lines of the list: the headings, the function keys, the others. */
 enum {
-    KEYLIST_MAX = FKEY_COUNT + OTHER_ROWS + 8,
+    KEYLIST_MAX = FKEY_COUNT + OTHER_ROWS + 10,
     KEYLIST_WIDTH = 76,
     KEYLIST_KEYCOL = 22
 };
@@ -5354,35 +5657,51 @@ keylist_add(int n, const char *key, const char *desc)
 
 
 /*
- * The lines of the list of the key bindings: the function keys, from the
- * table fkeys[] in the order Plain, Ctrl, Alt, Shift, then the rows of
- * other_rows.  Returns the number of lines.
+ * The lines of the list of the key bindings: the function keys that the
+ * commands have now, grouped as Plain, Ctrl, Alt, Shift, other combinations
+ * and no key, in the order of the table fkeys[], then the rows of other_rows.
+ * Returns the number of lines.
  */
 static int
 keylist_build(void)
 {
-    static const char *const heading[4] = {
+    static const char *const heading[6] = {
         "Function keys", "Function keys with Ctrl", "Function keys with Alt",
-        "Function keys with Shift"};
+        "Function keys with Shift", "Function keys with Ctrl or Alt and Shift",
+        "Commands without a key (F12 menu, Ctrl-F list)"};
     int n = 0;
 
-    for (int mod = 0; mod < 4; mod++) {
+    keys_setup();
+
+    for (int g = 0; g < 6; g++) {
         int first = 1;
 
         for (int i = 0; i < FKEY_COUNT; i++) {
+            KeySpec k = kbinds.key[i];
             char key[24];
+            char desc[80];
+            int group = k.n < 1                ? 5 :
+                        k.mods == 0            ? 0 :
+                        k.mods == KB_CTRL      ? 1 :
+                        k.mods == KB_ALT       ? 2 :
+                        k.mods == KB_SHIFT     ? 3 :
+                                                 4;
 
-            if (fkeys[i].mod != mod) {
+            if (group != g) {
                 continue;
             }
 
             if (first != 0) {
-                n = keylist_add(n, NULL, heading[mod]);
+                n = keylist_add(n, NULL, heading[g]);
                 first = 0;
             }
 
-            fkey_keyname(&fkeys[i], key, sizeof key);
-            n = keylist_add(n, key, fkeys[i].desc);
+            keyspec_name(k, key, sizeof key);
+            snprintf(desc, sizeof desc, "%s%s", fkeys[i].desc,
+                     kbinds.how[i] == KB_USER ? " (your key)" :
+                     kbinds.how[i] == KB_ENV  ? " (moved)" :
+                                                "");
+            n = keylist_add(n, g == 5 ? fkeys[i].name : key, desc);
         }
     }
 
@@ -5446,8 +5765,9 @@ alt_commands(void)
     for (int i = 0; i < FKEY_COUNT; i++) {
         char key[24];
 
-        fkey_keyname(&fkeys[i], key, sizeof key);
-        snprintf(labels[i], sizeof labels[i], "%s (%s)", fkeys[i].name, key);
+        fkey_keyname(i, key, sizeof key);
+        snprintf(labels[i], sizeof labels[i], "%s (%s)", fkeys[i].name,
+                 kbinds.key[i].n > 0 ? key : "no key");
         it[i] = labels[i];
     }
 
@@ -5470,6 +5790,279 @@ alt_commands(void)
     } else {
         ed_insert_char(ED, SHY_CTRL);
         layout_precise = 1;
+    }
+}
+
+
+/* ========================================================= Help, Keys */
+/* Writes the file of the keys; the words go to a box when that fails. */
+static int
+keys_save(void)
+{
+    char err[300];
+    char dir[PATH_MAX - 64];
+    struct stat st;
+
+    if (keys_file[0] == '\0' || config_directory(dir, sizeof dir) != 0) {
+        popup_msg("Keys", "There is no home directory: the keys are not kept");
+
+        return -1;
+    }
+
+    if (lstat(dir, &st) != 0 && mkdir(dir, 0700) != 0 && errno != EEXIST) {
+        snprintf(err, sizeof err, "Cannot make %.200s: %.60s", dir,
+                 strerror(errno));
+        popup_msg("Keys", err);
+
+        return -1;
+    }
+
+    if (kb_save(&kbinds, keys_file, err, sizeof err) != 0) {
+        popup_msg("Keys", err);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+
+/*
+ * A list of the commands that can have another key, each with its key now.
+ * With only_yours the list holds the commands whose key the person set.
+ * Returns the number of the command in fkeys[], or -1.
+ */
+static int
+keys_choose(const char *title, int only_yours)
+{
+    static char labels[FKEY_COUNT][48];
+    const char *items[FKEY_COUNT];
+    int map[FKEY_COUNT];
+    int n = 0;
+    int c;
+
+    for (int i = 0; i < FKEY_COUNT; i++) {
+        char key[24];
+
+        if (fkeys[i].fixed == KB_FIXED_KEY ||
+            (only_yours != 0 && kbinds.how[i] != KB_USER)) {
+            continue;
+        }
+
+        keyspec_name(kbinds.key[i], key, sizeof key);
+        snprintf(labels[n], sizeof labels[n], "%s (%s)", fkeys[i].name,
+                 kbinds.key[i].n > 0 ? key : "no key");
+        items[n] = labels[n];
+        map[n] = i;
+        n++;
+    }
+
+    if (n == 0) {
+        popup_msg("Keys", "You have not taken a key away from a command");
+
+        return -1;
+    }
+
+    c = popup_menu(title, items, n, 0);
+
+    return c < 0 ? -1 : map[c];
+}
+
+
+/* Waits for a key press; the release of a modifier is not one. */
+static int
+keys_wait_key(void)
+{
+    int k = term_getkey(-1);
+
+    while (k == K_RESIZE || k == K_NONE) {
+        k = term_getkey(-1);
+    }
+
+    return k;
+}
+
+
+/*
+ * Help, Assign Key: the command is chosen from a list, then the key is
+ * pressed.  The box shows the key that arrived; a key that does not arrive
+ * shows nothing, and Esc ends the step.  A key that another command has is
+ * taken after a question.
+ */
+static void
+keys_assign(void)
+{
+    int c = keys_choose("Assign a key to", 0);
+    char text[200];
+    char name[24];
+    char other_name[24];
+    KeySpec spec;
+    const char *why;
+    int k;
+    int other;
+
+    if (c < 0) {
+        return;
+    }
+
+    snprintf(text, sizeof text, "Press the key for %s", fkeys[c].name);
+    popup_notice("Assign a key", text,
+                 "Nothing shown here: the key does not arrive; Esc ends");
+    k = keys_wait_key();
+
+    if (K_BASE(k) == K_ESC && key_mods(k) == 0) {
+        ed_msg(ED, "No key was assigned");
+
+        return;
+    }
+
+    if (K_BASE(k) < K_F(1) || K_BASE(k) > K_F(12)) {
+        popup_msg("Assign a key",
+                  "That is not a function key: F2 to F11 with Shift, Ctrl "
+                  "or Alt");
+
+        return;
+    }
+
+    spec.mods = key_mods(k);
+    spec.n = K_BASE(k) - K_F1 + 1;
+    keyspec_name(spec, name, sizeof name);
+    why = kb_reserved(spec);
+
+    if (why != NULL) {
+        snprintf(text, sizeof text, "%s cannot be used: %s", name, why);
+        popup_msg("Assign a key", text);
+
+        return;
+    }
+
+    other = kb_find_key(&kbinds, spec);
+
+    if (other == c) {
+        snprintf(text, sizeof text, "%s is the key of %s already", name,
+                 fkeys[c].name);
+        popup_msg("Assign a key", text);
+
+        return;
+    }
+
+    if (other >= 0 && fkeys[other].fixed != KB_FREE) {
+        snprintf(text, sizeof text, "%s is the key of %s, which keeps it", name,
+                 fkeys[other].name);
+        popup_msg("Assign a key", text);
+
+        return;
+    }
+
+    if (other >= 0) {
+        snprintf(text, sizeof text,
+                 "The key that arrived is %s. It is the key of %s. Give it "
+                 "to %s? %s will have no key.",
+                 name, fkeys[other].name, fkeys[c].name, fkeys[other].name);
+    } else {
+        snprintf(text, sizeof text,
+                 "The key that arrived is %s. Give it to %s?", name,
+                 fkeys[c].name);
+    }
+
+    if (popup_confirm("Assign a key", text) == 0) {
+        ed_msg(ED, "No key was assigned");
+
+        return;
+    }
+
+    (void) kb_assign(&kbinds, c, spec, 1, &other);
+
+    if (keys_save() == 0) {
+        keys_publish();
+        keyspec_name(kbinds.key[c], other_name, sizeof other_name);
+        ed_msg(ED, "%s is on %s", fkeys[c].name, other_name);
+    }
+}
+
+
+/* Help, Remove Key: a command that you gave a key goes back to its own. */
+static void
+keys_remove(void)
+{
+    int c = keys_choose("Give back the key of", 1);
+    char text[200];
+    int other = -1;
+    int r;
+
+    if (c < 0) {
+        return;
+    }
+
+    r = kb_unassign(&kbinds, c, &other);
+
+    if (r == KB_CONFLICT) {
+        char key[24];
+
+        keyspec_name(fkey_default(&fkeys[c]), key, sizeof key);
+        snprintf(text, sizeof text,
+                 "%s is the key of %s now: give %s its own key back first",
+                 key, fkeys[other].name, fkeys[other].name);
+        popup_msg("Keys", text);
+
+        return;
+    }
+
+    if (keys_save() == 0) {
+        char key[24];
+
+        keys_publish();
+        keyspec_name(kbinds.key[c], key, sizeof key);
+        ed_msg(ED, "%s is on %s", fkeys[c].name, key);
+    }
+}
+
+
+/* Help, Environment: the table that says which keys never arrive. */
+static void
+keys_environment(void)
+{
+    static char labels[KB_ENV_NAMES + 1][100];
+    const char *items[KB_ENV_NAMES + 1];
+    const char *seen = kb_env_detect(getenv("TERM"), keys_desktop());
+    int c;
+
+    snprintf(labels[0], sizeof labels[0], "Automatic: this is %s%s", seen,
+             strcmp(kbinds.env, "auto") == 0 ? "  (now)" : "");
+    items[0] = labels[0];
+
+    for (int i = 0; i < kb_env_count(); i++) {
+        snprintf(labels[i + 1], sizeof labels[i + 1], "%s%s", kb_env_label(i),
+                 strcmp(kbinds.env, kb_env_name(i)) == 0 ? "  (now)" : "");
+        items[i + 1] = labels[i + 1];
+    }
+
+    c = popup_menu("Keys for", items, kb_env_count() + 1, 0);
+
+    if (c >= 0) {
+        int moved = kb_set_env(&kbinds, c == 0 ? "auto" : kb_env_name(c - 1),
+                               getenv("TERM"), keys_desktop());
+
+        if (moved >= 0 && keys_save() == 0) {
+            keys_publish();
+            ed_msg(ED, "Keys for %s: %d command%s on another key",
+                   kbinds.env_used, moved, moved == 1 ? "" : "s");
+        }
+    }
+}
+
+
+static void
+keys_menu(int entry)
+{
+    keys_setup();
+
+    if (entry == 0) {
+        keys_assign();
+    } else if (entry == 1) {
+        keys_remove();
+    } else {
+        keys_environment();
     }
 }
 
@@ -5734,25 +6327,34 @@ handle_key_inner(int k)
          * The Ctrl-F1 that ends a recording is taken by the recorder before
          * it gets here.
          */
-        if (shift != 0 && ctrl == 0 && alt == 0) {
-            fkey_run(3, n);
+        int mods = key_mods(k);
 
+        /*
+         * The command that has this key now (it may be another key than the
+         * one that ships with it: Help, Assign Key).  A key that no command has
+         * is taken as the Alt key, or as the Ctrl key, when Shift is held
+         * with it, as it always was; Shift alone and a key without a command
+         * do nothing, but the message line shows where the command of that
+         * key went.
+         */
+        if (fkey_press(mods, n) != 0) {
             return;
         }
 
-        if (alt != 0) {
-            if (fkey_run(2, n) == 0) {
-                ed_msg(ED, "Alt-F%d: not available", n);
-            }
-
+        if (alt != 0 && mods != KB_ALT && fkey_press(KB_ALT, n) != 0) {
             return;
         }
 
-        if (ctrl != 0 && fkey_run(1, n) != 0) {
+        if (alt == 0 && ctrl != 0 && mods != KB_CTRL &&
+            fkey_press(KB_CTRL, n) != 0) {
             return;
         }
 
-        fkey_run(0, n);
+        fkey_moved_message(mods, n);
+
+        if (alt != 0 && ED->msg[0] == '\0') {
+            ed_msg(ED, "Alt-F%d: not available", n);
+        }
 
         return;
     }
@@ -6329,6 +6931,8 @@ app_run(App *a, const char *initial)
     autosave_on = cfg.autosave;
     autosave_seconds = cfg.autosave_seconds;
     undo_set_levels(cfg.undo_levels);
+    keys_setup();
+    menu_set_hint_filter(keys_hint);
     /* The printer list is looked for in the background, once. */
     pj_printers_prefetch();
 

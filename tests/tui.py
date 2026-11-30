@@ -55,6 +55,10 @@ os.environ.setdefault('STRATA_ASCII', '0')
 # A test runs in no multiplexer, whatever runs the tests.
 os.environ.pop('TMUX', None)
 os.environ.pop('STY', None)
+# A desktop name would move keys that the desktop keeps (Help, Assign Key):
+# the tests run in no desktop, as the smoke run does.
+os.environ.pop('XDG_CURRENT_DESKTOP', None)
+os.environ.pop('DESKTOP_SESSION', None)
 
 # The steps that open a panel of a program and wait until the panel is on
 # the screen: a panel may open later than a fixed wait when the machine is
@@ -120,6 +124,8 @@ for i in range(1, 13):   # Alt-F via xterm modifier 3
     KEYS['A-F%d' % i] = '\x1b[' + code
     KEYS['C-F%d' % i] = '\x1b[' + code.replace(';3', ';5')
     KEYS['S-F%d' % i] = '\x1b[' + code.replace(';3', ';2')
+    KEYS['CS-F%d' % i] = '\x1b[' + code.replace(';3', ';6')
+    KEYS['AS-F%d' % i] = '\x1b[' + code.replace(';3', ';4')
 
 # The DEC Special Graphics set (ESC ( 0): the letter that is written and the
 # shape that the terminal shows for it.  Strata writes the line characters

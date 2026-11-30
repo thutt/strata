@@ -640,6 +640,9 @@ The menu as the program has it (the bar; Edit varies with the document):
   Help
     Help   [F1]
     Keys   [Shift-F1]
+    Assign Key
+    Remove Key
+    Environment
   Quit   [Ctrl-Q]
 
   Menu entries that have no key of their own: File New, File Delete, File
@@ -654,7 +657,8 @@ The menu as the program has it (the bar; Edit varies with the document):
   Retrieve, Tools Spell Document, Tools Spell Block, Tools Spell Section,
   Tools Autosort Section, Tools Autosort Table, Tools Writing Report, Tools
   Writing Grades, Tools Writing Phrases, Tools Writing Sentences, Tools
-  Writing Doubled, Tools Writing Count, Tools Writing Marks.
+  Writing Doubled, Tools Writing Count, Tools Writing Marks, Help Assign Key,
+  Help Remove Key, Help Environment.
 
   The original: the repository documents say that its menus hold only the
   entries of docs/EDIT-MENU.txt and docs/TOOLS-MENU.txt (Edit: Title,

@@ -289,6 +289,14 @@ static int keyrec[KEYQ_MAX];
 static int keyrec_n;
 static int keyrec_on;
 static void (*keyrec_done)(void);
+static int keyrec_end = K_F(1) | KM_CTRL;
+
+
+void
+term_record_end_key(int k)
+{
+    keyrec_end = k;
+}
 
 
 void
@@ -390,7 +398,7 @@ term_getkey(int timeout_ms)
     if (keyrec_on != 0 && k != K_NONE && k != K_RESIZE &&
         K_BASE(k) != K_WHEEL_UP && K_BASE(k) != K_WHEEL_DOWN &&
         K_BASE(k) != K_CLICK) {
-        if (k == (K_F(1) | KM_CTRL)) {
+        if (k == keyrec_end) {
             keyrec_on = 0;
 
             if (keyrec_done != NULL) {

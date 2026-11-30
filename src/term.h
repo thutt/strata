@@ -240,7 +240,7 @@ term_raw_key_pending(void);
 /*
  * Macros.  term_inject queues keys that term_getkey returns before it reads
  * the keyboard.  term_record starts keeping the keys that term_getkey
- * returns, until Ctrl-F1 is pressed; the key itself is not kept and
+ * returns, until its end key is pressed; the key itself is not kept and
  * done is called.  term_recorded gives the keys.
  */
 void
@@ -249,6 +249,15 @@ term_inject(const int *keys, int n);
 
 void
 term_record(int on, void (*done)(void));
+
+
+/*
+ * The key that ends a recording: Ctrl-F1 until this is called.  The Editor
+ * calls it with the key of the Learn command, which may be another key where
+ * a window manager keeps Ctrl-F1.
+ */
+void
+term_record_end_key(int k);
 
 
 const int *

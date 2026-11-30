@@ -70,6 +70,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'wwbmarkall.py',
            'termresize.py',
            'commentkeys.py', 'spellmarker.py', 'keylist.py', 'letters.py', 'envsamples.py', 'story.py', 'keymap_check.py',
+           'commentkeys.py', 'spellmarker.py', 'keylist.py', 'keyassign.py', 'letters.py', 'envsamples.py', 'story.py', 'keymap_check.py',
            'keypart.py', 'longnames.py', 'picturecursor.py',
            'markerdefault.py', 'logomark.py', 'tableedge.py', 'papernames.py',
            'envpreview.py', 'envfont.py', 'picmissing.py', 'picnames.py',

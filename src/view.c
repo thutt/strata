@@ -1448,17 +1448,56 @@ ind_name(int i)
  * The labels of the function keys F1 to F12 in the four modes.  An empty
  * label stands for a key that has no command.
  */
-static const char *const key_labels_normal[12] = {
+static const char *key_labels_normal[12] = {
     "Help", "Split", "Copy", "Cut", "Paste", "Format",
     "Move", "Table", "Search", "", "", "Menu"};
-static const char *const key_labels_ctrl[12] = {
+static const char *key_labels_ctrl[12] = {
     "Learn", "Math", "Lib Copy", "Lib Cut", "Lib Paste", "Case",
     "Prev Error", "Next Error", "Again", "Undo", "Redo", "Marker"};
-static const char *const key_labels_alt[12] = {
+static const char *key_labels_alt[12] = {
     "", "Append", "Join", "Delete", "Overtype", "Set Attr",
     "Go To", "Border", "Replace", "", "", "Marker"};
-static const char *const key_labels_shift[12] = {
+static const char *key_labels_shift[12] = {
     "Keys", "", "", "", "", "", "Prev Cmnt", "Next Cmnt", "", "", "", ""};
+
+
+/* The labels of the mode that a set of modifiers stands for, or NULL. */
+static const char **
+key_labels_of(int shift, int ctrl, int alt)
+{
+    if (shift + ctrl + alt > 1) {
+        return NULL;
+    }
+
+    return alt != 0   ? key_labels_alt :
+           ctrl != 0  ? key_labels_ctrl :
+           shift != 0 ? key_labels_shift :
+                        key_labels_normal;
+}
+
+
+void
+ed_clear_key_labels(void)
+{
+    for (int m = 0; m < 4; m++) {
+        const char **l = key_labels_of(m == 3, m == 1, m == 2);
+
+        for (int i = 0; i < 12; i++) {
+            l[i] = "";
+        }
+    }
+}
+
+
+void
+ed_set_key_label(int shift, int ctrl, int alt, int n, const char *label)
+{
+    const char **l = key_labels_of(shift, ctrl, alt);
+
+    if (l != NULL && n >= 1 && n <= 12) {
+        l[n - 1] = label;
+    }
+}
 
 
 /*
@@ -1657,10 +1696,11 @@ ed_status_at(Editor *e, int w, int y0, int strip)
                                              key_labels_shift};
         int xs[KEY_STRIP_COLS];
         int mods = term_modifiers();
-        const char *const *labels = (mods & KM_ALT) != 0   ? key_labels_alt :
-                                    (mods & KM_CTRL) != 0  ? key_labels_ctrl :
-                                    (mods & KM_SHIFT) != 0 ? key_labels_shift :
-                                                             key_labels_normal;
+        const char *const *labels =
+            (mods & KM_ALT) != 0   ? modes[2] :
+            (mods & KM_CTRL) != 0  ? modes[1] :
+            (mods & KM_SHIFT) != 0 ? modes[3] :
+                                     modes[0];
 
         key_strip_columns(modes, 4, xs);
 

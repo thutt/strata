@@ -46,7 +46,7 @@ def parse_fkeys(ui):
     b = ui.index('};', a)
     return [(m.group(1), int(m.group(2)), int(m.group(3)))
             for m in re.finditer(r'\{"([^"]+)",\s*(\d),\s*(\d+),\s*\w+,'
-                                 r'\s*"[^"]*"\}',
+                                 r'\s*"[^"]*",\s*"[^"]*",\s*\w+,\s*"[^"]*"\}',
                                  ui[a:b + 2])]
 
 
@@ -386,6 +386,8 @@ LEAF_KEYS = {
     'Tools:Writing:Marks': None,
     'Tools:Undo': 'Ctrl-F10', 'Tools:Redo': 'Ctrl-F11',
     'Help:Help': 'F1', 'Help:Keys': 'Shift-F1', 'Quit': 'Ctrl-Q',
+    'Help:Assign Key': None, 'Help:Remove Key': None,
+    'Help:Environment': None,
 }
 
 # The commands of fkeys[] that already have a menu entry.

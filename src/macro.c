@@ -52,6 +52,16 @@ static char set_desc[160];
 static char set_author[160];
 static int set_rev;
 
+/* The name of the key that ends a recording, for the message. */
+static char end_key_name[24] = "Ctrl-F1";
+
+void
+macro_set_end_key_name(const char *name)
+{
+    snprintf(end_key_name, sizeof end_key_name, "%s", name);
+}
+
+
 /* The macro being learned. */
 static char learn_key;
 static char learn_desc[80];
@@ -637,7 +647,7 @@ macro_learn(Editor *e)
     str_copy(learn_desc, sizeof learn_desc, f[1].val);
     learn_include = f[2].sel;
     term_record(1, learn_done);
-    ed_msg(e, "Defining Alt-%c: press Ctrl-F1 to end", learn_key);
+    ed_msg(e, "Defining Alt-%c: press %s to end", learn_key, end_key_name);
 }
 
 

@@ -22,6 +22,18 @@
 #include <stdio.h>
 #include <string.h>
 
+/* The filter of the hints, or NULL; see menu.h. */
+static const char *(*hint_filter)(const char *hint, char *buf, size_t cap);
+
+
+void
+menu_set_hint_filter(const char *(*filter)(const char *hint, char *buf,
+                                           size_t cap))
+{
+    hint_filter = filter;
+}
+
+
 /* One open level of the menu. */
 typedef struct {
     const MenuItem *items;
@@ -148,8 +160,18 @@ draw_bar(const Level *lv, int depth, const char *note)
     }
 
     term_puts(cols - slen(label), 0, label, TS_MENU);
-    term_puts(0, rows, note != NULL ? note : cur->items[cur->sel].hint,
-              TS_MENU);
+    if (note == NULL) {
+        char buf[200];
+        const char *hint = cur->items[cur->sel].hint;
+
+        if (hint_filter != NULL) {
+            hint = hint_filter(hint, buf, sizeof buf);
+        }
+
+        term_puts(0, rows, hint, TS_MENU);
+    } else {
+        term_puts(0, rows, note, TS_MENU);
+    }
 }
 
 

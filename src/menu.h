@@ -24,6 +24,7 @@
  */
 #ifndef MENU_H
 #define MENU_H
+#include <stddef.h>
 
 typedef struct MenuItem {
     const char *name; /* the text on the bar */
@@ -32,6 +33,15 @@ typedef struct MenuItem {
     const struct MenuItem *sub; /* the entries below this one, or NULL */
     int nsub;
 } MenuItem;
+
+/*
+ * The filter of the hints: the line below the bar is made from the hint of
+ * the entry by this function when there is one (buf holds cap bytes).  The
+ * Editor uses it to show the keys that work in this environment.
+ */
+void
+menu_set_hint_filter(const char *(*filter)(const char *hint, char *buf,
+                                           size_t cap));
 
 #define MENU_MAXDEPTH 3
 #define MENU_MAXITEMS 24 /* the most entries of one level */
