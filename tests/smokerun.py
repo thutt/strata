@@ -26,6 +26,10 @@ script is run, whatever the others do; the status is 1 if one of them failed
 
 --jobs N       scripts at a time (default: the variable SMOKE_JOBS, else the
                number of CPUs, at most 4; 1 is the serial order of the list).
+SMOKE_SKIP=NAME,NAME   the scripts that are left out of the run (the names of
+               the files, for example installuser.py); a repeated run of the
+               timing checks leaves out the install tests, which take a
+               quarter of an hour and wait for no event.
 --quick SECONDS  every script is stopped after SECONDS seconds (by the
                variable SMOKE_QUICK too); the checks that it had not made are
                left out, and the table says how many it made.  A script that
@@ -83,7 +87,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'menuroute.py', 'tplfolders.py', 'installtarball.py',
            'publishclone.py', 'release.py', 'pdfguard.py',
            'errata.py', 'readmemd.py', 'challenge.py', 'dviviewbuild.py',
-           'rebuildheaders.py', 'mousetui.py']
+           'rebuildheaders.py', 'mousetui.py', 'xresttest.py']
 
 
 def expand(names):
@@ -198,6 +202,8 @@ def main():
     jobs = int(os.environ.get('SMOKE_JOBS') or cpus())
     quick = int(os.environ.get('SMOKE_QUICK') or 0)
     names = expand(SCRIPTS)
+    skip = [s for s in (os.environ.get('SMOKE_SKIP') or '').split(',') if s]
+    names = [n for n in names if n.partition(' ')[0] not in skip]
     while args:
         a = args.pop(0)
         if a == '--jobs':

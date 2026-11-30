@@ -38,6 +38,20 @@ The rules, and what keeps them
      is the one of scripts/check-tools).  tests/smokerun.py does it once for
      the whole smoke run.
 
+  4. A wait is for an event, not for a time (W118).  A test that sends a key
+     and reads the screen after a fixed pause reads a screen that is not drawn
+     yet when the machine is loaded.  The event is that the program has
+     handled its input: the input is in the socket of the program when
+     xdotool returns, so the program is runnable (state R in /proc) until it
+     has drawn the screen and blocked (state S) after that.  tests/xrest.py
+     has at_rest (the program is blocked, seen twice 20 ms apart),
+     rest_screen (and the text of the screen has not changed for a moment)
+     and until (a condition has come true), each with a limit of 60 seconds;
+     tests/xresttest.py tests them with a stand-in for a program.  A pause
+     remains only where the test waits for nothing to happen (a settings file
+     that must not be written).  The terminal driver has the same in
+     tests/tui.py (settle).
+
 tests/waitlimit.py tests all of it: a script that never ends is stopped, the
 program that it started too, the status and the output of a script that ends
 are kept, reap ends a child that ignores SIGTERM, smokerun stops a script, a

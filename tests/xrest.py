@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+# Copyright (c) 2026 Logic Magicians Software
+
+"""Waits for events, not for times (worklist W118; docs/TEST-TIMEOUTS.txt).
+
+A test that sends a key to a program and then reads the screen after a fixed
+pause reads a screen that is not drawn yet when the machine is loaded.  The
+event that the test wants is that the program has handled its input.  The
+input is in the socket of the program when xdotool returns, so the program is
+runnable (state R in /proc) until it has handled the input and drawn the
+screen, and blocked (state S) after that.
+
+    import xrest
+    xrest.at_rest(pid)                the program has handled its input
+    xrest.rest_screen(pid, screen)    and the screen has stopped changing
+    xrest.until(pred)                 a condition has come true
+
+Every wait has a limit (60 seconds unless the call says another); the limit
+only ends a program that never rests or a condition that never comes, and
+the checks of the test fail then, as they must.  tests/xresttest.py tests
+these functions.
+"""
+import sys as _s; _s.dont_write_bytecode = True
+import time
+
+LIMIT = 60.0
+
+# The process must be blocked for this many samples in a row, 20 ms apart: a
+# program that sleeps for a few milliseconds between two frames (the glide of
+# a scroll sleeps 10 ms between its steps) is blocked now and then while it
+# works, and must not be taken for a program at rest.
+SAMPLES = 8
+
+
+def asleep(pid):
+    """Whether the process is blocked (state S in /proc), or gone."""
+    try:
+        with open('/proc/%d/stat' % pid) as f:
+            state = f.read().rsplit(')', 1)[1].split()[0]
+    except (OSError, IndexError):
+        return True
+
+    return state in ('S', 'Z', 'X')
+
+
+def at_rest(pid, limit=LIMIT):
+    """Wait until the process is blocked for SAMPLES samples in a row, 20 ms
+    apart, or gone.  The result is False when the limit ended the wait."""
+    end = time.time() + limit
+    seen = 0
+
+    while time.time() < end:
+        seen = seen + 1 if asleep(pid) else 0
+
+        if seen >= SAMPLES:
+            return True
+
+        time.sleep(0.02)
+
+    return False
+
+
+def rest_screen(pid, screen, limit=LIMIT, quiet=0.2):
+    """Wait until the process is blocked for SAMPLES samples in a row, 20 ms
+    apart, and the text that screen() returns has not changed for quiet
+    seconds.  The result is the last screen."""
+    end = time.time() + limit
+    seen = 0
+    last = screen()
+    since = time.time()
+
+    while time.time() < end:
+        s = screen()
+
+        if s != last:
+            last = s
+            since = time.time()
+            seen = 0
+        elif time.time() - since >= quiet:
+            seen = seen + 1 if asleep(pid) else 0
+
+            if seen >= SAMPLES:
+                return s
+
+        time.sleep(0.02)
+
+    return last
+
+
+def until(pred, limit=LIMIT):
+    """Wait until pred() is true, for up to limit seconds, and return its
+    value then."""
+    end = time.time() + limit
+
+    while not pred() and time.time() < end:
+        time.sleep(0.05)
+
+    return pred()
