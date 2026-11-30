@@ -340,14 +340,22 @@ filemenu_save(Editor *e)
 /*
  * Save the document under its name with depth numbered backups.  An
  * Autosave makes none (depth 0): it would push the backups of the versions
- * that the user saved out of the series.
+ * that the user saved out of the series.  A quiet save does not touch the
+ * screen: it shows no panel and no message, for the moment when the terminal
+ * is gone; a failure is then returned with its reason in err.
  */
 static int
-save_under_name(Editor *e, int depth)
+save_under_name(Editor *e, int depth, int quiet, char *why, size_t why_cap)
 {
     Doc *d = e->doc;
 
     if (d->path == NULL) {
+        if (quiet != 0) {
+            snprintf(why, why_cap, "the document has no name");
+
+            return -1;
+        }
+
         filemenu_save(e);
 
         return d->path != NULL ? 0 : -1;
@@ -372,9 +380,18 @@ save_under_name(Editor *e, int depth)
         doc_save_depth(d, d->path, depth, &unchanged, err, sizeof err) != 0) {
         doc_set_revision(d, old_rev);
         d->modified = saved_flag;
-        popup_msg("Save failed", err);
+
+        if (quiet != 0) {
+            snprintf(why, why_cap, "%s", err);
+        } else {
+            popup_msg("Save failed", err);
+        }
 
         return -1;
+    }
+
+    if (quiet != 0) {
+        return 0;
     }
 
     if (unchanged == 2) {
@@ -392,14 +409,21 @@ save_under_name(Editor *e, int depth)
 int
 filemenu_quick_save(Editor *e)
 {
-    return save_under_name(e, e->opt_backups);
+    return save_under_name(e, e->opt_backups, 0, NULL, 0);
 }
 
 
 int
 filemenu_autosave(Editor *e)
 {
-    return save_under_name(e, 0);
+    return save_under_name(e, 0, 0, NULL, 0);
+}
+
+
+int
+filemenu_autosave_quiet(Editor *e, char *why, size_t why_cap)
+{
+    return save_under_name(e, 0, 1, why, why_cap);
 }
 
 

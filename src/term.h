@@ -350,4 +350,16 @@ term_cursor_over(int x, int y, int vis);
  */
 void
 term_set_idle(int (*poll)(void));
+
+
+/*
+ * Hang-up hook.  When the terminal is gone (the keyboard reads end of file
+ * or fail, as when the other end of the pseudo-terminal was closed and the
+ * program has no controlling terminal to get SIGHUP from), term_getkey runs
+ * the hook once and the program ends, dying of SIGHUP.  The hook may not use
+ * the screen or wait for a key.  The Editor's hook keeps a changed document by
+ * the rule of its Autosave.
+ */
+void
+term_on_hangup(void (*hook)(void));
 #endif

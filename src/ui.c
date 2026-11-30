@@ -2655,6 +2655,31 @@ static int autosave_seconds = 120;
 static time_t autosave_since;
 
 
+/*
+ * The terminal is gone (term_on_hangup): a changed document that has a name
+ * is kept by the rule of the Autosave, that is, when the Autosave is on.  The
+ * save shows nothing on the screen and waits for no key: the screen is gone.
+ */
+static void
+hangup_save(void)
+{
+    Doc *d = A->ed->doc;
+    char why[160];
+
+    if (autosave_on == 0 || d->modified == 0 || d->path == NULL) {
+        return;
+    }
+
+    if (filemenu_autosave_quiet(A->ed, why, sizeof why) != 0) {
+        log_error("stred: the changed document %s was not kept when the "
+                  "terminal went away: %s", d->path, why);
+    } else {
+        log_warn("stred: the changed document %s was saved by the Autosave "
+                 "rule when the terminal went away", d->path);
+    }
+}
+
+
 /* Returns 1 if the document was saved, so that the screen is drawn. */
 static int
 autosave_poll(void)
@@ -6491,6 +6516,7 @@ app_run(App *a, const char *initial)
         autosave_seconds = a->autosave_seconds;
     }
 
+    term_on_hangup(hangup_save);
     redraw();
 
     /*

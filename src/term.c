@@ -26,6 +26,7 @@
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+#include <errno.h>
 #include <termios.h>
 #include <time.h>
 #include <limits.h>
@@ -46,6 +47,7 @@ static struct termios orig_tio;
 static int have_orig_tio;
 static int is_open;
 static int handlers_installed;
+static void (*hangup_hook)(void);
 
 /* The sequence that selects the ASCII set and the one that selects the
    graphics set (DEC Special Graphics) for the characters that follow. */
@@ -552,6 +554,13 @@ install_handlers(void)
         sigemptyset(&sa.sa_mask);
         sigaction(fatal[i], &sa, NULL);
     }
+}
+
+
+void
+term_on_hangup(void (*hook)(void))
+{
+    hangup_hook = hook;
 }
 
 
@@ -1332,6 +1341,39 @@ term_present(void)
 
 
 /* ------------------------------------------------------------------ input */
+/*
+ * The terminal is gone: the other end of the pseudo-terminal was closed, the
+ * window of a terminal emulator was destroyed, or the connection of a remote
+ * login was lost.  A program that has a controlling terminal then gets
+ * SIGHUP, but one that has none (it runs in a sandbox or a session of its
+ * own) gets no signal, and every read of the keyboard fails at once.  A loop
+ * that waits for a key would run for ever, using a whole processor, so the
+ * program ends here.  The hook of the program (term_on_hangup) runs first: the
+ * Editor keeps a changed document by the rule of its Autosave.  The hook may
+ * not use the screen or wait for a key.  The program then dies of SIGHUP, as
+ * it does when the signal comes: a shell sees the same status.
+ */
+static void
+terminal_gone(const char *how)
+{
+    static int in_progress;
+
+    if (in_progress == 0) {
+        in_progress = 1;
+
+        if (hangup_hook != NULL) {
+            hangup_hook();
+        }
+
+        log_error("term: the terminal of process %d is gone (%s): the program "
+                  "ends", getpid(), how);
+    }
+
+    on_fatal(SIGHUP);
+    _exit(1);
+}
+
+
 static int
 rd(int timeout_ms)
 {
@@ -1342,14 +1384,31 @@ rd(int timeout_ms)
     struct pollfd p = {0, POLLIN, 0};
     int r = poll(&p, 1, timeout_ms);
 
-    if (r <= 0) {
+    if (r < 0) {
+        /* A signal (the size of the window) ends the wait: look again. */
+        if (errno != EINTR) {
+            terminal_gone("poll of the keyboard failed");
+        }
+
+        return -1;
+    }
+
+    if (r == 0) {
         return -1;
     }
 
     unsigned char c;
     ssize_t k = read(0, &c, 1);
 
-    return k == 1 ? c : -1;
+    if (k == 1) {
+        return c;
+    }
+
+    if (k == 0 || (errno != EINTR && errno != EAGAIN)) {
+        terminal_gone("read of the keyboard failed");
+    }
+
+    return -1;
 }
 
 

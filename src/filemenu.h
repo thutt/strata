@@ -40,6 +40,15 @@ int
 filemenu_autosave(Editor *e);
 
 
+/*
+ * The same as an Autosave without a panel and without a message: for the
+ * moment when the terminal is gone.  Returns 0 when the document was saved;
+ * otherwise the reason is in why.
+ */
+int
+filemenu_autosave_quiet(Editor *e, char *why, size_t why_cap);
+
+
 void
 filemenu_retrieve(Editor *e);
 

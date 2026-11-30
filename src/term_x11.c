@@ -54,6 +54,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/select.h>
+#include <unistd.h>
 #include <sys/time.h>
 
 static Display *dpy;
@@ -1989,6 +1990,36 @@ term_getkey_raw(int timeout_ms)
             continue;
         }
     }
+}
+
+
+/*
+ * The connection to the display is lost (the X server ended, or the
+ * connection was cut).  Xlib calls this handler, and the program may not go
+ * on: the hook of the program runs first, as it does when the terminal of a
+ * text-mode run is gone (term_on_hangup), then the program ends.
+ */
+static void (*hangup_hook)(void);
+
+
+static int
+display_lost(Display *d UNUSED)
+{
+    if (hangup_hook != NULL) {
+        hangup_hook();
+    }
+
+    log_error("term: the connection to the display of process %d is lost: "
+              "the program ends", getpid());
+    _exit(1);
+}
+
+
+void
+term_on_hangup(void (*hook)(void))
+{
+    hangup_hook = hook;
+    XSetIOErrorHandler(display_lost);
 }
 
 

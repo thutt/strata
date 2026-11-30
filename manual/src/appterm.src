@@ -586,6 +586,15 @@ Preview | The terminal is given back to the shell while
 .end
 Nothing of this needs a key from you except the {k:Q} that closes the Viewer.
 
+When the terminal is lost while the Editor runs, for example when the window
+of the terminal program is closed or the connection of a remote login is cut,
+the Editor ends and does not go on waiting for a key.  A changed document that
+has a file name is saved first by the rule of the Autosave: when the Autosave
+is on, without a numbered backup.  The log of the run has one line that tells
+that the terminal is gone, and one that tells whether the document was saved.
+The Editor ends as it does at the signal SIGHUP, so that a shell shows the same
+status for both.
+
 .h2 Problems and their cures [appterm-trouble]
 .ix Trouble, terminal
 .ix Terminal problems

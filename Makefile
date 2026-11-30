@@ -707,6 +707,7 @@ xtest: x11
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xmarkglyph.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycap.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeywrap.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xdisplaygone.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeytable.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycursor.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xpanelfields.py

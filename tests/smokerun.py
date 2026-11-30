@@ -57,7 +57,7 @@ SCRIPT_LIMIT = 1800
 SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.py', 'ownmenu.py', 'boxtitle.py', 'undokeys.py', 'printpdf.py', 'preview.py', 'pvcache.py', 'xlatex.py',
            'latexmarker.py', 'errlog.py', 'secnum.py', 'banner.py',
            'termstate.py', 'conditional.py', 'tocpdf.py', 'include.py',
-           'utf8s0.py', 'nbsp.py', 'shy.py', 'keys.py', 'joins.py', 'hyphlist.py', 'lineno.py', 'runlog.py', 'keep.py', 'tablehead.py',
+           'utf8s0.py', 'nbsp.py', 'shy.py', 'keys.py', 'joins.py', 'hyphlist.py', 'lineno.py', 'runlog.py', 'termgone.py', 'keep.py', 'tablehead.py',
            'condmanual.py', 'mathcheat.py', 'lastcol.py', 'sheets.py',
            'printcolor.py', 'printwatermark.py', 'headfoot.py', 'indexlist.py', 'pagenumlevel.py', 'printfield.py',
            'levelindent.py', 'winding.py', 'romanbig.py', 'borderprint.py',

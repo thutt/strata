@@ -90,6 +90,11 @@ Close | Closing the window with the window manager acts as {k:Ctrl-Q}:
   | "Discard changes and quit" or "Cancel", and the window stays when you
   | choose Cancel or press {k:Esc}.  An unchanged document ends at once.
 .end
+When the connection to the display is lost (the X server ends, or the network
+connection to it is cut), the Editor ends with the status 1, after it has saved
+a changed document that has a file name by the rule of the Autosave: when the
+Autosave is on, without a numbered backup.  The log of the run has the lines
+that tell this.
 Two programs of Strata can have a window at the same time.  The Document
 Manager keeps its window while the Editor that it started has a window of its
 own: they lie side by side and are windows of the same kind.  The same holds
