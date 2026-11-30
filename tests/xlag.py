@@ -34,7 +34,7 @@ documents, separated by colons; default the Getting Started document and the
 Reference manual of manual/doc), XLAG_KEYS (the number of events, default
 100), XLAG_RUNS (default 3: the median is used)."""
 import sys as _s; _s.dont_write_bytecode = True
-import os, re, sys, time, shutil, subprocess, tempfile, statistics, hashlib
+import difflib, os, re, sys, time, shutil, subprocess, tempfile, statistics, hashlib
 import signal
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bindir = os.environ.get('XBIN', os.path.join(os.environ.get(
@@ -159,13 +159,30 @@ def plain(s):
     return re.sub(r'\x01draws \d+\n', '', s or '')
 
 
+def alike(x, y):
+    """Whether two rows of the screen are the same line of the document.  A
+    picture that is made by LaTeX in the background makes a line wrap in
+    another place when it comes (the row has the glyph of the picture in
+    place of the text of a marker), so a run on a loaded machine had the line
+    with the text and another run had it with the picture: the rows are
+    alike when they share a stretch of 12 characters, with the glyphs and
+    the word Sec. taken out; a row that is another line has none."""
+    def norm(s):
+        return ' '.join(re.sub('\ue000|Sec\\.', ' ', s).split())
+    x, y = norm(x), norm(y)
+    if min(len(x), len(y)) < 12:
+        return x == y
+    m = difflib.SequenceMatcher(None, x, y, autojunk=False)
+    return m.find_longest_match(0, len(x), 0, len(y)).size >= 12
+
+
 def same_place(a, b):
     """Two screens that show the same place of the document: the status line
-    is the same and so is the text of the line that holds the cursor.  The
-    first row of the window may differ by a line or two, because the view
-    follows the cursor in steps that depend on when it was drawn; a key that
-    was lost or done twice moves the cursor to another line, which this
-    finds."""
+    is the same and so is the line that holds the cursor (alike, not
+    necessarily the same characters).  The first row of the window may differ
+    by a line or two, because the view follows the cursor in steps that
+    depend on when it was drawn; a key that was lost or done twice moves the
+    cursor to another line, which this finds."""
     def place(s):
         s = s or ''
         m = re.search(r'\x01cursor (\d+) (\d+)', s)
@@ -173,7 +190,8 @@ def same_place(a, b):
         y = int(m.group(2)) if m else -1
         return rows[0], (rows[y] if 0 <= y < len(rows) else None)
     pa, pb = place(a), place(b)
-    return pa == pb and pa[1] is not None
+    return (pa[0] == pb[0] and pa[1] is not None and pb[1] is not None and
+            alike(pa[1], pb[1]))
 
 
 def window(name):
@@ -236,7 +254,7 @@ def editor(doc, depth=0):
 def stop(p):
     p.terminate()
     try:
-        p.wait(5)
+        p.wait(60)
     except subprocess.TimeoutExpired:
         p.kill()
 
@@ -496,7 +514,7 @@ try:
 finally:
     xvfb.terminate()
     try:
-        xvfb.wait(5)
+        xvfb.wait(60)
     except subprocess.TimeoutExpired:
         xvfb.kill()
     shutil.rmtree(tmp, ignore_errors=True)
