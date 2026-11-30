@@ -103,9 +103,9 @@ Leave them, or stop the tools from listing a phrase for good: add the line
 {c:!the author} to the file {c:strata.phrases}, as Session 3 shows.  A line
 that starts with {c:!} turns off the phrase that follows it.
 .h2 Sentences of the program [wt-s7-quoted]
-A message that the text quotes must keep its words.  Example: "There is no
-...", a sentence that the program writes, is listed as a sentence that begins
-with {c:There is}.  Leave it.
+A message that the text quotes must keep its words.  Example: a message of
+the program such as "There is no file of that name" is listed as a sentence
+that begins with {c:There is}.  Leave it.
 .h2 Long sentences that are lists [wt-s7-long]
 A list after a colon, or a cell of a table, may be counted as one long
 sentence.  Read it before you split it.
