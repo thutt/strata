@@ -239,7 +239,9 @@ HELPSRC  = $(sort $(wildcard help/*.txt))
 # A program that runs in place from a build directory looks for the templates
 # in ../share/strata/templates, as an installed one does.  The build
 # directory holds a link of that name to the templates of the source tree:
-# a link cannot go stale, and it is made again at every build.
+# a link cannot go stale, and it is made again at every build.  The folder
+# share/strata/tex, with the LaTeX package pmboxdraw that the Printer needs,
+# is linked the same way.
 # The sample envelopes are in share/strata/samples/envelopes the same way,
 # and the sample document of the history of Strata in
 # share/strata/samples/story, and the sample of the fonts in
@@ -249,6 +251,7 @@ templates-link:
 	$(Q)ln -sfn $(CURDIR)/templates $(O)/share/strata/templates
 	$(Q)ln -sfn $(CURDIR)/scripts/$(PLATFORM_PREREQS) \
 	    $(O)/share/strata/prereqs.list
+	$(Q)ln -sfn $(CURDIR)/tex $(O)/share/strata/tex
 	$(Q)mkdir -p $(O)/share/strata/samples
 	$(Q)ln -sfn $(CURDIR)/samples/envelopes $(O)/share/strata/samples/envelopes
 	$(Q)ln -sfn $(CURDIR)/samples/story $(O)/share/strata/samples/story
@@ -663,19 +666,23 @@ x11:
 DVIVIEW_HEADERS := X11/Xlib.h:$(PKG_X11_DEV) \
                    ft2build.h:$(PKG_FREETYPE_DEV) png.h:$(PKG_PNG_DEV)
 dviview:
-	$(Q)missing=""; \
+	$(Q)missing=""; missing_rpm=""; \
 	for spec in $(DVIVIEW_HEADERS); do \
 	    h=$${spec%%:*}; \
-	    p=$${spec#*:}; \
+	    rest=$${spec#*:}; \
+	    p=$${rest%%:*}; \
+	    r=$${rest#*:}; \
 	    if ! printf '#include <%s>\n' "$$h" | \
 	        $(CC) $(PLATFORM_CPPFLAGS) $(FREETYPE_CFLAGS) -E -x c - \
 	        >/dev/null 2>&1; then \
 	        missing="$$missing $$p"; \
+	        missing_rpm="$$missing_rpm $$r"; \
 	    fi; \
 	done; \
 	if test -n "$$missing"; then \
 	    echo "dviview: NOT BUILT: header files are missing, so the" \
-	        "Preview cannot show its pages.  Install$$missing."; \
+	        "Preview cannot show its pages.  Install$$missing" \
+	        "(on a Red Hat system:$$missing_rpm)."; \
 	    rm -f $(O)/term/dviview $(O)/x11/dviview; \
 	    exit 0; \
 	fi; \

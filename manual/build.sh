@@ -99,6 +99,12 @@ if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
 fi
 
 here=$(cd "$(dirname "${0}")" && pwd)
+
+# The LaTeX package pmboxdraw that the Printer needs is in the folder tex of
+# the source tree, because several systems have no package of it.  The
+# programs that run pdflatex on an exported file find it through TEXINPUTS;
+# the colon at the end adds the search path of the system.
+export TEXINPUTS="${here}/../tex:${TEXINPUTS:-}"
 src=${here}/src
 srcdoc=${here}/doc
 xbin=${XBIN:-/tmp/strata-ref/debug/x11}

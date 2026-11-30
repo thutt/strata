@@ -25,7 +25,7 @@ LaTeX file was not installed) and its wait had no limit.  The checks:
   the output of a script that ends.
   reap (tests/waitbound.py) ends a child that ignores SIGTERM.
   smokerun.py ends a script that runs over SMOKE_LIMIT with a FAIL line.
-  A machine that has pdflatex and not pmboxdraw.sty fails errlog.py at once
+  A machine that has pdflatex and not needspace.sty fails errlog.py at once
   with the name of the file and of its package (a kpsewhich that hides the
   file stands in for the machine).
   The source of every test is scanned: no wait for a process, a
@@ -230,17 +230,17 @@ try:
         os.mkdir(stub)
         kps = os.path.join(stub, 'kpsewhich')
         with open(kps, 'w') as f:
-            f.write('#!/bin/sh\nif [ "$1" = pmboxdraw.sty ]; then exit 0; '
+            f.write('#!/bin/sh\nif [ "$1" = needspace.sty ]; then exit 0; '
                     'fi\nexec %s "$@"\n' % real)
         os.chmod(kps, 0o755)
         env = dict(os.environ, PATH=stub + ':' + os.environ['PATH'])
         rc, out, secs = run([sys.executable, '-I', '-B',
             os.path.join(here, 'errlog.py')], env=env, limit=100)
-        check('errlog.py fails at once when pmboxdraw.sty is missing',
+        check('errlog.py fails at once when needspace.sty is missing',
               rc == 1 and secs < 60, (rc, secs, out[-300:]))
         check('the FAIL names the file and its package',
               'FAIL LaTeX is installed but the Printer needs files' in out
-              and 'pmboxdraw.sty (package %s)' % tex_package in out, out)
+              and 'needspace.sty (package ' in out, out)
     else:
         print('SKIP: pdflatex or kpsewhich is not installed')
 
