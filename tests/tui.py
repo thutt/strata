@@ -380,7 +380,8 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
     for line in steps:
         line = line.rstrip('\n')
         if not line or line.startswith('#'): continue
-        if not (line in ('show', 'rev', 'gfx') or line.startswith('cell:') or
+        if not (line in ('show', 'rev', 'gfx', 'sizewait') or
+                line.startswith('sizehook:') or line.startswith('cell:') or
                 line.startswith('waitfor:')):
             on_event = False
         if line.startswith('text:'):
@@ -426,6 +427,29 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                 if not pump(0.25):
                     break
             on_event = True
+        elif line.startswith('sizehook:'):
+            # Arm the hook of a debug build (STRATA_TEST_WINCH_FILE in env):
+            # at its next presentation of the screen the program sets the
+            # size of its terminal itself, so that the signal of the new size
+            # arrives while a frame is being drawn, in the gap that a real
+            # signal can fall into.  The screen model has the new size.
+            rows, cols = [int(v) for v in line[9:].split(',')]
+            settle()
+            with open(env['STRATA_TEST_WINCH_FILE'], 'w') as hf:
+                hf.write('%d %d\n' % (rows, cols))
+            scr = Screen(rows, cols)
+            hook_rows = rows
+        elif line == 'sizewait':
+            # Wait, for at most 20 seconds, for text in the last row of the
+            # size that sizehook set, then let the drawing settle.
+            end = time.time() + 20
+            while time.time() < end:
+                last = scr.dump().split('\n')
+                if len(last) >= hook_rows and last[hook_rows - 1].strip():
+                    break
+                if not pump(0.25):
+                    break
+            settle(limit=20.0)
         elif line.startswith('size:'):
             # Change the size of the terminal: size:ROWS,COLS.  The screen
             # model starts empty, as the program must draw every cell.

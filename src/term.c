@@ -15,12 +15,15 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* term.c - termios/ANSI terminal backend. */
+/* ppoll() is declared with this macro; it is used by rd() below. */
+#define _GNU_SOURCE
 #include "util.h"
 #include "term.h"
 #include "layout.h" /* cp437_uni */
 #include "config.h"
 #include "color.h"
 #include "log.h"
+#include "build_type.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,6 +65,13 @@ static void (*hangup_hook)(void);
  */
 static const char reset_seq[] = SEQ_ASCII "\x1b[0m\x1b[?25h\x1b[?1049l";
 static volatile sig_atomic_t resized;
+
+/*
+ * Set when the new size was taken by apply_resize() and the program has not
+ * been told yet: term_getkey_raw() returns K_RESIZE once for it, so that the
+ * program lays out its frame again with the new number of rows and columns.
+ */
+static int resize_owed;
 
 /*
  * Set when the program changed the color of the cursor of the terminal (the
@@ -1229,7 +1239,9 @@ utf8(char *o, int *n, unsigned cp)
  * Take the new size of the terminal, if it changed: the buffers are made
  * again and the next presentation draws every cell.  This is done when the
  * resize is reported to the program, so that the program lays out its next
- * frame with the new number of rows and columns.
+ * frame with the new number of rows and columns.  The buffers are empty
+ * after it, so the report to the program is owed (resize_owed) until
+ * term_getkey_raw() has made it.
  */
 static void
 apply_resize(void)
@@ -1237,6 +1249,7 @@ apply_resize(void)
     if (resized != 0) {
         resized = 0;
         resize_seen = 1;
+        resize_owed = 1;
         get_size();
         alloc_bufs();
         clear_screen();
@@ -1244,9 +1257,59 @@ apply_resize(void)
 }
 
 
+/*
+ * The hook of the tests, in a debug build only: when the file named by
+ * STRATA_TEST_WINCH_FILE exists, it is read (the new rows and columns) and
+ * removed, and the size of the terminal is set here.  The terminal then sends
+ * the signal of a changed window size at once, which is a signal that arrives
+ * while a frame is being drawn.  A release build never looks at the
+ * variable.
+ */
+static void
+test_winch_hook(void)
+{
+    const char *f = strata_debug != 0 ? getenv("STRATA_TEST_WINCH_FILE")
+                                      : NULL;
+    FILE *fp = f != NULL ? fopen(f, "r") : NULL;
+    unsigned rows = 0;
+    unsigned cols = 0;
+
+    if (fp == NULL) {
+        return;
+    }
+
+    if (fscanf(fp, "%u %u", &rows, &cols) == 2) {
+        struct winsize ws;
+
+        memset(&ws, 0, sizeof ws);
+        ws.ws_row = (unsigned short)rows;
+        ws.ws_col = (unsigned short)cols;
+        unlink(f);
+        ioctl(0, TIOCSWINSZ, &ws);
+    }
+
+    fclose(fp);
+}
+
+
 void
 term_present(void)
 {
+    test_winch_hook();
+
+    /*
+     * A signal that came while the frame was drawn: the frame was laid out
+     * for the old size and the new buffers are empty.  Nothing is presented;
+     * term_getkey_raw() reports K_RESIZE at once and the program draws the
+     * frame again.  Presenting the empty buffers and waiting for a key would
+     * leave the screen empty.
+     */
+    if (resized != 0) {
+        apply_resize();
+
+        return;
+    }
+
     apply_resize();
 
     /* Colors that changed are drawn on every cell. */
@@ -1382,7 +1445,38 @@ rd(int timeout_ms)
     }
 
     struct pollfd p = {0, POLLIN, 0};
-    int r = poll(&p, 1, timeout_ms);
+    struct timespec ts;
+    struct timespec *tp = NULL;
+    sigset_t blocked;
+    sigset_t old;
+
+    if (timeout_ms >= 0) {
+        ts.tv_sec = timeout_ms / 1000;
+        ts.tv_nsec = (long)(timeout_ms % 1000) * 1000000L;
+        tp = &ts;
+    }
+
+    /*
+     * The signal of a new window size is blocked while the flag is tested
+     * and is let in only inside ppoll(): a signal that arrives between the
+     * test and the wait is held and ends the wait at once, so it is not
+     * missed.
+     */
+    sigemptyset(&blocked);
+    sigaddset(&blocked, SIGWINCH);
+    sigprocmask(SIG_BLOCK, &blocked, &old);
+
+    if (resized != 0 || resize_owed != 0) {
+        sigprocmask(SIG_SETMASK, &old, NULL);
+
+        return -1;
+    }
+
+    int r = ppoll(&p, 1, tp, &old);
+    int saved = errno;
+
+    sigprocmask(SIG_SETMASK, &old, NULL);
+    errno = saved;
 
     if (r < 0) {
         /* A signal (the size of the window) ends the wait: look again. */
@@ -1643,7 +1737,7 @@ term_raw_pending(void)
 {
     struct pollfd p = {0, POLLIN, 0};
 
-    if (resized != 0) {
+    if (resized != 0 || resize_owed != 0) {
         return 1;
     }
 
@@ -1655,8 +1749,9 @@ int
 term_getkey_raw(int timeout_ms)
 {
     for (;;) {
-        if (resized != 0) {
+        if (resized != 0 || resize_owed != 0) {
             apply_resize();
+            resize_owed = 0;
 
             return K_RESIZE;
         }
@@ -1664,12 +1759,13 @@ term_getkey_raw(int timeout_ms)
         int c = rd(timeout_ms < 0 ? 250 : timeout_ms);
 
         if (c < 0) {
-            if (timeout_ms < 0 && resized == 0) {
+            if (timeout_ms < 0 && resized == 0 && resize_owed == 0) {
                 continue;
             }
 
-            if (resized != 0) {
+            if (resized != 0 || resize_owed != 0) {
                 apply_resize();
+                resize_owed = 0;
 
                 return K_RESIZE;
             }

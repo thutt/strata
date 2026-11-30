@@ -1,0 +1,57 @@
+A NEW WINDOW SIZE DURING A FRAME (W122)
+=======================================
+
+The defect
+----------
+The terminal front end (src/term.c) learns of a new window size by the
+signal SIGWINCH.  The handler only sets the flag "resized".  The flag is read
+in two places: term_getkey_raw(), which returns K_RESIZE so that the program
+lays out its frame again, and term_present(), which called apply_resize().
+apply_resize() takes the new size and makes the cell buffers again (empty).
+
+A signal that came while a frame was being drawn (after the last key, before
+term_present()) was taken by term_present(): the buffers were made again, the
+frame that was drawn for the old size was lost, the empty buffers were
+presented and the flag was cleared.  term_getkey_raw() then saw no flag and
+waited for a key.  The result: an empty screen, with the menu or the dialog
+open and the program alive, until a key was pressed.  Under load the frame is
+drawn slowly and the signal falls into it, which is why the checks of the
+resize in tests/smoke.py failed about once in 160 to 200 runs.
+
+A second, smaller gap: term_getkey_raw() tested the flag and rd() then called
+poll().  A signal between the two did not end the poll (it was delivered
+before the call), so the resize was reported late (at most 250 ms for a wait
+without a limit, the whole timeout of other callers).
+
+The fix
+-------
+  - apply_resize() sets resize_owed.  term_getkey_raw() and
+    term_raw_pending() report K_RESIZE for it, once, as for the flag.
+  - term_present() that finds the flag set takes the size and returns without
+    presenting: the frame is for the old size.  The next term_getkey_raw()
+    returns K_RESIZE at once and the program draws the frame again.
+  - rd() blocks SIGWINCH while it tests the flags and waits with ppoll(),
+    which lets the signal in only inside the wait, so a signal is never
+    missed.  rd() returns at once when a resize is waiting.
+The Editor is not slower: there is one more flag, and two calls of
+sigprocmask() for each byte that is read (the keys of a person).
+
+The X11 window (src/term_x11.c) has no such gap.  A change of its size is an
+event on the connection to the display, not a signal: handle_event() is called
+only from term_getkey_raw(), tb_resize() is made there and K_RESIZE is
+returned at once, so no frame can be presented between the new buffers and
+the report.  The wait is a select() on the connection, after XPending() found
+no event; an event that arrives later makes the connection readable.
+
+The test
+--------
+tests/termresize.py (in the smoke test).  A debug build has a hook in
+src/term.c (test_winch_hook, STRATA_TEST_WINCH_FILE): when the named file
+exists, the program reads the new rows and columns from it, removes it and
+sets the size of its terminal in term_present(), so the signal comes while a
+frame is drawn.  It does not depend on timing.  The checks are the open menu
+bar, a smaller size, the edit screen and an open dialog.  A release build has
+no hook (the constant strata_debug) and runs the stress part only: 24 real
+changes of the size with the menu open.  Without the fix the four hook checks
+fail (the screen is empty); with it they pass.  The steps sizehook: and
+sizewait are in tests/tui.py.
