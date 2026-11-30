@@ -101,8 +101,8 @@ between blocks.  See [[Print Errors]], [[Print]].
 = Preview Messages
 ? Preview
 ? LaTeX failed
-Preview done: the pages were shown (nothing changed since the last preview:
-the kept pages).  Preview failed or cannot start: the
+Preview done: the pages were handed to the Viewer (nothing changed since the
+last preview: the kept pages).  Preview failed or cannot start: the
 message shows why, such as a missing program or no display.  The Viewer needs an
 X display.  See [[Preview]].
 

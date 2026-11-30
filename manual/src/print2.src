@@ -66,18 +66,40 @@ a structured document has sections", "Cannot find section number NUMBER" and
  ({n:print-progress}); {k:Esc} cancels.  When nothing changed since the last
  Preview of the document, this step is left out ({n:print-preview-cache}).
 4. The Viewer.  When the pages are made the panel shows "Starting viewer" and
- "Close the viewer to return.", and the Viewer opens on them.  The Editor
- waits until the Viewer ends.  In the X11 version of the Editor the Viewer
- is a window of its own and the Editor goes on serving its window.  In the
- terminal version the Editor gives the terminal back (as for a shell) while
- the Viewer runs and takes it again afterwards; keys typed in the meantime
- are dropped.
+ "The viewer shows the pages.", and the Viewer opens on them in a window of
+ its own.  The Editor goes on at once: you can edit while the Viewer is open,
+ in the terminal version and in the X11 version alike ({n:print-preview-open}).
 5. Whatever the end is, nothing of the Preview is left in the directory of the
  document or in any directory that you named.  Only the pages of the last
  Preview of each document are kept, in the directory of the settings
  ({n:print-preview-cache}).
 
-Close the Viewer ({k:Q} or {k:Esc} in it) to return to the Editor.
+Close the Viewer ({k:Q} or {k:Esc} in it) when you are done with it.
+
+.h3 The Viewer stays open [print-preview-open]
+.ix Preview, Viewer stays open
+.ix Viewer, one for each document
+.ix Preview, edit while the Viewer is open
+The Viewer does not hold the Editor.  You can change the text, save, open
+another file, or leave the Editor while the Viewer is open; the Viewer is a
+program of its own and ends when you close its window ({k:Q}, {k:Esc} or the
+close button of the window).
+A second Preview of the same document does not open a second Viewer: the
+Viewer that is open shows the new pages and keeps the page that it showed
+(the last page when the new pages are fewer), its zoom and its position.
+A Preview of a block or of a section has its own Viewer, one for each of them.
+When you change the text after a Preview, the Viewer shows that its pages
+are out of date: the status bar and the title of its window say OUT OF DATE,
+until the next Preview shows the new pages.
+A Preview that fails leaves the Viewer as it is, and the message line shows why.
+When you close the Viewer, the next Preview opens a new one.  The files of the
+pages are removed when the Viewer is closed or when new pages replace them.
+The Viewers keep a socket for each document in a private directory of yours
+(the directory {c:strata-view} in the directory that {c:XDG_RUNTIME_DIR}
+names, or {c:/tmp/strata-view-UID}); the variable {c:STRATA_VIEW_DIR} names
+another.  The directory must be yours and closed to others, else no Viewer is
+started.  A Preview that is made from the command line, with no editing
+screen, waits until the Viewer is closed and uses no socket.
 
 .h3 When LaTeX does not run again [print-preview-cache]
 .ix Preview, pages kept
@@ -152,14 +174,13 @@ are done, and it is exact when the last page is made.
 .table 31 29
 Message | Meaning
 Preview cancelled | {k:Esc} in the wait panel.
-Preview done | The Viewer ended, and the run told nothing about the errors of
- the
- document (see the next row).
+Preview done | The Viewer shows the pages, and the run told nothing about
+ the errors of the document (see the next row).
 Preview done: nothing changed since the last preview, no print errors | The
  document is the same as at the last Preview, so LaTeX did not run and the
  kept pages were shown ({n:print-preview-cache}).
 Preview done: PRINT FAILED, N print errors (Ctrl-F8 finds the next) | The
- Viewer ended and the document has errors; markers were put in the text
+ Viewer shows the pages and the document has errors; markers were put in the text
  ({n:print-errmarks}).  With warnings only the words "PRINT FAILED, " are not
  there, and "Preview done: no print errors" says that there are none.
 LaTeX failed: ! TEXT l.12 THE LINE | LaTeX stopped and made no pages.  The
@@ -167,13 +188,21 @@ LaTeX failed: ! TEXT l.12 THE LINE | LaTeX stopped and made no pages.  The
 PRINT FAILED: Preview shown in spite of errors of LaTeX: ! TEXT l.12 THE
  LINE | LaTeX found
  an error but still made pages, which are shown.  The message comes when the
- Viewer ends.
+ Viewer has opened its window.
 Preview done; the viewer could not show N things: TEXT | The Viewer left
  something out of the pages (TEXT names the first); the preview is otherwise
  good.  The same words can follow "Preview done: no print errors".
 Preview: the viewer failed: TEXT | The Viewer ended with an error; TEXT is the
  first reason that it gave.  When the run has a log, either line ends with
  "; details in the log of the run" ({n:appcfg-log}).
+Preview: the viewer cannot show the new pages: TEXT | The Viewer that is open
+ for this document refused the new pages; TEXT is its reason.  The old pages
+ stay in its window.
+Preview: the viewer did not open its window in 30 seconds | The Viewer was
+ started and did not report that its window is open.  It is stopped.
+Preview: the directory for the viewer sockets is not private | The directory
+ for the sockets of the Viewers is not yours or is open to others, so no
+ Viewer is started ({n:print-preview-open}).
 Preview failed: ... TEXT | Any other message of the Printer.
 Preview failed (... ended with status N) | The Printer stopped and gave no
  reason.

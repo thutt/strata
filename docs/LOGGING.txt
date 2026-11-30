@@ -282,8 +282,10 @@ and the Viewer writes one line for each thing:
 
 The same text goes to the log of the run (a note as a warning, a failure as
 an error), so the details are there for a person who asks for the log.  When
-the Viewer ends, the Editor reads the report file (src/preview.c,
-read_viewer_report) and shows the result on the message line:
+the Viewer has opened its window, and again after each request to show new
+pages, the Editor reads the report file (src/preview.c, read_viewer_report)
+and shows the result on the message line (with stred --preview, which waits
+for the Viewer, it reads the file when the Viewer ends):
 
   - a failure (a status other than 0, or a fail line):
     "Preview: the viewer failed: TEXT";

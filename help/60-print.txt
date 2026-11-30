@@ -151,6 +151,10 @@ zoom,
 {0} for 100 percent, the arrow keys or the wheel to pan, and {Q} to leave.
 {F1} or {?} hides and shows the keys.
 
+The Viewer stays open while you edit.  Preview again and the same Viewer shows
+the new pages at the page it was on; its bar shows OUT OF DATE after you
+changed the text.  Close it with {Q}.
+
 If the print found errors the pages carry a banner, and the Viewer shows a
 red line: PRINT FAILED.  See [[Print Errors]].
 

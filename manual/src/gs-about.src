@@ -54,8 +54,9 @@ is the better choice, for these reasons:
   to be opened in a PDF viewer first.
 - Preview can show only the block or the section that holds the cursor, so a
   single change is checked without typesetting the whole document.
-- Closing the Viewer ({k:Q} or {k:Esc}) returns to the Editor at once, so the
-  cycle of changing the text and looking at the page is short.
+- The Viewer stays open while you go on editing, and the next Preview shows
+  the new pages in it, so the cycle of changing the text and looking at the
+  page is short.
 
 Print is the way to get the final PDF file, or the pages on paper.
 .h2 Who Strata is for [who]

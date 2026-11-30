@@ -579,12 +579,11 @@ When | What happens to the terminal
 Edit / Preview / Print | The Document Manager gives the terminal to the
   | Editor, which
  Document in the Document Manager | takes it and gives it back when it ends.
-Preview | The terminal is given back to the shell while
-  | the Viewer shows the pages in its own window,
-  | and taken again when the Viewer is closed.
+Preview | The terminal stays with the Editor: the Viewer shows
+  | the pages in its own window and you go on editing.
   | Without an X display the Preview is refused.
 .end
-Nothing of this needs a key from you except the {k:Q} that closes the Viewer.
+Nothing of this needs a key from you except the {k:Q} that closes the Viewer when you are done with it.
 
 When the terminal is lost while the Editor runs, for example when the window
 of the terminal program is closed or the connection of a remote login is cut,

@@ -169,12 +169,12 @@ not errors.
 Text | When
 Another pass, for the references. | The second or third run of LaTeX, which is
  | made because page references or a table of contents moved.
-Close the viewer to return. | The Viewer is open (Preview).
 Page N of about M | LaTeX is on page N; M is an estimate. {c:Page N of M} when
  | it is sure.
 Running LaTeX (pass N) | LaTeX runs; N is the number of the pass.
 Sending to the printer | lp is running. {k:Esc} stops lp (the hint in the box
  | says {c:Esc stops lp}).
+The viewer shows the pages. | The Viewer is open on the pages (Preview).
 Writing | The document is being prepared for typesetting.
 .end
 .h3 Preview [msg-job-preview]
@@ -189,16 +189,19 @@ Message | Meaning and what to do
 LaTeX failed: TEXT1 TEXT2 | LaTeX stopped and no preview was made.  See
  | {x:msg-other-latex}.
 Preview cancelled | {k:Esc} while the preview was made.
+Preview: cannot copy the pages for the viewer: REASON | The kept pages could not
+ | be copied into a directory of the Viewer (the disk is full or the directory
+ | cannot be made).
 Preview: cannot make a temporary directory: REASON | As for a print.
 Preview: cannot run the viewer PATH | The Viewer exists and cannot run.
 Preview: cannot start <Printer>: REASON | As for a print.
 Preview: cannot write in DIR | The working directory cannot be written.
-Preview done | The Viewer was closed after a good preview.
+Preview done | The Viewer shows the pages of a good preview.
 Preview done: nothing changed since the last preview, no print errors | The
  | document is the same as at the last Preview: LaTeX did not run and the
  | kept pages were shown ({n:print-preview-cache}).
 Preview done: PRINT FAILED, N print errors (Ctrl-F8 finds the next) | The
- | Viewer was closed after a preview that had errors; its pages and the
+ | Viewer shows the pages of a preview that had errors; its pages and the
  | Viewer's red area said PRINT FAILED ({n:print-failed}).
 Preview done; the viewer could not show N things: TEXT | The Viewer left
  | something out of the pages (TEXT names the first); the preview is
@@ -217,6 +220,14 @@ Preview needs the viewer <Viewer>: it was not found next to <Editor> or in
 Preview shown in spite of errors of LaTeX: TEXT1 TEXT2 | The preview has
  | pages, but LaTeX met an error: some part of the text may be missing or
  | wrong.  Read TEXT1.
+Preview: the directory for the viewer sockets is not private | The directory
+ | in which the Viewers keep their sockets belongs to someone else or is open
+ | to others, so no Viewer is started ({n:print-preview-open}).
+Preview: the viewer cannot show the new pages: TEXT | The Viewer that is open
+ | for this document refused the new pages; TEXT is its reason.  The old
+ | pages stay in its window ({n:print-preview-open}).
+Preview: the viewer did not open its window in 30 seconds | The Viewer was
+ | started and did not report that its window is open.  It is stopped.
 Preview: the viewer failed: TEXT | The Viewer ended with an error; TEXT is
  | the reason.  When the run has a log the line ends with "; details in the
  | log of the run" ({n:appcfg-log}).
