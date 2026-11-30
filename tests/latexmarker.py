@@ -473,7 +473,7 @@ epath = fresh('errdoc.doc', os.path.join(data, 'print_latexerr.doc'))
 env = {'TMPDIR': run2, 'STRATA_STRPRINT': strprint,
        'STRATA_DVIVIEW': fakeview, 'PVREC': os.path.join(run2, 'rec')}
 d = edit(epath, ['F12', 'text:P', 'RIGHT', 'ENTER',
-    'text:' + os.path.join(run2, 'out.pdf'), 'INS'] + ['wait'] * 8 +
+    'text:' + os.path.join(run2, 'out.pdf'), 'INS'] + ['idle'] +
     ['show', 'C-F8', 'show'], env)
 check('the Editor: a print of the document says that it failed',
     'PRINT FAILED' in msgline(d[0]) or 'PRINT FAILED' in d[0], d[0])

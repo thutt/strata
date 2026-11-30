@@ -96,6 +96,16 @@ def printer_steps(target, queues=('laser', 'office'), start='File only'):
     return ['text: '] * ((entries.index(target) - entries.index(start)) %
                          len(entries))
 
+# The limits of the waits of a session, in seconds.  SETTLE_LIMIT ends a
+# program that does not come to rest (the panel of a print job redraws its
+# gauge for as long as the job runs): a test of such a panel reads the screen
+# at that limit.  WAITFOR_LIMIT is the wait for a text and for the end of a
+# job (the step idle): a loaded machine needs far more time than an idle one
+# for a screen to be drawn and for LaTeX to end, so it is long, and costs
+# nothing when the event comes.
+SETTLE_LIMIT = 2.0
+WAITFOR_LIMIT = 120.0
+
 KEYS = {'ENTER': '\r', 'TAB': '\t', 'ESC': '\x1b', 'BKSP': '\x7f',
     'DEL': '\x1b[3~', 'UP': '\x1b[A', 'DOWN': '\x1b[B',
         'RIGHT': '\x1b[C', 'LEFT': '\x1b[D', 'HOME': '\x1b[H', 'END': '\x1b[F',
@@ -347,7 +357,59 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
         except (OSError, IndexError):
             return True
         return state in ('S', 'Z', 'X')
-    def settle(quiet=0.15, limit=2.0):
+    def tree():
+        """The live processes (not zombies) below the program, as a list of
+        (pid, name, state): a print runs strprint and LaTeX as children, a
+        viewer is a child that holds for a moment, and the Document Manager
+        runs the Editor as a child."""
+        procs = {}
+        try:
+            names = os.listdir('/proc')
+        except OSError:
+            return []
+        for n in names:
+            if not n.isdigit():
+                continue
+            try:
+                with open('/proc/%s/stat' % n) as f:
+                    text = f.read()
+                rest = text.rsplit(')', 1)[1].split()
+                comm = text.split('(', 1)[1].rsplit(')', 1)[0]
+            except (OSError, IndexError):
+                continue
+            if rest[0] != 'Z':
+                procs[int(n)] = (int(rest[1]), comm, rest[0])
+        below = []
+        todo = [pid]
+        while todo:
+            p = todo.pop()
+            for q, (parent, comm, state) in procs.items():
+                if parent == p:
+                    below.append((q, comm, state))
+                    todo.append(q)
+        return below
+    def busy(ignore):
+        """Whether work goes on: the program or a process below it is not
+        blocked, or a process below it is not one that the step idle was told
+        to leave be (the Editor of the Document Manager, for example)."""
+        if not asleep():
+            return True
+        for q, comm, state in tree():
+            if state not in ('S', 'Z', 'X') or comm not in ignore:
+                return True
+        return False
+    def trace(what):
+        """A line in the file that TUI_TRACE names, when a wait ended at its
+        limit and not by its event: a test that fails on a loaded machine
+        shows there which wait was too short."""
+        path = os.environ.get('TUI_TRACE', '')
+        if path:
+            with open(path, 'a') as tf:
+                tf.write('%s: %s (pid %d, step %r)\n' % (
+                    time.strftime('%H:%M:%S'), what, os.getpid(),
+                    current[0]))
+    current = ['']
+    def settle(quiet=0.15, limit=SETTLE_LIMIT):
         """Wait for the event that the program has done what the input
         asked: no output for quiet seconds and the program blocked, seen
         twice 20 ms apart.  A loaded machine delays the drawing, not the
@@ -372,6 +434,7 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                 seen = seen + 1 if asleep() else 0
                 if seen >= 2:
                     return True
+        trace('settle ended at its limit of %.0f s' % limit)
         return True
     gone = None
     pump(0.6)
@@ -385,8 +448,9 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             settle()
     for line in steps:
         line = line.rstrip('\n')
+        current[0] = line
         if not line or line.startswith('#'): continue
-        if not (line in ('show', 'rev', 'gfx', 'sizewait') or
+        if not (line in ('show', 'rev', 'gfx', 'sizewait', 'idle') or
                 line.startswith('sizehook:') or line.startswith('cell:') or
                 line.startswith('waitfor:')):
             on_event = False
@@ -421,6 +485,42 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             # The time now, in seconds, for a test that measures
             # how long a panel took to open.
             dumps.append(repr(time.time()))
+        elif line == 'idle' or line.startswith('idle:'):
+            # Wait until the work is done: the program and the processes
+            # below it are blocked for 8 samples in a row, 20 ms apart, no
+            # process below it is left (the print job and the viewer are
+            # children; idle:NAME,NAME leaves the processes of these names be,
+            # such as the Editor of the Document Manager) and the screen has
+            # had no output for 0.3 seconds.  The wait has the limit of
+            # waitfor.
+            ignore = line[5:].split(',') if line.startswith('idle:') else []
+            end = time.time() + WAITFOR_LIMIT
+            seen = 0
+            last = time.time()
+            while time.time() < end:
+                r, _, _ = select.select([fd], [], [], 0.02)
+                if r:
+                    try: d = os.read(fd, 65536)
+                    except OSError: break
+                    if not d: break
+                    rawlog.extend(d)
+                    reply(d)
+                    scr.feed(d)
+                    last = time.time()
+                    seen = 0
+                    continue
+                if time.time() - last < 0.3:
+                    continue
+                if not busy(ignore):
+                    seen += 1
+                else:
+                    seen = 0
+                if seen >= 8:
+                    break
+            else:
+                trace('idle ended at its limit of %.0f s (below it: %s)' % (
+                    WAITFOR_LIMIT, [(c, s) for _, c, s in tree()]))
+            on_event = True
         elif line.startswith('waitfor:'):
             # Wait until the text is on the screen, for up to 20 seconds, so
             # that a loaded machine does not make a test read a screen that
@@ -428,10 +528,13 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             # after the limit and the next 'show' reads what is there: the
             # check of the test fails, as it must.
             want = line[8:]
-            end = time.time() + 20
+            end = time.time() + WAITFOR_LIMIT
             while want not in scr.dump() and time.time() < end:
                 if not pump(0.25):
                     break
+            if want not in scr.dump():
+                trace('waitfor %r ended at its limit of %.0f s' % (
+                    want, WAITFOR_LIMIT))
             on_event = True
         elif line.startswith('sizehook:'):
             # Arm the hook of a debug build (STRATA_TEST_WINCH_FILE in env):

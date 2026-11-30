@@ -2699,7 +2699,8 @@ if real_spell_path is None:
     del os.environ['STRATA_SPELL']
     import shutil as _sh
     if _sh.which('aspell') or _sh.which('hunspell'):
-        d = session(sbase, GO + ['text:g', 'wait', 'show'])
+        # The real checker is started by the program: wait for its answer.
+        d = session(sbase, GO + ['text:g', 'waitfor:quick', 'show'])
         check('spell: with the real checker quikc is unknown and quick is '
             'suggested', 'Unknown word: quikc' in d[0]
             and 'quick' in d[0].split('\n')[0], d[0])

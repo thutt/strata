@@ -230,7 +230,7 @@ path = fresh(run, cns)
 before = read(path)
 # The viewer holds for one second after LaTeX ends: wait long enough for both
 # (three waits were not enough when LaTeX took a second and a half).
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 part = read(os.path.join(rec, 'part.doc'))
 check('document: the viewer was started on a DVI file',
     read(os.path.join(rec, 'arg'), 'r').strip().endswith('/preview.dvi'),
@@ -255,7 +255,7 @@ check('document: the directory of the viewer is gone',
 
 run, t, rec, env = setup('block')
 path = fresh(run, cns)
-d = session(env, path, BLOCK + ['wait', 'wait', 'show'])
+d = session(env, path, BLOCK + ['idle', 'show'])
 part = read(os.path.join(rec, 'part.doc'))
 check('block: only the block of the cursor is previewed',
     b'Orchard Plan' in part and b'Draft for Review' not in part
@@ -266,7 +266,7 @@ check('block: nothing is left', left_over(t) == [], left_over(t))
 
 run, t, rec, env = setup('section')
 path = fresh(run, sdoc)
-d = session(env, path, ['DOWN', 'DOWN'] + SECTION + ['wait', 'wait', 'show'])
+d = session(env, path, ['DOWN', 'DOWN'] + SECTION + ['idle', 'show'])
 part = read(os.path.join(rec, 'part.doc'))
 check('section: only the section of the cursor is previewed',
     b'Purpose body.' in part and b'Prerequisites body.' not in part,
@@ -278,7 +278,7 @@ check('section: nothing is left', left_over(t) == [], left_over(t))
 run, t, rec, env = setup('unsaved')
 path = fresh(run, cns)
 before = read(path)
-d = session(env, path, ['text:ZZUNSAVEDZZ'] + DOCUMENT + ['wait', 'wait',
+d = session(env, path, ['text:ZZUNSAVEDZZ'] + DOCUMENT + ['idle',
     'show'])
 part = read(os.path.join(rec, 'part.doc'))
 check('unsaved: the text that is not saved is previewed',
@@ -289,7 +289,7 @@ check('unsaved: nothing is left', left_over(t) == [], left_over(t))
 run, t, rec, env = setup('range')
 path = fresh(run, os.path.join(here, 'data', 'sort_sections.doc'))
 d = session(env, path, ['F12', 'text:P', 'text:P', 'ENTER', 'DOWN', 'text:1.2',
-    'DOWN', 'text:1.2', 'INS', 'wait', 'wait', 'show'])
+    'DOWN', 'text:1.2', 'INS', 'idle', 'show'])
 part = read(os.path.join(rec, 'part.doc'))
 check('document: a range of sections previews those sections only',
     b'Apple body' in part and b'cherry body' not in part, part[:300])
@@ -311,7 +311,7 @@ check('no display: no file is made', left_over(t) == [], left_over(t))
 
 run, t, rec, env = setup('viewerfail', PVSTATUS='3')
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('a viewer that ends with a status still cleans up',
     left_over(t) == [], left_over(t))
 
@@ -319,7 +319,7 @@ check('a viewer that ends with a status still cleans up',
 run, t, rec, env = setup('vnote', PVNOTE="special 'foo' is not supported "
     "and is ignored: first on page 1")
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('viewer note: the message line shows that the viewer could not show '
     'a thing', 'could not show 1 thing' in d[0] and "special 'foo'" in d[0],
     d[0])
@@ -359,7 +359,7 @@ sk, sp = log_socket('l')
 run, t, rec, env = setup('vnotelog', PVNOTE="special 'foo' is not supported "
     "and is ignored: first on page 1", STRATA_LOG_SOCKET=sp)
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('viewer note with a run log: the line ends with the pointer to the log',
     'could not show 1 thing' in d[0] and d[0].rstrip().endswith(POINTER),
     d[0])
@@ -371,7 +371,7 @@ sk, sp = log_socket('l')
 run, t, rec, env = setup('vfaillog', PVFAIL='cannot open the X display: '
     'DISPLAY is :9', PVSTATUS='1', STRATA_LOG_SOCKET=sp)
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('viewer failure with a run log: the line says why and ends with the '
     'pointer', 'the viewer failed' in d[0] and d[0].rstrip().endswith(
     POINTER), d[0])
@@ -381,7 +381,7 @@ sk, sp = log_socket('l')
 run, t, rec, env = setup('vfailnarrow', PVFAIL='cannot open the X display: '
     'DISPLAY is :9', PVSTATUS='1', STRATA_LOG_SOCKET=sp)
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'], cols=40)
+d = session(env, path, DOCUMENT + ['idle', 'show'], cols=40)
 check('a narrow screen (40 columns) keeps the pointer to the log whole',
     d[0].rstrip().endswith(POINTER), d[0])
 sk.close()
@@ -389,7 +389,7 @@ sk.close()
 run, t, rec, env = setup('vfail', PVFAIL='cannot open the X display: DISPLAY '
     'is :9', PVSTATUS='1')
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('viewer failure: the message line shows why the viewer failed',
     'the viewer failed' in d[0] and 'cannot open the X display' in d[0],
     d[0])
@@ -402,7 +402,7 @@ open(dvi, 'wb').write(b'\xf7\x02' + b'\x00' * 200)
 path_env = fb + ':' + os.environ.get('PATH', '')
 run, t, rec, env = setup('failed', PVFAKE='error', PATH=path_env, PVDVI=dvi)
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait'] * 8 + ['show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('failed: the first error line and the line after it are shown',
     '! Fake error.' in d[0] and 'l.1 the fake line' in d[0], d[0])
 check('failed: the viewer was not started',
@@ -412,7 +412,7 @@ check('failed: nothing is kept', left_over(t) == [], left_over(t))
 run, t, rec, env = setup('errdvi', PVFAKE='errordvi', PATH=path_env,
     PVDVI=dvi)
 path = fresh(run, cns)
-d = session(env, path, DOCUMENT + ['wait', 'wait', 'wait', 'show'])
+d = session(env, path, DOCUMENT + ['idle', 'show'])
 check('errors with a DVI: the viewer is started all the same',
     read(os.path.join(rec, 'exists'), 'r').strip() == 'yes')
 check('errors with a DVI: the message line names the error',
@@ -636,7 +636,7 @@ def viewer_args(name, extra):
     saved = apply_env(env)
     try:
         d = tui.session([stred, '-H', helpf] + extra + [path],
-                        DOCUMENT + ['wait', 'wait', 'wait', 'show'])
+                        DOCUMENT + ['idle', 'show'])
     finally:
         restore_env(saved)
     args = read(os.path.join(rec, 'args'), 'r').split('\n')
@@ -676,7 +676,7 @@ def preview_only(env, path, keys):
 
 run, t, rec, env = setup('only')
 path = fresh(run, os.path.join(here, 'data', 'sort_sections.doc'))
-d = preview_only(env, path, ['wait', 'wait', 'show'])
+d = preview_only(env, path, ['idle', 'show'])
 part = read(os.path.join(rec, 'part.doc'))
 check('--preview: the whole document is typeset and shown in the viewer',
     b'Apple body' in part and b'cherry body' in part, part[:200])

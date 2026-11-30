@@ -57,17 +57,16 @@ os.environ['PVNOTE'] = 'a picture that the fake viewer cannot show'
 for name in ('STRATA_LOG_SOCKET',):
     os.environ.pop(name, None)
 
-PANEL = ['F12', 'ENTER'] + ['RIGHT'] * 5 + ['ENTER', 'wait']
+PANEL = ['F12', 'ENTER'] + ['RIGHT'] * 5 + ['ENTER', 'idle:str,stred']
 # Edit / Preview / Print Document starts on the name: Enter moves to the
 # variables and accepts the panel there.
-keys = ['ENTER', 'ENTER', 'ENTER', 'wait']
+keys = ['ENTER', 'ENTER', 'ENTER', 'idle:str,stred']
 preview = shutil.which('latex') is not None
 if preview:
-    keys += ['F12', 'text:P', 'text:P', 'ENTER', 'INS', 'wait', 'wait',
-             'wait', 'wait']
+    keys += ['F12', 'text:P', 'text:P', 'ENTER', 'INS', 'idle:str,stred']
 keys += PANEL + ['DOWN', 'text:' + os.path.join(ro, 'x.tex'), 'DOWN', 'RIGHT',
-                 'RIGHT', 'INS', 'wait', 'ENTER', 'F12', 'text:Q', 'wait',
-                 'text:Q', 'wait', 'INS', 'wait']
+                 'RIGHT', 'INS', 'idle:str,stred', 'ENTER', 'F12', 'text:Q', 'idle:str,stred',
+                 'text:Q', 'idle:str,stred', 'INS', 'idle:str,stred']
 dumps, st = tui.session([str_prog, doc], keys, status=True)
 
 logdir = os.path.join(home, 'log')

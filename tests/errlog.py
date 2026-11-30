@@ -308,7 +308,7 @@ rc, out, err = run_prog([stred, '--print', fresh(run, clean, 'c.doc'), '-o',
 check('stred --print: a clean document keeps status 0', rc == 0, (rc, err))
 
 # ---- the Editor: Print Error markers ----------------------------------------
-WAIT = ['wait'] * 8
+WAIT = ['idle']
 FINAL = tui.OPEN_PRINT_FINAL
 
 
@@ -454,8 +454,7 @@ check('Remove All: all removed', 'print errors removed' in
 check('Ctrl-F8 with none: "No print errors"',
     'No print errors' in msgline(d[3]), msgline(d[3]))
 d = edit(env, path, FINAL + ['text:' + fresh_out(run), 'INS'] + WAIT + FINAL +
-    ['text:' + fresh_out(run), 'INS', 'wait', 'wait', 'wait', 'wait', 'wait',
-     'wait', 'wait', 'wait'] + ['C-F8', 'show'])
+    ['text:' + fresh_out(run), 'INS', 'idle'] + ['C-F8', 'show'])
 check('a second Print replaces the markers: still 4 and not 8',
     'of 4' in msgline(d[-1]), msgline(d[-1]))
 

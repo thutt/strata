@@ -506,7 +506,7 @@ check('the Final panel has the field, and the panel is not taller than the '
 TO_WM = ['DOWN'] * 17
 fake_on()
 tui.session([stred, '-H', helpf, plain], DRAFT + TO_WM + ['text:' + 'W' * 60,
-    'INS', 'wait', 'wait', 'wait'], rows=30)
+    'INS', 'idle'], rows=30)
 fake_off()
 check('typing stops at 40 characters (60 were typed): the Printer got 40',
     any('--watermark ' + 'W' * 40 in l and '--watermark ' + 'W' * 41 not in l
@@ -516,8 +516,7 @@ open(logf, 'w').close()
 for leftover in ('plain-draft.pdf', 'plain.pdf'):
     if os.path.exists(os.path.join(tmp, leftover)):
         os.remove(os.path.join(tmp, leftover))
-tui.session([stred, '-H', helpf, plain], DRAFT + ['INS', 'wait', 'wait',
-    'wait'], rows=30)
+tui.session([stred, '-H', helpf, plain], DRAFT + ['INS', 'idle'], rows=30)
 fake_off()
 check('an empty text is no watermark: the Printer got no --watermark',
     len(runs()) == 1 and '--watermark' not in runs()[0], runs())
@@ -568,8 +567,7 @@ for leftover in ('plain-draft.pdf', 'plain.pdf'):
     if os.path.exists(os.path.join(tmp, leftover)):
         os.remove(os.path.join(tmp, leftover))
 tui.session([stred, '-H', helpf, plain], DRAFT + TO_WM + ['text:Draft'] +
-    ['DOWN', 'BKSP', 'BKSP', 'text:25', 'INS', 'wait', 'wait',
-     'wait'], rows=30)
+    ['DOWN', 'BKSP', 'BKSP', 'text:25', 'INS', 'idle'], rows=30)
 fake_off()
 check('a darkness of 25 is given to the Printer as --watermark-darkness 25',
     any('--watermark Draft --watermark-darkness 25' in l for l in runs()),
@@ -580,7 +578,7 @@ for leftover in ('plain-draft.pdf', 'plain.pdf'):
     if os.path.exists(os.path.join(tmp, leftover)):
         os.remove(os.path.join(tmp, leftover))
 tui.session([stred, '-H', helpf, plain], DRAFT + TO_DK + ['BKSP',
-    'BKSP', 'text:999', 'INS', 'wait', 'wait', 'wait'], rows=30)
+    'BKSP', 'text:999', 'INS', 'idle'], rows=30)
 fake_off()
 check('with no Watermark Text the darkness does nothing: not looked at, '
     'not given to the Printer',
@@ -592,7 +590,7 @@ for cand in (pdf, os.path.join(tmp, 'panel-draft.pdf')):
     if os.path.exists(cand):
         os.remove(cand)
 tui.session([stred, '-H', helpf, doc], DRAFT + ['text:' + pdf] +
-    TO_WM + ['text:' + WM, 'INS', 'wait', 'wait', 'wait'], rows=30)
+    TO_WM + ['text:' + WM, 'INS', 'idle'], rows=30)
 make(doc, os.path.join(tmp, 'dr.pdf'), '--draft')
 check('the Draft panel makes a PDF with the watermark',
     os.path.exists(pdf) and diagonal(pixels(pdf, 1),
@@ -610,8 +608,7 @@ open(logf, 'w').close()
 
 def preview(word):
     keys = PREVIEW + (TO_PWM + ['text:' + word] if word else [])
-    d = tui.session([stred, '-H', helpf, plain], keys + ['INS', 'wait',
-        'wait', 'wait', 'show'], rows=30)
+    d = tui.session([stred, '-H', helpf, plain], keys + ['INS', 'idle', 'show'], rows=30)
 
     return d[-1]
 
@@ -645,8 +642,7 @@ check('the text is cut at 40 characters in the Preview too',
 def preview_dark(word, dark):
     keys = PREVIEW + TO_PWM + ['text:' + word, 'DOWN', 'BKSP',
         'BKSP', 'text:' + dark]
-    d = tui.session([stred, '-H', helpf, plain], keys + ['INS', 'wait',
-        'wait', 'wait', 'show'], rows=30)
+    d = tui.session([stred, '-H', helpf, plain], keys + ['INS', 'idle', 'show'], rows=30)
 
     return d[-1]
 

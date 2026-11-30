@@ -26,6 +26,8 @@ script is run, whatever the others do; the status is 1 if one of them failed
 
 --jobs N       scripts at a time (default: the variable SMOKE_JOBS, else the
                number of CPUs, at most 4; 1 is the serial order of the list).
+SMOKE_ONLY=NAME,NAME   the only scripts that the run makes (a repeated run of
+               the scripts that failed on a loaded machine).
 SMOKE_SKIP=NAME,NAME   the scripts that are left out of the run (the names of
                the files, for example installuser.py); a repeated run of the
                timing checks leaves out the install tests, which take a
@@ -87,7 +89,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'menuroute.py', 'tplfolders.py', 'installtarball.py',
            'publishclone.py', 'release.py', 'pdfguard.py',
            'errata.py', 'readmemd.py', 'challenge.py', 'dviviewbuild.py',
-           'rebuildheaders.py', 'mousetui.py', 'xresttest.py']
+           'rebuildheaders.py', 'mousetui.py', 'xresttest.py', 'tuiwait.py']
 
 
 def expand(names):
@@ -204,6 +206,9 @@ def main():
     names = expand(SCRIPTS)
     skip = [s for s in (os.environ.get('SMOKE_SKIP') or '').split(',') if s]
     names = [n for n in names if n.partition(' ')[0] not in skip]
+    only = [s for s in (os.environ.get('SMOKE_ONLY') or '').split(',') if s]
+    if only:
+        names = [n for n in names if n.partition(' ')[0] in only]
     while args:
         a = args.pop(0)
         if a == '--jobs':

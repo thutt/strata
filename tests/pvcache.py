@@ -52,7 +52,7 @@ DOCUMENT_TITLE = ['F12', 'text:P', 'text:P', 'ENTER', 'LEFT', 'INS']
 DOCUMENT_NOLOG = ['F12', 'text:P', 'text:P', 'ENTER', 'DOWN', 'DOWN', 'DOWN',
                   'LEFT', 'INS']
 BLOCK = ['F12', 'text:P', 'text:P', 'RIGHT', 'ENTER']
-WAIT = ['wait', 'wait']
+WAIT = ['idle']
 
 
 def check(name, cond, extra=''):
@@ -197,7 +197,7 @@ check('the Viewer was given a copy of the DVI file of the cache',
       shown.endswith('/preview.dvi') and 'preview-cache' not in shown and
       (not os.path.exists(shown) or open(shown, 'rb').read() ==
        open(os.path.join(ent, 'preview.dvi'), 'rb').read()), c.views())
-s = c.go(DOCUMENT + DOCUMENT)
+s = c.go(DOCUMENT + ['idle'] + DOCUMENT)
 check('two previews in one session: the second one does not run the Printer',
       counts(c) == (1, 4), counts(c))
 

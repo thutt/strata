@@ -232,7 +232,11 @@ def cli(env, args, timeout=120):
     return p.returncode, p.stdout, p.stderr
 
 
-WAIT = ['wait'] * 8
+# The wait for the end of a print: the job and the viewer are gone and the
+# screen is at rest (tests/tui.py, the step idle).  PUMP is a fixed time
+# into a job that runs on, for the checks of a panel that shows while it runs.
+WAIT = ['idle']
+PUMP = ['wait'] * 8
 FINAL = tui.OPEN_PRINT_FINAL
 DRAFT = tui.OPEN_PRINT_DRAFT
 
@@ -452,7 +456,7 @@ run, t, log, env = setup('lpslow', FAKELP_MODE='slow', FAKELP_SECONDS='37.5')
 path = fresh(run, cns)
 out = os.path.join(run, 'l.pdf')
 d = edit(env, path, FINAL + ['text:' + out, 'DOWN', *tui.printer_steps('laser'), 'INS'] +
-    WAIT + ['show', 'ESC', 'wait', 'show'])
+    PUMP + ['show', 'ESC', 'wait', 'show'])
 check('send: the panel shows it is sending to the printer',
     'Sending to the printer' in d[0], d[0])
 check('send: Esc stops lp, and the message shows no PDF was kept',
