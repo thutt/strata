@@ -44,7 +44,7 @@ Error Log? | Yes (default), No | Yes ends the pages with the Error Log when the
 Watermark Text | Empty (default), or 1 to 40 characters | The text that is shown
  on every page as a watermark, as in a print ({n:print-watermark}).  Empty means
  no watermark.
-Watermark Darkness | 10 (default), a whole number from 0 to 100 | How dark the
+Watermark Darkness | 35 (default), a whole number from 0 to 100 | How dark the
  watermark is, in percent of black, as in a print ({n:print-watermark}).
 .end
 The checks and the messages are those of Final ({n:print-final}): "Only

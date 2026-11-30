@@ -44,7 +44,7 @@
  * of the print is (100 - darkness) / 100.
  */
 #define LATEX_WM_DARKNESS_MAX 100
-#define LATEX_WM_DARKNESS_DEFAULT 10
+#define LATEX_WM_DARKNESS_DEFAULT 35
 
 /* The highest marker type that has a counter of long-form uses. */
 #define LATEX_MAXTYPE 41

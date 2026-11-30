@@ -227,7 +227,7 @@ FILE.DOC | The document to print.  The name is used as given.
  spaces; any other text is refused with the usage line and status 2.
 {c:--watermark-darkness PERCENT} | How dark the watermark is, in percent of black:
  a whole number from 0 (white, nothing shows) to 100 (black); the default is
- 10 ({n:print-watermark}).  It has no effect without {c:--watermark}.  Any other
+ 35 ({n:print-watermark}).  It has no effect without {c:--watermark}.  Any other
  value is refused with the usage line and status 2.
 {c:--recover} | Print the part of a damaged document that can be read.  The
  | standard error shows what was left out.  Without the option a damaged

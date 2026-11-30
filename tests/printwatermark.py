@@ -377,8 +377,8 @@ check('the watermark of 0 percent is white: the page is the page without '
     pixels(p0, 1)[2])) <= 3, r.stderr)
 outd = os.path.join(tmp, 'dkd.pdf')
 make(good, outd, '--watermark', WM)
-check('with no --watermark-darkness the watermark is 10 percent of black',
-    near(grey_mode(pixels(outd, 1)), grey_of(10)),
+check('with no --watermark-darkness the watermark is 35 percent of black',
+    near(grey_mode(pixels(outd, 1)), grey_of(35)),
     grey_mode(pixels(outd, 1)))
 outv = os.path.join(tmp, 'dkv.pdf')
 make(good, outv, '--pdf-via-dvi', '--watermark', WM, '--watermark-darkness',
@@ -400,8 +400,8 @@ run([strprint, good, '--export-latex', tb2, '--watermark', 'Top',
 check('the LaTeX text has the grey of the darkness (0 percent: white)',
     '\\newcommand{\\strwmgrey}{1}' in open(tb2).read())
 run([strprint, good, '--export-latex', tb2, '--watermark', 'Top'])
-check('the LaTeX text has the grey 0.90 without the option',
-    '\\newcommand{\\strwmgrey}{0.90}' in open(tb2).read())
+check('the LaTeX text has the grey 0.65 without the option',
+    '\\newcommand{\\strwmgrey}{0.65}' in open(tb2).read())
 
 for what, value, word in (
         ('101', '101', '0 to 100 percent'),
@@ -654,8 +654,8 @@ preview_dark('Draft', '60')
 check('another darkness runs the Printer again', len(runs()) == n1 + 2 and
     '--watermark-darkness 60' in runs()[-1], runs()[-3:])
 preview('Draft')
-check('the default darkness (10) is given to the Printer in the Preview',
-    '--watermark Draft --watermark-darkness 10' in runs()[-1], runs()[-2:])
+check('the default darkness (35) is given to the Printer in the Preview',
+    '--watermark Draft --watermark-darkness 35' in runs()[-1], runs()[-2:])
 
 shutil.rmtree(tmp)
 print('printwatermark: %s' % ('all passed' if not fails else '%d FAILURES'

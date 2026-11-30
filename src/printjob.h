@@ -73,7 +73,7 @@ int
 pj_check_watermark(const char *text, char *err, size_t cap);
 
 /* The default of the watermark darkness, in percent of black. */
-#define PJ_DARKNESS_DEFAULT 10
+#define PJ_DARKNESS_DEFAULT 35
 
 /*
  * Checks the text of a watermark darkness: a whole number of one to three
