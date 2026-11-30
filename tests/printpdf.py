@@ -27,6 +27,7 @@ import sys as _s; _s.dont_write_bytecode = True
 import os, re, shutil, signal, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tui
+import xrest
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
@@ -119,6 +120,14 @@ def procs_of(t):
     p = subprocess.run(['pgrep', '-f', t], capture_output=True, text=True,
         timeout=600)
     return p.stdout.strip()
+
+
+def until(pred, limit=60.0):
+    """Wait until pred() is true (tests/xrest.py): a loaded machine delays
+    the end of a process or the writing of a file, never the event, so the
+    checks that follow read the state when it has come and not after a fixed
+    pause."""
+    return xrest.until(pred, limit)
 
 
 def setup(name, **extra):
@@ -429,7 +438,7 @@ check('cancel: no PDF is left', not os.path.exists(out) and
     [n for n in os.listdir(run) if n.endswith('.pdf')] == [])
 check('cancel: nothing is left in the temporary directory', left_over(t) == [],
     left_over(t))
-time.sleep(0.3)
+until(lambda: procs_of(t) == '')
 check('cancel: no process of the run is left', procs_of(t) == '', procs_of(t))
 check('cancel: lp was not called', lines(log) == [])
 open(out, 'w').write('OLD')
@@ -449,7 +458,7 @@ check('send: the panel shows it is sending to the printer',
 check('send: Esc stops lp, and the message shows no PDF was kept',
     'Cancelled while sending to laser' in boxed(d[1]) and
     'no PDF was kept' in boxed(d[1]) and not os.path.exists(out), d[1])
-time.sleep(0.3)
+until(lambda: procs_of('sleep 37.5') == '')
 check('send: the lp that was stopped is gone', procs_of('sleep 37.5') == '',
     procs_of('sleep 37.5'))
 check('send: nothing is left in the temporary directory', left_over(t) == [],
@@ -763,7 +772,7 @@ saved = apply_env(env)
 p = subprocess.Popen([stred, '--print', doc], stdout=subprocess.PIPE,
     stderr=subprocess.PIPE)
 restore_env(saved)
-time.sleep(1.5)
+until(lambda: left_over(t) != [])
 check('cli signal: the run has its files while it works', left_over(t) != [],
     left_over(t))
 p.send_signal(signal.SIGTERM)
@@ -774,7 +783,7 @@ except subprocess.TimeoutExpired:
     p.wait(timeout=60)
 check('cli signal: stred ends by the signal', p.returncode == -signal.SIGTERM,
     p.returncode)
-time.sleep(0.3)
+until(lambda: left_over(t) == [] and procs_of(t) == '')
 check('cli signal: nothing is left and no process either',
     left_over(t) == [] and procs_of(t) == '' and
     not os.path.exists(os.path.join(run, 'c.pdf')), (left_over(t),
@@ -827,7 +836,7 @@ def put_config(env, text):
 def opened(log, count=1):
     """The lines of the log of the opener, after a moment: it is started
     without being waited for."""
-    for _ in range(100):
+    for _ in range(1200):
         got = lines(log)
         if len(got) >= count:
             return got
@@ -861,7 +870,7 @@ check('open: the program of the setting got the full path of the PDF',
 check('open: the program is not waited for (it sleeps three seconds)',
     procs_of(fakeopen) != '', procs_of(fakeopen))
 check('open: lp is not run', lines(lplog) == [], lines(lplog))
-time.sleep(3.2)
+until(lambda: procs_of(fakeopen) == '')
 
 run, t, lplog, oplog, env = open_setup('opn2')
 out = os.path.join(run, 'o2.pdf')
