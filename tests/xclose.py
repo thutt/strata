@@ -32,6 +32,8 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import xrest
 BUILD = os.environ.get('STRATA_BUILD_DIR', '')
 STRED = os.environ.get('STRED_X11', os.path.join(BUILD, 'x11', 'stred'))
 HELP = os.environ.get('STRATA_HELP', os.path.join(BUILD, 'strata.hlp'))
@@ -46,6 +48,17 @@ def check(name, ok, detail=None):
 
         if detail is not None:
             print('     ' + str(detail))
+
+
+def exited(p, limit=60.0):
+    """Whether the program ended, waiting for that for up to limit seconds:
+    a loaded machine delays the end, so the test waits for the event."""
+    return xrest.until(lambda: p.poll() is not None, limit)
+
+
+def at_rest(p):
+    """Wait for the event that the program has handled its input."""
+    return xrest.at_rest(p.pid)
 
 
 def alive(p, wait=0.0):
@@ -77,10 +90,23 @@ def main():
                             stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
     env = dict(os.environ, DISPLAY=disp, HOME=tmp, STRATA_HOME=tmp)
-    time.sleep(1.5)
+
+    # The display is ready when a client can ask it a question.
+    end = time.time() + 60.0
+
+    while time.time() < end:
+        r = subprocess.run(['xdotool', 'getdisplaygeometry'], env=env,
+                           capture_output=True, timeout=600)
+
+        if r.returncode == 0:
+            break
+
+        time.sleep(0.1)
 
     def window(name):
-        for _i in range(40):
+        end = time.time() + 60.0
+
+        while time.time() < end:
             r = subprocess.run(['xdotool', 'search', '--name', name],
                                capture_output=True, text=True, env=env,
                                    timeout=600)
@@ -111,7 +137,7 @@ def main():
         if w is not None:
             subprocess.run([helper, w], env=env, check=True, timeout=600)
             check('an unchanged document: the close button ends the Editor',
-                  alive(p, 3.0) is False)
+                  exited(p) is True)
 
         if p.poll() is None:
             p.kill()
@@ -123,22 +149,22 @@ def main():
 
         if w is not None:
             subprocess.run(['xdotool', 'windowfocus', w], env=env, timeout=600)
-            time.sleep(0.5)
+            at_rest(p)
             subprocess.run(['xdotool', 'type', '--delay', '60', 'zzz'],
                            env=env, timeout=600)
-            time.sleep(0.5)
+            at_rest(p)
             subprocess.run([helper, w], env=env, check=True, timeout=600)
             check('a changed document: the close button asks and the Editor '
                   'stays', alive(p, 1.5) is True)
             subprocess.run(['xdotool', 'key', 'Escape'], env=env, timeout=600)
-            time.sleep(0.5)
+            at_rest(p)
             check('Esc (Cancel) keeps the Editor', alive(p, 1.0) is True)
             subprocess.run([helper, w], env=env, check=True, timeout=600)
-            time.sleep(0.5)
+            at_rest(p)
             subprocess.run(['xdotool', 'type', '--delay', '60', 'd'], env=env,
                 timeout=600)
             check('the letter D (Discard changes and quit) ends the Editor',
-                  alive(p, 3.0) is False)
+                  exited(p) is True)
             check('and nothing is saved', open(path, 'rb').read() == before)
 
         if p.poll() is None:
