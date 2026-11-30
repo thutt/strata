@@ -231,14 +231,17 @@ These lines tell what a command did.  Every one of them is also given in the
 chapter of the command.
 .table 27 33
 Message | After
-Defining Alt-{i:K}: press Ctrl-F1 to end | Learn: every key is now recorded
- | for the macro Alt-K until {k:Ctrl-F1}.
+Defining Alt-{i:K}: press {i:KEY} to end | Learn: every key is now recorded
+ | for the macro Alt-K until the key of Learn ({k:Ctrl-F1}, unless Learn was
+ | given another key, {n:edit-c-key-assign}).
 Deleted | Delete Macro or Delete from Library: the macro or the entry is gone.
 Deleted {i:PATH} | Delete (File).
 Exported {i:PATH} | Export.
 Imported; {i:N} characters not kept | Import with UTF-8 or Latin-1: N characters
  | became question marks (1 character).
 Imported {i:PATH} | Import.  See {x:file-messages-line}.
+Keys for {i:ENVIRONMENT}: {i:N} commands on another key | Help, Environment:
+ | the environment was changed and N commands are on keys that arrive.
 Library entry {i:NAME} made | Copy to Library.  The entry NAME is in the
  | library.
 Library not loaded: REASON | The start of the Editor.  The file of the Setup
@@ -253,7 +256,15 @@ N library entries | The library has N entries (after Cut to Library or the
  | Library Edit panel was accepted). {c:1 library entry} for one.
 N replacements | Replace changed N places. {c:1 replacement} for one;
  | {c:(stopped)} is added when {k:Q} or {k:Esc} ended the run.
+{i:NAME} has no key now (F12, Help, Assign Key) | A function key that is the
+ | key as shipped of the command NAME, which has no key now.  Use the F12 menu
+ | or {k:Ctrl-F}.  See {n:edit-c-key-assign}.
+{i:NAME} is on {i:KEY} | Help, Assign Key or Remove Key: the command NAME has
+ | the key KEY now.
+{i:NAME} is on {i:KEY} now | A function key that has no command: it is the key
+ | as shipped of the command NAME, which is on KEY now.
 New document | New.
+No key was assigned | Help, Assign Key: {k:Esc}, or the answer No.
 {c:No UTF-8 or VT100 terminal: ASCII is drawn. See Setup, terminal_charset.} | The
  | start of the Editor, and of the Document Manager (on its footer line), when
  | Terminal Characters is Automatic.  The
@@ -564,6 +575,32 @@ cannot open file | Retrieve failed | A macro file that cannot be opened.  The
 Cannot write the file | Save failed | A macro file that cannot be written
  | | (Save Macro Set).
 .end
+.h3 Help: Assign Key, Remove Key, Environment [msg-ed-keys]
+.ix Messages, Keys
+.ix Keys, messages
+.table 20 14 26
+Text | Title | Meaning and what to do
+Cannot make {i:DIRECTORY}: {i:REASON} | Keys | The settings directory is not
+ | | there and cannot be made.
+Cannot write {i:FILE}: {i:REASON} | Keys | The file of the keys cannot be
+ | | written.
+{i:KEY} cannot be used: {i:REASON} | Assign a key | The key is {k:F1} (the Help
+ | | key of every panel), {k:F12} (the menu) or has Ctrl with Alt (kept by the
+ | | system).
+{i:KEY} is the key of {i:NAME} already | Assign a key | The command has the key.
+{i:KEY} is the key of {i:NAME} now: give {i:NAME} its own key back first | Keys |
+ | | Remove Key: another command has the key as shipped.
+{i:KEY} is the key of {i:NAME}, which keeps it | Assign a key | The other command
+ | | is Help, Menu or Learn, which keep their keys.
+Press the key for {i:NAME} | Assign a key | The box waits for the key.  Nothing
+ | | appears when the key does not arrive: {k:Esc}, then another key.
+That is not a function key: F2 to F11 with Shift, Ctrl or Alt | Assign a key |
+ | | The key that was pressed is not one of the keys that can be given.
+There is no home directory: the keys are not kept | Keys | The file of the keys
+ | | cannot be written.
+You have not taken a key away from a command | Keys | Remove Key with nothing
+ | | to remove.
+.end
 .h3 Print and Preview [msg-ed-print]
 .ix Messages, Print panel
 .ix Messages, Preview panel
@@ -630,6 +667,9 @@ Delete the macro Alt-K? | Delete Macro.
 Delete the named block format NAME? | Delete Named Block.
 Edit the contents of the entry? | Library Entry.  Yes opens the entry text in
  | an editing window.
+The key that arrived is {i:KEY}.  Give it to {i:NAME}? | Assign Key.  Yes gives
+ | the key to the command; when another command has it, the question adds that
+ | the other command has no key afterwards.
 {c:File does not exist. Create it?} | The start menu of the Editor, a new name was
  | typed.
 New document type | New with no template: Structured or Unstructured.

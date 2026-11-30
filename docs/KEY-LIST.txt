@@ -25,9 +25,13 @@ the listing.  The current page is not saved across program exit."
 2. WHERE THE LINES COME FROM
 
   - The function keys are read from the table fkeys[] of src/ui.c at run
-    time, in the order plain, Ctrl, Alt, Shift.  Each row of the table has a
-    new member, desc, with the words of the list.  A new function key is
-    therefore in the list as soon as it is in the table.
+    time, with the key that each command has now (the table of keybind.h,
+    docs/KEY-ASSIGN.txt): in the groups plain, Ctrl, Alt, Shift, other
+    combinations of Shift with Ctrl or Alt, and the commands without a key.
+    Each row of the table has a member, desc, with the words of the list; a
+    key that the person chose is marked (your key) and a key that an
+    environment moved is marked (moved).  A new function key is therefore in
+    the list as soon as it is in the table.
   - The other keys are the table other_rows[] of src/ui.c.  The switches of
     handle_key_inner are code and cannot be read at run time.  The test
     tests/keylist.py compares the keys of the table with the keys of
@@ -49,7 +53,8 @@ the listing.  The current page is not saved across program exit."
 4. DECISIONS
 
   - The menu entry is in the Help menu, which is now a submenu with Help (F1)
-    and Keys (Shift-F1).  The Tools menu has no room for another entry: the
+    and Keys (Shift-F1), and since W28 Assign Key, Remove Key and Environment
+    (docs/KEY-ASSIGN.txt).  The Tools menu has no room for another entry: the
     bar of Tools is one row at 80 columns with ten entries.  The change:
     F12, H now opens a submenu and Enter on Help gives the help as before.
   - The key strip layout is unchanged.  With Shift held the strip shows Keys

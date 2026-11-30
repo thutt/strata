@@ -238,7 +238,31 @@ the other keys.  The list is longer than the screen and is shown a page at a
 time.  {Up} and {Down} move a line, {PgUp} and {PgDn} a page, {Home} and {End}
 go to the ends, and {Esc} closes the list.  {Shift-F1} opens it again at the
 page that was left.  The page is not kept when the Editor ends.  The function
-keys in the list are those that the Editor has now.  See [[Function Keys]].
+keys in the list are those that the Editor has now: a key that you gave to a
+command is marked "(your key)", and one that was moved because a desktop keeps
+the key is marked "(moved)".  See [[Function Keys]], [[Assign Key]].
+
+= Assign Key
+~ Assign Key
+~ Menu:Help:Assign Key
+~ Menu:Help:Remove Key
+~ Menu:Help:Environment
+~ Assign a key to
+~ Assign a key
+~ Give back the key of
+~ Keys for
+~ Keys
+A desktop or a terminal keeps some function keys, and the Editor never gets
+them.  Help, Assign Key gives a command another function key: choose the
+command, then press the key.  The box shows the key that arrived and {Y} gives
+it to the command.  If nothing appears, the key does not arrive: press {Esc}
+and try another key.  A key that has a command is a conflict: the box names the
+other command, which has no key afterwards.  {F1}, {F12} and keys with Ctrl and
+Alt together cannot be given.  Help, Remove Key gives back the key that a
+command had.  Help, Environment chooses the list of the keys that your desktop
+or the console keeps; the commands on those keys are moved to keys that arrive.
+The choices are kept in the file keys of the settings directory.  See
+[[Key Bindings]], [[Function Keys]].
 
 = Table
 ~ Table (F8)

@@ -950,7 +950,8 @@ in the tables above.
 .table 24 36
 Key | What it does
 {k:Shift-F2} to {k:Shift-F6} and {k:Shift-F9} to {k:Shift-F12} | Nothing:
- Shift has no command on those keys.
+ Shift has no command on those keys, unless a key was given
+ ({n:edit-c-key-assign}).
 {k:Ctrl-Alt-F1} to {k:Ctrl-Alt-F12}, {k:Shift-Alt-F1} to
  {k:Shift-Alt-F12} | The same as {k:Alt-F1} to {k:Alt-F12}.
 {k:Ctrl-Shift-F1} to {k:Ctrl-Shift-F12} | The same as {k:Ctrl-F1} to
@@ -1268,8 +1269,10 @@ Print | Draft, Final, Preview (Document, Block, Section), and the submenu
 Tools | Macros, Library (Edit, Delete, Save, Retrieve, Copy, Cut, Paste),
  Spell, Thesaurus, Autosort, Count, Undo, Redo, the group Find (Search,
  Replace, Again, Go To) and Math ({n:edit-menu-routes}).
-Help | Help, the help of the edit screen as {k:F1} shows it, and Keys, the list
- of the key bindings as {k:Shift-F1} shows it ({n:edit-c-key-bindings}).
+Help | Help, the help of the edit screen as {k:F1} shows it, Keys, the list
+ of the key bindings as {k:Shift-F1} shows it ({n:edit-c-key-bindings}), and
+ Assign Key, Remove Key and Environment, which change the keys of the commands
+ ({n:edit-c-key-assign}).
 Quit | Leave the Editor ({n:edit-b-quit}).
 .end
 The bar of the menus fits in 80 columns.  The row of the entries of a menu

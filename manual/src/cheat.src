@@ -29,7 +29,8 @@ a letter | Press that letter.
 
 = WHEN KEYS ARE HELD TOGETHER
 {k:Shift-F1} | The list of the key bindings.
-{k:Shift-F2}..{k:Shift-F12} | Nothing, but {k:Shift-F7} and {k:Shift-F8}.
+{k:Shift-F2}..{k:Shift-F12} | Nothing, but {k:Shift-F7} and {k:Shift-F8}, until a
+ | key is given to a command ({k:F12}, Help, Assign Key).
 {k:Ctrl-Alt-F2} {k:Shift-Alt-F2} | Same as {k:Alt-F2}.
 {k:Ctrl-Up} {k:Alt-Left} {k:Alt-PgUp} | Same as the key without Ctrl or Alt.
 {k:Ctrl-Shift-Left} | Holding Ctrl and Shift: Ctrl is used.

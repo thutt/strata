@@ -210,12 +210,15 @@ nothing for the two keys reaches the commands in Tools, Find
 {k:Shift-F1} opens a list of the keys of the Editor, each with a few words on
 what it does.  The list is a box over the document.  It is longer than the
 screen and is shown a page at a time; the foot of the box shows which page is
-shown, for example "Page 2 of 5".  The function keys come first, in four
-groups (plain, with Ctrl, with Alt and with Shift), then the cursor keys, the
-Ctrl keys, the Alt keys and the other keys.  A key that is marked "(structured)"
-works only in a structured document.  The function keys of the list are taken
-from the table that runs the keys, so that the list shows the keys that the
-Editor has now.
+shown, for example "Page 2 of 5".  The function keys come first, in groups
+(plain, with Ctrl, with Alt, with Shift, and with Ctrl or Alt and Shift), then
+the commands that have no key, then the cursor keys, the Ctrl keys, the Alt
+keys and the other keys.  A key that is marked "(structured)" works only in a
+structured document.  The function keys of the list are taken from the table
+that runs the keys, so that the list shows the keys that the Editor has now:
+a command that was given another key ({n:edit-c-key-assign}) is shown on that
+key, marked "(your key)", and one that an environment moved is marked
+"(moved)".
 While Shift is held, the key strip at the foot of the X11 window shows "Keys"
 at {k:F1}; the strip keeps its columns.
 .table 25 35
@@ -233,11 +236,115 @@ The mouse wheel (X11) | Move the list three lines.
 {k:Shift-F1} after the list was closed shows the page that was left.  The page
 is kept while the Editor runs and is not saved: an Editor that is started again
 shows the first page.  The list is a way to read the keys; it does not change
-any key ({n:appterm-keptby} tells which keys a terminal keeps for itself).
+any key ({n:edit-c-key-assign} tells how a key is changed, and
+{n:appterm-keptby} which keys a terminal keeps for itself).
 .h3 The key in the terminals
 A terminal sends {k:Shift-F1} as the codes of {k:F1} with the modifier of Shift.
 Some terminals send the older codes of {k:F13} for it.  The Editor reads both.  A terminal that sends nothing for the key reaches the
 list with {k:F12}, Help, Keys.
+
+.h2 Another key for a command [edit-c-key-assign]
+.ix Keys, another key for a command
+.ix Keys, assign
+.ix Keys, the environment
+.ix Help, Assign Key
+.ix Help, Remove Key
+.ix Help, Environment
+.ix Environment of the keys
+.ix Keys, the file
+A desktop or a terminal keeps some function keys for itself, and the Editor
+never gets them ({n:appterm-keptby}).  Every command that has a function key is
+also in the menu ({k:F12}) and in the list of {k:Ctrl-F}, so that no command is
+lost.  Two
+things make a command easier to reach: the Editor can move the commands whose
+keys never arrive to keys that do arrive (the environment), and a key can be
+given to a command by hand.  Only the function keys {k:F2} to {k:F11}, with or without
+Shift, Ctrl and Alt, are given: {k:F1} is the Help key of every panel and
+{k:F12} opens the menu, and neither changes.  Ctrl with Alt together is kept by
+the system.
+.h3 The environment [edit-c-key-env]
+The environment is the list of the keys that a desktop or the console keeps for
+itself.  {k:F12}, Help, Environment shows the lists that the Editor has.
+Automatic, the default, chooses the list from the session (the terminal type
+and the name of the desktop that the session gives); None keeps every key as
+shipped.  A command on a key that the chosen list keeps is moved, in the order
+of the key list, to the first key that is free and that arrives: first
+{k:Alt-F11}, then {k:Shift-F2} to {k:Shift-F6}, {k:Shift-F9}, {k:Shift-F11},
+{k:Shift-F12}, then the keys with Ctrl and Shift and with Alt and Shift; a list
+that keeps every key with Ctrl, Alt and Shift leaves only the plain keys, and
+the commands move to those that have no command.  A command that no key is left
+for has no key and is reached by the menu or by {k:Ctrl-F}.  {k:Shift-F1},
+{k:Shift-F7} and {k:Shift-F8} stay with their commands.  The lists are taken
+from the shortcut lists that the desktops ship and from the keymap of the
+kernel, not from a test of each desktop: a key that your desktop keeps and that
+no list names is given to a command by hand.  The moved keys are shown in the
+list of the key bindings ({n:edit-c-key-bindings}), in the key strip and in
+the hints of the menu.
+.h3 A key by hand [edit-c-key-assign-steps]
+.table 28 32
+Way | What it does
+{k:F12}, Help, Assign Key | Choose the command from the list, then press the key.
+{k:F12}, Help, Remove Key | Give back the key as shipped to a command that you gave a key.
+{k:F12}, Help, Environment | Choose the environment.
+.end
+In Assign Key the list shows the commands, each with the key that it has now.
+Choose one with {k:Enter}.  A box for the key appears.  The box then shows the key
+that arrived, for example "The key that arrived is Shift-F2.  Give it to Case?",
+and {k:Y} gives the key to the command.  If nothing appears when the key is
+pressed, the key does not arrive (a window manager or the terminal keeps it):
+press {k:Esc} and try another key.  {k:Esc} at the first box ends the step.
+.ix Keys, a key of another command
+A key that has a command is a conflict.  The box names the other command and
+states that it has no key afterwards; after {k:Y} the chosen command has the
+key and the other has none.  A command that keeps its key is not taken from: {k:Learn}
+ends a recording with its key, so the key of {k:Learn} can be changed but
+never taken away, and {k:F1} and {k:F12} do not change.  A key that is not a
+function key, {k:F1}, {k:F12} and a key with both Ctrl and Alt are refused,
+with the reason in a box.
+The new key runs the command; the old key does nothing, and the message line
+shows where the command went ("Case is on Shift-F2 now", or "Split has no key
+now").  Remove Key lists the commands whose key was set by hand; the one that
+is chosen gets its key as shipped back, when that key is free.  A macro
+that holds a function key holds the key and not the command: after a command
+was moved, a macro that was made with its old key does something else.
+.h3 The file of the keys [edit-c-key-file]
+.ix Keys, the file of
+The choices are kept in the file {c:keys} of the settings directory
+({c:~/.strata}, or the directory of the variable {c:STRATA_HOME}), for the next
+run.  The file is plain text and may be edited.  One line to a command: its
+name, an equals sign and its key.  The first line that is not a comment is the
+version.
+.code
+# A comment.
+strata-keys 1
+environment = auto
+lib-copy = Alt-Shift-F3
+case = none
+.end
+{c:environment} is {c:auto}, {c:none} or the name of one of the lists of the box
+Help, Environment, in small letters.  A key is a function key with its
+modifiers, written as in these
+lines, in capital or small letters and with the modifiers in any order.
+{c:none} takes the key of the command away.
+.code
+case = F5
+case = Ctrl-F9
+case = Alt-F2
+case = Shift-F8
+case = Ctrl-Shift-F3
+.end
+The names are the command names in small letters with hyphens: {c:help},
+{c:split}, {c:copy}, {c:cut}, {c:paste}, {c:format}, {c:move}, {c:table},
+{c:search}, {c:menu}, {c:learn}, {c:math}, {c:lib-copy}, {c:lib-cut},
+{c:lib-paste}, {c:case}, {c:prev-error}, {c:next-error}, {c:search-again},
+{c:undo}, {c:redo}, {c:marker}, {c:append}, {c:join}, {c:delete},
+{c:overtype}, {c:set-attribute}, {c:go-to}, {c:border}, {c:replace},
+{c:marker-2} (the Alt key of Marker), {c:keys}, {c:prev-comment} and
+{c:next-comment}.  Only the choices of the person are in the file, not what the
+environment moved.  A line that is wrong (no equals sign, an unknown name, a
+key that is not allowed, a key that another command has) is not used and is
+written to the log of the run; the other lines are used.  A file without the
+version line, or of another version, is not used at all.
 
 .h2 Case [edit-c-case]
 .ix Case
@@ -448,7 +555,9 @@ directory, {k:Keypad +} or {k:F2} shows a list to choose from.
 {k:F12}, Tools, Macros, Learn starts the recording of a macro; so does
 {k:Ctrl-F1}.  The panel Define Macro prompts for three fields; accepting it
 starts the recording, and the message line shows
-"Defining Alt-K: press Ctrl-F1 to end" (K is the macro key).
+"Defining Alt-K: press Ctrl-F1 to end" (K is the macro key, and the key that
+ends the recording is the key of Learn: it is another key where
+{k:Ctrl-F1} is moved, {n:edit-c-key-assign}).
 .table 20 40
 Field | What it holds
 Macro Key: Alt- | One letter or one digit.  A letter is kept as a capital, so

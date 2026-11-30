@@ -507,7 +507,9 @@ was tried, the keys that it keeps and what to do about them.  The table is a
 document of its own, kept apart from this manual
 because it follows the terminals and not the program; the manual
 includes it at this place with the Include marker, and the same document can
-be opened or printed alone. 
+be opened or printed alone.  A command whose key is lost can be moved to a key
+that arrives: the Editor does this for a desktop or for the console, and a
+key can be given by hand ({n:edit-c-key-assign}).
 .includedoc terminal-keys.doc
 
 .h2 Links, multiplexers and slow lines [appterm-links]

@@ -1,0 +1,345 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
+KEY-ASSIGN: THE KEYS OF THE COMMANDS, PER ENVIRONMENT AND BY ASSIGNMENT
+=======================================================================
+
+Worklist item W28 (release 2): "Key mapping per environment and live key
+assignment: for function keys that a window manager or terminal takes".  The
+study of W29 (docs/KEYS-ENVIRONMENTS.txt) is the basis: it says which keys
+never arrive in the Editor and where they are lost.  This file says what the
+Editor does about it.  The code is src/keybind.c (the table of the keys, the
+environments and the file) and the part of src/ui.c that uses it; the tests
+are tests/keybindtest.c and tests/keyassign.py.
+
+Contents
+  1. What is done, in six lines
+  2. The commands and their keys
+  3. The rules
+  4. The environments
+  5. The file of the keys
+  6. The menus
+  7. What is not done
+  8. The tests
+
+
+1. WHAT IS DONE, IN SIX LINES
+-----------------------------
+  1. Every command that has a function key has a name (section 2) and a table
+     entry that holds the key that runs it now.  What the keys run, the key
+     strip, the list of the key bindings (Shift-F1), the Ctrl-F list, the
+     hints of the menu and the table that stred --fkey-table writes are all
+     made from that one table, so they cannot differ.
+  2. An environment is a list of the keys that never arrive (a desktop, the
+     Linux console).  The commands on those keys are moved to keys that do
+     arrive, by a fixed rule (section 4).  The environment is found from the
+     session (XDG_CURRENT_DESKTOP, TERM) or set by the person.
+  3. The person can give a command another function key: Help, Assign Key.
+     The command is chosen from a list, the key is pressed, the box shows the
+     key that arrived.  Help, Remove Key takes the choice back.
+  4. The choices are kept in the file keys of the settings directory
+     (section 5): plain text, one line to a command, with a version.
+  5. Learn ends a recording with its own key, wherever that key is.
+  6. Nothing is moved that the person did not ask for, except by the
+     environment, which is shown in the list of the keys as (moved).
+
+
+2. THE COMMANDS AND THEIR KEYS
+------------------------------
+Name is the name in the file of the keys; the key is the key that ships with
+the command.  The two commands that keep their keys are fixed: Help is F1
+because every panel shows its help on F1, and Menu is F12 because F12 opens
+the menu.  Learn has a key that can be changed but never taken away, because
+a recording ends with it.
+
+  name             key        command
+  ---------------- ---------- ---------------------------------
+  help             F1         Help (fixed)
+  split            F2         Split
+  copy             F3         Copy
+  cut              F4         Cut
+  paste            F5         Paste
+  format           F6         Format
+  move             F7         Move
+  table            F8         Table
+  search           F9         Search
+  menu             F12        Menu (fixed)
+  learn            Ctrl-F1    Learn (keeps a key)
+  math             Ctrl-F2    Math
+  lib-copy         Ctrl-F3    Lib Copy
+  lib-cut          Ctrl-F4    Lib Cut
+  lib-paste        Ctrl-F5    Lib Paste
+  case             Ctrl-F6    Case
+  prev-error       Ctrl-F7    Prev Error
+  next-error       Ctrl-F8    Next Error
+  search-again     Ctrl-F9    Search Again
+  undo             Ctrl-F10   Undo
+  redo             Ctrl-F11   Redo
+  marker           Ctrl-F12   Marker
+  append           Alt-F2     Append
+  join             Alt-F3     Join
+  delete           Alt-F4     Delete
+  overtype         Alt-F5     Overtype
+  set-attribute    Alt-F6     Set Attribute
+  go-to            Alt-F7     Go To
+  border           Alt-F8     Border
+  replace          Alt-F9     Replace
+  marker-2         Alt-F12    Marker (the second key of Marker)
+  keys             Shift-F1   Keys (the list of the key bindings)
+  prev-comment     Shift-F7   Prev Cmnt
+  next-comment     Shift-F8   Next Cmnt
+
+Other keys (the control letters, the Alt letters and digits, the cursor keys)
+are not in the table and cannot be assigned: this item is about the function
+keys that a window manager or a terminal takes.
+
+
+3. THE RULES
+------------
+  Keys that can be given: a function key F1 to F12 with any of Shift, Ctrl
+  and Alt.  Refused: F1 (Help), F12 (Menu), and Ctrl with Alt (the virtual
+  consoles of the kernel; no program gets them).  A key that is not a
+  function key is refused when it is pressed.
+
+  What wins: the key that the person chose, then the key that an environment
+  gave, then the key that ships.  A command has one key.  An assigned key
+  replaces the key as shipped: the old key then does nothing but name the
+  place of the command on the message line ("Case is on Shift-F2 now").
+
+  A key that is the key of another command is a conflict.  The box names the
+  other command and states that it has no key afterwards; after Y the key goes to the
+  chosen command and the other has none (it is then in the group "Commands
+  without a key" of the list of the key bindings and is reached by the F12
+  menu or by Ctrl-F).  A command that keeps its key (Help, Menu, Learn) is not
+  taken from: the box states so and nothing changes.
+
+  Remove Key lists the commands whose key the person chose or took away.  The
+  key as shipped goes back when it is free; when another command has it now,
+  that command is named and nothing changes.
+
+  The moves of an environment never take a key that the person chose.  A
+  command that no key is left for has none and is reached by the menu.
+
+
+4. THE ENVIRONMENTS
+-------------------
+The tables are the tables of docs/KEYS-ENVIRONMENTS.txt, section 4.4 and 4.5:
+GNOME, Xfce and KDE are from the shipped shortcut lists of the desktops, the
+console is from the kernel keymap.  They are documents, not probes of a live
+desktop (the W29 study could not run one): a key that a desktop version keeps
+and this table does not list is assigned by hand (section 6).  Names are
+those of the file of the keys (section 5).
+
+  none      No key is kept: every key is as shipped.
+  gnome     Alt-F1, Alt-F2, Alt-F4, Alt-F5, Alt-F6, Alt-F7, Alt-F8, Alt-F10.
+  xfce      Ctrl-F1 to Ctrl-F12, Alt-F1 to Alt-F4, Alt-F6 to Alt-F11.
+  kde       Alt-F2, Alt-F3, Alt-F4, Ctrl-F1 to Ctrl-F4, Ctrl-F7, Ctrl-F9,
+            Ctrl-F10, Ctrl-F12.
+  console   The Linux console passes only the plain function keys: Ctrl-F1
+            to F12, Alt-F1 to F12 and Shift-F1 to F10 never arrive (Shift-F1
+            to F10 arrive as F11 to F20).
+
+Auto is the default: the environment is console when TERM is linux, else xfce,
+gnome or kde when the words XFCE, GNOME or KDE are in XDG_CURRENT_DESKTOP (or
+DESKTOP_SESSION), else none.
+
+The moved commands, in the order of the table of section 2, get the first
+free key of this list that the environment does not keep and that no command
+has: in a desktop Alt-F11, then Shift-F2 to Shift-F6, Shift-F9, Shift-F11 and
+Shift-F12, then Ctrl-Shift-F1 to Ctrl-Shift-F12, then Alt-Shift-F1 to
+Alt-Shift-F12; on the console F10, F11, then F2 to F9 where they are free.  A
+command without a key left has none.  Shift-F1, Shift-F7 and Shift-F8 stay
+with their commands.  The keys of the second and third groups (Shift with Ctrl
+or Alt) are named in the terminals of the xterm family as the sequences with
+the modifiers 6 and 4; a terminal that does not send them is not helped:
+assign another key.
+
+What each environment makes of the table (the command, the key as shipped and
+the key in the environment; a command that is not named keeps its key):
+
+gnome
+  Append         Alt-F2    Alt-F11
+  Delete         Alt-F4    Shift-F2
+  Overtype       Alt-F5    Shift-F3
+  Set Attribute  Alt-F6    Shift-F4
+  Go To          Alt-F7    Shift-F5
+  Border         Alt-F8    Shift-F6
+
+xfce
+  Learn          Ctrl-F1   Shift-F2
+  Math           Ctrl-F2   Shift-F3
+  Lib Copy       Ctrl-F3   Shift-F4
+  Lib Cut        Ctrl-F4   Shift-F5
+  Lib Paste      Ctrl-F5   Shift-F6
+  Case           Ctrl-F6   Shift-F9
+  Prev Error     Ctrl-F7   Shift-F11
+  Next Error     Ctrl-F8   Shift-F12
+  Search Again   Ctrl-F9   Ctrl-Shift-F1
+  Undo           Ctrl-F10  Ctrl-Shift-F2
+  Redo           Ctrl-F11  Ctrl-Shift-F3
+  Marker         Ctrl-F12  Ctrl-Shift-F4
+  Append         Alt-F2    Ctrl-Shift-F5
+  Join           Alt-F3    Ctrl-Shift-F6
+  Delete         Alt-F4    Ctrl-Shift-F7
+  Set Attribute  Alt-F6    Ctrl-Shift-F8
+  Go To          Alt-F7    Ctrl-Shift-F9
+  Border         Alt-F8    Ctrl-Shift-F10
+  Replace        Alt-F9    Ctrl-Shift-F11
+
+kde
+  Learn          Ctrl-F1   Alt-F11
+  Math           Ctrl-F2   Shift-F2
+  Lib Copy       Ctrl-F3   Shift-F3
+  Lib Cut        Ctrl-F4   Shift-F4
+  Prev Error     Ctrl-F7   Shift-F5
+  Search Again   Ctrl-F9   Shift-F6
+  Undo           Ctrl-F10  Shift-F9
+  Marker         Ctrl-F12  Shift-F11
+  Append         Alt-F2    Shift-F12
+  Join           Alt-F3    Ctrl-Shift-F1
+  Delete         Alt-F4    Ctrl-Shift-F2
+
+console
+  Learn          Ctrl-F1   F10
+  Math           Ctrl-F2   F11
+  Lib Copy       Ctrl-F3   none
+  Lib Cut        Ctrl-F4   none
+  Lib Paste      Ctrl-F5   none
+  Case           Ctrl-F6   none
+  Prev Error     Ctrl-F7   none
+  Next Error     Ctrl-F8   none
+  Search Again   Ctrl-F9   none
+  Undo           Ctrl-F10  none
+  Redo           Ctrl-F11  none
+  Marker         Ctrl-F12  none
+  Append         Alt-F2    none
+  Join           Alt-F3    none
+  Delete         Alt-F4    none
+  Overtype       Alt-F5    none
+  Set Attribute  Alt-F6    none
+  Go To          Alt-F7    none
+  Border         Alt-F8    none
+  Replace        Alt-F9    none
+  Marker         Alt-F12   none
+  Keys           Shift-F1  none
+  Prev Cmnt      Shift-F7  none
+  Next Cmnt      Shift-F8  none
+
+tests/keyassign.py checks every line of these tables against the table that
+stred --fkey-table writes, so that this text cannot go stale.  The xterm and
+tmux terminals and the VTE terminals keep no function key that a command has
+(docs/KEYS-ENVIRONMENTS.txt, 4.1): none is the right environment for them.
+
+
+5. THE FILE OF THE KEYS
+-----------------------
+The file is keys in the settings directory (~/.strata, or the directory that
+STRATA_HOME names); it is made with the mode 0600 when the first choice is
+saved, by a temporary file that is renamed, and the other programs do not read
+it.  It is plain text, ASCII, one line to a command.
+
+    # A comment line, and blank lines, are skipped.
+    strata-keys 1
+    environment = xfce
+    lib-copy = Alt-Shift-F3
+    case = none
+
+  - The first line that is not a comment is the version: the word
+    strata-keys and the number 1.  A file without it, or of another number,
+    is not used at all (a message goes to the log of the run).
+  - environment = auto, none, gnome, xfce, kde or console.  Without the line
+    the environment is auto.
+  - name = KEY gives the command of that name the key.  KEY is a function key
+    with its modifiers: F5, Ctrl-F9, Alt-F2, Shift-F8, Ctrl-Shift-F3; capital
+    letters or small, in any order of the modifiers.
+  - name = none takes the key of the command away.  The lines that take a key
+    away are used before the lines that give one, so the order of the lines
+    does not matter.
+  - Only the choices of the person are saved, not what an environment moved;
+    a key that is the key as shipped is not saved.
+  - A line that is wrong (no equals sign, a name that is not in section 2, a
+    key that is not one, F1, F12, a key of Ctrl with Alt, a key that another
+    command has, none for a command that keeps its key) is not used and one
+    message with the file, the line number and the reason goes to the log of
+    the run; the other lines are used.  A release build writes the log as
+    every program does (docs/LOGGING.txt).
+
+
+6. THE MENUS
+------------
+  F12, Help, Assign Key   A list of the commands that can have another key,
+        each with its key now (or "no key").  Choose one with Enter; the box
+        "Press the key for ..." appears, and the key is pressed.  The box then
+        shows the key that arrived ("The key that arrived is Shift-F2.  Give it
+        to Case?") and Y accepts it.  Esc at the first step ends it.  If
+        nothing is shown after the key is pressed, the key does not reach the
+        program (a window manager or the terminal keeps it): press Esc and try
+        another key.  A key that is not a function key, F1, F12 and Ctrl with
+        Alt are refused with the reason.
+  F12, Help, Remove Key   A list of the commands whose key the person set or
+        took away.  The one that is chosen gets its key as shipped back.
+  F12, Help, Environment  The choices Automatic (with the name of the
+        environment that was found), and each environment of section 4.  The
+        choice is kept in the file; the choices of the person stay.  The
+        message line shows how many commands are on another key.
+
+Where the keys are shown, they are the keys that work: the key strip (the
+labels of F1 to F12 with Shift, Ctrl or Alt held), the list of the key
+bindings (Shift-F1: a command that was moved is marked (moved), one that the
+person set is marked (your key), a group lists the commands without a key),
+the Ctrl-F list, and the hints of the menu entries, whose keys are in square
+brackets: the hint of Tools, Math shows [Ctrl-F2] and, when Math has another
+key, that key.  The keys of the manual's tables are the keys as shipped.
+
+A key that no command has any more shows, on the message line, where the
+command of that key went: "Case is on Shift-F2 now", or "Split has no key
+now (F12, Help, Assign Key)".  A recording of a macro (Tools, Macros, Learn)
+ends with the key of Learn, and the message line names it.  A macro that
+records function keys records the keys, not the commands: a macro made with a
+key that was then moved does something else when it runs after the move.
+
+
+7. WHAT IS NOT DONE
+-------------------
+  - Other keys than the function keys (the control letters, Alt letters, the
+    cursor keys) are not assigned.  Alt with a letter belongs to the macros.
+  - The keys of the panels (F1 for help, F2 and the plus key in a list, F3 and
+    F4 of the dictionary list) are the panels' own keys and do not change.
+  - The tables of the environments are documents (the desktops' shortcut
+    lists and the kernel keymap), not probes of a live desktop or of the real
+    console, and not of every version of them.  The Shift and Ctrl keys that a
+    moved command gets are not checked in every terminal.
+  - The key survey (logging the keys that arrive, W30) is still deferred.
+  - A key assignment is per user, not per terminal: the same file is used in
+    a terminal and in the X11 window.
+
+
+8. THE TESTS
+------------
+  tests/keybindtest.c    The table of src/keybind.c: reading and naming a key,
+                         the reserved keys, assign, conflict, force, unassign,
+                         the environments and their moves, the file (a round
+                         trip and every damaged line), a change of environment.
+  tests/keyassign.py     The Editor in a pty: the tables of the environments
+                         (and this file), Help, Assign Key with its box and its
+                         refusals, the key that works and the old key, the
+                         file kept for the next run, Help, Remove Key, Help,
+                         Environment, the hints, Learn and its end key, a
+                         damaged file.
+  Both run in the smoke tests (tests/keybindtest is part of strata-build test
+  and tests/keyassign.py is in the terminal smoke run).  The tests run in no
+  desktop: tests/tui.py and the Makefile take XDG_CURRENT_DESKTOP and
+  DESKTOP_SESSION out of the environment of the programs they start.

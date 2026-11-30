@@ -517,3 +517,12 @@ STATUS OF THE RECOMMENDATION (task 36, 2026-11-18)
     function key, from the table that binds the keys (stred --fkey-table), and
     Alt-[, Alt-], the soft hyphen.  A terminal that sends ESC O m P to S (Konsole)
     for a modified F1 to F4 is read like ESC [ 1 ; m P to S.
+
+STATUS OF THE LIVE KEY MAPPING (W28, release 2)
+  Done: a key per command by the person (Help, Assign Key; Remove Key) and a
+  mapping per environment (Help, Environment; the environments gnome, xfce,
+  kde and console, found from the session), kept in the file keys of the
+  settings directory.  The rules, the tables of what each environment moves
+  and the format of the file are in docs/KEY-ASSIGN.txt.  Not done: keys that
+  are not function keys, the key survey (W30), the Esc prefix.  The popup of
+  the Ctrl-F list and the F12 menu are still the routes of every command.
