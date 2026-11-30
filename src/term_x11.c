@@ -81,6 +81,15 @@ static int fixed_cols;
 static int max_rows;
 
 /*
+ * The size of the window in pixels, as the last ConfigureNotify gave it.  It
+ * is larger than the picture when a window manager gives a height that is not
+ * a whole number of lines (a tiling window manager ignores the size hints), or
+ * when the number of lines is limited.
+ */
+static int win_pw;
+static int win_ph;
+
+/*
  * The height that the user chose is kept in the settings once it has not
  * changed for a second, and at the end of the run at the latest.  The rows
  * that are in the file, or that the window had at the start, are saved_rows.
@@ -387,11 +396,35 @@ mark_dirty(int x, int y, int w, int h)
 }
 
 
+/*
+ * Paint the strips of the window that the picture does not cover with the
+ * ground.  The window is never cleared by the server, so a strip keeps what
+ * was drawn there before the window was made smaller (a part of a line).
+ */
+static void
+paint_margin(void)
+{
+    int pw = tb_C * cw;
+    int ph = tb_R * chh;
+
+    XSetForeground(dpy, gc, pixel_of(normal_bg()));
+
+    if (win_pw > pw) {
+        XFillRectangle(dpy, win, gc, pw, 0, uns(win_pw - pw), uns(win_ph));
+    }
+
+    if (win_ph > ph) {
+        XFillRectangle(dpy, win, gc, 0, ph, uns(pw), uns(win_ph - ph));
+    }
+}
+
+
 /* Copy the whole picture to the window. */
 static void
 copy_all(void)
 {
     XCopyArea(dpy, pm, win, gc, 0, 0, uns(tb_C * cw), uns(tb_R * chh), 0, 0);
+    paint_margin();
 }
 
 
@@ -470,6 +503,8 @@ term_open(void)
     tb_resize(rows, cols);
     color_init(1);
     drawn_generation = color_generation();
+    win_pw = cols * cw;
+    win_ph = rows * chh;
     win = XCreateSimpleWindow(dpy, RootWindow(dpy, scr), 0, 0, uns(cols * cw),
                               uns(rows * chh), 0,
                               pixel_of(color_active()->pair[CK_NORMAL].fg),
@@ -1836,6 +1871,9 @@ handle_event(void)
         case ConfigureNotify: {
             int rows = e.xconfigure.height / chh;
 
+            win_pw = e.xconfigure.width;
+            win_ph = e.xconfigure.height;
+
             /* A change of the width is refused: ask for the width back. */
             if (e.xconfigure.width != fixed_cols * cw) {
                 XResizeWindow(dpy, win, uns(fixed_cols * cw),
@@ -1855,9 +1893,12 @@ handle_event(void)
                 make_picture();
                 pending_rows = rows;
                 gettimeofday(&pending_since, NULL);
+                paint_margin();
 
                 return K_RESIZE;
             }
+
+            paint_margin();
 
             return K_NONE;
         }
