@@ -44,10 +44,15 @@ of 31", with the words "(Writing Aids finding)" when it is a finding.  The
 sample gives 31 findings: the phrases, the long sentences, the sentences that
 begin with an expletive, the passive verbs and the doubled word.
 .h2 Clearing [wt-s5-clear]
-{b:Clear this finding} removes the marker that the cursor is on, and
-{b:Clear all findings} removes every marker of the Writing Aids and says how
-many.  Clear a marker when you have mended its sentence, or when you have
-decided that it is wrong.  Comments of people are never removed.
+{b:Clear this finding} removes the marker that the cursor is on.
+{b:Clear findings of a kind} opens a list of the kinds of finding that the text
+holds, each with its number, for example "Doubled word  3".  The kind that you
+choose is removed and no other, and the message line gives the number and the
+kind.  Use it when a rule is wrong for your text: the markers of that rule go
+and the others stay.  {b:Clear all findings} removes every marker of the
+Writing Aids and says how many.  Clear a marker when you have mended its
+sentence, or when you have decided that it is wrong.  Comments of people are
+never removed.
 
 .h1 Session 6: Revising with the findings [wt-s6]
 In this session you will learn to mend a paragraph of the sample with the

@@ -244,7 +244,8 @@ def check_menus(t, names, code):
     tree = ["Tools", "Writing", "Report", "Grades", "Phrases", "Sentences",
             "Doubled", "Count", "Marks"]
     marks = ["Mark the findings", "Next finding", "Previous finding",
-             "Clear this finding", "Clear all findings"]
+             "Clear this finding", "Clear findings of a kind",
+             "Clear all findings"]
     bad = [w for w in tree if w not in names]
     bad += [w for w in marks if '"%s"' % w not in code]
     bad += [w for w in tree + marks if "{b:%s}" % w not in t["all"]]

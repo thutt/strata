@@ -247,11 +247,14 @@ are left out.  See [[Writing Aids]].
 ~ Menu:Tools:Writing:Marks
 ~ Findings in the Text
 ~ Mark Findings
+~ Clear Findings of a Kind
 Marks puts each finding in the text as a comment of the Writing Aids, at the
 end of the sentence or the word.  The commands: Mark the findings (replaces
 the markers of the last run), Next finding and Previous finding (they wrap at
-the end), Clear this finding and Clear all findings.  Comments of people are
-never touched, and the text is not changed.  Put the cursor on a marker and
+the end), Clear this finding, Clear findings of a kind (a list of the kinds in
+the text with their numbers; the kind that is chosen is removed and no other)
+and Clear all findings.  Comments of people are never touched, and the text is
+not changed.  Put the cursor on a marker and
 press the marker key (Ctrl-F12): the lower pane shows the rule, the measure
 and the advice and cannot be changed; Ctrl-W goes between the windows, and Esc
 closes the pane.  The markers are saved in the file: clear them before the

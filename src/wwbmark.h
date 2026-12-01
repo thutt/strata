@@ -71,6 +71,38 @@ int
 wwbm_remove_all(Editor *e);
 
 
+/*
+ * One kind of finding that the document holds as markers: id is the name of
+ * the kind in the record 3 of the marker (without the prefix wwb-), label
+ * is a short name for a list, and count is the number of markers of the
+ * kind.
+ */
+typedef struct {
+    const char *id;
+    const char *label;
+    int count;
+} WwbmKind;
+
+
+/*
+ * Fills out (room for cap entries) with the kinds of finding that the
+ * document holds, one entry for each kind that has at least one marker, in
+ * the order of the rules of the Writing Aids.  Returns the number of
+ * entries.  The strings are those of the program and stay valid.
+ */
+int
+wwbm_kind_counts(const Doc *d, WwbmKind *out, int cap);
+
+
+/*
+ * Removes the finding markers of the kind with this id (as wwbm_kind_counts
+ * gives it) and no other marker; returns how many, or 0 when the id is not
+ * known or the document holds none of the kind.
+ */
+int
+wwbm_remove_kind(Editor *e, const char *id);
+
+
 /* Removes the finding marker under the cursor; returns 1, or 0 for none. */
 int
 wwbm_remove_here(Editor *e);

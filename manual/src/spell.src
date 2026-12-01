@@ -800,6 +800,10 @@ Next finding | Goes to the next marker of the Writing Aids after the cursor and
  | wraps at the end of the document; the message line gives its number.
 Previous finding | The same, backwards.
 Clear this finding | Removes the marker that the cursor is on.
+Clear findings of a kind | Opens a list of the kinds of finding that the
+ | document holds, each with its number.  The markers of the kind that is
+ | chosen are removed and no other marker; the message line gives the number
+ | and the kind.
 Clear all findings | Removes every marker of the Writing Aids from the document.
 .end
 A marker of a finding is a comment ({n:marker-comment}) with the name Writing

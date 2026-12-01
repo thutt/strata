@@ -83,7 +83,7 @@ def run(doc, steps, rows=30):
 WRITING = ['F12', 'text:T', 'text:W'] + ['RIGHT'] * 6 + ['ENTER']
 MARK = WRITING + ['ENTER', 'ENTER']
 MARK_BLOCK = WRITING + ['ENTER', 'DOWN', 'ENTER']
-CLEAR_ALL = WRITING + ['DOWN'] * 4 + ['ENTER']
+CLEAR_ALL = WRITING + ['DOWN'] * 5 + ['ENTER']
 SAVE = ['C-s', 'wait']
 
 

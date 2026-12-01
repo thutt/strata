@@ -1294,12 +1294,52 @@ wwb_clear_all(void)
 }
 
 
+/*
+ * Tools, Writing, Clear Findings of a Kind: a list of the kinds of finding
+ * that the text holds, each with its number; the markers of the chosen kind
+ * go and no other.
+ */
+static void
+wwb_clear_kind(void)
+{
+    WwbmKind kinds[WWB_K_COUNT];
+    char label[WWB_K_COUNT][80];
+    const char *it[WWB_K_COUNT];
+    int n = wwbm_kind_counts(ED->doc, kinds, WWB_K_COUNT);
+    int c;
+    int removed;
+
+    if (n == 0) {
+        ed_msg(ED, "No Writing Aids findings in the text");
+
+        return;
+    }
+
+    for (int i = 0; i < n; i++) {
+        snprintf(label[i], sizeof label[i], "%s  %d", kinds[i].label,
+                 kinds[i].count);
+        it[i] = label[i];
+    }
+
+    c = popup_menu("Clear Findings of a Kind", it, n, 0);
+
+    if (c < 0 || c >= n) {
+        return;
+    }
+
+    removed = wwbm_remove_kind(ED, kinds[c].id);
+    ed_msg(ED, "%d finding%s removed: %s", removed, removed == 1 ? "" : "s",
+           kinds[c].label);
+}
+
+
 /* The entries of the menu that Marks opens. */
 enum {
     MRK_MARK,
     MRK_NEXT,
     MRK_PREV,
     MRK_CLEAR,
+    MRK_CLEAR_KIND,
     MRK_CLEAR_ALL,
     MRK_COUNT
 };
@@ -1311,6 +1351,7 @@ wwb_marks_menu(void)
 {
     const char *it[MRK_COUNT] = {"Mark the findings", "Next finding",
                                  "Previous finding", "Clear this finding",
+                                 "Clear findings of a kind",
                                  "Clear all findings"};
     int c = popup_menu("Findings in the Text", it, MRK_COUNT, 0);
 
@@ -1320,6 +1361,8 @@ wwb_marks_menu(void)
         wwbm_find(ED, c == MRK_NEXT);
     } else if (c == MRK_CLEAR) {
         wwb_clear_here();
+    } else if (c == MRK_CLEAR_KIND) {
+        wwb_clear_kind();
     } else if (c == MRK_CLEAR_ALL) {
         wwb_clear_all();
     }

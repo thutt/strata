@@ -42,24 +42,61 @@ typedef struct {
     const char *id;
     const char *rule;
     const char *advice;
+    const char *label;
 } KindInfo;
 
 static const KindInfo kinds[WWB_K_COUNT] = {
     {"long-sentence", "Long sentence",
-     "Cut it into two sentences, or take out the words that add nothing."},
+     "Cut it into two sentences, or take out the words that add nothing.",
+     "Long sentence"},
     {"expletive-opening", "Sentence that opens with there is or it is",
-     "Start with the subject: say who or what does the action."},
+     "Start with the subject: say who or what does the action.",
+     "Expletive opening"},
     {"passive-voice", "Passive voice (an estimate)",
-     "Name the one who acts, and use an active verb."},
-    {"doubled-word", "Doubled word", "Take out one of the two words."},
+     "Name the one who acts, and use an active verb.", "Passive voice"},
+    {"doubled-word", "Doubled word", "Take out one of the two words.",
+     "Doubled word"},
     {"wordy-phrase", "Wordy or misused phrase",
-     "Use the shorter or the right form that is named."}};
+     "Use the shorter or the right form that is named.", "Wordy phrase"}};
 
 
 int
 wwbm_is(const Tok *k)
 {
     return marker_is_finding(k);
+}
+
+
+/*
+ * The index in the table of kinds of a finding marker, or -1 when the token
+ * is no finding or its kind is not known.
+ */
+static int
+kind_index(const Tok *k)
+{
+    MPayload p;
+    const char *v;
+    int found = -1;
+
+    if (wwbm_is(k) == 0) {
+        return -1;
+    }
+
+    mp_parse(&p, marker_info(6), tok_mdata(k), tok_mlen(k));
+    v = mp_get(&p, REC_KIND);
+
+    if (v != NULL && strncmp(v, KIND_PREFIX, strlen(KIND_PREFIX)) == 0) {
+        for (int i = 0; i < WWB_K_COUNT; i++) {
+            if (strcmp(v + strlen(KIND_PREFIX), kinds[i].id) == 0) {
+                found = i;
+                break;
+            }
+        }
+    }
+
+    mp_free(&p);
+
+    return found;
 }
 
 
@@ -189,9 +226,13 @@ changed(Editor *e)
 }
 
 
-/* Removes the finding markers; the cursor moves back over what goes. */
+/*
+ * Removes the finding markers (those of the kind with this index in the
+ * table of kinds, or every one when kind is -1); the cursor moves back over
+ * what goes.
+ */
 static int
-remove_markers(Editor *e)
+remove_markers(Editor *e, int kind)
 {
     Doc *d = e->doc;
     int removed = 0;
@@ -206,6 +247,10 @@ remove_markers(Editor *e)
 
             for (int k = t->n - 1; k >= 0; k--) {
                 if (wwbm_is(&t->v[k]) == 0) {
+                    continue;
+                }
+
+                if (kind >= 0 && kind_index(&t->v[k]) != kind) {
                     continue;
                 }
 
@@ -249,13 +294,73 @@ wwbm_count(const Doc *d)
 int
 wwbm_remove_all(Editor *e)
 {
-    int n = remove_markers(e);
+    int n = remove_markers(e, -1);
 
     if (n > 0) {
         changed(e);
     }
 
     return n;
+}
+
+
+int
+wwbm_kind_counts(const Doc *d, WwbmKind *out, int cap)
+{
+    int count[WWB_K_COUNT] = {0};
+    int n = 0;
+
+    for (int i = 0; i < d->nitems; i++) {
+        if (d->items[i].type != IT_BLOCK || d->items[i].blk == NULL) {
+            continue;
+        }
+
+        for (int c = 0; c < d->items[i].blk->ncols; c++) {
+            const Text *t = &d->items[i].blk->cols[c].text;
+
+            for (int k = 0; k < t->n; k++) {
+                int q = kind_index(&t->v[k]);
+
+                if (q >= 0) {
+                    count[q]++;
+                }
+            }
+        }
+    }
+
+    for (int q = 0; q < WWB_K_COUNT && n < cap; q++) {
+        if (count[q] > 0) {
+            out[n].id = kinds[q].id;
+            out[n].label = kinds[q].label;
+            out[n].count = count[q];
+            n++;
+        }
+    }
+
+    return n;
+}
+
+
+int
+wwbm_remove_kind(Editor *e, const char *id)
+{
+    int n;
+
+    for (int q = 0; q < WWB_K_COUNT; q++) {
+        if (strcmp(kinds[q].id, id) != 0) {
+            continue;
+        }
+
+        n = remove_markers(e, q);
+
+        if (n > 0) {
+            changed(e);
+        }
+
+        return n;
+    }
+
+    return 0;
 }
 
 
@@ -406,7 +511,7 @@ wwbm_apply(Editor *e, const WwbResult *r, int long_words, int *unmarked)
     }
 
     /* A new run replaces the markers of the last one. */
-    removed = remove_markers(e);
+    removed = remove_markers(e, -1);
     spots = calloc(usz(n > 0 ? n : 1), sizeof *spots);
 
     for (int k = 0; k < WWB_K_COUNT; k++) {

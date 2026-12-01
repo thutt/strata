@@ -295,7 +295,7 @@ try:
     x.check('in the mode Short the markers are shown again',
             markers_on_screen(s) >= 10, markers_on_screen(s))
 
-    s = marks_menu(w, 4)
+    s = marks_menu(w, 5)
     x.check('Clear all findings says how many were removed', x.message(s) ==
             '%d findings removed' % (FINDINGS - 1), x.message(s))
     x.check('no marker is left', markers_on_screen(s) == 0,

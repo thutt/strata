@@ -103,6 +103,9 @@ N findings marked in the text | Marks, Mark the findings put N markers in the
  | limit.  {c:1 finding} for one.
 N findings removed | Clear all findings removed N markers of the Writing
  | Aids.  {c:1 finding} for one.
+N findings removed: KIND | Clear findings of a kind removed the N markers of
+ | the kind that was chosen, for example {c:3 findings removed: Doubled word}.
+ | {c:1 finding} for one.
 No comment in the document. | Shift-F8 or Shift-F7 found no Comment marker.
 No findings in SCOPE; the old markers are gone | Mark the findings found
  | nothing in the document, the block or the section that was read, and the
@@ -121,8 +124,9 @@ No section {i:NAME} | Go To Section: the number NAME is not in the document.
  | Use Go To again and type a number such as 2.1.
 No word under the cursor | Case with nothing highlighted: the cursor is not at
  | a word.
-No Writing Aids findings in the text | Next finding, Previous finding or
- | Clear all findings: the document has no marker of the Writing Aids.
+No Writing Aids findings in the text | Next finding, Previous finding, Clear
+ | findings of a kind or Clear all findings: the document has no marker of the
+ | Writing Aids.
 Not found: {i:TEXT} | Search or Replace did not find TEXT. TEXT is the string, or
  | what was looked for ({c:a tab}, {c:an end of line}, {c:a no-break space},
  | {c:a marker}, or {c:bold text} for an attribute with no string).  The cursor

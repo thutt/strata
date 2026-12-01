@@ -69,11 +69,15 @@ wwb_analyse, and wwbm_apply puts the markers in:
 The command is one key press of the menu, so Undo takes the whole run back.
 Document is marked as changed.
 
-Clear this finding removes the marker under the cursor, Clear all findings
-every marker of the Writing Aids.  Next finding and Previous finding go to the
-next and the previous marker from the cursor and wrap at the end; they use
-wwbm_find_kind, which takes the test of the kind as a function so that the
-keys of W109 (next and previous comment) can use it with another test.
+Clear this finding removes the marker under the cursor, Clear findings of a
+kind (W146) opens a list of the kinds that the document holds with their
+numbers and removes the markers of the kind that is chosen and no other
+(wwbm_kind_counts and wwbm_remove_kind; the kind is the record 3 of the
+marker), Clear all findings every marker of the Writing Aids.  Next finding
+and Previous finding go to the next and the previous marker from the cursor
+and wrap at the end; they use wwbm_find_kind, which takes the test of the kind
+as a function so that the keys of W109 (next and previous comment) can use it
+with another test.
 
 3. THE LOWER PANE
 
