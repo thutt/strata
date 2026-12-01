@@ -167,7 +167,7 @@ not want to show.
 The file is plain text.  Each line has the form {c:key=value}.  Every time the
 file is saved the program writes these lines, in this order.
 - Always: {c:workdir}, {c:stred}, {c:help}, {c:autosave}, {c:autosave_seconds},
-  {c:expanded_status}, {c:onscreen_help}, {c:show_marks} and {c:show_dots}.
+  {c:autopreview}, {c:expanded_status}, {c:onscreen_help}, {c:show_marks} and {c:show_dots}.
 - When the value is not empty: {c:initial_macros}, {c:initial_library},
   {c:pdf_dir}, {c:pdf_viewer} and {c:spell_language}.
 - When the value is not the default: {c:backups} (not 3), {c:undo_levels} (not
@@ -186,6 +186,7 @@ stred=
 help=
 autosave=yes
 autosave_seconds=120
+autopreview=yes
 expanded_status=no
 onscreen_help=yes
 show_marks=yes
@@ -225,7 +226,7 @@ Number values | See {x:appcfg-int}.
 .h3 Yes-or-no values [appcfg-bool]
 .ix Yes or no value
 .ix Boolean setting
-For the keys {c:autosave}, {c:expanded_status}, {c:onscreen_help},
+For the keys {c:autosave}, {c:autopreview}, {c:expanded_status}, {c:onscreen_help},
 {c:show_marks}, {c:show_dots}, {c:latex_positions} and
 {c:latex_markers} the value is read like this: the
 words {c:no} and {c:0} (in lower case, exactly) mean No; every other text
@@ -273,6 +274,7 @@ stred | a file | empty | Document Manager: the Editor to start.
  | | | the Editor with {c:-H} ({n:str-help-search}).
 autosave | yes, no | yes | Editor: save a changed document now and then.
 {c:autosave_seconds} | 1 to 86400 | 120 | Editor: the interval of the autosave.
+{c:autopreview} | yes, no | yes | Editor: an open Preview follows the text.
 {c:expanded_status} | yes, no | no | Editor: Expanded Status Line?
 {c:onscreen_help} | yes, no | yes | Editor: Display On-Screen Help?
 {c:show_marks} | yes, no | yes | Editor: Display Tab & End-of-Line Characters?
@@ -611,6 +613,21 @@ the file.
 .if .STRATA_BUILD_TYPE # release
 For developers: the option {c:--autosave-seconds N} of the Editor replaces it
 for one run if N is in the same range, and is ignored otherwise.
+.endif
+.h3 autopreview [appcfg-key-autopreview]
+.ix autopreview
+.ix Automatic Preview setting
+Values: {c:yes} or {c:no} (see {n:appcfg-bool}).  Default: yes.  The Editor
+reads it at start.  With Automatic Preview Yes a Preview that is open and out
+of date is made current again by itself while you are not typing
+({n:print-preview-auto}).  The field Automatic Preview of Setup shows and
+changes it.
+.if .STRATA_BUILD_TYPE # release
+For developers: the environment variable {c:STRATA_NO_AUTOPREVIEW} turns it off
+for one run of the Editor, whatever the file says.  {c:STRATA_AUTOPREVIEW_FLOOR_MS}
+(the shortest idle time, 2000), {c:STRATA_AUTOPREVIEW_LIMIT} (the runs in an
+hour, 30) and {c:STRATA_AUTOPREVIEW_HOUR_MS} (the length of that hour) change
+the times and the limit for one run; the tests use them.
 .endif
 .h3 expanded_status [appcfg-key-expanded]
 .ix expanded_status

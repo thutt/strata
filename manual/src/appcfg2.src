@@ -88,6 +88,8 @@ Editor program | stred | No check.  Used as typed.  See
  | | {x:str-find-editor}.
 Autosave | autosave | A choice of Yes and No.  A settings file
  | | may have yes or no in any case of letters.
+Automatic Preview | {c:autopreview} | A choice of Yes and No.  A settings file
+ | | may have yes or no in any case of letters.
 Autosave Interval (Seconds) | {c:autosave_seconds} | A number from 1 to 86400
  | | ({c:90s} is 90), else the reason "The
  | | autosave interval is 1 to 86400 seconds".

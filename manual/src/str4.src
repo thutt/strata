@@ -356,6 +356,7 @@ file {c:~/.strata/config} (see
 .ix Help File
 .ix Autosave
 .ix Autosave Interval (Seconds)
+.ix Automatic Preview
 .ix Paper for New Documents
 .ix Setup, Advanced
 .ix Advanced, Setup
@@ -392,6 +393,7 @@ Print To | Printer, File only or PDF viewer: File only at the start.
 Printer Queue | System default, or the saved queue.
 PDF Directory | Empty, or the saved directory.
 PDF Viewer | Empty (a viewer of {c:/usr/bin} is used), or the saved full path.
+Automatic Preview | Yes or No: Yes by default.
 Paper for New Documents | Letter or A4: Letter by default.
 Dictionary Language | en_US, or the saved code.
 Undo Levels (0 to 500) | 100 by default.

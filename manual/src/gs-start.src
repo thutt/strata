@@ -91,7 +91,8 @@ In the Document Manager choose {b:Setup}.
 The fields stand in four groups.  {b:Documents}: {b:Initial Working Directory},
 the directory that panels start in, {b:Backups Kept}, {b:Autosave} and its
 interval.  {b:Printing}: {b:Print To} and {b:Printer Queue}, where a PDF or a
-print is sent, the {b:PDF Directory} and the {b:PDF Viewer}.  {b:Writing}:
+print is sent, the {b:PDF Directory}, the {b:PDF Viewer} and {b:Automatic
+Preview}.  {b:Writing}:
 {b:Paper for New Documents}, {b:Dictionary Language} and {b:Undo Levels}.
 {b:Screen}: {b:Window Rows}.  Press {k:PgUp} for the next page, the colors of
 the screen, and again for the third page, the advanced settings that are seldom

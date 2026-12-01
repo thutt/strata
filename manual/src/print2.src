@@ -93,6 +93,7 @@ When you change the text after a Preview, the Viewer shows that its pages
 are out of date: the status bar and the title of its window say OUT OF DATE,
 until the next Preview shows the new pages.
 A Preview that fails leaves the Viewer as it is, and the message line shows why.
+The Viewer can follow your text by itself ({n:print-preview-auto}).
 When you close the Viewer, the next Preview opens a new one.  The files of the
 pages are removed when the Viewer is closed or when new pages replace them.
 The Viewers keep a socket for each document in a private directory of yours
@@ -101,6 +102,34 @@ names, or {c:/tmp/strata-view-UID}); the variable {c:STRATA_VIEW_DIR} names
 another.  The directory must be yours and closed to others, else no Viewer is
 started.  A Preview that is made from the command line, with no editing
 screen, waits until the Viewer is closed and uses no socket.
+
+.h3 The Viewer follows the text [print-preview-auto]
+.ix Preview, follows the text
+.ix Automatic Preview
+.ix Preview, out of date
+After you change the text, the Viewer shows OUT OF DATE.  With Automatic
+Preview on, which is the default, you need not run the Preview again: when you
+have not pressed a key or used the mouse for as long as the last Preview of
+that Viewer took (never less than two seconds), the Editor makes the pages
+again from your text in the background and the Viewer shows them, at the page
+it was on.  You can go on typing while this is done.  If the text changes
+while the pages are made, the pages are still shown and the Viewer shows OUT OF
+DATE again until the next pause.  A Viewer of a block or of a section follows
+that block or that section, wherever the cursor is; if the block or the
+section is gone from the text, the Viewer stays out of date and nothing is run.
+A Viewer that shows the whole document or some sections of it keeps the choices
+that its Preview was made with: the title page, the sections, the Error Log, the
+watermark and its darkness.
+If the pages cannot be made, for example because the text that you are typing
+is not finished, nothing is shown and nothing is said: the Viewer keeps the
+pages that it has and shows OUT OF DATE, so that a text that is not finished
+never replaces a good Preview.  The same text is not tried again; when you
+change it the next pause tries it again.  Preview shows the error in the
+usual way.  The error of an automatic run is written to the log.
+At most 30 automatic runs are made in an hour, so that a document that takes
+long to typeset is not typeset again and again all day.  Only a Viewer that
+you opened with Preview is followed: a Viewer that you closed is not.  The
+setting Automatic Preview in Setup ({n:str-setup-fields}) turns it off and on.
 
 .h3 When LaTeX does not run again [print-preview-cache]
 .ix Preview, pages kept
