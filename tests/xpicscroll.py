@@ -256,7 +256,7 @@ try:
     open(doc, 'wb').write(document())
     steplog = os.path.join(tmp, 'steps')
     env = dict(os.environ, DISPLAY=disp, STRATA_X11_DUMP=dump,
-        STRATA_SCROLL_LOG=steplog,
+        STRATA_SCROLL_LOG=steplog, STRATA_SCROLL_MS='60',
         STRATA_HOME=os.path.join(tmp, 'home'),
         XDG_CONFIG_HOME=os.path.join(tmp, 'cfg'),
         XDG_CACHE_HOME=os.path.join(tmp, 'cache'), SHELL='/bin/true')
@@ -363,7 +363,9 @@ try:
 
     # A key typed while the window glides ends the glide at once and is
     # not lost: from the picture, a key that leaves it and one that comes
-    # 15 ms later (the glide of four steps takes 40 ms).
+    # 20 ms later.  The glide is made slow (60 ms between its steps, the
+    # variable STRATA_SCROLL_MS), so that the second key is in the queue at
+    # the first check of the glide whatever the load of the machine.
     s = reach_bottom(w, env, s)
     s = key(w, env, 'Down', s)
     t, onpic = cursor_text(s)
@@ -371,10 +373,11 @@ try:
     clear_log()
     s = key(w, env, 'Down', s)
     full = len(log_steps())
-    # The second key has to come while the glide runs; how long the first
-    # key takes to handle depends on the machine, so a few delays are tried.
+    # The second key has to come while the glide runs; with a glide of 60 ms
+    # a step the delay of 20 ms does it, and the others are for a machine
+    # on which the keys are sent late.
     ended = 0
-    for delay in ('15', '10', '20', '12', '25'):
+    for delay in ('20', '15', '10', '25'):
         s = reach_bottom(w, env, s)
         s = key(w, env, 'Down', s)
         clear_log()

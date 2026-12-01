@@ -225,12 +225,34 @@ layout_after_key(const LayoutSig *before)
  * the most, and the steps stop at once when a key is waiting: the key is
  * then handled and the window is drawn at its final place.  The file that
  * STRATA_SCROLL_LOG names (a test aid) gets a line for each step, and one
- * that starts with the word abort when a key ended the steps.
+ * that starts with the word abort when a key ended the steps.  The variable
+ * STRATA_SCROLL_MS (a test aid, from 1 to 1000) is the time between the steps
+ * in place of GLIDE_MS: a test that sends a second key during a glide makes
+ * the glide slow, so that the key is in the queue at the first check of the
+ * glide whatever the load of the machine.
  */
 #define GLIDE_ROWS 4
 #define GLIDE_FRAMES 14
 #define GLIDE_MS 10
 #define GLIDE_MIN 3
+
+
+static long
+glide_ms(void)
+{
+    static long ms = -1;
+
+    if (ms < 0) {
+        const char *s = getenv("STRATA_SCROLL_MS");
+        char *end = NULL;
+        long v = s != NULL ? strtol(s, &end, 10) : 0;
+
+        ms = (s != NULL && end != s && *end == '\0' && v >= 1 && v <= 1000)
+             ? v : GLIDE_MS;
+    }
+
+    return ms;
+}
 
 
 static void
@@ -304,7 +326,8 @@ glide(int from, int W)
         glide_log("", shown, next);
         shown = next;
 
-        struct timespec ts = {0, GLIDE_MS * 1000000L};
+        long ms = glide_ms();
+        struct timespec ts = {ms / 1000, (ms % 1000) * 1000000L};
 
         nanosleep(&ts, NULL);
     }
