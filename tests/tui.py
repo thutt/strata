@@ -47,6 +47,10 @@ if SHADOWBIN not in os.environ.get('PATH', '').split(':'):
 # lines, the menus and the selected entries), which the tests look for.
 os.environ.setdefault('STRATA_COLORS', 'none')
 
+# An open Viewer is not made current by a background run in a test of
+# something else (docs/AUTO-PREVIEW.txt): tests/autopreview.py turns it on.
+os.environ.setdefault('STRATA_NO_AUTOPREVIEW', '1')
+
 # The programs draw ASCII look-alikes when the terminal cannot show UTF-8, and
 # ask the terminal where its cursor is at the start (src/term.c).  The tests
 # read the UTF-8 shapes, so they force UTF-8 and nothing is asked; a test of

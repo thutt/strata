@@ -2734,6 +2734,8 @@ hangup_save(void)
     Doc *d = A->ed->doc;
     char why[160];
 
+    preview_auto_stop();
+
     if (autosave_on == 0 || d->modified == 0 || d->path == NULL) {
         return;
     }
@@ -7002,6 +7004,7 @@ app_run(App *a, const char *initial)
     latex_markers_off = cfg.latex_markers_off;
     autosave_on = cfg.autosave;
     autosave_seconds = cfg.autosave_seconds;
+    preview_auto_enable(cfg.autopreview);
     undo_set_levels(cfg.undo_levels);
     keys_setup();
     menu_set_hint_filter(keys_hint);
@@ -7205,10 +7208,22 @@ app_run(App *a, const char *initial)
      */
     int draw_owed = 0;
 
+    preview_auto_input();
+
     while (a->quit == 0) {
-        int k = term_getkey_mouse(draw_owed != 0 ? 0 :
-                                  autosave_on != 0 ? 1000 : -1,
-                                  MOUSE_EDITOR);
+        /*
+         * The wait is that of the Autosave or, while an open Viewer is to be
+         * made current again, the shorter wait of the automatic Preview.
+         */
+        int tmo = autosave_on != 0 ? 1000 : -1;
+        int pwait = draw_owed != 0 ? -1 : preview_auto_wait_ms(ED);
+        int k;
+
+        if (pwait >= 0 && (tmo < 0 || pwait < tmo)) {
+            tmo = pwait;
+        }
+
+        k = term_getkey_mouse(draw_owed != 0 ? 0 : tmo, MOUSE_EDITOR);
 
         if (k == K_NONE && draw_owed != 0) {
             draw_owed = 0;
@@ -7216,12 +7231,18 @@ app_run(App *a, const char *initial)
             continue;
         }
 
-        if (k == K_NONE && autosave_on != 0) {
-            if (autosave_poll() != 0) {
+        if (k == K_NONE && (autosave_on != 0 || pwait >= 0)) {
+            preview_auto_poll(ED);
+
+            if (autosave_on != 0 && autosave_poll() != 0) {
                 redraw();
             }
 
             continue;
+        }
+
+        if (k != K_NONE && k != K_RESIZE) {
+            preview_auto_input();
         }
 
         if (k == K_RESIZE || k == K_NONE) {
@@ -7241,6 +7262,8 @@ app_run(App *a, const char *initial)
             layout_after_key(&before);
         }
 
+        /* A dialog that the key opened took keys: the idle time restarts. */
+        preview_auto_input();
         preview_note_edit(ED);
 
         if (a->quit != 0) {
@@ -7263,6 +7286,7 @@ app_run(App *a, const char *initial)
         redraw();
     }
 
+    preview_auto_stop();
     term_close();
 
     if (a->nwin == 2) {

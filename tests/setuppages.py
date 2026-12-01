@@ -196,7 +196,7 @@ d, h = run(SETUP + ['DOWN'] * 2 + ['text: ', 'show', 'text: ', 'show'])
 check('choice: Space on Autosave takes No, and round again takes Yes',
       'No' in value(d[0], 'Autosave:') and 'Yes' in value(d[1], 'Autosave:'),
       d)
-d, h = run(SETUP + ['DOWN'] * 8 + ['text: ', 'show', 'text: ', 'show'])
+d, h = run(SETUP + ['DOWN'] * 9 + ['text: ', 'show', 'text: ', 'show'])
 check('choice: Space on Paper takes A4, and round again takes Letter',
       'A4' in value(d[0], 'Paper for New Documents') and
       'Letter' in value(d[1], 'Paper for New Documents'), d)

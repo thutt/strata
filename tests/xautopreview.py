@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+# Copyright (c) 2026 Logic Magicians Software
+
+"""The automatic Preview in the X11 Editor (docs/AUTO-PREVIEW.txt).  The X11
+Editor, the real Printer and the real Viewer run under Xvfb.  After a Preview
+and a change of the text, the Viewer shows OUT OF DATE and, once the Editor has
+been idle, shows the pages of the new text by itself: the same Viewer process,
+a new directory of pages, the mark gone.  The idle time is made short by
+STRATA_AUTOPREVIEW_FLOOR_MS.  Each step waits for a window, a line of the
+screen or a process, with a limit; none waits for a time.
+"""
+import sys as _s; _s.dont_write_bytecode = True
+import os, re, shutil, signal, socket, subprocess, sys, tempfile, time
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+bindir = os.environ.get('XBIN', os.path.join(os.environ.get('STRATA_BUILD_DIR',
+    ''), 'x11'))
+sample = os.environ.get('DOCSRC', os.path.join(root, 'tests', 'samples'))
+helpf = os.environ.get('STRATA_HELP', os.path.join(
+    os.environ.get('STRATA_BUILD_DIR', ''), 'strata.hlp'))
+LIMIT = 120
+for tool in ('Xvfb', 'xdotool', 'xkbcomp', 'latex'):
+    if not shutil.which(tool):
+        print('SKIP: %s not installed' % tool)
+        sys.exit(0)
+for prog in ('stred', 'strprint', 'dviview'):
+    if not os.path.exists(os.path.join(bindir, prog)):
+        print('SKIP: run `make x11 dviview` first (%s)' % prog)
+        sys.exit(0)
+
+dfd_r, dfd_w = os.pipe()
+xvfb = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(dfd_w),
+    '-screen', '0', '1280x800x24'], stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL, pass_fds=(dfd_w,))
+os.close(dfd_w)
+num = b''
+while not num.endswith(b'\n'):
+    chunk = os.read(dfd_r, 16)
+    if not chunk:
+        print('FAIL: Xvfb did not start')
+        sys.exit(1)
+    num += chunk
+os.close(dfd_r)
+disp = ':' + num.decode().strip()
+
+
+def one_level_function_keys(display):
+    """Give F1 to F12 one level, as the other X11 tests do (see
+    tests/xcommentkeys.py): else xdotool sends Alt with them."""
+    km = subprocess.run(['xkbcomp', '-xkb', display, '-'],
+        capture_output=True, text=True, timeout=600).stdout
+    km = re.sub(r'(key <FK\d\d> \{\s*)type= "CTRL\+ALT",\s*'
+        r'symbols\[Group1\]= \[\s*(F\d+),[^\]]*\]',
+        r'\1type= "ONE_LEVEL", symbols[Group1]= [ \2 ]', km)
+    subprocess.run(['xkbcomp', '-w0', '-', display], input=km, text=True,
+        capture_output=True, timeout=600)
+
+
+one_level_function_keys(disp)
+tmp = tempfile.mkdtemp(prefix='xpo')
+dump = os.path.join(tmp, 'dump')
+tdir = os.path.join(tmp, 'tmp')
+vdir = os.path.join(tmp, 'views')
+os.makedirs(tdir)
+os.makedirs(vdir, mode=0o700)
+shadowbin = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         'shadowbin')
+env = dict(os.environ, DISPLAY=disp, STRATA_X11_DUMP=dump, TMPDIR=tdir,
+    STRATA_VIEW_DIR=vdir, DVIVIEW_PLAIN='1',
+    PATH=shadowbin + ':' + os.environ.get('PATH', ''),
+    XDG_CONFIG_HOME=os.path.join(tmp, 'cfg'),
+    STRATA_HOME=os.path.join(tmp, 'strata-home'), SHELL='/bin/true',
+    STRATA_AUTOPREVIEW_FLOOR_MS='500')
+for k in ('STRATA_STRPRINT', 'STRATA_DVIVIEW', 'XDG_RUNTIME_DIR',
+          'STRATA_NO_AUTOPREVIEW'):
+    env.pop(k, None)
+fails = 0
+procs = []
+
+
+def check(name, cond, extra=''):
+    global fails
+    print(('ok   ' if cond else 'FAIL ') + name + ('' if cond else '\n'
+        + str(extra)))
+    fails += 0 if cond else 1
+
+
+def xdo(*a):
+    return subprocess.run(['xdotool'] + list(a), env=env, capture_output=True,
+        text=True, timeout=600).stdout.strip()
+
+
+def screen():
+    try:
+        return open(dump, encoding='utf-8').read()
+    except OSError:
+        return ''
+
+
+def until(pred, t=LIMIT):
+    end = time.time() + t
+    v = pred()
+    while not v and time.time() < end:
+        time.sleep(0.1)
+        v = pred()
+    return v
+
+
+def editor_window():
+    out = xdo('search', '--name', '^stred$')
+    return out.split()[0] if out else ''
+
+
+def viewer_windows():
+    out = xdo('search', '--name', 'preview.dvi')
+    return out.split() if out else []
+
+
+def key(w, *keys):
+    subprocess.run(['xdotool', 'key', '--window', w, '--delay', '70'] +
+        list(keys), env=env, capture_output=True, timeout=600)
+
+
+def typ(w, s):
+    subprocess.run(['xdotool', 'type', '--window', w, '--delay', '40', s],
+        env=env, capture_output=True, timeout=600)
+
+
+def viewer_pids():
+    """The processes of dviview that show a file in our private TMPDIR."""
+    out = subprocess.run(['ps', '-eo', 'pid,args'], capture_output=True,
+        text=True, timeout=600).stdout
+    pids = []
+    for line in out.splitlines():
+        if '/dviview' in line and tdir in line and '--control' in line:
+            pids.append(int(line.split()[0]))
+    return pids
+
+
+def strpv():
+    return sorted(n for n in os.listdir(tdir) if n.startswith('strpv.'))
+
+
+def socks():
+    return sorted(n for n in os.listdir(vdir) if n.endswith('.sock'))
+
+
+def title(w):
+    return xdo('getwindowname', w)
+
+
+def preview(w):
+    key(w, 'F12')
+    key(w, 'p', 'p')
+    key(w, 'Return')
+    key(w, 'Insert')
+
+
+try:
+    doc = os.path.join(tmp, 'work.doc')
+    shutil.copy(os.path.join(sample, 'plan-title-table.doc'), doc)
+    ed = subprocess.Popen([os.path.join(bindir, 'stred'), '-H', helpf, doc],
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    procs.append(ed)
+    until(lambda: len(screen()) > 0)
+    w = until(editor_window)
+    check('x11: the Editor shows the document', bool(w) and len(screen()) > 0)
+
+    preview(w)
+    vw = until(lambda: viewer_windows())
+    check('x11: the Preview opens a Viewer window', bool(vw), screen())
+    pid1 = viewer_pids()[0] if viewer_pids() else 0
+    first_dirs = strpv()
+    typ(w, 'QQQ')
+    check('x11: the change is told to the Viewer: OUT OF DATE',
+          bool(vw) and until(lambda: 'OUT OF DATE' in title(vw[-1]), 60),
+          title(vw[-1]) if vw else '')
+    check('x11: the Viewer is made current by itself after the idle time: '
+          'the mark is gone', bool(vw) and
+          until(lambda: 'OUT OF DATE' not in title(vw[-1])),
+          title(vw[-1]) if vw else '')
+    check('x11: the pages are those of a new run, in the same Viewer '
+          'process, with no second window',
+          until(lambda: len(strpv()) == 1 and strpv() != first_dirs) and
+          viewer_pids() == [pid1] and len(viewer_windows()) == len(vw),
+          (first_dirs, strpv(), pid1, viewer_pids()))
+    check('x11: the Editor has no box and the text is there',
+          'QQQ' in screen(), screen())
+    typ(w, 'RRR')
+    check('x11: the Editor goes on', until(lambda: 'RRR' in screen(), 30),
+          screen())
+    check('x11: the next change is followed too', bool(vw) and
+          until(lambda: 'OUT OF DATE' in title(vw[-1]), 60) and
+          until(lambda: 'OUT OF DATE' not in title(vw[-1])),
+          title(vw[-1]) if vw else '')
+
+    key(vw[-1], 'q')
+    check('x11: nothing is left when the Viewer is closed',
+          until(lambda: viewer_pids() == [] and socks() == [] and
+                strpv() == []),
+          (viewer_pids(), socks(), os.listdir(tdir)))
+finally:
+    for p in procs:
+        if p.poll() is None:
+            p.terminate()
+            try:
+                p.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                p.kill()
+    for pid in viewer_pids():
+        os.kill(pid, signal.SIGTERM)
+    xvfb.terminate()
+    try:
+        xvfb.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        xvfb.kill()
+    shutil.rmtree(tmp, ignore_errors=True)
+
+print('xautopreview: %s' % ('all passed' if fails == 0 else
+                            '%d FAILURES' % fails))
+sys.exit(1 if fails else 0)

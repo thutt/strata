@@ -84,6 +84,8 @@ env = dict(os.environ, DISPLAY=disp, STRATA_X11_DUMP=dump, TMPDIR=tdir,
     STRATA_HOME=os.path.join(tmp, 'strata-home'), SHELL='/bin/true')
 for k in ('STRATA_STRPRINT', 'STRATA_DVIVIEW', 'XDG_RUNTIME_DIR'):
     env.pop(k, None)
+# No background run changes the pages that this test counts.
+env['STRATA_NO_AUTOPREVIEW'] = '1'
 fails = 0
 procs = []
 

@@ -69,6 +69,9 @@ static char msed_path[512];
 /* Autosave of the editor: yes or no, and the interval in seconds. */
 static int autosave_yes = 1;
 static int autosave_secs = 120;
+
+/* Automatic Preview: an open Viewer follows the text by itself. */
+static int autopreview_yes = 1;
 static char workdir[PATH_MAX];
 /* The default CUPS queue of Setup, Printer; "" for none. */
 /* Where a print goes (Setup): "printer", "file" or "open"; the queue ("" is
@@ -120,6 +123,7 @@ conf_load(void)
     str_copy(helppath, sizeof helppath, cfg.help);
     autosave_yes = cfg.autosave;
     autosave_secs = cfg.autosave_seconds;
+    autopreview_yes = cfg.autopreview;
     str_copy(print_to_val, sizeof print_to_val,
              config_print_to(&cfg) == CONFIG_PRINT_PRINTER ? "printer" :
              config_print_to(&cfg) == CONFIG_PRINT_OPEN    ? "viewer" :
@@ -166,6 +170,7 @@ conf_save(void)
     str_copy(cfg.help, sizeof cfg.help, helppath);
     cfg.autosave = autosave_yes;
     cfg.autosave_seconds = autosave_secs;
+    cfg.autopreview = autopreview_yes;
     cfg.printer[0] = '\0';
     str_copy(cfg.print_to, sizeof cfg.print_to, print_to_val);
     str_copy(cfg.print_queue, sizeof cfg.print_queue, print_queue_val);
@@ -2475,6 +2480,7 @@ enum {
     SU_QUEUE,
     SU_PDF_DIR,
     SU_VIEWER,
+    SU_AUTOPREVIEW,
     SU_H_WRITE,
     SU_PAPER,
     SU_LANGUAGE,
@@ -2820,6 +2826,13 @@ do_setup(void)
     field_hint(&f[SU_PDF_DIR], NULL, "", "next to the document");
     field_init(&f[SU_VIEWER], "PDF Viewer:", pdf_viewer, 0, NULL);
     field_hint(&f[SU_VIEWER], NULL, "", "a viewer in /usr/bin");
+    field_init(&f[SU_AUTOPREVIEW], "Automatic Preview:",
+               autopreview_yes != 0 ? "Yes" : "No", 0, NULL);
+    f[SU_AUTOPREVIEW].choices = yes_no;
+    f[SU_AUTOPREVIEW].nchoices = 2;
+    field_hint(&f[SU_AUTOPREVIEW],
+               "Yes: a Preview that is open follows the text by itself when "
+               "the keys have been still for a while.", "Yes", NULL);
 
     field_heading(&f[SU_H_WRITE], "Writing");
     field_init(&f[SU_PAPER], "Paper for New Documents:",
@@ -2967,6 +2980,7 @@ do_setup(void)
     str_copy(msed_path, sizeof msed_path, f[SU_A_EDITOR].val);
     str_copy(helppath, sizeof helppath, f[SU_A_HELP].val);
     autosave_yes = strcmp(f[SU_AUTOSAVE].val, "Yes") == 0;
+    autopreview_yes = strcmp(f[SU_AUTOPREVIEW].val, "Yes") == 0;
     autosave_secs = atoi(f[SU_INTERVAL].val);
     undo_levels_val = config_clamp_undo(atoi(f[SU_UNDO].val));
     str_copy(charset_val, sizeof charset_val,

@@ -38,6 +38,7 @@ config_defaults(Config *c)
     c->file_trusted = 1;
     c->autosave = 1;
     c->autosave_seconds = 120;
+    c->autopreview = 1;
     c->onscreen_help = 1;
     c->show_marks = 1;
     c->undo_levels = CONFIG_UNDO_DEFAULT;
@@ -366,6 +367,8 @@ set_value(Config *c, const char *key, const char *val)
         set_bool(&c->autosave, val);
     } else if (strcmp(key, "autosave_seconds") == 0) {
         set_int(&c->autosave_seconds, val, 1, 86400);
+    } else if (strcmp(key, "autopreview") == 0) {
+        set_bool(&c->autopreview, val);
     } else if (strcmp(key, "expanded_status") == 0) {
         set_bool(&c->expanded_status, val);
     } else if (strcmp(key, "onscreen_help") == 0) {
@@ -670,6 +673,7 @@ config_save(const Config *c, char *err, int errcap)
 
     fprintf(f, "autosave=%s\nautosave_seconds=%d\n",
             c->autosave != 0 ? "yes" : "no", c->autosave_seconds);
+    fprintf(f, "autopreview=%s\n", c->autopreview != 0 ? "yes" : "no");
     fprintf(f, "expanded_status=%s\nonscreen_help=%s\nshow_marks=%s\n",
             c->expanded_status != 0 ? "yes" : "no",
             c->onscreen_help != 0 ? "yes" : "no",

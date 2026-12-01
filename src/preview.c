@@ -28,6 +28,9 @@
 #include "widgets.h"
 #include "log.h"
 #include "vars.h"
+#include "printcli.h"
+#include "fileops.h"
+#include "build_type.h"
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -373,6 +376,29 @@ typedef struct {
     unsigned gen; /* The change counter of the document at the preview. */
     int stale_sent;
     unsigned long age;
+
+    /* What is needed to make the part again (docs/AUTO-PREVIEW.txt). */
+    int akind; /* PA_NONE when the viewer cannot follow the text. */
+    unsigned asid; /* The Block.sid of the block or the headline. */
+    int atitle;
+    char afrom[64];
+    char ato[64];
+    int aerror_log;
+    char awm[LATEX_WATERMARK_MAX + 1];
+    int adark;
+    char apkey[256];
+
+    /* The clock of the automatic run. */
+    long run_ms; /* How long the last run took, in milliseconds. */
+    int running; /* 1 while an automatic run is going. */
+    PvJob job;
+    char dir[1024]; /* The directory of the run that goes. */
+    long start_ms;
+    unsigned start_gen; /* The change counter of the copy of the run. */
+    char out[1024]; /* The first output of the Printer, for the log. */
+    size_t nout;
+    int failed; /* 1: the text of failed_gen was tried and is not run again. */
+    unsigned failed_gen;
 } OpenView;
 
 static OpenView views[VIEW_MAX];
@@ -571,10 +597,17 @@ view_request(const char *sock, const char *line, char *reply, size_t cap,
 }
 
 
+/* Defined with the automatic run, below. */
+static void
+auto_abort(OpenView *v);
+
+
 /* Forget a viewer that is gone. */
 static void
 view_forget(OpenView *v)
 {
+    auto_abort(v);
+
     if (v->pid > 0) {
         int st;
 
@@ -583,6 +616,11 @@ view_forget(OpenView *v)
 
     memset(v, 0, sizeof *v);
 }
+
+
+/* Defined with the automatic run, below. */
+static void
+auto_note_spec(OpenView *v);
 
 
 /* The record of a key, or NULL. */
@@ -643,6 +681,8 @@ view_note(Editor *e, const char *key, const char *sock, pid_t pid)
     v->gen = e->doc->gen;
     v->stale_sent = 0;
     v->age = ++view_clock;
+    v->failed = 0;
+    auto_note_spec(v);
 }
 
 
@@ -667,6 +707,7 @@ preview_note_edit(Editor *e)
             int st;
 
             if (waitpid(v->pid, &st, WNOHANG) == v->pid) {
+                auto_abort(v);
                 memset(v, 0, sizeof *v);
 
                 continue;
@@ -1165,6 +1206,640 @@ preview_set_key(const char *key)
 }
 
 
+
+/*
+ * The automatic Preview (docs/AUTO-PREVIEW.txt).  A viewer that is open and
+ * out of date is made current again by the Editor in the background, once
+ * the Editor has been idle for longer than the last run of that viewer took
+ * (never less than the floor).  The run is made on a copy of the part, in
+ * the Printer, and is followed in the event loop of the Editor; it is
+ * discarded in silence when it fails.
+ */
+#define AUTO_FLOOR_MS 2000L
+#define AUTO_TICK_MS 100
+#define AUTO_LIMIT 30
+#define AUTO_LIMIT_MAX 64
+#define AUTO_HOUR_MS 3600000L
+
+static int auto_enabled = 1;
+static long auto_input_ms; /* When the last key or mouse event arrived. */
+static long auto_starts[AUTO_LIMIT_MAX]; /* The starts of the last hour. */
+static int auto_nstarts;
+
+/* How the next explicit Preview makes its part. */
+static int spec_kind;
+static unsigned spec_sid;
+static int spec_title;
+static int spec_error_log = 1;
+static char spec_from[64];
+static char spec_to[64];
+
+
+/* A positive number of the environment, or def. */
+static long
+auto_env(const char *name, long def)
+{
+    const char *s = getenv(name);
+    char *end;
+    long v;
+
+    if (s == NULL || s[0] == '\0') {
+        return def;
+    }
+
+    v = strtol(s, &end, 10);
+
+    return (*end == '\0' && v > 0) ? v : def;
+}
+
+
+/*
+ * The time in milliseconds.  A debug build lets a test drive the clock: when
+ * STRATA_TEST_AUTOCLOCK names a file that holds a number, that number is the
+ * time.
+ */
+static long
+auto_now(void)
+{
+    struct timespec ts;
+
+    if (strata_debug != 0) {
+        const char *file = getenv("STRATA_TEST_AUTOCLOCK");
+
+        if (file != NULL && file[0] != '\0') {
+            FILE *f = fopen(file, "r");
+            long v = -1;
+
+            if (f != NULL) {
+                if (fscanf(f, "%ld", &v) != 1) {
+                    v = -1;
+                }
+
+                fclose(f);
+            }
+
+            if (v >= 0) {
+                return v;
+            }
+        }
+    }
+
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+
+    return ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
+}
+
+
+/* The limit of runs in an hour, and the hour (a test makes them small). */
+static long
+auto_limit(void)
+{
+    long n = auto_env("STRATA_AUTOPREVIEW_LIMIT", AUTO_LIMIT);
+
+    return n > AUTO_LIMIT_MAX ? AUTO_LIMIT_MAX : n;
+}
+
+
+/* One line for the test of a debug build: the state at the end of a tick. */
+static void
+auto_trace(long now, const char *what)
+{
+    const char *file;
+    FILE *f;
+
+    if (strata_debug == 0) {
+        return;
+    }
+
+    file = getenv("STRATA_TEST_AUTOLOG");
+
+    if (file == NULL || file[0] == '\0') {
+        return;
+    }
+
+    f = fopen(file, "a");
+
+    if (f != NULL) {
+        fprintf(f, "%s clock=%ld\n", what, now);
+        fclose(f);
+    }
+}
+
+
+void
+preview_auto_enable(int on)
+{
+    auto_enabled = on != 0 && getenv("STRATA_NO_AUTOPREVIEW") == NULL;
+}
+
+
+void
+preview_auto_input(void)
+{
+    auto_input_ms = auto_now();
+}
+
+
+void
+preview_set_auto(int kind, unsigned sid, int title, const char *from,
+                 const char *to, int error_log)
+{
+    spec_kind = kind;
+    spec_error_log = error_log;
+    spec_sid = sid;
+    spec_title = title;
+    str_copy(spec_from, sizeof spec_from, from != NULL ? from : "");
+    str_copy(spec_to, sizeof spec_to, to != NULL ? to : "");
+}
+
+
+/* Remember what makes the part again, for the viewer that was just shown. */
+static void
+auto_note_spec(OpenView *v)
+{
+    v->akind = spec_kind;
+    v->asid = spec_sid;
+    v->atitle = spec_title;
+    str_copy(v->afrom, sizeof v->afrom, spec_from);
+    str_copy(v->ato, sizeof v->ato, spec_to);
+    v->aerror_log = spec_error_log;
+    str_copy(v->awm, sizeof v->awm, watermark_text);
+    v->adark = watermark_darkness;
+    str_copy(v->apkey, sizeof v->apkey, part_key);
+}
+
+
+/* Stop the run of a viewer and remove what it made; nothing is shown. */
+static void
+auto_abort(OpenView *v)
+{
+    if (v->running == 0) {
+        return;
+    }
+
+    pv_job_kill(&v->job);
+    pv_job_close(&v->job);
+
+    if (v->dir[0] != '\0') {
+        pv_rmtree(v->dir);
+    }
+
+    v->dir[0] = '\0';
+    v->running = 0;
+}
+
+
+/* The item of the block or the headline that has this identity, or -1. */
+static int
+auto_find_item(const Doc *d, unsigned sid)
+{
+    if (sid == 0) {
+        return -1;
+    }
+
+    for (int i = 0; i < d->nitems; i++) {
+        if (d->items[i].blk != NULL && d->items[i].blk->sid == sid) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+
+/*
+ * Make the part of the viewer again from the document by the rule of the
+ * explicit Preview.  Returns 0, or -1 when it cannot be found.
+ */
+static int
+auto_part(Editor *e, const OpenView *v, Doc *part)
+{
+    char err[160];
+    int item;
+
+    if (v->akind == PA_DOCUMENT) {
+        return print_part(e->doc, 0, 0, v->atitle, v->afrom, v->ato, part,
+                          err, sizeof err);
+    }
+
+    item = auto_find_item(e->doc, v->asid);
+
+    if (item < 0) {
+        return -1;
+    }
+
+    if (v->akind == PA_BLOCK) {
+        return doc_part_block(e->doc, item, part);
+    }
+
+    return doc_part_current(e->doc, item, part);
+}
+
+
+/* 1 when the viewer may be made current again at some time. */
+static int
+auto_eligible(Editor *e, const OpenView *v)
+{
+    if (auto_enabled == 0 || wait_mode != 0 || v->used == 0 ||
+        v->akind == PA_NONE || v->doc != e->doc || v->running != 0) {
+        return 0;
+    }
+
+    if (v->gen == e->doc->gen) {
+        return 0;
+    }
+
+    return v->failed == 0 || v->failed_gen != e->doc->gen;
+}
+
+
+/* The idle time that a viewer needs before its run starts. */
+static long
+auto_threshold(const OpenView *v)
+{
+    long floor_ms = auto_env("STRATA_AUTOPREVIEW_FLOOR_MS", AUTO_FLOOR_MS);
+
+    return v->run_ms > floor_ms ? v->run_ms : floor_ms;
+}
+
+
+/* 1 when the limit of runs in the last hour is reached. */
+static int
+auto_limited(long now)
+{
+    long hour = auto_env("STRATA_AUTOPREVIEW_HOUR_MS", AUTO_HOUR_MS);
+    int n = 0;
+
+    for (int i = 0; i < auto_nstarts; i++) {
+        if (now - auto_starts[i] < hour) {
+            auto_starts[n++] = auto_starts[i];
+        }
+    }
+
+    auto_nstarts = n;
+
+    return n >= auto_limit();
+}
+
+
+/* Start the run of a viewer on a copy of its part; 0, or -1 for none. */
+static int
+auto_start(Editor *e, OpenView *v, long now)
+{
+    Doc part;
+    char strprint[1024];
+    char partdoc[1100];
+    char dvi[1100];
+    char errfile[1200];
+    char docdir[1024];
+    char workdir[PATH_MAX];
+    char srcpath[PATH_MAX];
+    char wmdark[16];
+    char a_dvi[] = "--dvi";
+    char a_o[] = "-o";
+    char a_docdir[] = "--docdir";
+    char a_workdir[] = "--workingdir";
+    char a_srcpath[] = "--source-path";
+    char a_errors[] = "--errors";
+    char a_nolog[] = "--no-error-log";
+    char a_nobanner[] = "--no-banner";
+    char a_watermark[] = "--watermark";
+    char a_wmdark[] = "--watermark-darkness";
+    char *argv[22 + VARS_ARGC];
+    uint8_t *bytes;
+    size_t nbytes;
+    int n = 0;
+    int rc;
+
+    if (auto_part(e, v, &part) != 0) {
+        v->failed = 1;
+        v->failed_gen = e->doc->gen;
+        log_note("stred: the automatic preview of the viewer %s cannot find "
+                 "its part in the document again: the viewer stays out of "
+                 "date", v->key);
+
+        return -1;
+    }
+
+    if (pv_find_prog("STRATA_STRPRINT", "strprint", strprint,
+                     sizeof strprint) != 0 ||
+        pv_mkdtemp(v->dir, sizeof v->dir) != 0) {
+        doc_part_free(&part);
+        v->dir[0] = '\0';
+        v->failed = 1;
+        v->failed_gen = e->doc->gen;
+
+        return -1;
+    }
+
+    bytes = doc_serialize(&part, &nbytes);
+    doc_part_free(&part);
+    path_join(partdoc, sizeof partdoc, v->dir, "part.doc");
+    path_join(dvi, sizeof dvi, v->dir, "preview.dvi");
+    path_join(errfile, sizeof errfile, v->dir, "errors.txt");
+    preview_docdir(e, docdir, sizeof docdir);
+    str_copy(workdir, sizeof workdir, filemenu_workdir(e));
+
+    if (e->doc->path != NULL) {
+        pj_full_path(e->doc->path, srcpath, sizeof srcpath);
+    } else {
+        srcpath[0] = '\0';
+    }
+
+    rc = write_part(bytes, nbytes, partdoc);
+    free(bytes);
+
+    if (rc != 0) {
+        pv_rmtree(v->dir);
+        v->dir[0] = '\0';
+        v->failed = 1;
+        v->failed_gen = e->doc->gen;
+
+        return -1;
+    }
+
+    argv[n++] = strprint;
+    argv[n++] = partdoc;
+    argv[n++] = a_dvi;
+    argv[n++] = a_o;
+    argv[n++] = dvi;
+    argv[n++] = a_docdir;
+    argv[n++] = docdir;
+    argv[n++] = a_workdir;
+    argv[n++] = workdir;
+    argv[n++] = a_srcpath;
+    argv[n++] = srcpath;
+    argv[n++] = a_errors;
+    argv[n++] = errfile;
+
+    if (v->aerror_log == 0) {
+        argv[n++] = a_nolog;
+    }
+
+    if (banner_on == 0) {
+        argv[n++] = a_nobanner;
+    }
+
+    if (v->awm[0] != '\0') {
+        snprintf(wmdark, sizeof wmdark, "%d", v->adark);
+        argv[n++] = a_watermark;
+        argv[n++] = v->awm;
+        argv[n++] = a_wmdark;
+        argv[n++] = wmdark;
+    }
+
+    n = vars_args(vars_process(), argv, n, 21 + VARS_ARGC);
+    argv[n] = NULL;
+    memset(&v->job, 0, sizeof v->job);
+    v->job.fd = -1;
+
+    if (pv_job_start(&v->job, argv, v->dir) != 0) {
+        pv_rmtree(v->dir);
+        v->dir[0] = '\0';
+        v->failed = 1;
+        v->failed_gen = e->doc->gen;
+
+        return -1;
+    }
+
+    v->running = 1;
+    v->start_ms = now;
+    v->start_gen = e->doc->gen;
+    v->nout = 0;
+    v->out[0] = '\0';
+
+    if (auto_nstarts < AUTO_LIMIT_MAX) {
+        auto_starts[auto_nstarts++] = now;
+    }
+
+    log_note("stred: automatic preview of %s started (change counter %u)",
+             e->doc->path != NULL ? e->doc->path : "the document with no name",
+             v->start_gen);
+
+    return 0;
+}
+
+
+/* The run failed: nothing is shown, the text is not tried again. */
+static void
+auto_fail(OpenView *v, const char *why)
+{
+    log_error("stred: the automatic preview of the viewer %s failed and was "
+              "discarded: %s%s%s", v->key, why, v->nout > 0 ?
+              "; output of the Printer: " : "", v->out);
+    pv_rmtree(v->dir);
+    v->dir[0] = '\0';
+    v->failed = 1;
+    v->failed_gen = v->start_gen;
+    auto_trace(auto_now(), "failed");
+}
+
+
+/* The Printer of an automatic run has ended: show its pages, or discard. */
+static void
+auto_finish(Editor *e, OpenView *v, long now)
+{
+    char dvi[1100];
+    char report[1200];
+    char cmd[3600];
+    char reply[1300];
+    char why[80];
+    int status = v->job.status;
+    int rc;
+
+    status = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    pv_job_close(&v->job);
+    v->running = 0;
+    path_join(dvi, sizeof dvi, v->dir, "preview.dvi");
+
+    if ((status != 0 && status != 3 && status != 4) ||
+        access(dvi, R_OK) != 0) {
+        snprintf(why, sizeof why, "the Printer ended with status %d", status);
+        auto_fail(v, why);
+
+        return;
+    }
+
+    path_join(report, sizeof report, v->dir, "viewer.txt");
+    snprintf(cmd, sizeof cmd, "OPEN\t%s\t%s\t%s", dvi, v->dir, report);
+    rc = view_request(v->sock, cmd, reply, sizeof reply, VIEW_REPLY_MS);
+
+    if (rc == 0 && strncmp(reply, "OK", 2) == 0) {
+        v->dir[0] = '\0';
+        v->gen = v->start_gen;
+        v->stale_sent = 0;
+        v->failed = 0;
+        v->run_ms = now - v->start_ms;
+        v->age = ++view_clock;
+        log_note("stred: the viewer %s shows the pages of the automatic "
+                 "preview (%s, %ld ms)", v->key, reply, v->run_ms);
+
+        /* The text changed during the run: the new pages are out of date. */
+        if (v->doc == e->doc && e->doc->gen != v->gen) {
+            if (view_request(v->sock, "STALE", reply, sizeof reply, 500) ==
+                0) {
+                v->stale_sent = 1;
+            }
+        }
+
+        return;
+    }
+
+    if (rc == -1) {
+        pv_rmtree(v->dir);
+        v->dir[0] = '\0';
+        view_forget(v);
+
+        return;
+    }
+
+    snprintf(why, sizeof why, "the viewer did not take the pages");
+    auto_fail(v, why);
+}
+
+
+/* Read what the Printer wrote; the first bytes are kept for the log. */
+static void
+auto_drain(OpenView *v)
+{
+    char buf[512];
+    long got;
+
+    while ((got = pv_job_read(&v->job, buf, sizeof buf)) > 0) {
+        size_t room = sizeof v->out - 1 - v->nout;
+        size_t take = lsz(got) < room ? lsz(got) : room;
+
+        memcpy(v->out + v->nout, buf, take);
+        v->nout += take;
+        v->out[v->nout] = '\0';
+    }
+}
+
+
+/* The state of the runs, for the event loop: see docs/AUTO-PREVIEW.txt. */
+void
+preview_auto_poll(Editor *e)
+{
+    long now = auto_now();
+    int running = 0;
+
+    for (int i = 0; i < VIEW_MAX; i++) {
+        OpenView *v = &views[i];
+
+        if (v->used == 0 || v->running == 0) {
+            continue;
+        }
+
+        if (v->doc != e->doc || auto_enabled == 0) {
+            auto_abort(v);
+
+            continue;
+        }
+
+        auto_drain(v);
+
+        if (pv_job_done(&v->job) != 0) {
+            auto_drain(v);
+            auto_finish(e, v, now);
+
+            continue;
+        }
+
+        running++;
+    }
+
+    for (int i = 0; i < VIEW_MAX; i++) {
+        OpenView *v = &views[i];
+        int st;
+
+        if (v->used != 0 && v->pid > 0 && waitpid(v->pid, &st, WNOHANG) ==
+            v->pid) {
+            auto_abort(v);
+            memset(v, 0, sizeof *v);
+
+            continue;
+        }
+
+        if (auto_eligible(e, v) == 0 || now - auto_input_ms <=
+                                        auto_threshold(v)) {
+            continue;
+        }
+
+        if (auto_limited(now) != 0) {
+            continue;
+        }
+
+        if (auto_start(e, v, now) == 0) {
+            running++;
+        }
+    }
+
+    auto_trace(now, running > 0 ? "tick running" : "tick idle");
+}
+
+
+int
+preview_auto_wait_ms(Editor *e)
+{
+    int best = -1;
+    long now;
+
+    /* A test that drives the clock gets a tick whatever the state is. */
+    if (strata_debug != 0 && getenv("STRATA_TEST_AUTOCLOCK") != NULL) {
+        return AUTO_TICK_MS;
+    }
+
+    if (auto_enabled == 0) {
+        return -1;
+    }
+
+    now = auto_now();
+
+    for (int i = 0; i < VIEW_MAX; i++) {
+        const OpenView *v = &views[i];
+        int left;
+
+        if (v->used == 0) {
+            continue;
+        }
+
+        if (v->running != 0) {
+            left = AUTO_TICK_MS;
+        } else if (auto_eligible(e, v) != 0) {
+            long rest = auto_threshold(v) - (now - auto_input_ms) + 1;
+
+            /* A driven clock does not pass by itself: the tick finds it. */
+            if (rest < AUTO_TICK_MS || strata_debug != 0) {
+                rest = AUTO_TICK_MS;
+            }
+
+            if (rest > 1000) {
+                rest = 1000;
+            }
+
+            left = isz(lsz(rest));
+        } else {
+            continue;
+        }
+
+        if (best < 0 || left < best) {
+            best = left;
+        }
+    }
+
+    return best;
+}
+
+
+void
+preview_auto_stop(void)
+{
+    for (int i = 0; i < VIEW_MAX; i++) {
+        auto_abort(&views[i]);
+    }
+}
+
+
 /*
  * The names that the Printer leaves in the work directory and that are not
  * pages of the preview.
@@ -1219,6 +1894,9 @@ preview_run(Editor *e, Doc *part, int error_log, DiagList *faults)
 
     memset(&r, 0, sizeof r);
     r.job.fd = -1;
+
+    /* An explicit Preview replaces the runs that go in the background. */
+    preview_auto_stop();
 
     if (pv_find_prog("STRATA_STRPRINT", "strprint", strprint,
                      sizeof strprint) != 0) {

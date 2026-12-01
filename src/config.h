@@ -39,6 +39,7 @@ typedef struct {
     char help[512]; /* the help file, or "" */
     int autosave; /* 1: a changed document is saved every so often */
     int autosave_seconds; /* the interval, 1 to 86400 */
+    int autopreview; /* 1: an open Viewer follows the text by itself */
     int expanded_status; /* Global, Options: Expanded Status Line? */
     int onscreen_help; /* Global, Options: Display On-Screen Help? */
     int show_marks; /* Global, Options: Display Tab and End-of-Line */

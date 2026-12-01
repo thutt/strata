@@ -992,9 +992,32 @@ printmenu_preview(Editor *e, PreviewKind kind)
         preview_set_key(key);
     }
 
+    /*
+     * The viewer follows its part by the identity of the block (or of the
+     * headline of the section), which survives the moves of the items.
+     */
+    if (kind == PV_DOCUMENT) {
+        preview_set_auto(PA_DOCUMENT, 0, title_sel, from_val, to_val,
+                         error_log);
+    } else {
+        int first = (kind == PV_SECTION && e->doc->structured != 0) ?
+                    sect_start(e->doc, e->cur.item) : e->cur.item;
+        Block *b = first >= 0 ? e->doc->items[first].blk : NULL;
+
+        if (b != NULL && b->sid == 0) {
+            b->sid = ++e->doc->next_sid;
+        }
+
+        preview_set_auto(b != NULL ? (kind == PV_BLOCK ? PA_BLOCK :
+                                                         PA_SECTION) :
+                                     PA_NONE, b != NULL ? b->sid : 0, 0, "",
+                         "", error_log);
+    }
+
     preview_set_watermark(wm);
     preview_set_watermark_darkness(dark);
     preview_run(e, &part, error_log, NULL);
+    preview_set_auto(PA_NONE, 0, 0, "", "", 1);
     preview_set_key("");
     preview_set_watermark("");
     preview_set_watermark_darkness(PJ_DARKNESS_DEFAULT);

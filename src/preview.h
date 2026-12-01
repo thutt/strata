@@ -60,6 +60,60 @@ void
 preview_note_edit(Editor *e);
 
 
+/* The kinds of part that a viewer can follow (preview_set_auto). */
+enum {
+    PA_NONE,
+    PA_DOCUMENT,
+    PA_BLOCK,
+    PA_SECTION
+};
+
+
+/*
+ * Tells how the next explicit Preview makes its part, so that the viewer
+ * that shows it can be made current again by itself (docs/AUTO-PREVIEW.txt):
+ * the kind, the identity (Block.sid) of the block or of the headline of the
+ * section, the choices of the panel for a document, and the error log
+ * choice.  PA_NONE clears it.
+ */
+void
+preview_set_auto(int kind, unsigned sid, int title, const char *from,
+                 const char *to, int error_log);
+
+
+/* 1 turns the automatic Preview on (the setting), 0 off; the environment
+   variable STRATA_NO_AUTOPREVIEW turns it off whatever the setting is. */
+void
+preview_auto_enable(int on);
+
+
+/* Notes that a key or a mouse event arrived: the idle time starts again. */
+void
+preview_auto_input(void);
+
+
+/*
+ * Called by the event loop when it has waited without an event: follows the
+ * runs that go and starts the run of a viewer that is out of date and has
+ * waited long enough.  It never waits.
+ */
+void
+preview_auto_poll(Editor *e);
+
+
+/*
+ * The milliseconds that the event loop may wait for a key before the next
+ * call of preview_auto_poll, or -1 when nothing is to be done.
+ */
+int
+preview_auto_wait_ms(Editor *e);
+
+
+/* Stops the runs that go in the background (the end of the Editor). */
+void
+preview_auto_stop(void);
+
+
 /*
  * Names the kind of part and the fields of the panel of the next preview
  * (for example "document title=1 from=2 to=3"); the text is part of the

@@ -1,0 +1,268 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
+AUTOMATIC PREVIEW: THE OPEN VIEWER FOLLOWS THE TEXT (W148)
+==========================================================
+
+Files: src/preview.c (the state of a Viewer, the run, the three functions
+that the event loop calls), src/preview.h, src/printmenu.c (how a Preview
+describes its part), src/ui.c (the event loop), src/config.c and
+src/str.c (the setting), tests/autopreview.py (the Editor on a pty),
+tests/xautopreview.py (the X11 Editor).  The open Viewer is described in
+docs/PREVIEW-OPEN.txt; this text adds to it.
+
+Owner (2026-12-01): "If the preview is open, the document is changed, and the
+machine is idle longer than the time it takes to run the current preview,
+automatically re-run the preview in the background and update the preview.
+If the preview fails, discard it and keep the current preview so that the
+existing preview will not be destroyed by errant, unfinished latex code."
+
+
+1. WHAT THE USER SEES
+
+A Viewer that was opened by a Preview shows OUT OF DATE as soon as the text
+changes (W107).  With the setting Automatic Preview on, the Editor makes the
+Viewer current again by itself: when no key and no mouse event has arrived for
+as long as the last run of that Viewer took (never less than two seconds), the
+Editor runs the Printer on a copy of the text in the background and gives the
+new pages to the Viewer, which keeps its page, its zoom and its scroll
+position.  The user goes on typing during the run, and nothing on the screen
+of the Editor changes: no message, no box.
+
+A run that fails is thrown away in silence.  The Viewer keeps the pages that it
+has and stays OUT OF DATE.  The text that failed is not run again; the next
+change of the text is.  The explicit Preview works as before and shows its
+error.
+
+
+2. THE STATE OF A VIEWER
+
+The record of an open Viewer (OpenView in src/preview.c, at most VIEW_MAX of
+them) has, in addition to what W107 keeps (the key, the socket, the document
+and its change counter Doc.gen):
+
+  - how to make its part again: the kind (Document, Block or Section), the
+    identity of the block, the choices of the panel for a Document (the title
+    page, the from and to sections), the choice of the error log, the
+    watermark and its darkness, and the key of the panel.  They are noted when
+    a Preview shows pages in the Viewer, from what printmenu_preview gives
+    through preview_set_auto (and the watermark and the key that it already
+    told);
+  - run_ms: the time of the last run, from the start of the Printer to the
+    pages shown (the explicit Preview sets it too);
+  - the run that goes: the job (the Printer and its pipe), its directory, the
+    start time, the change counter of the copy, the first output of the
+    Printer (for the log);
+  - failed and failed_gen: the change counter of the text that failed.
+
+The Document of the Viewer is compared by address only, as in W107.  The
+Viewer is made current by the Editor only while the document of the Viewer is
+the document of the Editor window that has the keys: a Viewer of a document
+that was closed stays as it is (OUT OF DATE or not) and is updated by the next
+explicit Preview.
+
+
+3. THE CLOCK AND THE PLACE IN THE EVENT LOOP
+
+The event loop of the Editor (the function that waits for keys in src/ui.c; the
+terminal and the X11 window use the same loop) waits with a timeout for the
+Autosave.  The automatic Preview uses the same wait:
+
+  - preview_auto_wait_ms(e) gives the milliseconds that the loop may wait
+    before the next look, or -1 when nothing is to be done.  It gives 100 while
+    a run goes (the Editor looks at the pipe and the end of the Printer), and
+    for a Viewer that is out of date and may be run, the time that is left of
+    the idle time (at most 1000).  With no Viewer, with the setting off, or
+    with every Viewer current or failed, it gives -1 and the wait is the one of
+    the Autosave: an Editor with no open Viewer wakes up as often as before.
+  - the loop takes the smaller of the two waits.  When the wait ended with no
+    event, preview_auto_poll(e) is called.  No thread is started and nothing
+    is polled in a busy loop.
+  - preview_auto_input() is called when an event arrived, and again after the
+    key was handled, so that the keys that a dialog took also start the idle
+    time again.  The idle time is the time since that call.
+
+The time of the idle wait is max(run_ms of the Viewer, 2 seconds).  The floor
+can be changed with STRATA_AUTOPREVIEW_FLOOR_MS (milliseconds); the tests use it.
+
+
+4. THE RUN
+
+preview_auto_poll(e) does two things.
+
+First, for every Viewer that has a run going: the output of the Printer is
+read (the pipe does not block), and when the Printer has ended the run is
+finished (section 5).  A run whose document is no longer that of the Editor, or
+a run when the setting is off, is stopped and its directory is removed.
+
+Second, for every Viewer that is eligible (section 7) and whose idle time has
+passed and for which the limit (section 8) is not reached, a run is started:
+
+  - the part is made again from the document by the rule of the explicit
+    Preview: a Document by print_part with the choices that the Viewer has
+    (the same call as printmenu_preview), a Block by doc_part_block, a Section
+    by doc_part_current.  A Block and a Section are found by the identity of
+    their block (section 6);
+  - the part is written (doc_serialize) into the file part.doc of a new
+    directory under $TMPDIR (pv_mkdtemp).  That is the copy: the Printer works
+    on this file, so the Editor does not wait for it and what the user types
+    afterwards is not in it.  The copy is taken at once, in the loop;
+  - the Printer (strprint) is started with the options of the explicit Preview
+    (the directories of the document, the source path, the error file, no error
+    log when the Viewer was opened without it, the watermark and its darkness
+    when the Viewer was opened with them, and the settings of the document
+    variables), in a process group of its own, as pv_job_start does.  The
+    option --progress is not given: no panel is drawn;
+  - the cache of the pages (W106) is not used and not filled by an automatic
+    run: a run is made only when the text of the Viewer is out of date, and
+    the explicit Preview fills the cache when it is used.
+
+There is at most one run for each Viewer at a time; no run starts while one
+goes.  An explicit Preview first stops every run that goes in the background
+(preview_auto_stop): the explicit one takes its place, and the next idle time
+makes the Viewer current again if it is still out of date.
+
+
+5. HOW THE RESULT ARRIVES
+
+The Editor never waits for the Printer.  Every look of the loop (100
+milliseconds) reads the pipe and asks if the Printer has ended (waitpid with
+WNOHANG, in pv_job_done).
+
+  - Made (the status 0, 3 or 4 and the DVI file is there): the Viewer is asked
+    to show the file (the request OPEN of docs/PREVIEW-OPEN.txt; the Viewer
+    owns the directory from then on).  The Viewer keeps its page, zoom and
+    position, and the mark OUT OF DATE is taken away by the OPEN.  The record
+    notes the change counter of the copy (not the one of the document now) and
+    the time that the run took.  When the document was changed during the run,
+    the Editor sends STALE at once: the pages that arrived are newer than the
+    ones before, and the Viewer stays OUT OF DATE; the wait starts again at
+    the next key (the wait is the time since the last event).
+  - Failed (another status, no DVI file, a Viewer that refuses the pages or
+    does not answer): the run is discarded.  The directory is removed, the
+    Viewer is not touched, the record notes the change counter of the copy as
+    failed_gen.  The error goes to the log of the Editor (log_error: the status
+    and the first output of the Printer); the screen shows nothing and no key
+    is taken.  The faults of the document are not marked in the text: markers
+    would change the document, and a change would start the next run.
+  - The Viewer does not answer because it is gone: the record is forgotten.
+
+A Printer that does not end is not given a time limit by this feature: it is
+stopped when the Editor ends, when the document is another one, by the next
+explicit Preview, and (as every program of the process group) by the end of
+the session.  The limit of section 8 stops a slow document from running LaTeX
+all day.
+
+
+6. A BLOCK AND A SECTION
+
+The explicit Preview of a Block or a Section makes its part from the item of
+the cursor.  The Viewer must find the same part later, when the cursor is
+somewhere else and the items have moved.  printmenu_preview gives the block (the
+block of the item for a Block; the headline block of the section of the cursor
+for a Section) an identity if it has none (Block.sid, the number that the
+cross-references use too; it is not written into the file), and the Viewer
+keeps that number.  The automatic run searches the items of the document for
+the block with that number:
+
+  - items that move (text is added or taken away before the block, sections
+    move): the number moves with the block, and the part is found;
+  - the block is gone (deleted, or taken away by Undo) or the number is not in
+    the document: the part cannot be found, the automatic run leaves that
+    Viewer OUT OF DATE and runs nothing; the text of that change counter is not
+    tried again.  An explicit Preview of the new place makes a Viewer for it;
+  - a block that is split keeps the number in both halves (the editor copies
+    it); the first one in the document is followed.
+
+A Document Viewer needs no identity: the whole document, or the sections that
+the Viewer was opened with (from and to, by the names of the sections).  The
+names are looked for again at every run: a section that is gone makes the run
+fail as the explicit Preview does (print_part reports it), and the failure is
+discarded like any other.
+
+
+7. WHEN A VIEWER IS ELIGIBLE
+
+A Viewer is made current by itself when all of these hold:
+
+  - the setting Automatic Preview is on and STRATA_NO_AUTOPREVIEW is not set;
+  - the Viewer was opened by a Preview of the Editor (a Viewer that is not
+    known to the Editor, one that was closed, or one from another run of the
+    Editor is not touched: the feature acts only on a Viewer that the user
+    opened, and a closed Viewer is forgotten as it is now);
+  - the Editor has the document of the Viewer, which has changed since the
+    pages were made (Doc.gen differs from the one of the pages);
+  - no run goes for it;
+  - the text has not failed: failed_gen differs from Doc.gen;
+  - the Editor is not the preview mode (stred --preview has no editing screen
+    and the event loop is not run there; preview_set_wait is checked too);
+  - the Viewer has a way to make its part again (a Preview of the Document
+    Manager has none and is not followed).
+
+The change counter Doc.gen counts changes of the text: an Undo that returns
+the text to what the pages show is also a change of the counter, and the run
+that follows shows the same pages again.
+
+
+8. THE SETTING AND THE LIMITS
+
+Automatic Preview in Setup (the Document Manager's Setup, group Printing):
+Yes or No, the default is Yes.  It is kept in the settings file as
+autopreview=yes or autopreview=no, with the other settings; the Editor reads it
+at its start.  The environment variable STRATA_NO_AUTOPREVIEW turns the feature
+off for one run of the Editor whatever the setting is (tests/tui.py sets it for
+all the tests of other things; tests/autopreview.py takes it away).
+
+At most 30 automatic runs in an hour for one Editor (a list of the start times
+of the last hour).  When the limit is reached, nothing is started until the
+oldest run is an hour old; the Viewer stays OUT OF DATE and the explicit
+Preview works as always.  STRATA_AUTOPREVIEW_LIMIT (the number) and
+STRATA_AUTOPREVIEW_HOUR_MS (the length of the hour) change the limit; the tests
+use them.
+
+
+9. THE TESTS
+
+tests/autopreview.py runs the Editor on a pty with a stand-in for the Printer
+that logs each run (the text that it was given and its options) and a stand-in
+for the Viewer that logs the requests OPEN and STALE.  The clock of the idle time
+is driven by the test in a debug build: when STRATA_TEST_AUTOCLOCK names a file,
+its number is the time, and every look of the Editor writes one line with the
+clock value that it used to STRATA_TEST_AUTOLOG.  A check that no run starts
+waits for the line of the look that used the new clock value, and sees that no
+run was started up to it: it waits for an event, not for a time, and it is
+independent of the speed of the machine.  A check that a run starts waits for
+the request OPEN of the Viewer stand-in.  Every wait has a limit.  The release
+build has no such clock; the checks with the real clock (the floor made short
+with STRATA_AUTOPREVIEW_FLOOR_MS) run in every build.
+
+The checks: a run after the idle time with the new text; no run while keys keep
+arriving (the wait starts again at every key); no run when the Viewer is
+current; no run with the setting off (the environment and the settings file); a
+run that fails leaves the pages, shows no box, takes keys, is not repeated for
+the same text and is tried again for a changed text; a change during a run
+(the Printer stand-in is held at a gate): the pages arrive, the Viewer is OUT OF
+DATE again, a second run follows with the new text, and no second run goes at
+the same time; the limit of runs in an hour (small limit and hour through the
+environment and the driven clock); the watermark and its darkness of the
+Viewer's explicit Preview are given to the automatic run; a Block Viewer
+follows its block while the cursor is in another one; a block that is gone is
+not found: no run.  tests/xautopreview.py does the real thing in the X11 window
+with the real Printer and Viewer: OUT OF DATE, then current again by itself in
+the same Viewer process, twice.
+
+The mutation check (the feature taken out, the tests fail) is in the report of
+the task.
