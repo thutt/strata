@@ -320,7 +320,7 @@ def edit(d, name, keys, **k):
 
 
 SAVE2 = ['show', 'text:X', 'C-s', 'waitfor:Saved', 'show', 'text:Y', 'C-s',
-         'wait', 'waitfor:Saved', 'show', 'C-q', 'wait']
+         'wait', 'waitfor:Saved', 'show', 'C-q', 'exit']
 d = newdir('editor')
 for name in LONG + SPECIAL + [HOSTILE[0][0], HOSTILE[1][0]]:
     put(d, name, base_doc(name))
@@ -383,13 +383,13 @@ dr = newdir('statusroom')
 for n in (10, 19, 30):
     nm = sized(n, 'r')
     put(dr, nm, base_doc(nm))
-    dm = edit(dr, nm, ['show', 'C-q', 'wait'])
+    dm = edit(dr, nm, ['show', 'C-q', 'exit'])
     row0 = dm[0].split('\n')[0]
     check('status line: a name of %d cells is shown whole' % n,
           nm in row0 and 'Attr:' in row0 and 'UNSTRUCTURED' in row0, row0)
 nm = sized(100, 's')
 put(dr, nm, base_doc(nm))
-dm = edit(dr, nm, ['show', 'C-q', 'wait'])
+dm = edit(dr, nm, ['show', 'C-q', 'exit'])
 row0 = dm[0].split('\n')[0]
 check('status line: a name of 100 cells is shown by its end, with dots',
       '...' + nm[-27:] in row0 and nm not in row0 and 'Pos:' in row0, row0)

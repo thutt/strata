@@ -24,6 +24,7 @@ import sys as _s; _s.dont_write_bytecode = True
 import os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tui
+import xrest
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
@@ -412,7 +413,7 @@ for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
         # Take the picture when the Viewer has drawn the white page with the
         # logo on it (a loaded machine needs more than the three seconds that
         # were waited).
-        for _ in range(80):
+        for _ in range(240):
             time.sleep(0.5)
 
             if os.path.exists(shot):
@@ -426,6 +427,11 @@ for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
 
                 # The root window of Xvfb is black: the page is white.
                 if max(sums) > 700 and min(sums) < 150:
+                    # The Viewer draws in steps, and a loaded machine shows
+                    # the page with a part of the logo: take the picture
+                    # again when the Viewer is at rest (tests/xrest.py).
+                    xrest.at_rest(vp.pid)
+                    subprocess.run([shot, ppm], env=xenv, timeout=600)
                     break
         vp.terminate()
         vp.wait(timeout=60)

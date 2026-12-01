@@ -66,7 +66,7 @@ if preview:
     keys += ['F12', 'text:P', 'text:P', 'ENTER', 'INS', 'idle:str,stred']
 keys += PANEL + ['DOWN', 'text:' + os.path.join(ro, 'x.tex'), 'DOWN', 'RIGHT',
                  'RIGHT', 'INS', 'idle:str,stred', 'ENTER', 'F12', 'text:Q', 'idle:str,stred',
-                 'text:Q', 'idle:str,stred', 'INS', 'idle:str,stred']
+                 'text:Q', 'idle:str,stred', 'INS', 'exit']
 dumps, st = tui.session([str_prog, doc], keys, status=True)
 
 logdir = os.path.join(home, 'log')

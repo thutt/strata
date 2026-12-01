@@ -161,7 +161,7 @@ def convert(name, letter):
     document after the command, the document after the letter."""
     return run(name, ['DOWN', 'DOWN', 'RIGHT', 'RIGHT', 'F12', 'text:E',
                       'show', 'text:' + letter, 'wait', 'show', 'text:X',
-                      'show', 'C-s', 'wait', 'C-q', 'wait'])
+                      'show', 'C-s', 'wait', 'C-q', 'exit'])
 
 
 # ---- (a) Edit, Structured on a plain document --------------------------------

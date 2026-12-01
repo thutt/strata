@@ -510,7 +510,7 @@ here_dir = os.getcwd()
 os.chdir(os.path.dirname(path))
 try:
     d, st = tui.session([stred, '--preview', os.path.basename(path), '-H',
-        helpf], WAIT * 2 + ['show'], status=True)
+        helpf], ['exit', 'show'], status=True)
 finally:
     os.chdir(here_dir)
     for k, v in saved.items():

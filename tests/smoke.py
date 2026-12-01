@@ -557,7 +557,7 @@ def read_texts(path):
 import re
 sp = os.path.join(tmp, 'tl2.doc')
 shutil.copy(os.path.join(here, 'data', 'sort_sections.doc'), sp)
-fm(sp, tool('autosort', 'ENTER', 'wait') + ['C-s', 'wait'])
+fm(sp, tool('autosort', 'ENTER', 'wait') + ['C-s', 'idle'])
 t = [x for x in read_texts(sp) if not x.endswith(' body')]
 t = t[t.index('Parent'):]
 check('tools: Autosort, Section sorts the subsections of the current section',
@@ -565,7 +565,7 @@ check('tools: Autosort, Section sorts the subsections of the current section',
     'banana', 'z'], t)
 sp = os.path.join(tmp, 'tl3.doc')
 shutil.copy(os.path.join(here, 'data', 'sort_ties.doc'), sp)
-fm(sp, tool('autosort', 'ENTER', 'wait') + ['C-s', 'wait'])
+fm(sp, tool('autosort', 'ENTER', 'wait') + ['C-s', 'idle'])
 t = [x for x in read_texts(sp) if x not in ('b', 'P body')]
 t = t[t.index('P'):]
 check('tools: Autosort puts upper case after lower case and ignores case '
@@ -574,7 +574,7 @@ check('tools: Autosort puts upper case after lower case and ignores case '
 sp = os.path.join(tmp, 'tl4.doc')
 shutil.copy(os.path.join(here, 'data', 'sort_table.doc'), sp)
 d = fm(sp, ['DOWN'] + tool('autosort', 'RIGHT', 'ENTER', 'wait', 'show',
-    'END', 'ENTER', 'wait', 'show') + ['C-s', 'wait'])
+    'END', 'ENTER', 'wait', 'show') + ['C-s', 'idle'])
 t = read_texts(sp)
 check('tools: Autosort, Table says how to highlight blocks',
     'Use arrow keys to highlight block(s); then press Enter.' in d[0], d[0])
@@ -584,7 +584,7 @@ check('tools: Autosort, Table sorts the highlighted blocks by the first '
 sp = os.path.join(tmp, 'tl5.doc')
 shutil.copy(os.path.join(here, 'data', 'sort_table.doc'), sp)
 fm(sp, ['DOWN'] + tool('autosort', 'RIGHT', 'ENTER', 'wait', 'text:-', 'END',
-    'ENTER', 'wait') + ['C-s', 'wait'])
+    'ENTER', 'wait') + ['C-s', 'idle'])
 t = read_texts(sp)
 check('tools: a minus in Autosort, Table sorts the other way',
     [x for x in t if x in ('Apple', 'banana', 'Cherry', 'pear')] ==
@@ -677,7 +677,7 @@ d = fm(out, ['C-t', 'RIGHT', 'RIGHT', 'ESC', 'text:X', 'show'])
 check('thesaurus: after Esc the cursor is where it was and the highlight is '
     'gone', 'XQuick sections' in d[0] and 'Enter:replace' not in d[0], d[0])
 shutil.copy(tp, out)
-d = fm(out, ['C-t', 'ENTER', 'show', 'C-s', 'wait'])
+d = fm(out, ['C-t', 'ENTER', 'show', 'C-s', 'idle'])
 check('thesaurus: Enter puts the highlighted word in the text',
     'Center sections of the headlines.' in d[0]
     and 'Enter:replace' not in d[0], d[0])
@@ -691,7 +691,7 @@ check('thesaurus: the cursor is after the new word (a multi-word synonym)',
     b'Next day! sections' in read(out), read(out))
 shutil.copy(tp, out)
 d = fm(out, ['DOWN', 'C-t', 'ENTER', 'RIGHT RIGHT RIGHT RIGHT RIGHT', 'C-t',
-    'ENTER', 'C-s', 'wait'])
+    'ENTER', 'C-s', 'idle'])
 check('thesaurus: QUICK gives CENTER and quick gives center',
     b'CENTER ran center' in read(out), read(out))
 d = fm(tp, ['DOWN', 'HOME', 'RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 'C-t', 'rev'])
@@ -808,7 +808,7 @@ d = fm(tp, ['show'])
 check('edit: the title page is not in the text', 'Front page' not in d[0]
     and 'First' in d[0], d[0])
 d = fm(tp, EDIT + ['ENTER', 'wait', 'show', 'END', 'text: here', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('edit: Title opens the title page in an editor of its own',
     'TITLE PAGE EDIT' in d[0]
     and 'Front page' in d[0] and 'First' not in d[0], d[0])
@@ -816,17 +816,17 @@ check('edit: the title page changes are kept, and the text is not changed',
     b'Front page here' in read(tp) and b'=1\r\nS\r\n' in read(tp)
     and b'First body' in read(tp), repr(read(tp)[-200:]))
 np = tdata('plain_text.doc')
-fm(np, EDIT + ['ENTER', 'wait', 'text:A title', 'INS', 'wait', 'C-s', 'wait'])
+fm(np, EDIT + ['ENTER', 'wait', 'text:A title', 'INS', 'wait', 'C-s', 'idle'])
 check('edit: Title on a document with none adds one in front of the text',
     b'\r\n=1\r\nS\r\nTA title' in read(np) and b'One line' in read(np),
     repr(read(np)[-200:]))
 tp2 = tdata('title_page.doc')
 fm(tp2, EDIT + ['ENTER', 'wait', 'C-HOME', 'S-END', 'DEL', 'wait'] +
-    ['ESC', 'wait', 'C-s', 'wait'])
+    ['ESC', 'wait', 'C-s', 'idle'])
 check('edit: Esc in the title page editor keeps the old title page',
     b'Front page' in read(tp2), repr(read(tp2)[-200:]))
 sp = tdata('plain_text.doc')
-d = fm(sp, EDIT + ['RIGHT', 'ENTER', 'wait', 'show', 'C-s', 'wait'])
+d = fm(sp, EDIT + ['RIGHT', 'ENTER', 'wait', 'show', 'C-s', 'idle'])
 check('edit: Structured makes the text one section',
     'STRUCTURED EDIT' in d[0] and b'*B1' in read(sp)
     and b'S\r\n+\r\nS\r\n' in read(sp) and read(sp).rstrip().endswith(
@@ -834,7 +834,7 @@ check('edit: Structured makes the text one section',
 d = fm(sp, EDIT + ['RIGHT', 'show'])
 check('edit: a structured document of one section offers Unstructured',
     'Title Unstructured Section Window' in d[0], d[0])
-fm(sp, EDIT + ['RIGHT', 'ENTER', 'wait', 'C-s', 'wait'])
+fm(sp, EDIT + ['RIGHT', 'ENTER', 'wait', 'C-s', 'idle'])
 check('edit: Unstructured goes back to the text of the document',
     b'*B0' in read(sp) and b'+\r\n' not in read(sp)
     and b'One line' in read(sp), repr(read(sp)[-160:]))
@@ -890,7 +890,7 @@ os.chmod(hm, 0o700)
 open(os.path.join(hm, 'config'), 'w').write('backups=0\n')
 os.chmod(os.path.join(hm, 'config'), 0o600)
 home_override[0] = hm
-fm(bk, ['text:x', 'C-s', 'wait'])
+fm(bk, ['text:x', 'C-s', 'idle'])
 home_override[0] = None
 check('global: with no backups kept none is made',
     not os.path.exists(bakp(bk)), bk)
@@ -917,7 +917,7 @@ check('backup file: a file in the folder .backup is refused too',
     d[0])
 bf3 = os.path.join(tmp, 'plain.doc')
 shutil.copy(PLAN, bf3)
-session([stred, '-H', helpf, bf3], ['text:x', 'C-s', 'wait'])
+session([stred, '-H', helpf, bf3], ['text:x', 'C-s', 'idle'])
 check('backup file: a save under an ordinary name still works',
     b'Tx\x1cOrchard' in read(bf3), read(bf3)[300:420])
 
@@ -978,11 +978,11 @@ check('global: Typeface lists the fonts and the printer', 'Typeface List'
     in d[0] and 'Font 6' in d[0] and 'Intro head' in d[0]
     and 'Printer' in d[0], d[0])
 tf = fresh('gt2.doc')
-fm(tf, TYPEFACE + ['DOWN'] * 5 + ['text:Zed', 'INS', 'wait', 'C-s', 'wait'])
+fm(tf, TYPEFACE + ['DOWN'] * 5 + ['text:Zed', 'INS', 'wait', 'C-s', 'idle'])
 check('global: a font name typed on the Typeface list is saved',
     b'\r\nDF6NZed\x00\r\n' in read(tf), repr(read(tf)[:300]))
 tf = fresh('gt3.doc')
-fm(tf, TYPEFACE + ['DOWN'] * 5 + ['text:Zed', 'ESC', 'wait', 'C-s', 'wait'])
+fm(tf, TYPEFACE + ['DOWN'] * 5 + ['text:Zed', 'ESC', 'wait', 'C-s', 'idle'])
 check('global: Esc on the Typeface list keeps the names', b'DF6N' not in
     read(tf), repr(read(tf)[:300]))
 
@@ -1002,14 +1002,14 @@ d = fm(fresh('gf3.doc'), FORMAT + ['PGUP', 'PGUP', 'PGUP', 'PGUP', 'show'])
 check('global: the next panel is Level 1 Format and shows inherited values',
     'Level 1 Format' in d[0] and '[Bold]' in d[0], d[0])
 gf = fresh('gf4.doc')
-fm(gf, FORMAT + ['DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+fm(gf, FORMAT + ['DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: Headline Justification Center is saved as FHJ2',
     b'\r\nFHJ2\r\n' in read(gf), repr(read(gf)[:400]))
 check('global: the new record is placed with the other headline records',
     read(gf).index(b'FHA1') < read(gf).index(b'FHJ2') <
     read(gf).index(b'FTT5'), repr(read(gf)[:400]))
 gf = fresh('gf5.doc')
-fm(gf, FORMAT + ['PGUP', 'text:2.25', 'INS', 'wait', 'C-s', 'wait'])
+fm(gf, FORMAT + ['PGUP', 'text:2.25', 'INS', 'wait', 'C-s', 'idle'])
 check('global: Line Spacing 2.25 is saved as FSL225',
     b'\r\nFSL225\r\n' in read(gf), repr(read(gf)[:400]))
 check('global: FSL comes before the headline spacing FSH',
@@ -1024,17 +1024,17 @@ gf = fresh('gf7.doc')
 fm(gf, FORMAT + ['PGUP', 'PGUP', 'PGUP', 'PGUP', 'RIGHT', 'RIGHT', 'RIGHT',
     'INS',
     'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('global: a Level 1 headline attribute is saved as F1HA4',
     b'\r\nF1HA4\r\n' in read(gf), repr(read(gf)[:400]))
 gf = fresh('gf8.doc')
 before = read(gf)
-fm(gf, FORMAT + ['DOWN', 'RIGHT', 'RIGHT', 'ESC', 'wait', 'C-s', 'wait'])
+fm(gf, FORMAT + ['DOWN', 'RIGHT', 'RIGHT', 'ESC', 'wait', 'C-s', 'idle'])
 check('global: Esc on the Format panels keeps the settings',
     read(gf) == before, gf)
 gf = fresh('gf9.doc')
 before = read(gf)
-fm(gf, FORMAT + ['INS', 'wait', 'C-s', 'wait'])
+fm(gf, FORMAT + ['INS', 'wait', 'C-s', 'idle'])
 check('global: Ins with nothing changed leaves the file as it was',
     read(gf) == before, gf)
 
@@ -1049,7 +1049,7 @@ check('global: line numbering is Off, every line, Left and Tiny by default',
     '0.15')), d[0])
 gl = fresh('gl2.doc')
 before = read(gl)
-fm(gl, LINENUM + ['RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+fm(gl, LINENUM + ['RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: Numbering Pagewise is saved as FZM1',
     b'\r\nFZM1\r\n' in read(gl), repr(read(gl)[:400]))
 check('global: the Line Numbering records come after the other global ones',
@@ -1058,13 +1058,13 @@ check('global: the Line Numbering records come after the other global ones',
     repr(read(gl)[:400]))
 gl = fresh('gl3.doc')
 fm(gl, LINENUM + ['RIGHT', 'RIGHT', 'DOWN', 'text:5', 'DOWN', 'RIGHT', 'RIGHT',
-    'INS', 'wait', 'C-s', 'wait'])
+    'INS', 'wait', 'C-s', 'idle'])
 check('global: Running, every 5th line and the Outer side are saved as '
     'FZM2, FZE5 and FZS2', all(r in read(gl) for r in (b'\r\nFZM2\r\n',
     b'\r\nFZE5\r\n', b'\r\nFZS2\r\n')), repr(read(gl)[:400]))
 gl = fresh('gl4.doc')
 fm(gl, LINENUM + ['RIGHT'] + ['DOWN'] * 6 + ['text:0.30', 'DOWN', 'RIGHT',
-    'INS', 'wait', 'C-s', 'wait'])
+    'INS', 'wait', 'C-s', 'idle'])
 check('global: a distance of 0.30 and Equations Yes are saved as FZD30 and '
     'FZQ1', all(r in read(gl) for r in (b'\r\nFZD30\r\n',
     b'\r\nFZQ1\r\n')), repr(read(gl)[:400]))
@@ -1073,7 +1073,7 @@ d = fm(gl, LINENUM + ['RIGHT', 'DOWN', 'text:0', 'INS', 'wait', 'show'])
 check('global: Number Every of 0 is refused with a message that says why',
     'Number Every must be a number from 1 to 99' in d[0], d[0])
 gl = fresh('gl6.doc')
-fm(gl, LINENUM + ['RIGHT', 'ESC', 'wait', 'C-s', 'wait'])
+fm(gl, LINENUM + ['RIGHT', 'ESC', 'wait', 'C-s', 'idle'])
 check('global: Esc on the Line Numbering panel keeps the settings',
     b'FZM' not in read(gl), repr(read(gl)[:300]))
 d = fm(fresh('gf10.doc'), FORMAT + ['PGUP', 'text:abc', 'INS', 'wait',
@@ -1100,7 +1100,7 @@ d = fm(fresh('gm3b.doc'), ['F12', 'text:T', 'show'])
 check('tools: the Tools menu has no Worksheet entry',
     'Worksheet' not in d[0] and 'Autosort' in d[0] and 'Writing' in d[0], d[0])
 mk = fresh('gm4.doc')
-fm(mk, MARKER + ['DOWN', 'RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+fm(mk, MARKER + ['DOWN', 'RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: Primary Note Type Levelnotes is saved as NT2',
     b'\r\nNT2\r\n' in read(mk), repr(read(mk)[:600]))
 mk = fresh('gm5.doc')
@@ -1109,7 +1109,7 @@ fm(mk, MARKER + ['DOWN', 'DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s',
 check('global: Cross-reference Format Both is saved as OC3',
     b'\r\nOC3\r\n' in read(mk), repr(read(mk)[:600]))
 mk = fresh('gm6.doc')
-fm(mk, MARKER + ['RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+fm(mk, MARKER + ['RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: Display Hidden Markers Yes is saved as OH1',
     b'\r\nOH1\r\n' in read(mk), repr(read(mk)[:600]))
 WS = ['DOWN', 'A-F12', 'text:W', 'INS', 'wait', 'text:3', 'DOWN', 'DOWN']
@@ -1121,18 +1121,18 @@ for tag, keys, rec in (('ws1', ['INS'], b'(13000\r\n\x13)'),
                        ('ws3', ['text: ', 'text: ', 'INS'],
                         b'(13000\r\n20\r\n\x13)')):
     mk = fresh(tag + '.doc')
-    fm(mk, WS + keys + ['C-s', 'wait'])
+    fm(mk, WS + keys + ['C-s', 'idle'])
     check('marker: Whitespace %s is stored as %r' % (tag, rec),
         b'\x1331' + rec in read(mk), repr(read(mk)[:600]))
 mk = fresh('gm7.doc')
 fm(mk, MARKER + ['DOWN', 'DOWN', 'DOWN', 'text:MM-DD', 'DOWN',
-    'text:HH.mm', 'INS', 'wait', 'C-s', 'wait'])
+    'text:HH.mm', 'INS', 'wait', 'C-s', 'idle'])
 check('global: the date and time formats are saved as PD and PT after PP',
     b'\r\nPDMM-DD\x00\r\nPTHH.mm\x00\r\n' in read(mk) and
     read(mk).index(b'PP\\') < read(mk).index(b'PDMM-DD'),
     repr(read(mk)[:600]))
 mk = fresh('gm8.doc')
-fm(mk, MARKER + ['INS', 'wait', 'C-s', 'wait'])
+fm(mk, MARKER + ['INS', 'wait', 'C-s', 'idle'])
 check('global: Ins with nothing changed adds no records',
     b'\r\nOH' not in read(mk) and b'\r\nNT' not in read(mk) and
     b'\r\nPD' not in read(mk), repr(read(mk)[:600]))
@@ -1165,7 +1165,7 @@ check('global: the global display mode Diamond draws a diamond for each',
     '[AUTHOR]' not in d[0] and d[0].count('\u2666') >= 15, d[0])
 mk = fresh('gm14.doc')
 shutil.copy(mkd, mk)
-fm(mk, MARKER + ['PGUP', 'DOWN', 'RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+fm(mk, MARKER + ['PGUP', 'DOWN', 'RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: a display mode other than the default is saved as OM',
     b'\r\nOM5,4\r\n' in read(mk), repr(read(mk)[:600]))
 mk = fresh('gm15.doc')
@@ -1192,7 +1192,7 @@ check('global: PgDn from the first panel shows the Index Page Layout',
     'Index Page Layout' in d[0], d[0])
 pg = fresh('gp4.doc')
 fm(pg, PAGE + ['text:1.25', 'DOWN', 'text:1.5', 'DOWN', 'text:1.75', 'DOWN',
-    'text:2.25', 'INS', 'wait', 'C-s', 'wait'])
+    'text:2.25', 'INS', 'wait', 'C-s', 'idle'])
 check('global: the four margins are saved as PML, PMR, PMT and PMB',
     b'\r\nPML1250\r\nPMR1500\r\nPMT1750\r\nPMB2250\r\n' in read(pg),
     repr(read(pg)[:300]))
@@ -1201,26 +1201,26 @@ check('global: the margin records come before the page number tag',
     repr(read(pg)[:300]))
 pg = fresh('gp5.doc')
 fm(pg, PAGE + ['DOWN'] * 6 + ['text:0.6', 'DOWN', 'text:0.7', 'DOWN',
-    'text:0.4', 'DOWN', 'text:0.9', 'INS', 'wait', 'C-s', 'wait'])
+    'text:0.4', 'DOWN', 'text:0.9', 'INS', 'wait', 'C-s', 'idle'])
 check('global: header and footer indent and whitespace are PHI, PFI, PHW, '
     'PFW', b'\r\nPHI600\r\nPFI700\r\nPHW400\r\nPFW900\r\n' in read(pg),
     repr(read(pg)[:300]))
 pg = fresh('gp6.doc')
-fm(pg, PAGE + ['PGUP', 'text:1.1', 'INS', 'wait', 'C-s', 'wait'])
+fm(pg, PAGE + ['PGUP', 'text:1.1', 'INS', 'wait', 'C-s', 'idle'])
 check('global: a margin of the Title Page Layout is saved as P1ML',
     b'\r\nP1ML1100\r\n' in read(pg), repr(read(pg)[:300]))
 pg = fresh('gp7.doc')
-fm(pg, PAGE + ['DOWN'] * 11 + ['RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+fm(pg, PAGE + ['DOWN'] * 11 + ['RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: Paper Size Legal is saved in the DP record',
     b'\r\nDP1,8500,14000\r\n' in read(pg), repr(read(pg)[-300:]))
 pg = fresh('gp8.doc')
 before = read(pg)
-fm(pg, PAGE + ['text:3', 'ESC', 'wait', 'C-s', 'wait'])
+fm(pg, PAGE + ['text:3', 'ESC', 'wait', 'C-s', 'idle'])
 check('global: Esc on the page layouts keeps the settings',
     read(pg) == before, pg)
 pg = fresh('gp9.doc')
 before = read(pg)
-fm(pg, PAGE + ['INS', 'wait', 'C-s', 'wait'])
+fm(pg, PAGE + ['INS', 'wait', 'C-s', 'idle'])
 check('global: Ins with nothing changed leaves the file as it was',
     read(pg) == before, pg)
 d = fm(fresh('gp10.doc'), PAGE + ['text:abc', 'INS', 'wait', 'show'])
@@ -1232,7 +1232,7 @@ HDR = ['DOWN'] * 4
 FTR = ['DOWN'] * 5
 pg = fresh('gh1.doc')
 fm(pg, PAGE + HDR + ['text:Chapter | \\page\\ | Strata'] + ['INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 CW = b'CW26\r\n'
 check('global: the Header is saved as PHB with a block of three columns',
     b'\r\nPHB\r\nS\r\n' + CW + b'CFJ0\r\nTChapter\x1d\x00\r\n' + CW +
@@ -1247,7 +1247,7 @@ check('global: the Header shows its text again, with \\page\\',
 pg = fresh('gh1s.doc')
 before = read(pg)
 fm(pg, PAGE + HDR + ['text:\\section\\ | \\sectionnumber\\ | \\sectiontitle\\'] +
-    ['INS', 'wait', 'C-s', 'wait'])
+    ['INS', 'wait', 'C-s', 'idle'])
 check('global: the Header with the three forms had no Section marker before',
     b'\x1328(' not in before, repr(before[:200]))
 check('global: \\section\\ is the marker with no field, \\sectionnumber\\ '
@@ -1273,18 +1273,18 @@ check('global: choosing Number Only in the panel stores S2',
     b'28(S2\r\n' in read(sm) and b'28(S3' not in read(sm), repr(read(sm)))
 tui.drop_place(sm)
 fm(sm, ['RIGHT', 'RIGHT', 'C-F12', 'wait', 'LEFT', 'LEFT', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('global: choosing Number and Title (the default) leaves no record',
     b'\x1328(\x13)' in read(sm) and b'S2' not in read(sm), repr(read(sm)))
 pg = fresh('gh2.doc')
-fm(pg, PAGE + FTR + ['text:Only the centre'] + ['INS', 'wait', 'C-s', 'wait'])
+fm(pg, PAGE + FTR + ['text:Only the centre'] + ['INS', 'wait', 'C-s', 'idle'])
 check('global: a Footer with no | is the centre part',
     b'\r\nPFB\r\nS\r\n' + CW + b'CFJ0\r\nT\x1d\x00\r\n' + CW +
     b'CFJ2\r\nTOnly the centre\x1d\x00\r\nCFJ1\r\nT\x1d\x00\r\n' in read(pg),
     repr(read(pg)[:400]))
 pg = fresh('gh3.doc')
 fm(pg, PAGE + ['PGUP'] * 4 + FTR + ['text:EVEN \\page\\ | x'] + ['INS',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('global: the Footer of the Even Page Layout is saved as P4FB1',
     b'\r\nP4FB1\r\nS\r\n' + CW + b'CFJ0\r\nTEVEN \x1322(\x13)\x1d\x00\r\n' in
     read(pg), repr(read(pg)[:400]))
@@ -1297,7 +1297,7 @@ check('global: a layout with no Header of its own shows no text before the '
     'Global Header is set', 'Odd Page Layout' in d[0] and
     'Chapter' not in d[0], d[0])
 fm(pg, PAGE + HDR + ['text:Chapter | \\page\\ | Strata'] + ['INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 d = fm(pg, PAGE + ['PGUP'] * 5 + ['show'])
 check('global: a layout with no Header of its own shows the Global one in '
     'brackets', 'Odd Page Layout' in d[0] and
@@ -1305,7 +1305,7 @@ check('global: a layout with no Header of its own shows the Global one in '
 pg = fresh('gh6.doc')
 shutil.copy(os.path.join(here, 'data', 'plain_text.doc'), pg)
 fm(pg, PAGE + ['PGUP'] * 5 + ['DOWN'] * 10 + ['text:\\I\\', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 t6 = read(pg)
 check('global: a tag set on a layout that has a header leaves its blocks '
     'whole', b'P5P\\I\\' in t6 and b'P5HB1\r\nS\r\n' in t6 and
@@ -1339,7 +1339,7 @@ def bplain(name):
 def bfile(name, keys, save=True):
     pg = bplain(name)
     fm(pg, BORDER + ['ENTER', 'wait'] + keys + ['wait'] +
-       (['C-s', 'wait'] if save else []))
+       (['C-s', 'idle'] if save else []))
     return read(pg), pg
 
 
@@ -1383,7 +1383,7 @@ check('border: Ins with nothing changed leaves the document as it was',
     'Border: 0 changes' in d[0], d[0][:200])
 pg = bplain('gb10.doc')
 fm(pg, BORDER + ['ENTER', 'wait', 'RIGHT', 'RIGHT', 'RIGHT', 'INS', 'wait',
-    'C-F10', 'wait', 'C-s', 'wait'])
+    'C-F10', 'wait', 'C-s', 'idle'])
 check('border: the command is one operation for Undo, which takes it back',
     b'\r\nCB' not in read(pg), repr(read(pg)[:300]))
 
@@ -1432,14 +1432,14 @@ ROWS25 = (['S-LEFT', 'S-LEFT', 'DOWN'] + BORDER + ACROSS + ['DOWN'] * 3 +
           ['ENTER', 'wait'] + ['DOWN'] * 3 + ['RIGHT', 'DOWN', 'RIGHT',
           'DOWN', 'RIGHT', 'DOWN', 'RIGHT', 'INS', 'wait'])
 mt = mtable('bm1.doc')
-fm(mt, FIRSTROW + ROW1 + ['C-s', 'wait'])
+fm(mt, FIRSTROW + ROW1 + ['C-s', 'idle'])
 check('border rows: a highlight over three columns gives all three the '
       'sides (top, left, right single, bottom double)',
     cbs(mt)[0] == ['89,1', '73,1', '73,1'] and
     cbs(mt)[1:] == [[''] * 3] * 4,
     cbs(mt))
 mt = mtable('bm2.doc')
-fm(mt, FIRSTROW + ROW1 + ROWS25 + ['C-s', 'wait'])
+fm(mt, FIRSTROW + ROW1 + ROWS25 + ['C-s', 'idle'])
 check('border rows: a highlight over four rows of three columns gives '
       'all twelve columns left, right and bottom single and no top',
     cbs(mt)[1:] == [['84,1', '68,1', '68,1']] * 4 and
@@ -1450,7 +1450,7 @@ mt = mtable('bm3.doc')
 TOPONE = (BORDER + ['ENTER', 'wait', 'DOWN', 'DOWN', 'RIGHT', 'INS', 'wait'])
 BOTTOM1 = (BORDER + ['DOWN', 'ENTER', 'wait'] + ['DOWN'] * 6 +
            ['RIGHT', 'S-INS', 'wait'])
-fm(mt, TOPONE + BOTTOM1 + ['C-s', 'wait'])
+fm(mt, TOPONE + BOTTOM1 + ['C-s', 'idle'])
 b = cbs(mt)
 check('border rows: n/a (blocks differ) leaves the top of each block as it '
       'was while Bottom is set on both',
@@ -1461,12 +1461,12 @@ check('border rows: the panel over a highlight shows n/a where blocks '
     re.search(r'Top: \[n/a\]', d[0]) is not None and
     re.search(r'Left: \[None\]', d[0]) is not None, d[0])
 mt = mtable('bm5.doc')
-fm(mt, FIRSTROW + ROW1 + ['C-F10', 'wait', 'C-s', 'wait'])
+fm(mt, FIRSTROW + ROW1 + ['C-F10', 'wait', 'C-s', 'idle'])
 check('border rows: one Undo takes back the border of all the columns',
     cbs(mt) == [[''] * 3] * 5, cbs(mt))
 mt = mtable('bm6.doc')
 fm(mt, BORDER + ['ENTER', 'wait', 'DOWN', 'DOWN', 'RIGHT', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('border rows: with no highlight the panel works on the one column',
     cbs(mt)[0] == ['1,1', '', ''] and cbs(mt)[1:] == [[''] * 3] * 4,
     cbs(mt))
@@ -1480,7 +1480,7 @@ check('border rows: the highlight shows on all three columns of the first '
     rr[1].count('⟦') == 3 and rr[2].count('⟦') == 0, d[0])
 mt = mtable('bm8.doc')
 d = fm(mt, BORDER + ACROSS + ['ENTER', 'wait'] + ['DOWN'] * 4 +
-       ['RIGHT', 'INS', 'wait', 'show', 'C-s', 'wait'])
+       ['RIGHT', 'INS', 'wait', 'show', 'C-s', 'idle'])
 rr = [l for l in d[0].split('\n') if 'r1c1' in l]
 check('border rows: Inside Single alone is ONE bar between two columns on '
       'the row of text (cells), kept as the right side of the left column',
@@ -1488,7 +1488,7 @@ check('border rows: Inside Single alone is ONE bar between two columns on '
     cbs(mt)[0] == ['64,1', '64,1', ''], (d[0], cbs(mt)))
 mt = mtable('bm9.doc')
 d = fm(mt, BORDER + ACROSS + ['ENTER', 'wait', 'RIGHT', 'RIGHT', 'INS',
-       'wait', 'show', 'C-s', 'wait'])
+       'wait', 'show', 'C-s', 'idle'])
 rr = [l for l in d[0].split('\n') if 'r1c1' in l]
 check('border rows: All Single on three columns is four bars on the row of '
       'text and no column has its own left side but the first',
@@ -1616,7 +1616,7 @@ check('global: F2 on Winding Columns opens the Winding Column Layout panel',
     'Bottom Alignment' not in d[0], d[0])
 gw = fresh('gw2.doc')
 fm(gw, WIND + ['text:3', 'DOWN', 'text:0.5', 'DOWN', 'RIGHT', 'INS', 'wait',
-    'INS', 'wait', 'C-s', 'wait'])
+    'INS', 'wait', 'C-s', 'idle'])
 check('global: the layout is saved as FWN3, FWG500 and FWR1',
     all(r in read(gw) for r in (b'\r\nFWN3\r\n', b'\r\nFWG500\r\n',
     b'\r\nFWR1\r\n')), repr(read(gw)[:400]))
@@ -1631,7 +1631,7 @@ check('global: ten or more columns are refused',
     'Number of Columns must be from 1 to 9' in d[0], d[0])
 gw = fresh('gw6.doc')
 before = read(gw)
-fm(gw, WIND + ['text:4', 'ESC', 'wait', 'ESC', 'wait', 'C-s', 'wait'])
+fm(gw, WIND + ['text:4', 'ESC', 'wait', 'ESC', 'wait', 'C-s', 'idle'])
 check('global: Esc on the layout panel keeps the settings',
     b'FWN4' not in read(gw), repr(read(gw)[:300]))
 
@@ -1685,32 +1685,32 @@ check('global: a named format that is retrieved fills the Named Block '
     and 'Block Indent (Left)' in d[0], d[0])
 nm = fresh('gn4.doc')
 fm(nm, NAMED + ['ENTER', 'wait', 'ENTER', 'wait', 'text:mine', 'DOWN',
-    'DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+    'DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('global: a new named format is saved as FN, its records and FN',
     b'\r\nFNmine\x00\r\nBFA1\r\nFNtab list\x00\r\nBFT24,49\r\nFN\x00'
     b'\r\n' in read(nm), repr(read(nm)[:500]))
 nm = fresh('gn5.doc')
 fm(nm, NAMED + ['ENTER', 'wait', 'ENTER', 'wait', 'text:p2'] + ['DOWN'] * 3 +
     ['RIGHT'] * 4 + ['DOWN', 'RIGHT', 'RIGHT', 'DOWN', 'RIGHT', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('global: justification, indent and font are BFJ, BFI and BFF, in '
     'order', b'FNp2\x00\r\nBFJ3\r\nBFI1\r\nBFF1\r\n' in read(nm),
     repr(read(nm)[:500]))
 nm = fresh('gn6.doc')
 fm(nm, NAMED + ['ENTER', 'wait', 'DOWN', 'ENTER', 'wait', 'DOWN',
-    'text:2.5', 'INS', 'wait', 'C-s', 'wait'])
+    'text:2.5', 'INS', 'wait', 'C-s', 'idle'])
 check('global: the retrieved format is saved under its name again with the '
     'change', b'FNtab list\x00\r\nBFT2.5\r\nFN\x00' in read(nm),
     repr(read(nm)[:500]))
 nm = fresh('gn7.doc')
 before = read(nm)
 fm(nm, NAMED + ['ENTER', 'wait', 'ENTER', 'wait', 'text:zzz', 'ESC', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('global: Esc on the Named Block Format panel keeps the settings',
     read(nm) == before, nm)
 nm = fresh('gn8.doc')
 fm(nm, NAMED + ['RIGHT', 'ENTER', 'wait', 'ENTER', 'wait', 'text:y', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('global: Named, Delete removes the format and the list that ends it',
     b'FNtab list' not in read(nm) and b'\r\nFN\x00' not in read(nm),
     repr(read(nm)[:500]))
@@ -1749,14 +1749,14 @@ check('library: Save writes a library file with the entry and its '
 lb = fresh('lb6.doc')
 before = read(lb).count(b'Orchard Plan')
 fm(lb, LC + ['text:blk2', 'INS', 'wait', 'DOWN', 'DOWN', 'C-F5', 'wait',
-    'text:blk2', 'INS', 'wait', 'C-s', 'wait'])
+    'text:blk2', 'INS', 'wait', 'C-s', 'idle'])
 check('library: Lib Paste puts the entry in the document',
     read(lb).count(b'Orchard Plan') == before + 1, (before,
     read(lb).count(b'Orchard Plan')))
 lb = fresh('lb7.doc')
 before = read(lb).count(b'Orchard Plan')
 fm(lb, LIBM + ['text:R', 'wait', 'DOWN', 'text:mylib', 'INS', 'wait',
-    'C-F5', 'wait', 'text:blk1', 'INS', 'wait', 'C-s', 'wait'])
+    'C-F5', 'wait', 'text:blk1', 'INS', 'wait', 'C-s', 'idle'])
 check('library: Retrieve brings the entries of a file back for Lib Paste',
     read(lb).count(b'Orchard Plan') == before + 1, (before,
     read(lb).count(b'Orchard Plan')))
@@ -1780,7 +1780,7 @@ lb = fresh('lb10.doc')
 shutil.copy(os.path.join(sample, 'boiler.lib'),
     os.path.join(lbdir, 'boiler.lib'))
 fm(lb, LIBM + ['text:R', 'wait', 'DOWN', 'text:boiler', 'INS', 'wait', 'C-F5',
-    'wait', 'text:Notice', 'INS', 'wait', 'C-s', 'wait'])
+    'wait', 'text:Notice', 'INS', 'wait', 'C-s', 'idle'])
 check('library: the sample library (boiler.lib) can be retrieved and '
     'pasted', b'leave the trees as you found them.' in read(lb),
     repr(read(lb)[-300:]))
@@ -1798,7 +1798,7 @@ check('macros: Learn opens the Define Macro panel of the original',
 LEARN = MACM + ['text:L', 'wait', 'text:q', 'DOWN', 'text:typed ab', 'DOWN',
     'RIGHT', 'INS', 'wait', 'text:ab', 'C-F1', 'wait']
 mc = fresh('mc2.doc')
-fm(mc, LEARN + ['A-q', 'wait', 'C-s', 'wait'])
+fm(mc, LEARN + ['A-q', 'wait', 'C-s', 'idle'])
 check('macros: a macro that was learned runs when Alt and its key are '
     'pressed', b'abab' in read(mc), repr(read(mc)[-200:]))
 mc = fresh('mc3.doc')
@@ -1814,13 +1814,13 @@ shutil.copy(os.path.join(sample, 'names.mac'), os.path.join(mcdir,
     'names.mac'))
 mc = fresh('mc4.doc')
 fm(mc, MACM + ['text:R', 'wait', 'DOWN', 'text:names', 'INS', 'wait', 'A-n',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('macros: the sample macro set (names.mac) can be retrieved '
     'and run', b'Heron Hill Orchard Club' in read(mc), repr(read(mc)[-200:]))
 mc = fresh('mc5.doc')
 fm(mc, MACM + ['text:E', 'wait', 'text:e', 'INS', 'wait', 'DOWN', 'text:x',
     'DOWN', 'text:xy<Alt-Q>z', 'DOWN', 'RIGHT', 'INS', 'wait', 'A-e', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('macros: a macro typed on the Edit panel runs', b'xyz' in read(mc),
     repr(read(mc)[-200:]))
 d = fm(fresh('mc6.doc'), MACM + ['text:E', 'wait', 'text:e', 'INS', 'wait',
@@ -1829,7 +1829,7 @@ check('macros: keystrokes that are not understood are refused',
     'not understood' in d[0], d[0])
 mc = fresh('mc7.doc')
 fm(mc, LEARN + MACM + ['text:D', 'wait', 'text:q', 'INS', 'wait', 'ENTER',
-    'wait', 'A-q', 'wait', 'C-s', 'wait'])
+    'wait', 'A-q', 'wait', 'C-s', 'idle'])
 check('macros: a macro that was deleted no longer runs',
     b'abab' not in read(mc), repr(read(mc)[-120:]))
 
@@ -1838,7 +1838,7 @@ check('macros: a macro that was deleted no longer runs',
 mc = fresh('mc8.doc')
 fm(mc, MACM + ['text:E', 'wait', 'text:f', 'INS', 'wait', 'DOWN', 'text:fk',
     'DOWN', 'text:xy<F10>z<F11>w<Alt-F10>v<Alt-F11>u', 'DOWN', 'RIGHT', 'INS',
-    'wait', 'A-f', 'wait', 'C-s', 'wait'])
+    'wait', 'A-f', 'wait', 'C-s', 'idle'])
 check('macros: F10, F11 and their Alt forms are played back and '
     'do nothing (Ctrl-F10 and Ctrl-F11 are Undo and Redo)', b'xyzwvu' in read(mc), repr(read(mc)[-200:]))
 d = fm(fresh('mc9.doc'), MACM + ['text:E', 'wait', 'text:f', 'INS', 'wait',
@@ -1900,11 +1900,11 @@ for lab, pages, downs in (('Equation', 1, 10), ('Keycap', 2, 7),
         '%s:' % lab in d[0] and '[Inline]' in d[0], d[0])
 ge = fresh('mode_set.doc')
 fm(ge, MARKER_FMT + ['PGUP'] + ['DOWN'] * 10 + ['LEFT'] * 3 + ['INS',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('marker modes: Equation set to Short is saved as the record OM9,2',
     b'\r\nOM9,2\r\n' in read(ge), repr(read(ge)[:400]))
 fm(ge, MARKER_FMT + ['PGUP'] + ['DOWN'] * 10 + ['RIGHT'] * 3 + ['INS',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('marker modes: Equation back to Inline takes the record out again',
     b'OM9,' not in read(ge), repr(read(ge)[:400]))
 
@@ -1949,7 +1949,7 @@ check('comment: on the screen it is the short form, not a diamond',
 cmf = os.path.join(tmp, 'cmnew.doc')
 shutil.copy(os.path.join(here, 'data', 'plain_text.doc'), cmf)
 d = fm(cmf, ['A-F12', 'wait', 'DOWN', 'DOWN', 'ENTER', 'wait', 'text:look',
-    'INS', 'wait', 'show', 'INS', 'wait', 'C-s', 'wait'])
+    'INS', 'wait', 'show', 'INS', 'wait', 'C-s', 'idle'])
 check('comment: the panel has a name and the time it was made',
     'Name' in d[0] and 'Created' in d[0] and 'Initials' not in d[0], d[0])
 check('comment: the new comment is saved with its name and time',
@@ -1973,12 +1973,12 @@ check('counter: the last page of Counter Format has counter 99',
     'Counter Format (11 of 11)' in d[0] and 'C99 Tag' in d[0], d[0])
 cf3 = fresh('cf3.doc')
 fm(cf3, MARKER_CF + ['PGDN', 'PGDN', 'text:books', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('counter: a description is saved as the record OT<n>N',
     b'\r\nOT10Nbooks\x00\r\n' in read(cf3), repr(read(cf3)[:500]))
 cf = fresh('cf2.doc')
 fm(cf, MARKER_CF + ['PGDN'] + ['DOWN'] * 5 + ['text:Fig \\I\\)', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('counter: a changed tag is saved as the record OT<n>T',
     b'\r\nOT3TFig \\I\\)\x00\r\n' in read(cf), repr(read(cf)[:500]))
 
@@ -1996,7 +1996,7 @@ check('note: the Endnote Format panel has the Note Page Title',
     'Endnotes' in d[0], d[0])
 nf = fresh('nf4.doc')
 fm(nf, MARKER_CF + ['PGDN'] * 12 + ['DOWN'] * 3 + ['text:\\A\\', 'INS',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('note: a changed reference tag is saved as the record N1R',
     b'\r\nN1R\\A\\\x00\r\n' in read(nf), repr(read(nf)[:500]))
 
@@ -2034,7 +2034,7 @@ check('keycap format: the records come after YIWN2',
     read(kf).find(b'YIWN2') >= 0 and
     read(kf).find(b'YIWN2') < read(kf).find(b'OKF200'), repr(read(kf)[:400]))
 kf2 = fresh('kf6.doc')
-fm(kf2, MARKER_CF + ['PGDN'] * 15 + ['text:0.0', 'INS', 'wait', 'C-s', 'wait'])
+fm(kf2, MARKER_CF + ['PGDN'] * 15 + ['text:0.0', 'INS', 'wait', 'C-s', 'idle'])
 check('keycap format: the default values leave no record',
     b'OKF' not in read(kf2) and b'OKB' not in read(kf2) and
     b'OKS' not in read(kf2) and b'OKT' not in read(kf2), repr(read(kf2)[:400]))
@@ -2051,13 +2051,13 @@ check('keycap format: the marker panel shows the changed global values',
     'Scale: [1.500]' in d[0] and 'Helvetica' in d[0], d[0])
 kf3 = fresh('kf9.doc')
 fm(kf3, ['DOWN', 'A-F12', 'text:K', 'text:K', 'INS', 'wait', 'text:Esc',
-    'INS', 'wait', 'C-s', 'wait'])
+    'INS', 'wait', 'C-s', 'idle'])
 check('keycap format: a field left at the bracket has no record',
     b'Esc' in read(kf3) and b'\r\n2' not in read(kf3)[read(kf3).find(b'Esc'):
     read(kf3).find(b'Esc') + 12], repr(read(kf3)[:300]))
 kf4 = fresh('kf10.doc')
 fm(kf4, ['DOWN', 'A-F12', 'text:K', 'text:K', 'INS', 'wait', 'text:Esc',
-    'DOWN', 'text:0.0', 'INS', 'wait', 'C-s', 'wait'])
+    'DOWN', 'text:0.0', 'INS', 'wait', 'C-s', 'idle'])
 i = read(kf4).find(b'Esc')
 check('keycap format: a value typed in the marker is stored even when it is '
     'the default', i >= 0 and b'\r\n20\r\n' in read(kf4)[i:i + 20],
@@ -2080,7 +2080,7 @@ def outline(path):
 def levels(keys, name):
     p = os.path.join(tmp, name)
     shutil.copy(os.path.join(here, 'data', 'sort_sections.doc'), p)
-    fm(p, keys + ['C-s', 'wait'])
+    fm(p, keys + ['C-s', 'idle'])
     return outline(p), p
 APPLE = ['S-DOWN', 'S-PGDN']                  # the cursor is on Apple (1.2)
 o, p = levels(APPLE + ['A-<'], 'lv1.doc')
@@ -2157,11 +2157,11 @@ fm(rv, item('save') + ['DOWN', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'text:2.5',
 check('file: a revision typed on the Save panel is kept',
     b'\r\nMR2500\r\n' in read(rv), repr(read(rv)[:80]))
 rq = fresh('rev2.doc')
-fm(rq, ['C-s', 'wait'])
+fm(rq, ['C-s', 'idle'])
 check('file: Ctrl-S on a document that was not changed keeps its revision',
     b'\r\nMR1006\r\n' in read(rq), repr(read(rq)[:80]))
 rq = fresh('rev3.doc')
-fm(rq, ['text:x', 'C-s', 'wait'])
+fm(rq, ['text:x', 'C-s', 'idle'])
 check('file: Ctrl-S on a changed document adds one to the revision',
     b'\r\nMR1007\r\n' in read(rq), repr(read(rq)[:80]))
 gs = os.path.join(tmp, 'gs.set')
@@ -2313,20 +2313,20 @@ check('file: Retrieve Named Block Settings Only of a file with none says so',
     'no named block settings' in d[0], d[0])
 body = fresh('ret3.doc')
 fm(body, item('retrieve') + ['DOWN', 'text:' + other, 'DOWN', 'RIGHT', 'INS',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('file: Retrieve Body Only takes the text and keeps the settings',
     b'Aims and Approach' in read(body) and b'FLA0' in read(body),
     repr(read(body)[:120]))
 glob_ = fresh('ret4.doc')
 fm(glob_, item('retrieve') + ['DOWN', 'text:' + fresh('prop.set',
-    'orchard.set'), 'DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s', 'wait'])
+    'orchard.set'), 'DOWN', 'RIGHT', 'RIGHT', 'INS', 'wait', 'C-s', 'idle'])
 check('file: Retrieve Global Settings takes the settings and keeps the text',
     b'DF1N' in read(glob_) and b'Orchard Plan' in read(glob_)
     and b'MDclub template' in read(glob_), repr(read(glob_)[:120]))
 ins = os.path.join(tmp, 'ins.doc')
 shutil.copy(os.path.join(here, 'data', 'sections_se.doc'), ins)
 fm(ins, ['DOWN', 'DOWN'] + item('retrieve') + ['DOWN', 'text:' + ins,
-    'DOWN'] + ['RIGHT'] * 5 + ['INS', 'wait', 'C-s', 'wait'])
+    'DOWN'] + ['RIGHT'] * 5 + ['INS', 'wait', 'C-s', 'idle'])
 check('file: Retrieve & Insert after Current Section adds the text',
     read(ins).count(b'Purpose body.') == 2, read(ins).count(b'Purpose body.'))
 
@@ -2337,7 +2337,7 @@ with open(cutdoc, 'wb') as cf:
 target = fresh('ret5.doc')
 before = read(target)
 d = fm(target, item('retrieve') + ['DOWN', 'text:' + cutdoc, 'INS', 'wait',
-    'show', 'ENTER', 'C-s', 'wait'])
+    'show', 'ENTER', 'C-s', 'idle'])
 check('file: Retrieve of a document that is cut short says so',
     'cut short' in d[0], d[0])
 check('file: a refused Retrieve leaves the open document as it was',
@@ -2403,7 +2403,7 @@ open(imp, 'w').write('First paragraph line one\nline two\n\nSecond '
     'paragraph\n')
 tg = fresh('imp1.doc')
 d = fm(tg, item('import') + ['show', 'DOWN', 'text:' + imp, 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('file: Import asks for a name, line endings and a character set',
     all(w in d[0] for w in ('ASCII File Name:', 'Options:', 'Ignore Line '
     'Endings', 'Character Set:')), d[0])
@@ -2450,7 +2450,7 @@ check('note: Esc leaves the note editor without inserting a note',
 nd = os.path.join(tmp, 'note.doc')
 shutil.copy(os.path.join(here, 'data', 'note_complex.doc'), nd)
 d = session([stred, '-H', helpf, nd], ['DOWN'] + ['RIGHT'] * 7 + ['A-F12',
-    'wait', 'show', 'END', 'text:+', 'INS', 'wait', 'INS', 'C-s', 'wait'])
+    'wait', 'show', 'END', 'text:+', 'INS', 'wait', 'INS', 'C-s', 'idle'])
 check('note: a note of several blocks shows all of them', 'First block.' in
     d[0] and 'Second block, centered.' in d[0] and 'NOTE EDIT' in d[0], d[0])
 saved = open(nd, 'rb').read()
@@ -2761,7 +2761,7 @@ fmk = os.path.join(tmp, 'fontmark.doc')
 shutil.copy(os.path.join(here, 'data', 'plain_text.doc'), fmk)
 d = fm(fmk, ['A-F12', 'text:f', 'text:f', 'text:f', 'text:f', 'text:f', 'INS',
     'wait', 'show', 'A-+', 'wait', 'show', 'DOWN DOWN DOWN DOWN DOWN DOWN '
-    'DOWN', 'ENTER', 'wait', 'show', 'INS', 'wait', 'C-s', 'wait'])
+    'DOWN', 'ENTER', 'wait', 'show', 'INS', 'wait', 'C-s', 'idle'])
 check('marker: the Font panel shows [Text: name] of the font list',
     '[Text: Latin Modern Roman]' in d[0] and '[[' not in d[0], d[0])
 check('marker: Alt-+ on the Font lists the fonts by number and name',
@@ -2839,7 +2839,7 @@ check('str: Edit / Preview / Print Document launches stred',
 check('str: returning from the editor brings back the menu', 'Strata Document '
     'Manager' in d[1], d[1])
 d = session(msbase, ['ENTER', 'text:a', 'INS', 'wait', 'F12',
-    'text:P', 'show', 'ESC', 'ESC', 'C-q', 'wait'])
+    'text:P', 'show', 'ESC', 'ESC', 'C-q', 'exit'])
 check('str: Print and Preview are on the menu of the Editor that it starts',
       'Draft' in d[0] and 'Final' in d[0] and 'Preview' in d[0], d[0])
 # Gray + (Alt-+ in a terminal) in the panels of str lists the directories
@@ -2866,7 +2866,7 @@ check('str: F2 on a file field of Setup lists the files too',
 d = session(msbase, ['ENTER', 'text:new1', 'INS', 'DOWN', 'ENTER',
     'wait', 'show', 'DOWN', 'text:Desc1', 'DOWN', 'text:Auth1', 'INS', 'wait',
     'show',
-    'C-s', 'wait', 'C-q', 'wait'])
+    'C-s', 'wait', 'C-q', 'exit'])
 check('str: a missing file offers New File with a description and author',
     'New File' in d[0] and 'Description:' in d[0] and 'Author:' in d[0], d[0])
 check('str: a missing file offers New File (type) and opens the editor',
@@ -2904,13 +2904,13 @@ def screen_rows_ok(d, rows, total):
         lines[rows - 1].startswith('F2: Split') and
         all(l.strip() == '' for l in lines[rows:]))
 th = rows_home()
-d, st = session(base, ['show', 'size:40,80', 'show', 'C-q', 'wait'],
+d, st = session(base, ['show', 'size:40,80', 'show', 'C-q', 'exit'],
     status=True)
 check('rows: the Editor of a terminal made taller keeps the height at the end',
     b'terminal_rows=40\n' in read(os.path.join(th, 'config')),
     repr(read(os.path.join(th, 'config'))))
 th = rows_home()
-session(base, ['show', 'C-q', 'wait'])
+session(base, ['show', 'C-q', 'exit'])
 check('rows: a run in which the terminal was not resized writes nothing',
     b'terminal_rows' not in read(os.path.join(th, 'config')),
     repr(read(os.path.join(th, 'config'))))
@@ -2924,14 +2924,14 @@ check('rows: a terminal with more rows than the key has uses the rows of the '
 d = session(base, ['show'], rows=25)
 check('rows: a terminal with fewer rows than the key is used as it is',
     screen_rows_ok(d[0], 25, 25), d[0])
-d = session(base, ['show', 'size:45,80', 'show', 'C-q', 'wait'], rows=40)
+d = session(base, ['show', 'size:45,80', 'show', 'C-q', 'exit'], rows=40)
 txt = read(os.path.join(th, 'config')).decode()
 check('rows: a terminal that is resized is used whole again and the new '
     'height replaces the key, every other line stays',
     screen_rows_ok(d[1], 45, 45) and txt == 'backup=yes\nshow_dots=yes\n'
     'terminal_rows=45\n', txt)
 th = rows_home()
-d, st = session(base, ['size:15,80', 'C-q', 'wait'], status=True)
+d, st = session(base, ['size:15,80', 'C-q', 'exit'], status=True)
 check('rows: a height below 20 is written as 20',
     b'terminal_rows=20\n' in read(os.path.join(th, 'config')),
     repr(read(os.path.join(th, 'config'))))
@@ -3980,7 +3980,7 @@ versions = [read(bdoc)]
 h3 = bk_home('backups=3\n')
 
 for i in range(4):
-    bk_edit(bdoc, h3, ['text:v%d' % i, 'C-s', 'wait'])
+    bk_edit(bdoc, h3, ['text:v%d' % i, 'C-s', 'idle'])
     versions.append(read(bdoc))
 
 check('backups: four changed saves with 3 kept leave the document and three '
@@ -4025,7 +4025,7 @@ for text, want, what in ((None, 3, 'the default is three backups'),
     # Five saves, each after a different edit: the saves of the first run
     # make versions 1 to 5, and the folder keeps the newest ones only.
     for i, ch in enumerate('abcde'):
-        bk_edit(pdoc, hh, ['text:' + ch, 'C-s', 'wait'])
+        bk_edit(pdoc, hh, ['text:' + ch, 'C-s', 'idle'])
         versions.append(read(pdoc))
     got = sorted(x for x in bk_all(pd) if x.startswith('.backup/p.bak'))
     names = ['.backup/p.bak%02d' % (k + 1) for k in range(want)]
@@ -4428,13 +4428,13 @@ check('setup design: an old settings file is read by the new panel and every '
 # A new document has the paper of the setting; a template keeps its own.
 nd = os.path.join(pw, 'paper-new.doc')
 ph = bk_home('default_paper=a4\n')
-bk_edit(nd, ph, ['text:a', 'C-s', 'wait', 'C-q', 'wait'])
+bk_edit(nd, ph, ['text:a', 'C-s', 'wait', 'C-q', 'exit'])
 check('setup design: a document made new has the A4 of the setting',
     os.path.exists(nd) and b'\nDP8,8268,11693\r\n' in open(nd, 'rb').read(),
     repr(open(nd, 'rb').read()[:200]) if os.path.exists(nd) else 'no file')
 nd2 = os.path.join(pw, 'paper-new2.doc')
 ph = bk_home(None)
-bk_edit(nd2, ph, ['text:a', 'C-s', 'wait', 'C-q', 'wait'])
+bk_edit(nd2, ph, ['text:a', 'C-s', 'wait', 'C-q', 'exit'])
 check('setup design: without the setting a new document has no paper record '
     '(Letter)', os.path.exists(nd2) and b'DP8,' not in open(nd2, 'rb').read(),
     repr(open(nd2, 'rb').read()[:200]) if os.path.exists(nd2) else 'no file')
@@ -4472,7 +4472,7 @@ check('initial: an empty field is saved as no line',
     read(os.path.join(hi2, 'config')))
 im = fresh('im1.doc')
 d = bk_edit(im, bk_home('initial_macros=' + gmac + '\n'), ['show', 'A-n',
-    'wait', 'C-s', 'wait'])
+    'wait', 'C-s', 'idle'])
 check('initial: the Editor starts with the macro set loaded and a macro key '
     'works', b'Heron Hill Orchard Club' in read(im), repr(read(im)[-200:]))
 check('initial: what is loaded at the start is not a change of the document',
@@ -4483,13 +4483,13 @@ shutil.copy(gmac, os.path.join(hs_dir, 'names.mac'))
 open(os.path.join(hs_dir, 'config'), 'w').write('initial_macros=names\n')
 os.chmod(os.path.join(hs_dir, 'config'), 0o600)
 im = fresh('im2.doc')
-bk_edit(im, hs_dir, ['A-n', 'wait', 'C-s', 'wait'])
+bk_edit(im, hs_dir, ['A-n', 'wait', 'C-s', 'idle'])
 check('initial: a name without a directory is looked for in the settings '
     'directory (and .mac is added)', b'Heron Hill Orchard Club' in read(im),
     repr(read(im)[-200:]))
 im = fresh('im3.doc')
 d = bk_edit(im, bk_home('initial_macros=/nonexistent/none.mac\n'),
-    ['show', 'text:x', 'C-s', 'wait'])
+    ['show', 'text:x', 'C-s', 'idle'])
 check('initial: a missing macro set gives the message and the Editor starts',
     'Macro set not loaded: cannot read' in d[0] and 'none.mac' in d[0] and
     'STRUCTURED EDIT' in d[0] and b'Tx' in read(im), d[0])
@@ -4500,12 +4500,12 @@ d = bk_edit(im, bk_home('initial_macros=' + junk + '\n'), ['show'])
 check('initial: a file that is not a macro set gives the message',
     'is not a macro set' in d[0] and 'STRUCTURED EDIT' in d[0], d[0])
 im = fresh('im5.doc')
-bk_edit(im, bk_home(None), ['A-n', 'wait', 'C-s', 'wait'])
+bk_edit(im, bk_home(None), ['A-n', 'wait', 'C-s', 'idle'])
 check('initial: with an empty field no macro set is loaded',
     b'Heron Hill Orchard Club' not in read(im), repr(read(im)[-200:]))
 im = fresh('il1.doc')
 bk_edit(im, bk_home('initial_library=' + glib + '\n'), ['C-F5', 'wait',
-    'text:Notice', 'INS', 'wait', 'C-s', 'wait'])
+    'text:Notice', 'INS', 'wait', 'C-s', 'idle'])
 check('initial: the Editor starts with the library loaded and Lib Paste '
     'works', b'leave the trees as you found them.' in read(im),
     repr(read(im)[-300:]))
@@ -4516,7 +4516,7 @@ check('initial: a missing library gives the message and the Editor starts',
     'STRUCTURED EDIT' in d[0], d[0])
 im = fresh('il3.doc')
 bk_edit(im, bk_home(None), ['C-F5', 'wait', 'text:Notice', 'INS', 'wait',
-    'C-s', 'wait'])
+    'C-s', 'idle'])
 check('initial: with an empty field no library is loaded',
     b'leave the trees as you found them.' not in read(im),
     repr(read(im)[-300:]))

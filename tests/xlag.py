@@ -357,8 +357,17 @@ def busy_until_idle(p, t0, limit=180.0):
 
 
 def keys(w, *a):
-    subprocess.run(['xdotool', 'key', '--window', w] + list(a), env=env,
-        capture_output=True, timeout=600)
+    """Send keys to the window.  A call of xdotool that fails sends none of
+    them, so it is made again (up to 5 times) and the failure is told: a run
+    in which keys were lost without a word ended on another line."""
+    for _ in range(5):
+        r = subprocess.run(['xdotool', 'key', '--window', w] + list(a),
+            env=env, capture_output=True, timeout=600)
+        if r.returncode == 0:
+            return
+        print('xlag: xdotool key failed (status %d): %s' % (r.returncode,
+            r.stderr.decode(errors='replace')[:120]))
+        time.sleep(0.5)
 
 
 def run_once(doc, depth=0):

@@ -45,6 +45,11 @@ sys.stdout.write("\x1b[2J\x1b[Hjob ended")
 sys.stdout.flush()
 time.sleep(60)
 '''
+ENDS_LATE = r'''
+import sys, time
+time.sleep(4.0)
+sys.exit(5)
+'''
 LATE = r'''
 import sys, time
 time.sleep(25.0)
@@ -70,5 +75,10 @@ d = tui.session([sys.executable, '-I', '-B', '-c', CHILD_SLEEPS],
                  'show'])
 check('idle waits for the child of the program (a job of 6 seconds)',
       'job ended' in d[0], d[0][:200])
+d, st = tui.session([sys.executable, '-I', '-B', '-c', ENDS_LATE],
+                    ['exit', 'show'], status=True)
+rc = os.waitstatus_to_exitcode(st) if st is not None else None
+check('exit waits for a program that ends 4 seconds after its start',
+      rc == 5, rc)
 print('tuiwait: %d failures' % fails)
 sys.exit(1 if fails else 0)

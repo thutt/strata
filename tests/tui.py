@@ -521,6 +521,22 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                 trace('idle ended at its limit of %.0f s (below it: %s)' % (
                     WAITFOR_LIMIT, [(c, s) for _, c, s in tree()]))
             on_event = True
+        elif line == 'exit':
+            # Wait for the program to end, for up to the limit of waitfor:
+            # a run that ends by itself (a preview from the command line, a
+            # Quit) ends later on a loaded machine, and the status that the
+            # session returns is the one of the end, not of a program that
+            # is still running.
+            end = time.time() + WAITFOR_LIMIT
+            while gone is None and time.time() < end:
+                r, s_ = os.waitpid(pid, os.WNOHANG)
+                if r:
+                    gone = s_
+                    break
+                if not pump(0.1):
+                    time.sleep(0.05)
+            if gone is None:
+                trace('exit ended at its limit of %.0f s' % WAITFOR_LIMIT)
         elif line.startswith('waitfor:'):
             # Wait until the text is on the screen, for up to 20 seconds, so
             # that a loaded machine does not make a test read a screen that

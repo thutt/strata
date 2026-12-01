@@ -57,6 +57,7 @@ os.close(dfd_r)
 disp = ':' + num.decode().strip()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xkeymap
+import xrest
 xkeymap.one_level_function_keys(disp)
 tmp = tempfile.mkdtemp()
 fails = 0
@@ -99,10 +100,10 @@ class Run:
                 self.w = out[0]
                 break
             time.sleep(0.1)
-        time.sleep(1.0)
+        xrest.at_rest(self.p.pid)
         if focus:
             self.xdo('windowfocus', self.w)
-        time.sleep(0.3)
+        xrest.at_rest(self.p.pid)
         if numlock:
             self.key('Num_Lock')
 
@@ -113,7 +114,7 @@ class Run:
     def key(self, *keys):
         for k in keys:
             self.xdo('key', k)
-            time.sleep(0.4)
+            xrest.at_rest(self.p.pid)
 
     def text(self):
         try:
@@ -153,7 +154,7 @@ def one(label, xft, numlock, single, typed=True):
         r.key('a', 'b', 'c')
     elif typed:
         r.xdo('type', 'abc')
-        time.sleep(0.8)
+        xrest.at_rest(r.p.pid)
     after = r.pixels()
     s = r.text()
     drawn = sum(1 for a, b in zip(before, after) if a != b)
@@ -162,7 +163,7 @@ def one(label, xft, numlock, single, typed=True):
 
     if typed:
         r.xdo('type', 'MARK')
-        time.sleep(0.8)
+        xrest.at_rest(r.p.pid)
 
     wm = field(r.text(), 'Watermark Text:')
     r.stop()

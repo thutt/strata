@@ -122,7 +122,7 @@ def zp(data):
 # ---- a long flat document: the same screen after the reload ----------------
 write('long.doc', flat(120))
 d = run('long.doc', ['PGDN', 'PGDN', 'DOWN', 'DOWN', 'RIGHT', 'RIGHT',
-                     'text:X', 'show', 'C-s', 'wait', 'C-q', 'wait'])
+                     'text:X', 'show', 'C-s', 'wait', 'C-q', 'exit'])
 before = d[0]
 rec = zp(read('long.doc'))
 check('save: the record ZP is written when a change is saved',
@@ -147,7 +147,7 @@ check('reload: the cursor line is on the same screen row as when it was '
 # ---- a structured document ---------------------------------------------------
 write('sec.doc', sections(30))
 d = run('sec.doc', ['PGDN', 'DOWN', 'DOWN', 'RIGHT', 'text:Z', 'show', 'C-s',
-                    'wait', 'C-q', 'wait'])
+                    'wait', 'C-q', 'exit'])
 sbefore = d[0]
 d = run('sec.doc', ['show', 'text:W', 'show'])
 check('structured: the document opens where it was saved',
@@ -159,7 +159,7 @@ check('structured: the cursor is at the same place in the block',
 # ---- moving the cursor alone changes nothing -----------------------------------
 write('move.doc', flat(120))
 orig = read('move.doc')
-d = run('move.doc', ['PGDN', 'DOWN', 'show', 'C-s', 'wait', 'C-q', 'wait'])
+d = run('move.doc', ['PGDN', 'DOWN', 'show', 'C-s', 'wait', 'C-q', 'exit'])
 check('move: moving the cursor does not mark the document as changed',
       '*move.doc' not in d[0].split('\n')[0] and
       '* move.doc' not in d[0].split('\n')[0], d[0].split('\n')[0])
@@ -215,9 +215,9 @@ with open(os.path.join(home, 'config'), 'w') as f:
     f.write('backups=3\n')
 os.chmod(os.path.join(home, 'config'), 0o600)
 write('bak.doc', flat(120))
-run('bak.doc', ['PGDN', 'text:B', 'C-s', 'wait', 'C-q', 'wait'])
+run('bak.doc', ['PGDN', 'text:B', 'C-s', 'wait', 'C-q', 'exit'])
 first = zp(read('bak.doc'))
-run('bak.doc', ['PGDN', 'PGDN', 'text:C', 'C-s', 'wait', 'C-q', 'wait'])
+run('bak.doc', ['PGDN', 'PGDN', 'text:C', 'C-s', 'wait', 'C-q', 'exit'])
 bakfile = os.path.join(tmp, '.backup', 'bak.bak01')
 second = zp(read('bak.doc'))
 check('backup: the first save holds a place', first is not None, first)

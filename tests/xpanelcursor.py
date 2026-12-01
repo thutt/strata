@@ -58,6 +58,7 @@ os.close(dfd_r)
 disp = ':' + num.decode().strip()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xkeymap
+import xrest
 xkeymap.one_level_function_keys(disp)
 tmp = tempfile.mkdtemp()
 fails = 0
@@ -125,22 +126,22 @@ def run(xft):
                 w = out[0]
                 break
             time.sleep(0.1)
-        time.sleep(8.0)
+        xrest.at_rest(p.pid)
         xdo(env, 'windowfocus', w)
-        time.sleep(0.3)
+        xrest.at_rest(p.pid)
         for k in ('F12', 'p', 'p', 'd'):
             xdo(env, 'key', k)
-            time.sleep(0.5)
-        time.sleep(0.8)
+            xrest.at_rest(p.pid)
+        xrest.at_rest(p.pid)
         toggle = cursor_pixels(env, w)
         xdo(env, 'key', 'Down')
-        time.sleep(0.8)
+        xrest.at_rest(p.pid)
         empty = cursor_pixels(env, w)
         xdo(env, 'type', 'ABC')
-        time.sleep(0.8)
+        xrest.at_rest(p.pid)
         typed = cursor_pixels(env, w)
         xdo(env, 'key', 'Down', 'Down', 'Down')
-        time.sleep(0.8)
+        xrest.at_rest(p.pid)
         mark = cursor_pixels(env, w)
         return toggle, empty, typed, mark
     finally:
