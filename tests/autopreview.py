@@ -174,7 +174,10 @@ while [ "${#}" -gt 0 ]; do
     shift
 done
 
-echo "run $(sha256sum "${doc}" | cut -d' ' -f1) $(grep -a -o 'ZZ[0-9]*' "${doc}" | tr '\n' ',') lines=$(wc -l < "${doc}") args=${all_args}" >> "${PVLOG}"
+sum="$(sha256sum "${doc}" | cut -d' ' -f1)"
+tokens="$(grep -a -o 'ZZ[0-9]*' "${doc}" | tr '\n' ',')"
+nlines="$(wc -l < "${doc}")"
+echo "run ${sum} ${tokens} lines=${nlines} args=${all_args}" >> "${PVLOG}"
 
 # A gate: the run waits while the file PVGATE exists.
 while [ -n "${PVGATE:-}" ] && [ -e "${PVGATE}" ]; do
@@ -448,6 +451,12 @@ def decided(c, ms):
     return got[0] if got else None
 
 
+def idle(line):
+    """The look of the Editor used the clock value and had no run going: a
+    run that the look started would show as 'running'."""
+    return line is not None and 'idle' in line
+
+
 def clock_env(c, **more):
     c.env.update({'STRATA_TEST_AUTOCLOCK': c.clock,
                   'STRATA_TEST_AUTOLOG': c.tick})
@@ -495,7 +504,7 @@ try:
             after_idle(ed, c, t)
             line = decided(c, t)
             check('keys %d: the idle time is shorter than the floor, no '
-                  'run' % step, line is not None and 'idle' in line and
+                  'run' % step, idle(line) and
                   len(runs_of(c)) == base_runs, (line, c.lines()))
         # The idle time is complete once no key arrived for the floor.
         t += 2500
@@ -515,7 +524,7 @@ try:
         set_clock(c, t)
         line = decided(c, t)
         check('no run while the viewer is not out of date',
-              line is not None and len(runs_of(c)) == base_runs + 1 and
+              idle(line) and len(runs_of(c)) == base_runs + 1 and
               len(c.lines('open')) == opens, (line, c.lines()))
         ed.type('ZZ2')
         t += 3000
@@ -539,7 +548,7 @@ try:
         set_clock(c, t)
         line = decided(c, t)
         check('with the setting off no run starts however long the Editor is '
-              'idle', line is not None and len(runs_of(c)) == base_runs,
+              'idle', idle(line) and len(runs_of(c)) == base_runs,
               (line, c.lines()))
         quit_viewers(c)
         ed.close()
@@ -558,7 +567,7 @@ try:
         set_clock(c, t)
         line = decided(c, t)
         check('Automatic Preview: No in the setup file: no run however long '
-              'the Editor is idle', line is not None and
+              'the Editor is idle', idle(line) and
               len(runs_of(c)) == base_runs, (line, c.lines()))
         quit_viewers(c)
         ed.close()
@@ -595,7 +604,7 @@ try:
         set_clock(c, t)
         line = decided(c, t)
         check('a failed text that has not changed starts no loop of runs',
-              line is not None and len(runs_of(c)) == base_runs + 2,
+              idle(line) and len(runs_of(c)) == base_runs + 2,
               (line, c.lines()))
         # Take the failing text out: the run succeeds and the pages arrive.
         ed.keys(['BKSP'] * 9)
@@ -665,7 +674,7 @@ try:
         t += 5000
         set_clock(c, t)
         line = decided(c, t)
-        check('the third run of the hour is not made', line is not None and
+        check('the third run of the hour is not made', idle(line) and
               len(runs_of(c)) == base_runs + 2, (line, c.lines()))
         t += 100000
         set_clock(c, t)
@@ -748,7 +757,7 @@ try:
         set_clock(c, t)
         line = decided(c, t)
         check('a block that is gone is not found again: no run, the viewer '
-              'stays out of date', line is not None and
+              'stays out of date', idle(line) and
               len(runs_of(c)) == base_runs, (line, c.lines()))
         quit_viewers(c)
         ed.close()
