@@ -2804,8 +2804,8 @@ d = session(msbase, tui.OPEN_SETUP + ['show'])
 # settings), which PgDn reaches from the first page (PgUp goes forward to the
 # colors, then to the advanced settings, then back to the first page).
 SU = {'workdir': 0, 'backups': 1, 'autosave': 2, 'interval': 3, 'print_to': 4,
-    'queue': 5, 'pdf_dir': 6, 'viewer': 7, 'paper': 8, 'language': 9,
-    'undo': 10, 'rows': 11}
+    'queue': 5, 'pdf_dir': 6, 'viewer': 7, 'autopreview': 8, 'paper': 9,
+    'language': 10, 'undo': 11, 'rows': 12}
 SA = {'macro': 0, 'library': 1, 'charset': 2, 'marks': 3, 'editor': 4,
       'help': 5}
 def su_to(name):
