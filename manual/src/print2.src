@@ -21,8 +21,9 @@ Entry | Letter | The part that is previewed
 Document | {k:D} | The whole document, or a range of sections: a panel prompts first (below).
 Block | {k:B} | The block the cursor is in.  If the cursor is in no block, the
  box "The cursor is not in a block" (title "Preview") is shown.
-Section | {k:S} | The section the cursor is in, with all that is below it.  If
- there is none, the box "There is no current section" is shown.
+Section | {k:S} | The section the cursor is in, with all that is below it.  With
+ the cursor in the title page, the section is the title page alone.  If there
+ is none, the box "There is no current section" is shown.
 .end
 .pic pictures/print-preview-menu.png 5.4 The Preview menu.
 

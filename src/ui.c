@@ -995,7 +995,7 @@ wwb_scope(int what, int *lo, int *hi, char *scope, size_t cap)
         }
 
         *lo = s;
-        *hi = sect_end(ED->doc, s) - 1;
+        *hi = sect_text_end(ED->doc, s) - 1;
         str_copy(scope, cap, "the section of the cursor");
     }
 

@@ -735,7 +735,12 @@ doc_part_current(Doc *d, int cur_item, Doc *out)
             return -1;
         }
 
-        last = sect_end(d, first);
+        last = sect_text_end(d, first);
+
+        /* A title page without a block has no text to show. */
+        if (last <= first + 1 && sect_is_root(d, first) != 0) {
+            return -1;
+        }
     } else {
         if (is_edit_block(d, cur_item) == 0) {
             return -1;

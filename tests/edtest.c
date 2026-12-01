@@ -1701,6 +1701,98 @@ thesaurus_tests(const char *datadir, const char *scratch)
 }
 
 
+/*
+ * The section of a block of the title page (W147).  The title page is the
+ * blocks of the root section, and every chapter is a subsection of the root,
+ * so the root with its subsections is the whole document.  What Preview,
+ * Print Current Section Only?, Edit, Section and the Writing Aids take for
+ * the section of the title page is the title page alone; a chapter keeps its
+ * own text with its subsections; the commands that sort sections do not act
+ * on the root.
+ */
+static void
+title_page_tests(void)
+{
+    Doc *d = doc_new(1);
+    Editor *e = ed_new(d);
+    int root = 0;
+
+    ed_layout(e);
+
+    while (root < d->nitems && d->items[root].type != IT_SECT) {
+        root++;
+    }
+
+    CHECK(root < d->nitems && sect_is_root(d, root) != 0,
+          "title page: the first section item is the root");
+    doc_insert_item(d, root + 1, IT_BLOCK, block_new(1));
+    doc_insert_item(d, root + 1, IT_BLOCK, block_new(1));
+    ed_layout(e);
+
+    int title = root + 1;
+    int chap = -1;
+
+    for (int i = title; i < d->nitems; i++) {
+        if (d->items[i].type == IT_SECT) {
+            chap = i;
+            break;
+        }
+    }
+
+    CHECK(chap > title + 1, "title page: a chapter follows the title blocks");
+    CHECK(sect_is_root(d, chap) == 0, "title page: a chapter is not the root");
+    CHECK(sect_start(d, title) == root,
+          "title page: the section of a title block is the root");
+    CHECK(sect_text_end(d, root) == title + 2,
+          "title page: the text of the root ends after its two blocks (%d)",
+          sect_text_end(d, root));
+    CHECK(sect_text_end(d, chap) == sect_end(d, chap),
+          "title page: the text of a chapter is the chapter with its "
+          "subsections");
+
+    ed_move(e, MV_DOC_END, 0);
+    ed_append_section(e, 0);
+    type(e, "Second chapter");
+    ed_append_section(e, 1);
+    type(e, "A subsection");
+    CHECK(balanced(d) != 0, "title page: balanced after the sections");
+
+    Doc part;
+
+    CHECK(doc_part_current(d, title, &part) == 0,
+          "title page: Preview Section of a title block makes a part");
+    CHECK(part.nitems == 3 && count_type(&part, IT_SECT) == 1 &&
+              count_type(&part, IT_BLOCK) == 2,
+          "title page: the part of the title page is the root and its two "
+          "blocks (%d items, %d sections)", part.nitems,
+          count_type(&part, IT_SECT));
+    doc_part_free(&part);
+
+    CHECK(doc_part_current(d, chap + 1, &part) == 0,
+          "title page: the section of a chapter headline makes a part");
+    int chap_blocks = 0;
+
+    for (int i = chap; i < sect_end(d, chap); i++) {
+        chap_blocks += d->items[i].type == IT_BLOCK ? 1 : 0;
+    }
+
+    CHECK(chap_blocks > 0 && count_type(&part, IT_BLOCK) == chap_blocks,
+          "title page: the part of a chapter has the blocks of the chapter "
+          "and no others (%d of %d)", count_type(&part, IT_BLOCK),
+          chap_blocks);
+    doc_part_free(&part);
+
+    e->cur.item = title;
+    CHECK(ed_sort_sections(e, 0) < 0,
+          "title page: sorting the sections does not act on the root");
+
+    doc_delete_items(d, title, 2);
+    ed_layout(e);
+    CHECK(doc_part_current(d, root, &part) != 0,
+          "title page: a root without a block has no part");
+}
+
+
 /* The conversion of Case (Ctrl-F6) and its command on a small document. */
 static void
 case_string(const char *in, int mode, char *out, size_t cap)
@@ -1914,6 +2006,7 @@ main(int argc, char **argv)
     }
 
     case_tests();
+    title_page_tests();
     attr_effective_tests(sample);
 
     Editor *e = ed_new(d);

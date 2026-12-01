@@ -1091,6 +1091,8 @@ Which section | The one that the cursor is in at the time of the command.
  When the cursor is in a block of the body of a section, it is that section;
  when it is in a headline, it is the section of that headline.  A subsection
  that is chosen has its own subsections, but not its parent or its siblings.
+ The title page is not a chapter: with the cursor in it, the section is the
+ title page alone.
 The cursor | Stays where it is; it is always inside the visible part.
 Cursor keys | The movement keys stop at the edges of the visible section.
  The section keys work inside it.

@@ -312,6 +312,44 @@ sect_end(const Doc *d, int s)
 }
 
 
+/*
+ * Whether the section item s is the root section of a structured document:
+ * the first section item.  Its own blocks are the title page, and every
+ * chapter is one of its subsections.
+ */
+int
+sect_is_root(const Doc *d, int s)
+{
+    int k = 0;
+
+    if (s < 0 || s >= d->nitems || d->items[s].type != IT_SECT) {
+        return 0;
+    }
+
+    while (k < s && d->items[k].type != IT_SECT) {
+        k++;
+    }
+
+    return k == s ? 1 : 0;
+}
+
+
+/*
+ * The end of the text that a command of output or of display takes for the
+ * section s (Preview, Print Current Section Only, Edit Section, the Writing
+ * Aids): the end of the section and its subsections, but for the root
+ * section only the end of its own blocks, the title page.  The chapters are
+ * subsections of the root, so the end of the root with its subsections is
+ * the end of the document, which is not what a person means by the section
+ * of the title page.
+ */
+int
+sect_text_end(const Doc *d, int s)
+{
+    return sect_is_root(d, s) != 0 ? sect_blocks_end(d, s) : sect_end(d, s);
+}
+
+
 /* section depth ("level") of S item s */
 static int
 sect_level(const Doc *d, int s)
@@ -609,7 +647,7 @@ cursor_ok(const Editor *e, int i)
     }
 
     if (e->only_s >= 0 && e->only_s < e->doc->nitems &&
-        (i < e->only_s || i >= sect_end(e->doc, e->only_s))) {
+        (i < e->only_s || i >= sect_text_end(e->doc, e->only_s))) {
         return 0;
     }
 
@@ -2084,7 +2122,7 @@ ed_sort_sections(Editor *e, int descending)
 
     int s = sect_start(d, e->cur.item);
 
-    if (s < 0) {
+    if (s < 0 || sect_is_root(d, s) != 0) {
         ed_msg(e, "There is no current section");
 
         return -1;
@@ -2680,7 +2718,7 @@ ed_sel_apply(Editor *e, int op)
         }
 
         /* never delete the root section */
-        if (lo == 0) {
+        if (lo == 0 || sect_is_root(d, lo) != 0) {
             ed_msg(e, "Cannot take the whole document as a section");
             return -1;
         }
@@ -3398,7 +3436,7 @@ ed_goto(Editor *e, int item, int col, int tok)
 
     /* Edit, Section shows one section only: leave it for a place outside. */
     if (e->only_s >= 0 &&
-        (item < e->only_s || item >= sect_end(d, e->only_s))) {
+        (item < e->only_s || item >= sect_text_end(d, e->only_s))) {
         e->only_s = -1;
     }
 

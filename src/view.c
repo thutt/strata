@@ -647,7 +647,7 @@ compute_visibility(Editor *e, uint8_t *vis)
     }
 
     if (e->only_s >= 0 && e->only_s < n) {
-        int end = sect_end(d, e->only_s);
+        int end = sect_text_end(d, e->only_s);
 
         memset(vis, 0, usz(e->only_s));
         memset(vis + end, 0, usz(n - end));

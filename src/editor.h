@@ -692,6 +692,14 @@ sect_end(const Doc *d, int s);
 
 
 int
+sect_is_root(const Doc *d, int s);
+
+
+int
+sect_text_end(const Doc *d, int s);
+
+
+int
 sect_number(const Doc *d, int item, char *buf, int cap);
 
 

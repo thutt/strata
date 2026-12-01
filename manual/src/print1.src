@@ -193,7 +193,8 @@ Sort Output Pages? | Printer default, Yes, No | Yes has {c:lp} collate copies
  effect on the PDF.
 Print Current Section Only? | No (default), Yes | Yes makes the section the
  cursor is in, with all the sections below it.  In an unstructured document
- the part is the block the cursor is in.
+ the part is the block the cursor is in.  The title page belongs to no
+ chapter: with the cursor in it, the section is the title page alone.
 Print Double Spaced? | No (default), Yes | Yes doubles the line spacing of
  every block.  It changes the PDF, so it works with File only too.
 Print from Page | A page number, or empty | The first page for {c:lp}.  A blank
