@@ -53,11 +53,12 @@ Without administrator privileges the script installs into $HOME/usr:
 tarball in the build directory.
 
 An ordinary user's install is made whether or not the programs that Strata can
-use at run time are on the system: they are optional.  A warning at the end of
-the output, after everything else, lists each missing package with what is lost
-without it and the apt-get command that an administrator runs; the exit status
-is 0.  The prefix may be another directory that you own (--prefix DIR); the
-same rules apply to it.  The script puts every file in place with
+use at run time are on the system: they are optional.  The install ends by
+running strata-doctor from the new install, and its report, the last output,
+lists each missing package with what is lost without it and the apt-get command
+that an administrator runs, or says in one line that nothing is missing; the
+exit status is 0.  The prefix may be another directory that you own (--prefix
+DIR); the same rules apply to it.  The script puts every file in place with
 /usr/bin/install and writes a manifest.  As an administrator it also looks at
 the programs that Strata needs at run time and, after a question, installs the
 ones that are missing (see below).  Options: --prefix DIR, --destdir DIR (for a
@@ -65,8 +66,8 @@ package: the files go under DIR/PREFIX), --check (only the check), --no-prereqs
 (install Strata alone), --yes, --list-prereqs, --dry-run, --quiet and
 --uninstall.  The install also puts the program strata-doctor in the bin
 directory: it lists the optional programs that are missing, with the package
-and the feature that each one gives, and its exit status is 1 when something
-is missing.
+and the feature that each one gives, and its exit status is 1 when something is
+missing.
 
 The layout under the prefix:
 
@@ -146,12 +147,13 @@ space, a dpkg error) is reported as it is and does not offer the update.  The
 install of the packages is up to about 700 MB on a machine that has no TeX
 Live.
 
-Anybody else gets no installed programs: Strata is installed, and the warning
-at the end names the missing packages and the command for an administrator
-(sudo apt-get install --no-install-recommends PACKAGES).  The exit status is
-0, and nothing about the missing programs is printed before the warning.
-Strata uses the programs as soon as they are installed.  --no-prereqs installs
-Strata alone, without the check and without the warning.
+Anybody else gets no installed programs: Strata is installed, and the report
+of strata-doctor at the end names the missing packages and the command for an
+administrator (sudo apt-get install --no-install-recommends PACKAGES).  The
+exit status is 0, and nothing about the missing programs is printed before the
+report.  Strata uses the programs as soon as they are installed.
+--no-prereqs installs Strata alone, without the check and without the report.
+The report can be made again at any time with bin/strata-doctor.
 
 Not installed by the script: the programs for the printer queue (cups-client
 needs a running CUPS server), a PDF viewer, and the C compiler.  A machine

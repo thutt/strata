@@ -25,13 +25,15 @@ knowledge of the source.
    directory.  An administrator installs it in /usr, and the script asks
    before it installs any packages that are missing.
 
-4. At the end the script may print "Optional programs are missing:" with the
-   programs, what is lost without each one, and one command that an
-   administrator can run to install them.  A missing library or program
-   never stops the install.  Strata runs without them, except a program that
-   the list names as not starting (the window version, str-x11, needs the
-   libraries libxft2 and libfontconfig1); it starts when the package is
-   installed.
+4. The script ends by running strata-doctor from the new install and
+   showing its report: every program, file and library that Strata can use
+   and that this machine does not have, what is lost without each one, and
+   one command that an administrator can run to install them (when nothing
+   is missing, one line says so).  A missing library or program never stops
+   the install.  Strata runs without them, except the window version
+   (str-x11), which needs the libraries libxft2 and libfontconfig1 and starts
+   when they are installed.  Run bin/strata-doctor at any time to see the
+   report again.
 
 5. Start the programs.  If the directory usr/bin below your home directory is
    not in your PATH, type the whole name: ~/usr/bin/str starts the Document

@@ -30,6 +30,7 @@ prog|latex|texlive-latex-base|Preview, and equations and LaTeX markers as images
 prog|dvipdfmx|texlive-binaries|printing to a PDF file or to a printer
 prog|dvipng|dvipng|equations as images in the window version
 prog|pdftoppm|poppler-utils|pictures, LaTeX markers and styled keycaps (window)
+prog|pdfinfo|poppler-utils|the size of the pictures of LaTeX markers (window)
 prog|gs|ghostscript|pictures from PDF and EPS files
 prog|kpsewhich|texlive-binaries|finding the LaTeX fonts
 oneof|aspell/hunspell|hunspell hunspell-en-us|the spell check
@@ -40,6 +41,7 @@ prog|unzip|unzip|installing a font (Install Now)
 tex|lmodern.sty|lmodern|the default LaTeX fonts
 tex|fancyhdr.sty|texlive-latex-base|headers, footers and the table of contents
 tex|adjustbox.sty|texlive-latex-extra|tables of the Printer
+tex|standalone.cls|texlive-latex-extra|equations and LaTeX markers as images
 tex|needspace.sty|texlive-latex-extra|printing to a PDF file
 tex|extarticle.cls|texlive-latex-extra|printing to a PDF file
 tex|pmboxdraw.sty|texlive-latex-extra|printing to a PDF file

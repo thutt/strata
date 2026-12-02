@@ -32,8 +32,10 @@ The suites
                         tests/installtest.py the install script and
                         tests/prereqlist.py strata-doctor and the one list
                         of optional programs (scripts/prereqs.list) that it
-                        shares with the install script; all three are part
-                        of 'strata-build test'.
+                        shares with the install script; these three are part
+                        of 'strata-build test'.  tests/installdoctor.py
+                        checks that the install ends with the report of
+                        strata-doctor; it is part of the smoke.
 
 No test waits without a limit
 -----------------------------

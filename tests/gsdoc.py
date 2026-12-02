@@ -512,14 +512,15 @@ def check_install_text(t):
 
 def check_optional_install(t):
     """The install chapter says that a missing optional program never stops
-    the install of an ordinary user, that the warning is the last block of
-    the output and begins with a fixed line, and no part of the text says
-    that the install stops or ends with the exit status 5."""
+    the install of an ordinary user, that the last output is the report of
+    strata-doctor, which begins with a fixed line, and no part of the text
+    says that the install stops or ends with the exit status 5."""
     inst = " ".join(t["gs-install.src"].split())
     why = []
-    for want in ("never stops the install", "Optional programs are missing:",
-                 "the last block of the output", "the exit status is 0",
-                 "lists each missing package"):
+    for want in ("never stops the install",
+                 "Optional programs, files and libraries that Strata can use",
+                 "the last output is the report of {c:strata-doctor}",
+                 "the exit status is 0", "lists each missing item"):
         if want not in inst:
             why.append("the install chapter lacks %r" % want)
     for part in PARTS:
@@ -614,7 +615,7 @@ def main():
                       "Optional, and LaTeX and the thesaurus say what they "
                       "need", check_software),
                      ("a missing optional program never stops the install: "
-                      "the warning is the last block of the output",
+                      "the report of strata-doctor is the last output",
                       check_optional_install),
                      ("the install chapter has no building section, no "
                       "sample document, no list of files and no File "
@@ -741,9 +742,9 @@ def main():
          check_optional_install,
          wrong(t, "gs-install.src", "never stops the install",
                "stops the install, exit status 5,")),
-        ("the warning is not said to be the last block",
+        ("the report is not said to be the last output",
          check_optional_install,
-         wrong(t, "gs-install.src", "and the last block of the",
+         wrong(t, "gs-install.src", "and the last output is the",
                "and a line of the")),
         ("Strata asks like a person", check_style,
          wrong(t, "gs-tutorial.src", "a question follows whether",

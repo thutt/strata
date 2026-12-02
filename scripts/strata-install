@@ -51,6 +51,7 @@ release_dir=""
 mode="install"
 with_prereqs="yes"
 with_prereqs_asked="no"
+no_prereqs_asked="no"
 assume_yes="no"
 list_only="no"
 dry_run="no"
@@ -138,14 +139,14 @@ Install Strata under a prefix, or remove it again.
   --check           Only check which programs that Strata needs are present
                     and which are missing.  Nothing is installed.
   --no-prereqs      Install Strata only: the programs that Strata can use
-                    are not looked for, not installed, and no warning about
+                    are not looked for, not installed, and no report about
                     them is printed.  Strata then starts, and each feature
                     that needs a missing program reports that when it is
                     used.
   --with-prereqs    The default: the programs that Strata can use are looked
-                    for, and the missing ones are listed in the warning at
-                    the end.  This is an error only when this system cannot
-                    do it (an administrator needs apt).
+                    for, and the missing ones are listed in the report of
+                    strata-doctor at the end.  This is an error only when
+                    this system cannot do it (an administrator needs apt).
   -y, --yes         Do not ask the administrator's question: install the
                     packages that were listed.  Without a terminal and
                     without --yes nothing is installed (exit status 4).
@@ -196,8 +197,11 @@ The layout under the prefix:
   share/strata/manifest              every file and directory installed
   share/doc/strata/                  the licence, the README and the known
                                      issues
-At the end, where everything was installed is listed, and then the warning
-about the missing optional programs, when there is one.
+At the end, where everything was installed is listed, and then the report of
+strata-doctor, run from the new install: every optional program, file and
+library that Strata can use and that this machine lacks, with its package and
+what is lost without it, or one line when nothing is missing.  The status of
+the install does not depend on what the report finds.
 EOF
 }
 
@@ -1243,6 +1247,7 @@ function do_install
     if [ "${prereq_status}" -ne 0 ]; then
         warn "the programs that Strata needs are not all there; the rest" \
              "is installed."
+        final_report
 
         return 1
     fi
@@ -1257,10 +1262,8 @@ function do_install
         fi
     fi
 
-    # The warning is the last output of the run.
-    if [ "${final_warn}" = "yes" ]; then
-        final_warning
-    fi
+    # The report of strata-doctor is the last output of the run.
+    final_report
 }
 
 
@@ -1569,6 +1572,67 @@ function show_plan
     echo
 
     plan_total_down="${total_down}"
+}
+
+
+# Runs strata-doctor of the install that was just made and shows its report as
+# the last output of the run: every optional program, file and library that
+# Strata can use and that this machine lacks, with the package of each one,
+# what is lost without it and the command of an administrator, or one line
+# when nothing is missing (no line with --quiet).  The doctor is run by its
+# path in the prefix, so that PATH does not matter.  The status of the
+# install is not changed by what the doctor finds: an install that worked
+# ends with 0 although optional programs are missing.  When the doctor cannot
+# be run, the reason is shown and the older warning of the check is printed
+# instead, so that the person is never left without the list.
+function final_report
+{
+    local doctor="${destdir}${prefix}/bin/strata-doctor"
+    local status=0
+    local doctor_out="${scratch}/doctor.out"
+    local doctor_err="${scratch}/doctor.err"
+
+    # --no-prereqs asks for Strata alone: nothing is looked for, and nothing
+    # is said about the programs that Strata can use.
+    if [ "${no_prereqs_asked}" = "yes" ]; then
+        return 0
+    fi
+
+    if [ ! -x "${doctor}" ]; then
+        warn "strata-doctor was not found in ${prefix}/bin; run it later to" \
+             "list the programs that are missing."
+
+        if [ "${final_warn}" = "yes" ]; then
+            final_warning
+        fi
+
+        return 0
+    fi
+
+    "${doctor}" >"${doctor_out}" 2>"${doctor_err}" || status=${?}
+
+    case "${status}" in
+        0)
+            if [ "${quiet}" != "yes" ]; then
+                echo
+                cat -- "${doctor_out}"
+            fi
+            ;;
+        1)
+            echo
+            cat -- "${doctor_out}"
+            ;;
+        *)
+            warn "strata-doctor could not list the missing programs (status" \
+                 "${status}): $(head -n 1 -- "${doctor_err}")"
+
+            if [ "${final_warn}" = "yes" ]; then
+                final_warning
+            fi
+            ;;
+    esac
+
+    return 0
 }
 
 
@@ -2134,6 +2198,7 @@ while [ ${#} -gt 0 ]; do
         --no-prereqs)
             with_prereqs="no"
             with_prereqs_asked="no"
+            no_prereqs_asked="yes"
             shift
             ;;
         -y|--yes)

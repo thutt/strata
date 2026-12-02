@@ -29,6 +29,7 @@ program_dirs=()
 missing_count=0
 present_count=0
 missing_packages=()
+intro_done="no"
 
 
 # Prints the help text.
@@ -214,6 +215,24 @@ function fold_text
 }
 
 
+# Prints the lines that introduce the list, once, and only when there is a
+# line to follow them: a machine with nothing missing gets the one line at
+# the end and no introduction.
+function print_intro
+{
+    if [ "${intro_done}" = "yes" ] || [ "${quiet}" = "yes" ]; then
+        return 0
+    fi
+
+    intro_done="yes"
+    echo "Optional programs, files and libraries that Strata can use (Debian"
+    echo "and Ubuntu package names; they are the same on Ubuntu 24.04 and"
+    echo "26.04).  What is missing is listed below with the package and with"
+    echo "what is lost without it."
+    echo
+}
+
+
 # Prints the result for one item.  The arguments are whether it is present
 # (yes or no), the name, the packages and the feature.
 function show_item
@@ -227,6 +246,7 @@ function show_item
         present_count=$((present_count + 1))
 
         if [ "${show_all}" = "yes" ]; then
+            print_intro
             printf '  %-8s %s\n' "present" "${name}"
         fi
 
@@ -235,6 +255,7 @@ function show_item
 
     missing_count=$((missing_count + 1))
     remember_packages "${packages}"
+    print_intro
     printf '  %-8s %s\n' "MISSING" "${name}"
     printf '      package: %s\n' "${packages}"
     printf '      lost:\n'
@@ -319,17 +340,14 @@ find_list
 [ -r "${list_file}" ] || die "cannot read the list of items: ${list_file}"
 make_program_dirs
 
-if [ "${quiet}" != "yes" ]; then
-    echo "Optional programs that Strata can use (Debian and Ubuntu package"
-    echo "names; they are the same on Ubuntu 24.04 and 26.04)."
-    echo
-fi
-
 check_items
 
 if [ "${missing_count}" -eq 0 ]; then
     if [ "${quiet}" != "yes" ]; then
-        echo
+        if [ "${intro_done}" = "yes" ]; then
+            echo
+        fi
+
         echo "Nothing is missing: every program that Strata can use is" \
              "there."
     fi

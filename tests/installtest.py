@@ -66,7 +66,13 @@ def check(name, ok, detail=''):
 
 
 def run(cmd, env=None, cwd=None, timeout=300):
-    """Run a command; return (status, output of both streams)."""
+    """Run a command; return (status, output of both streams).  The report
+    of strata-doctor, which the install ends with, looks for the programs in
+    the fixed folders of Strata and not in the PATH, so that a machine that
+    is simulated by a PATH of stubs gets the same folders for the doctor."""
+    if env is not None and 'PATH' in env and \
+       'STRATA_PROGRAM_DIRS' not in env:
+        env = dict(env, STRATA_PROGRAM_DIRS=env['PATH'])
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                        env=env, cwd=cwd, timeout=timeout)
     return r.returncode, r.stdout.decode('utf-8', 'replace')
@@ -669,8 +675,9 @@ def user_prereq_test():
         hm = env['HOME']
         mythes = os.path.isdir('/usr/share/mythes')
         full = os.path.join(wk, 'full')
-        for n in ('pdflatex', 'latex', 'dvipdfmx', 'dvipng', 'pdftoppm', 'gs',
-                  'aspell', 'lp', 'lpstat', 'curl', 'unzip'):
+        for n in ('pdflatex', 'latex', 'dvipdfmx', 'dvipng', 'pdftoppm',
+                  'pdfinfo', 'gs', 'aspell', 'lp', 'lpstat', 'curl',
+                  'unzip'):
             stub_program(full, n)
         stub_program(full, 'kpsewhich',
                      '#!/bin/sh\nfor f in "$@"; do echo "/x/$f"; done\n'
@@ -680,7 +687,7 @@ def user_prereq_test():
         # Everything but ghostscript.
         nogs = os.path.join(wk, 'nogs')
         for n in ('pdflatex', 'latex', 'dvipdfmx', 'dvipng', 'pdftoppm',
-                  'aspell', 'lp', 'lpstat', 'curl', 'unzip'):
+                  'pdfinfo', 'aspell', 'lp', 'lpstat', 'curl', 'unzip'):
             stub_program(nogs, n)
         stub_program(nogs, 'kpsewhich',
                      '#!/bin/sh\nfor f in "$@"; do echo "/x/$f"; done\n'
@@ -708,7 +715,8 @@ def user_prereq_test():
         check('user: with no program present the install is made, status 0',
               st == 0 and os.path.isfile(os.path.join(home_prefix, 'bin',
                                                       'stred')), out[-300:])
-        head = 'Optional programs are missing:'
+        head = ('Optional programs, files and libraries that Strata can '
+                'use (Debian')
         early, _, late = out.partition(head)
 
         # The name of the branch is a part of the version text, and a branch
@@ -736,12 +744,14 @@ def user_prereq_test():
         reset()
         st, out = run([script, '--build-dir', build], env=env_nogs)
         early, _, late = out.partition(head)
-        lines = [l for l in late.split('\n') if sudo in l]
+        # The command of the report is folded over several lines.
+        cmdline = ' '.join(late.partition(sudo)[2].split())
+        cmdline = cmdline.partition('If it fails')[0]
         check('user: with ghostscript missing the install is made, status '
-              '0, and the warning names only that package%s' %
+              '0, and the report names only that package%s' %
               ('' if mythes else ' and the thesaurus'),
-              st == 0 and len(lines) == 1 and 'ghostscript' in lines[0] and
-              'texlive' not in lines[0] and 'dvipng' not in lines[0] and
+              st == 0 and sudo in late and 'ghostscript' in cmdline and
+              'texlive' not in cmdline and 'dvipng' not in cmdline and
               os.path.isfile(os.path.join(home_prefix, 'bin', 'stred')), out)
         custom = os.path.join(wk, 'custom', 'inst')
         reset()
@@ -786,9 +796,10 @@ def user_prereq_test():
                   not os.path.exists(home_prefix), out)
         else:
             check('user: with only the thesaurus missing the install is made, '
-                  'status 0, and the warning names mythes-en-us',
+                  'status 0, and the report names mythes-en-us',
                   st == 0 and 'mythes-en-us' in out.partition(
-                      'Optional programs are missing:')[2], out)
+                      'Optional programs, files and libraries that Strata '
+                      'can use (Debian')[2], out)
 
         # ------------------------------------ the explicit way around
         reset()

@@ -252,9 +252,11 @@ BASICS = ('uniq expr od comm fold stat getconf perl bash sh yes cp tail cat '
           'rm rmdir mkdir tr sed readlink sort env ldd tar gzip xz zstd '
           'uname id ln mv touch date true false test sleep wc cut find '
           'xargs printf tee').split()
-OPTIONAL = ('pdflatex latex dvipdfmx dvipng pdftoppm gs kpsewhich aspell lp '
-            'lpstat curl unzip').split()
-FIRST = 'Optional programs are missing:'
+OPTIONAL = ('pdflatex latex dvipdfmx dvipng pdftoppm pdfinfo gs kpsewhich '
+            'aspell lp lpstat curl unzip').split()
+# The report of strata-doctor, which the install ends with.
+FIRST = ('Optional programs, files and libraries that Strata can use '
+         '(Debian')
 mythes = os.path.isdir('/usr/share/mythes')
 opt_count = [0]
 
@@ -296,8 +298,11 @@ def machine(present, tex_missing=(), libs_missing=False):
                     'echo "\tlibfontconfig.so.1 => not found" ;;\n'
                     '*) echo "\tlibc.so.6 => /lib/libc.so.6" ;;\nesac\n')
         os.chmod(path, 0o755)
+    # The doctor looks for the programs in the fixed folders of Strata and
+    # not in the PATH: the folder of the stubs is given to it.
     return ({'PATH': bindir, 'HOME': hm, 'LANG': 'C',
-             'TMPDIR': os.path.join(tmp, 'tmp')}, hm)
+             'TMPDIR': os.path.join(tmp, 'tmp'),
+             'STRATA_PROGRAM_DIRS': bindir}, hm)
 
 
 def block_of(out):
@@ -311,16 +316,16 @@ def block_of(out):
 
 def only_block_lines(block):
     """True when every line after the first is blank, indented, or one of
-    the two fixed sentences."""
-    fixed = ('Strata runs without them.  Each feature that needs one '
-             'reports', 'that it is missing when the feature is used.',
-             'Strata runs without them, except the programs that are named',
-             'above as not starting: they start when the package is',
-             'installed.  Each feature that needs one of the others reports',
-             'An administrator installs them with:',
-             'Install the packages listed above with the package manager',
-             'of this system.')
-    return all(ln == '' or ln.startswith(' ') or ln in fixed
+    the fixed sentences of the report of strata-doctor."""
+    fixed = ('and Ubuntu package names; they are the same on Ubuntu 24.04 and',
+             '26.04).  What is missing is listed below with the package and '
+             'with', 'what is lost without it.',
+             'needs one reports that it is missing when the feature is used.',
+             'An administrator installs the packages with:',
+             'If it fails with 404 Not Found, run sudo apt-get update first.')
+    return all(ln == '' or ln.startswith(' ') or ln in fixed or
+               re.match(r'^\d+ item\(s\) are missing\.  Strata runs '
+                        r'without them; each feature that$', ln)
                for ln in block[1:])
 
 
@@ -418,24 +423,24 @@ check('libraries: with libXft and libfontconfig missing the install of an '
       'ordinary user is made, status 0, with no required item',
       st == 0 and 'required item' not in out and os.path.isfile(
           os.path.join(home_lib, 'usr', 'bin', 'str')), out[-500:])
-check('libraries: the block names each library once, its package and the '
-      'programs that will not start until it is installed',
-      blk is not None and flat.count('libxft2') >= 1 and
-      flat.count('libfontconfig1') >= 1 and
-      'str-x11, stred-x11 will not start until it is installed' in flat,
-      flat[:700])
-check('libraries: the block says that only the named programs do not '
-      'start, and gives the command of an administrator with the packages',
-      blk is not None and 'except the programs that are named above as not '
-      'starting' in flat and 'libxft2' in flat.split(
-          'sudo apt-get install --no-install-recommends')[-1], flat)
-check('libraries: the terminal programs are not named as not starting',
-      blk is not None and 'str will not start' not in flat and
-      'stred will not start' not in flat, flat)
+check('libraries: the report names each missing library, its package and '
+      'what is lost without it',
+      blk is not None and 'MISSING libXft.so' in flat and
+      'MISSING libfontconfig.so' in flat and
+      flat.count('libxft2') >= 1 and flat.count('libfontconfig1') >= 1 and
+      'the X11 version of the Editor' in flat, flat[:700])
+check('libraries: the report gives the command of an administrator with the '
+      'packages of the libraries and names no library that is there',
+      blk is not None and 'libxft2' in flat.split(
+          'sudo apt-get install --no-install-recommends')[-1] and
+      'libfontconfig1' in flat.split(
+          'sudo apt-get install --no-install-recommends')[-1] and
+      'libpng' not in flat and 'libfreetype' not in flat, flat)
 
 # Every file and font that a print needs is checked: when one is missing the
 # block names its package.
-TEX_FILES = {'needspace.sty': 'texlive-latex-extra',
+TEX_FILES = {'standalone.cls': 'texlive-latex-extra',
+             'needspace.sty': 'texlive-latex-extra',
              'extarticle.cls': 'texlive-latex-extra',
              'pmboxdraw.sty': 'texlive-latex-extra',
              'ulem.sty': 'texlive-plain-generic',

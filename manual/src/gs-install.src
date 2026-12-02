@@ -20,12 +20,15 @@ in your home directory.  Nothing outside the prefix directory is written:
 scripts/strata-install
 .end
 The programs of the list in {x:prereqs} are optional for running Strata, so a
-missing one never stops the install: Strata is installed, and a warning at the
-end of the output lists each missing program, what is lost without it, and the
-{c:apt-get} command that an administrator runs.  Nothing about the missing
+missing one never stops the install: Strata is installed, and the last output
+of the install is the report of {c:strata-doctor}, which the install runs from
+the new install.  The report lists each program, file and library that Strata
+can use and that the system does not have, with the package and what is lost
+without it, and the {c:apt-get} command that an administrator runs.  When
+nothing is missing it is one line that says so.  Nothing about the missing
 programs is printed earlier, where it could scroll off the screen.  The option
 {c:--no-prereqs} installs Strata without looking for the programs and prints no
-warning.  To install into another directory that you own, give {c:--prefix};
+report.  To install into another directory that you own, give {c:--prefix};
 the same rules apply.
 .h3 Starting Strata after the install [install-start]
 Start the Document Manager.  After an install under {c:/usr} that is one
@@ -54,11 +57,11 @@ Option | What the option does
 {c:--uninstall} | Removes what an install under the same prefix directory put
  there.
 {c:--no-prereqs} | Installs Strata alone: the programs that Strata can use are
- neither looked for nor installed, and no warning about them is printed.
+ neither looked for nor installed, and no report about them is printed.
 {c:--with-prereqs} | The usual behaviour: the programs that Strata can use are
  looked for.  An administrator is asked, and the missing ones are installed; for
- anybody else the install is made, and a warning at the end lists the missing
- ones.
+ anybody else the install is made.  The report of {c:strata-doctor} at the end
+ lists the programs that are still missing.
 {c:--yes} | Unattended: nothing is asked, and what was listed is installed.
 {c:--list-prereqs} | Shows which of the programs that Strata requires are
  present and which are missing, for an administrator with the sizes of the
@@ -136,16 +139,17 @@ asking.  A failure of another kind, such as no free disk space, is reported as
 it is.
 .h3 Without administrator privileges [prereqs-user]
 Every one of these programs is optional, so a missing one never stops the
-install.  Strata is installed, the exit status is 0, and the last block of the
-output is a warning that begins with this line:
+install.  Strata is installed, the exit status is 0, and the last output is the
+report of {c:strata-doctor}.  It begins with this line:
 .code
-Optional programs are missing:
+Optional programs, files and libraries that Strata can use (Debian
 .end
-It lists each missing package with what is lost without it, and ends with the
-command that an administrator runs, for example:
+It lists each missing item with its package and what is lost without it, and
+ends with the command that an administrator runs, for example:
 .code
 sudo apt-get install --no-install-recommends dvipng mythes-en-us
 .end
+When nothing is missing the report is the one line {c:Nothing is missing}.
 When an administrator has installed them, Strata uses them at once; the install
 need not be run again.  The programs can also be installed by running the
 script as an administrator, after a question.  What only an administrator can
@@ -153,5 +157,5 @@ set up is not installed: the print queues, the libraries of the window version
 and a viewer for PDF files.  A system that has no {c:apt} gets the same list,
 with the advice to install the packages with its own package manager.  The
 option {c:--no-prereqs} installs Strata without looking for the programs and
-prints no warning; Strata then starts, and a box names what each missing
+prints no report; Strata then starts, and a box names what each missing
 program is for.
