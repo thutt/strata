@@ -87,10 +87,17 @@ CLEAR_ALL = WRITING + ['DOWN'] * 5 + ['ENTER']
 SAVE = ['C-s', 'wait']
 
 
+# The record 2 of a finding marker is the time of its run, to the minute: two
+# runs that are a minute apart give different bytes, so the time is left out.
+TIME = re.compile(rb'(\r\n1Writing Aids\x00\r\n2)[^\x00]*\x00')
+
+
 def saved(doc):
     tui.drop_place(doc)
 
-    return re.sub(rb'\nMR\d+\r\n', b'\nMR\r\n', open(doc, 'rb').read())
+    data = re.sub(rb'\nMR\d+\r\n', b'\nMR\r\n', open(doc, 'rb').read())
+
+    return TIME.sub(lambda m: m.group(1) + b'TIME\x00', data)
 
 
 def marks(data):
@@ -110,6 +117,10 @@ want = NPASS + NLONG
 # ---- more than 200 findings of a kind, all marked in one run ----
 d = run(big, MARK + ['waitfor:findings marked', 'show'] + SAVE)
 data = saved(big)
+raw = open(big, 'rb').read()
+check('every finding marker holds the time of its run, which the comparison '
+      'of two runs leaves out', len(TIME.findall(raw)) == want,
+      (len(TIME.findall(raw)), want))
 k = kinds(data)
 check('a run marks 450 passive sentences and 260 long sentences, every one',
       len(marks(data)) == want and k.count('wwb-passive-voice') == NPASS and
