@@ -472,7 +472,7 @@ def walk(label, prog, steps, wait, boxes=True):
 
 dm_steps = ['show']
 dm_steps += tui.OPEN_SETUP + ['show', 'PGDN', 'show', 'PGDN', 'show',
-                              'PGDN', 'show', 'ESC', 'wait']
+                              'PGDN', 'show', 'PGDN', 'show', 'ESC', 'wait']
 for n in range(5):
     dm_steps += ['HOME'] + ['DOWN'] * n + ['ENTER', 'wait', 'show', 'ESC',
                                            'wait']

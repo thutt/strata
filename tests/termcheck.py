@@ -270,12 +270,13 @@ if os.path.exists(strprog):
           high(rest(eval(out[0]))) == 0 and high(eval(out[1])) == 0 and
           len(eval(out[1])) > 200, (high(eval(out[1])), out[1][:100]))
     # Terminal Characters is on the page of the advanced settings of Setup:
-    # PgDn from the first page reaches it, and the field is the third there.
+    # PgUp twice from the first page reaches it, and the field is the third
+    # there.
     # The choices are Automatic, ASCII, VT100 and UTF-8 in this order, the
     # space bar and the arrow keys step through them and wrap, and with no
     # setting the field shows VT100, the default.
     h = home()
-    sh = tui.OPEN_SETUP + ['PGDN', 'DOWN', 'DOWN']
+    sh = tui.OPEN_SETUP + ['PGUP', 'PGUP', 'DOWN', 'DOWN']
     env = {'STRATA_ASCII': '0', 'LANG': 'en_US.UTF-8', 'LC_ALL': None,
            'STRATA_HOME': h, 'TMUX': None}
 

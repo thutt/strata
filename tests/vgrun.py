@@ -238,7 +238,7 @@ def manager_scenarios():
                          'DOWN', 'text:b.doc', 'INS', 'wait', 'wait']),
         ('mgr-dictionary', ['DOWN', 'ENTER', 'wait', 'wait', 'ESC']),
         ('mgr-setup', ['END', 'UP', 'ENTER', 'wait', 'PGDN', 'wait', 'PGDN',
-                       'wait', 'PGDN', 'wait', 'ESC']),
+                       'wait', 'PGDN', 'wait', 'PGDN', 'wait', 'ESC']),
     ]
     cwd0 = os.getcwd()
     os.chdir(d)

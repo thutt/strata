@@ -2811,8 +2811,9 @@ SA = {'macro': 0, 'library': 1, 'charset': 2, 'marks': 3, 'editor': 4,
 def su_to(name):
     return ['DOWN'] * SU[name]
 def sa_to(name):
-    # The keys that go to the page of the advanced settings and to a field.
-    return ['PGDN'] + ['DOWN'] * SA[name]
+    # The keys that go to the page of the advanced settings (the third of four
+    # pages: PgUp goes forward twice) and to a field.
+    return ['PGUP', 'PGUP'] + ['DOWN'] * SA[name]
 check('str: Setup panel has the Initial Working Directory, no line Advanced '
     'and no dimmed setting',
     'Setup' in d[0] and '(n/a)' not in d[0] and
@@ -3846,7 +3847,8 @@ check('colors: R (all defaults) and Ins take every setting of the version '
     'out of the file', 'terminal_color' not in txt, txt)
 
 h = colhome()
-d = cols(PG + ['RIGHT', 'wait', 'PGUP', 'PGUP', 'wait', 'show', 'INS', 'wait'],
+d = cols(PG + ['RIGHT', 'wait', 'PGUP', 'PGUP', 'PGUP', 'wait', 'show', 'INS',
+    'wait'],
     '256', home=h)
 txt = open(os.path.join(h, 'config')).read() if os.path.exists(
     os.path.join(h, 'config')) else ''
@@ -4363,7 +4365,7 @@ check('setup design: a wrong Undo Levels cannot be left: the reason is shown '
     '0 to 500' in d[0], d[0])
 # The page of the advanced settings.
 d = session(msbase, SETUP + sa_to('macro') + ['show'])
-check('setup design: PgDn goes to the page with the macro set, '
+check('setup design: PgUp twice goes to the page with the macro set, '
     'the library, the terminal characters, the Editor and the help file',
     'Setup (advanced settings)' in d[0] and 'Initial Macro Set:' in d[0] and
     'Initial Library:' in d[0] and 'Terminal Characters:' in d[0] and
