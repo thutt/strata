@@ -317,7 +317,7 @@ draw_centred(const Panel *p, int y, const char *text)
 }
 
 
-static void
+static int
 draw_hint(const Panel *p)
 {
     char hint[96];
@@ -330,6 +330,8 @@ draw_hint(const Panel *p)
     if (p->boxopen != 0) {
         draw_centred(p, p->top + 6, "Esc:exit  CTRL-T:look up");
     }
+
+    return (p->cols - slen(hint) - 2) / 2 + slen(hint) + 2;
 }
 
 
@@ -427,7 +429,17 @@ draw_panel(const Panel *p)
         draw_box(p);
     }
 
-    draw_hint(p);
+    int used = draw_hint(p);
+
+    /* The senses are paged by PgUp and PgDn; the list of other words is a
+       window on the whole word list and has no number of pages. */
+    if (p->found != 0) {
+        widgets_page_mark(0, p->top + p->height - 1, p->cols, used,
+                          widgets_page_top(p->first, p->nrows, p->page,
+                                           p->page),
+                          widgets_pages(p->nrows, p->page, p->page), 0);
+    }
+
     term_cursor(0, 0, 0);
     term_present();
 }

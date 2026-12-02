@@ -719,6 +719,8 @@ xtest: x11
 	$(PYT) tests/xpvopen.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	$(PYT) tests/xautopreview.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
+	$(PYT) tests/xpageinfo.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycap.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeywrap.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xdisplaygone.py

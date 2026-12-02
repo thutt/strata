@@ -81,6 +81,107 @@ box(int x, int y, int w, int h, const char *title)
 }
 
 
+/* How many pages a list of n lines has, for a window of vis lines that PgDn
+   moves by step lines (docs/PAGE-DISPLAY.txt). */
+int
+widgets_pages(int n, int vis, int step)
+{
+    if (vis < 1) {
+        vis = 1;
+    }
+
+    if (step < 1) {
+        step = 1;
+    }
+
+    if (n <= vis) {
+        return 1;
+    }
+
+    return 1 + (n - vis + step - 1) / step;
+}
+
+
+/* The page of a window whose first line is top. */
+int
+widgets_page_top(int top, int n, int vis, int step)
+{
+    int pages = widgets_pages(n, vis, step);
+    int page;
+
+    if (step < 1) {
+        step = 1;
+    }
+
+    if (top <= 0) {
+        return 1;
+    }
+
+    if (top >= n - vis) {
+        return pages;
+    }
+
+    page = (top + step - 1) / step + 1;
+
+    return page > pages ? pages : page;
+}
+
+
+/* The page of a list that PgDn moves by a window of vis items. */
+int
+widgets_page_item(int item, int n, int vis)
+{
+    int pages = widgets_pages(n, vis, vis);
+    int page = item < 0 ? 1 : item / (vis < 1 ? 1 : vis) + 1;
+
+    return page > pages ? pages : page;
+}
+
+
+/*
+ * The page display, the same in every panel: " Page N of M " at the right end
+ * of the row y (the bottom border of a box, or a bar of the screen), and
+ * nothing for a single page.  used_end is the first column after the text
+ * that the row has already; the display never covers it.  A row too short
+ * for the words gets " N/M ", and a row too short for that gets nothing.  The
+ * result is the first column that the display uses, or x + w when it shows
+ * nothing.
+ */
+int
+widgets_page_mark(int x, int y, int w, int used_end, int page, int pages,
+                  int attr)
+{
+    char text[48];
+    int end = x + w - 2;
+
+    if (pages < 2) {
+        return x + w;
+    }
+
+    if (page < 1) {
+        page = 1;
+    }
+
+    if (page > pages) {
+        page = pages;
+    }
+
+    snprintf(text, sizeof text, " Page %d of %d ", page, pages);
+
+    if (end - slen(text) < used_end + 1) {
+        snprintf(text, sizeof text, " %d/%d ", page, pages);
+    }
+
+    if (end - slen(text) < used_end + 1) {
+        return x + w;
+    }
+
+    term_puts(end - slen(text), y, text, attr);
+
+    return end - slen(text);
+}
+
+
 /*
  * Does the field hold the name of a file or a folder?  Such a field holds
  * UTF-8, as the file system has it, and is edited one character at a time;
@@ -117,7 +218,7 @@ form_accept(const WField *f, int n,
  * The hint on the bottom border of a list: the keys that choose an entry,
  * as long as it fits the width of the box.
  */
-static void
+static int
 list_hint(int x, int y, int w)
 {
     const char *full = " Ins or Enter selects, Esc cancels ";
@@ -125,14 +226,22 @@ list_hint(int x, int y, int w)
 
     if (w >= slen(full) + 4) {
         term_puts(x + 2, y, full, 0);
-    } else if (w >= slen(shrt) + 4) {
-        term_puts(x + 2, y, shrt, 0);
+
+        return x + 2 + slen(full);
     }
+
+    if (w >= slen(shrt) + 4) {
+        term_puts(x + 2, y, shrt, 0);
+
+        return x + 2 + slen(shrt);
+    }
+
+    return x + 2;
 }
 
 
 /* The hint of a list of folders and files: Left goes up one folder. */
-static void
+static int
 list_hint_up(int x, int y, int w)
 {
     const char *full = " Ins or Enter selects, Left goes up, Esc cancels ";
@@ -140,9 +249,17 @@ list_hint_up(int x, int y, int w)
 
     if (w >= slen(full) + 4) {
         term_puts(x + 2, y, full, 0);
-    } else if (w >= slen(shrt) + 4) {
-        term_puts(x + 2, y, shrt, 0);
+
+        return x + 2 + slen(full);
     }
+
+    if (w >= slen(shrt) + 4) {
+        term_puts(x + 2, y, shrt, 0);
+
+        return x + 2 + slen(shrt);
+    }
+
+    return x + 2;
 }
 
 
@@ -207,7 +324,9 @@ popup_menu(const char *title, const char **items, int n, int sel)
         int y = (R - h) / 2;
 
         box(x, y, w, h, title);
-        list_hint(x, y + h - 1, w);
+        widgets_page_mark(x, y + h - 1, w, list_hint(x, y + h - 1, w),
+                          widgets_page_item(sel, n, vis),
+                          widgets_pages(n, vis, vis), 0);
 
         /* An entry that is wider than the list shows its end, which is the
            end of a name with its extension. */
@@ -451,16 +570,23 @@ list_desc_run(const char *title, const char **names, const char **descs,
 
         box(x, y, w, h, title);
 
+        int used = x + 2;
+
         if (find[0] != '\0' && w >= (int)strlen(find) + 14) {
             char shown[80];
 
             snprintf(shown, sizeof shown, " Find: %s ", find);
             term_puts(x + 2, y + h - 1, shown, 0);
+            used = x + 2 + slen(shown);
         } else if (up != 0) {
-            list_hint_up(x, y + h - 1, w);
+            used = list_hint_up(x, y + h - 1, w);
         } else {
-            list_hint(x, y + h - 1, w);
+            used = list_hint(x, y + h - 1, w);
         }
+
+        widgets_page_mark(x, y + h - 1, w, used,
+                          widgets_page_item(sel, n, vis),
+                          widgets_pages(n, vis, vis), 0);
 
         for (int i = 0; i < vis && top + i < n; i++) {
             if (top + i == sel) {
@@ -1338,7 +1464,7 @@ form_click(WField *f, int n, int x, int y, int w, int step, int vx, int vw,
 int
 popup_form_nav(const char *title, WField *f, int n,
                int (*check)(const WField *f, int n, char *err, int errcap),
-               int paging)
+               int paging, int page)
 {
     int focus = 0;
     int pos = 0;
@@ -1382,8 +1508,10 @@ popup_form_nav(const char *title, WField *f, int n,
 
         box(x, y, w, h, title);
         if (paging != 0) {
-            term_puts(x + (w - 46) / 2, y + h - 1,
+            /* The hint is at the left, so that the page display has room. */
+            term_puts(x + 2, y + h - 1,
                       " Ins accepts, Esc cancels, PgUp/PgDn panels ", 0);
+            widgets_page_mark(x, y + h - 1, w, x + 2 + 44, page, paging, 0);
         } else {
             term_puts(x + (w - 36) / 2, y + h - 1,
                       " Ins accepts, Esc cancels ", 0);
@@ -1702,7 +1830,7 @@ int
 popup_form(const char *title, WField *f, int n,
            int (*check)(const WField *f, int n, char *err, int errcap))
 {
-    return popup_form_nav(title, f, n, check, 0);
+    return popup_form_nav(title, f, n, check, 0, 1);
 }
 
 
@@ -2149,9 +2277,20 @@ pager(const char *title, char **lines, int n)
         term_fill(0, 0, C, 1, ' ', TS_STATUS);
         term_puts(1, 0, title, TS_STATUS);
         char st[48];
+        /* The pager lets the last line reach the top, so that it has
+           vis - 1 more lines to go through than a list. */
+        int at = widgets_page_mark(0, 0, C + 2, slen(title) + 2,
+                                   widgets_page_top(top, n + vis - 1, vis,
+                                                    vis - 1),
+                                   widgets_pages(n + vis - 1, vis, vis - 1),
+                                   TS_STATUS);
 
+        /* The count of lines is left of the page display, when it fits. */
         snprintf(st, sizeof st, "line %d/%d", top + 1, n);
-        term_puts(C - slen(st) - 1, 0, st, TS_STATUS);
+
+        if (at - slen(st) - 3 > slen(title) + 2) {
+            term_puts(at - slen(st) - 3, 0, st, TS_STATUS);
+        }
 
         for (int i = 0; i < vis && top + i < n; i++) {
             const char *s = lines[top + i];
@@ -2229,15 +2368,11 @@ popup_pages(const char *title, char **lines, int n, int *top)
             *top = 0;
         }
 
-        int pages = (n + vis - 1) / vis;
-        int page = pages > 1 ? (*top + vis - 1) / vis + 1 : 1;
-        char st[48];
-
         box(x, y, w, h, title);
-        snprintf(st, sizeof st, " Page %d of %d ", page > pages ? pages : page,
-                 pages);
-        term_puts(x + w - slen(st) - 2, y + h - 1, st, 0);
         term_puts(x + 2, y + h - 1, " Up Down PgUp PgDn Esc ", 0);
+        widgets_page_mark(x, y + h - 1, w, x + 2 + 23,
+                          widgets_page_top(*top, n, vis, vis),
+                          widgets_pages(n, vis, vis), 0);
 
         for (int i = 0; i < vis && *top + i < n; i++) {
             const char *s = lines[*top + i];
@@ -2354,6 +2489,7 @@ help_viewer(int topic)
     int top = 0;
     int sel = 0;
     int zoom = 0;
+    int scrolled = 0;
 
     for (;;) {
         int R = term_rows();
@@ -2382,7 +2518,28 @@ help_viewer(int topic)
             sel = 0;
         }
 
-        if (nl != 0) {
+        if (top > pg.n - vis) {
+            top = pg.n - vis;
+        }
+
+        if (top < 0) {
+            top = 0;
+        }
+
+        if (nl != 0 && scrolled != 0) {
+            /* A key that scrolls the page moves the selection to the first
+               link in view; a page with none keeps it. */
+            int ln = pg.span[lk[sel]].line;
+
+            for (int i = 0; i < nl && (ln < top || ln >= top + vis); i++) {
+                int l = pg.span[lk[i]].line;
+
+                if (l >= top && l < top + vis) {
+                    sel = i;
+                    ln = l;
+                }
+            }
+        } else if (nl != 0) {
             int ln = pg.span[lk[sel]].line;
 
             if (ln < top) {
@@ -2392,19 +2549,16 @@ help_viewer(int topic)
             }
         }
 
-        if (top > pg.n - vis) {
-            top = pg.n - vis;
-        }
-
-        if (top < 0) {
-            top = 0;
-        }
+        scrolled = 0;
 
         char caption[160];
 
         snprintf(caption, sizeof caption, "HELP: %s", h->title[topic]);
         w_base();
         box(0, R - H, C, H, caption);
+        widgets_page_mark(0, R - 1, C, 0,
+                          widgets_page_top(top, pg.n, vis, vis - 1),
+                          widgets_pages(pg.n, vis, vis - 1), 0);
 
         for (int i = 0; i < vis && top + i < pg.n; i++) {
             const char *s = pg.line[top + i];
@@ -2451,6 +2605,10 @@ help_viewer(int topic)
         int base = K_BASE(k);
         int done = 0;
         int link_topic = nl != 0 ? pg.span[lk[sel]].topic : -1;
+
+        scrolled = base == K_UP || base == K_DOWN || base == K_HOME ||
+                   base == K_END || base == K_PGUP || base == K_PGDN ||
+                   base == ' ';
 
         if (base == K_ESC || base == K_F(1) || base == 'q') {
             done = 1;

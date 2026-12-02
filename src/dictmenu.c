@@ -156,6 +156,9 @@ paint(const Panel *p)
     y = (R - h) / 2;
     box(x, y, w, h, TITLE);
     vis = h - 5;
+    widgets_page_mark(x, y + h - 1, w, x + 2, widgets_page_item(p->sel,
+                                                                p->d.n, vis),
+                      widgets_pages(p->d.n, vis, vis), 0);
     if (p->hy != 0) {
         snprintf(line, sizeof line, "Hyphenation, your words: %d   "
                                     "Tab: Spelling", p->d.n);

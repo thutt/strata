@@ -213,6 +213,8 @@ popup_form(const char *title, WField *f, int n,
  * The same, for a panel that is one of several: PgUp returns POPUP_NEXT and
  * PgDn POPUP_PREV, so that the caller can show another panel.  Ins still
  * returns 1 and Esc 0.
+ * paging is the number of panels (0 for a panel that is alone) and page the
+ * number of this one, from 1: the panel shows "Page page of paging".
  */
 enum {
     POPUP_NEXT = 2,
@@ -243,7 +245,37 @@ widgets_set_dir(const char *dir);
 int
 popup_form_nav(const char *title, WField *f, int n,
                int (*check)(const WField *f, int n, char *err, int errcap),
-               int paging);
+               int paging, int page);
+
+
+/*
+ * The page display of the panels that PgUp and PgDn move through (see
+ * docs/PAGE-DISPLAY.txt).  widgets_pages gives the number of pages of a list
+ * of n lines in a window of vis lines that PgDn moves by step lines;
+ * widgets_page_top gives the page of a window that starts at line top, and
+ * widgets_page_item the page of the item that a list has selected (PgDn
+ * moves it by vis).  widgets_page_mark writes " Page N of M " at the right
+ * end of the row y of a box of width w at column x (a shorter form, or
+ * nothing, where the row has no room; nothing for one page) and gives the
+ * first column that it used, or x + w.  used_end is the first column after
+ * the text that the row has already, and attr the attribute to write with.
+ * Every panel with PgUp and PgDn logic calls it.
+ */
+int
+widgets_pages(int n, int vis, int step);
+
+
+int
+widgets_page_top(int top, int n, int vis, int step);
+
+
+int
+widgets_page_item(int item, int n, int vis);
+
+
+int
+widgets_page_mark(int x, int y, int w, int used_end, int page, int pages,
+                  int attr);
 
 
 /*

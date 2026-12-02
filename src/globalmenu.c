@@ -31,6 +31,11 @@
 /* The counters are shown nine to a page. */
 #define COUNTER_PAGES ((MAX_COUNTERS + 8) / 9)
 
+/* The panels that PgUp and PgDn go through in Global, Marker: the Marker
+   Format panel, three of display modes, the keycaps, the notes and the
+   counters. */
+#define MARKER_PANELS (5 + COUNTER_PAGES + NK_COUNT)
+
 
 void
 globalmenu_typeface(Editor *e)
@@ -917,7 +922,8 @@ globalmenu_format(Editor *e)
             snprintf(title, sizeof title, "Level %d Format (%s)", scope, what);
         }
 
-        int r = popup_form_nav(title, fs.f[page], fs.n[page], NULL, 1);
+        int r = popup_form_nav(title, fs.f[page], fs.n[page], NULL,
+                           NPANELS, page + 1);
 
         if (r == POPUP_NEXT) {
             page = (page + 1) % NPANELS;
@@ -1388,17 +1394,21 @@ globalmenu_marker(Editor *e)
 
             snprintf(title, sizeof title, "Counter Format (%d of %d)",
                      cpage, COUNTER_PAGES);
-            r = popup_form_nav(title, &cf[(cpage - 1) * 18], 18, NULL, 1);
+            r = popup_form_nav(title, &cf[(cpage - 1) * 18], 18, NULL,
+                               MARKER_PANELS, page + 1);
         } else if (page >= 5) {
             static const char *const ntitle[NK_COUNT] = {
                 "Footnote Format", "Levelnote Format", "Endnote Format"};
             int nk = 4 + NK_COUNT - page;
 
-            r = popup_form_nav(ntitle[nk], np[nk], npn[nk], NULL, 1);
+            r = popup_form_nav(ntitle[nk], np[nk], npn[nk], NULL,
+                               MARKER_PANELS, page + 1);
         } else if (page == 4) {
-            r = popup_form_nav("Keycap Format", kc, 4, keycap_check, 1);
+            r = popup_form_nav("Keycap Format", kc, 4, keycap_check,
+                               MARKER_PANELS, page + 1);
         } else if (page == 0) {
-            r = popup_form_nav("Marker Format", fmt, 9, NULL, 1);
+            r = popup_form_nav("Marker Format", fmt, 9, NULL, MARKER_PANELS,
+                               page + 1);
         } else {
             char title[48];
 
@@ -1406,14 +1416,13 @@ globalmenu_marker(Editor *e)
                      page);
             r = popup_form_nav(title, col[page - 1],
                                marker_page_count[page - 1] + (page == 1),
-                               NULL, 1);
+                               NULL, MARKER_PANELS, page + 1);
         }
 
         if (r == POPUP_NEXT) {
-            page = (page + 1) % (5 + COUNTER_PAGES + NK_COUNT);
+            page = (page + 1) % MARKER_PANELS;
         } else if (r == POPUP_PREV) {
-            page = (page + 4 + COUNTER_PAGES + NK_COUNT) %
-                   (5 + COUNTER_PAGES + NK_COUNT);
+            page = (page + MARKER_PANELS - 1) % MARKER_PANELS;
         } else if (r == 0) {
             return;
         } else {
@@ -2099,7 +2108,7 @@ globalmenu_page(Editor *e)
 
     for (;;) {
         int r = popup_form_nav(layout_titles[page], ps.f[page], ps.n[page],
-                               NULL, 1);
+                               NULL, NLAYOUTS, page + 1);
 
         if (r == POPUP_NEXT) {
             page = (page + 1) % NLAYOUTS;

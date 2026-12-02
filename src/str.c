@@ -858,6 +858,7 @@ paint_custom_page(void)
     term_puts(x + (w - tl - 2) / 2, y, " ", 0);
     term_puts(x + (w - tl - 2) / 2 + 1, y, ptitle, TA_BOLD);
     term_puts(x + (w - tl - 2) / 2 + 1 + tl, y, " ", 0);
+    widgets_page_mark(x, y + h - 1, w, x + 2, f_page + 1, f_pages, 0);
     colors_page_content(x, y, w);
     paint_footer();
 }
@@ -933,9 +934,14 @@ paint_form(void)
     term_puts(x + (w - tl - 2) / 2, y, " ", 0);
     term_puts(x + (w - tl - 2) / 2 + 1, y, ptitle, TA_BOLD);
     term_puts(x + (w - tl - 2) / 2 + 1 + tl, y, " ", 0);
-    term_puts(x + (w - bl - 2) / 2, y + h - 1, " ", 0);
-    term_puts(x + (w - bl - 2) / 2 + 1, y + h - 1, f_bottom, TA_BOLD);
-    term_puts(x + (w - bl - 2) / 2 + 1 + bl, y + h - 1, " ", 0);
+    /* The text of a panel of several pages is at the left, so that the page
+       display has room at the right. */
+    int bx = f_pages > 1 ? x + 2 : x + (w - bl - 2) / 2;
+
+    term_puts(bx, y + h - 1, " ", 0);
+    term_puts(bx + 1, y + h - 1, f_bottom, TA_BOLD);
+    term_puts(bx + 1 + bl, y + h - 1, " ", 0);
+    widgets_page_mark(x, y + h - 1, w, bx + bl + 2, f_page + 1, f_pages, 0);
     int vx = x + lw + 4;
     int vw = w - lw - 6;
 
@@ -3007,8 +3013,7 @@ do_setup(void)
 
     f_check = setup_check;
     f_del_default = 1;
-    f_bottom_text = "Ins: Use Settings  Del: Default  PgUp/PgDn: Page  "
-                    "Esc: Cancel";
+    f_bottom_text = "Ins: Use  Del: Default  PgUp/PgDn: Page  Esc: Cancel";
 
     if (form("Setup", f, SU_COUNT, "Setup", hook_files) == 0) {
         colors_page_end(0);
