@@ -584,6 +584,12 @@ Writing, Marks | The findings as markers in the text: mark them, go to the
 .end
 The reports have no key.  {k:Ctrl-W} goes between the two windows of a report or
 of a finding, and {k:Ctrl-F12} on a finding opens it.
+.ix Writing Aids, rules on and off
+Each rule of the Writing Aids (the long sentences, the expletive openers, the
+passives, the doubled words and the phrases) can be turned off in Setup, on
+the page Writing Aids ({n:str-setup-writing}).  A rule that is off is left out
+of the reports, with the words "off (Setup, Writing Aids)" in its place, and
+out of the markers.  The doubled words are off until you turn them on.
 
 .h3 What is read [spell-writing-read]
 .ix Writing Aids, scope
@@ -810,7 +816,9 @@ Mark the findings | Reads the document, the block or the section as the reports
  | do, and puts a marker at the end of each finding: after the sentence for a
  | long sentence and an expletive opening, after the word or the phrase for
  | the others.  The markers of the last run go first, so a new run replaces
- | them and never adds to them.  The text is not changed.
+ | them and never adds to them, except the markers of a rule that is off in
+ | Setup: they stay until Clear findings of a kind removes them.  A rule that
+ | is off ({n:str-setup-writing}) finds nothing.  The text is not changed.
 Next finding | Goes to the next marker of the Writing Aids after the cursor and
  | wraps at the end of the document; the message line gives its number.
 Previous finding | The same, backwards.

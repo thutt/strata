@@ -287,3 +287,31 @@ never changed.  The design, the records of the marker, the file format point
 and what others see are in docs/WWB-MARKERS.txt.  Every finding of the
 lists carries its end (WwbFinding.end) and its kind (WwbFinding.kind) for
 this.
+
+6. The rules on and off in Setup (W145)
+
+Setup of the Document Manager has a fourth page, Setup (Writing Aids), with a
+choice of Yes and No for each rule: Long Sentences, Expletive Openers, Passive
+Sentences, Doubled Words and Wordy Phrases.  The keys of the file of the
+settings (src/config.c) are wa_long, wa_expletive, wa_passive, wa_doubled and
+wa_phrases, always saved; a value other than yes, no, 1 or 0 keeps the
+default.  The defaults are yes for every rule except the doubled words, which
+is no until the rule is right on real text (docs of task 71: 0 of 134
+findings were right).
+
+The Editor reads the file at each run of a report or of Mark the findings (the
+function wwb_rules_off in src/ui.c), so a change made in Setup applies to the
+next run of an Editor that is already open.  The rules that are off are the
+bits of WwbOptions.off (WWB_KIND_BIT of the kind of finding).  The place of the
+check is one: the end of wwb_analyse (drop_rules_off in src/wwb.c) takes the
+lists and the counts of a rule that is off away, so that the report, the
+Summary and the markers cannot have its findings; the grades and the counts of
+words and sentences are not findings and stay.  The report says "off (Setup,
+Writing Aids)" in the place of a count or a list (src/wwbrep.c).  The detection
+of the rules is not changed by this.
+
+Mark the findings replaces the markers of the last run except the markers of a
+rule that is off (src/wwbmark.c, wwbm_apply): Clear findings of a kind removes
+those.  Tests: tests/wwbtest.c (test_rules_off), tests/wwbrules.py,
+tests/setuppages.py (the fourth page), tests/xmousefield.py (the mouse on the
+page).

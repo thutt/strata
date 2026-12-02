@@ -163,8 +163,9 @@ The Printer uses the family to choose the type.  See [[Typeface List]].
 
 = Setup
 ~ Document Manager:Setup
-Your settings, which are kept for every document.  Setup is one panel of three
-pages: the settings, the colors of the screen and the advanced settings.
+Your settings, which are kept for every document.  Setup is one panel of four
+pages: the settings, the colors of the screen, the advanced settings and the
+rules of the Writing Aids.
 {PgUp} goes to the next page and {PgDn} to the one before, as in the panels of
 the Editor.  {Ins} saves what was typed on all the pages; {Esc} takes it all
 back.  The fields of the first page are in four groups, Documents, Printing,
@@ -206,7 +207,7 @@ in the line at the foot.  Nothing else that you typed is lost.
   empty means all the rows).  Tab goes from one field to the other.  The
   program never changes the size of your terminal.
 - Page 2, the colors of the screen: press {PgUp}.  See [[Screen Colors]].
-- Page 3, the advanced settings: press {PgUp} twice, or {PgDn} once.
+- Page 3, the advanced settings: press {PgUp} twice, or {PgDn} twice.
   Initial Macro Set and Initial Library name a macro file and a library file
   that the Editor loads when it starts, as Tools, Macros, Retrieve and Tools,
   Library, Retrieve do; Keypad + or F2 chooses a file, a name without a slash
@@ -221,6 +222,13 @@ in the line at the foot.  Nothing else that you typed is lost.
   overrules it.
   Editor program: the path of the Editor.  Help File: the path of the help
   file, one file for every version.
+- Page 4, the rules of the Writing Aids: press {PgUp} three times, or {PgDn}
+  once.  Long Sentences, Expletive Openers, Passive Sentences, Doubled Words
+  and Wordy Phrases are each a choice of Yes and No.  A rule that is No is
+  left out of the reports and of Mark the findings of Tools, Writing; the
+  markers that it made earlier stay until Clear findings of a kind removes
+  them.  Every rule is Yes at the start except Doubled Words, which is No.
+  See [[Writing Aids]].
 
 = Screen Colors
 ~ Setup:Screen Colors

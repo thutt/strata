@@ -351,6 +351,22 @@ try:
     y, l = line_of('Window Rows')
     check('Setup: a click in the second field of a row of two chooses it',
           'Terminal: 24' in l, l)
+    # The page of the rules of the Writing Aids (W145): PgDn goes to it.
+    key(w, 'Next')
+    settle(0.5)
+    wait(lambda s: 'Doubled Words:' in s)
+    y, l = line_of('Doubled Words:')
+    c = l.index('No')
+    click(w, c, y)
+    y, l = line_of('Doubled Words:')
+    check('Setup, Writing Aids: a click on a rule gives only the focus',
+          'No' in l[l.index('Doubled Words:'):l.index('Doubled Words:') + 24],
+          l)
+    click(w, c, y)
+    y, l = line_of('Doubled Words:')
+    check('Setup, Writing Aids: a second click on the value takes Yes',
+          'Yes' in l[l.index('Doubled Words:'):l.index('Doubled Words:') + 24],
+          l)
     p.terminate()
     p.wait(60)
 finally:

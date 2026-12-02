@@ -510,8 +510,22 @@ wwbm_apply(Editor *e, const WwbResult *r, int long_words, int *unmarked)
         strftime(when, sizeof when, "%Y-%m-%d %H:%M", &tmv);
     }
 
-    /* A new run replaces the markers of the last one. */
-    removed = remove_markers(e, -1);
+    /*
+     * A new run replaces the markers of the last one, except the markers of a
+     * rule that is off in Setup: only Clear findings of a kind removes those.
+     */
+    if (r->off == 0) {
+        removed = remove_markers(e, -1);
+    } else {
+        removed = 0;
+
+        for (int k = 0; k < WWB_K_COUNT; k++) {
+            if ((r->off & WWB_KIND_BIT(k)) == 0) {
+                removed += remove_markers(e, k);
+            }
+        }
+    }
+
     spots = calloc(usz(n > 0 ? n : 1), sizeof *spots);
 
     for (int k = 0; k < WWB_K_COUNT; k++) {

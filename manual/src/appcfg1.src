@@ -167,7 +167,9 @@ not want to show.
 The file is plain text.  Each line has the form {c:key=value}.  Every time the
 file is saved the program writes these lines, in this order.
 - Always: {c:workdir}, {c:stred}, {c:help}, {c:autosave}, {c:autosave_seconds},
-  {c:autopreview}, {c:expanded_status}, {c:onscreen_help}, {c:show_marks} and {c:show_dots}.
+  {c:autopreview}, {c:wa_long}, {c:wa_expletive}, {c:wa_passive},
+  {c:wa_doubled}, {c:wa_phrases}, {c:expanded_status}, {c:onscreen_help},
+  {c:show_marks} and {c:show_dots}.
 - When the value is not empty: {c:initial_macros}, {c:initial_library},
   {c:pdf_dir}, {c:pdf_viewer} and {c:spell_language}.
 - When the value is not the default: {c:backups} (not 3), {c:undo_levels} (not
@@ -232,7 +234,10 @@ For the keys {c:autosave}, {c:autopreview}, {c:expanded_status}, {c:onscreen_hel
 words {c:no} and {c:0} (in lower case, exactly) mean No; every other text
 means Yes, and so does an empty value.  So {c:No}, {c:NO}, {c:off}, {c:false}
 and {c:maybe} all mean Yes.  The program itself writes only {c:yes} and
-{c:no}.  Write {c:no} in lower case when you edit the file by hand.
+{c:no}.  Write {c:no} in lower case when you edit the file by hand.  The keys
+of the rules of the Writing Aids ({n:appcfg-key-rules}) are read more
+strictly: only {c:yes}, {c:1}, {c:no} and {c:0} count, and any other text
+keeps the default of the rule.
 .note The Yes or No fields of the panels differ: they accept {c:yes} and
   {c:no} in either case (the Autosave field of
   Setup is a choice of Yes and No; see {n:appcfg-setup}).

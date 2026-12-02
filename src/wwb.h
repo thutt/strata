@@ -117,6 +117,7 @@ typedef struct {
     int long_words; /* the sentences above this many words are long */
     int notes; /* the usage notes are on */
     const char *user; /* the text of the user phrase file, or NULL */
+    unsigned off; /* bit WWB_K_x set: that rule is off (Setup, W145) */
 } WwbOptions;
 
 /* The kinds of finding (the list that a finding is in). */
@@ -171,6 +172,7 @@ typedef struct {
     int doubled;
     int long_words; /* the limit that was used */
     int notes_on;
+    unsigned off; /* bit WWB_K_x set: that rule was off, nothing was found */
     double kincaid;
     double ari;
     double coleman;
@@ -184,6 +186,9 @@ typedef struct {
 
 WwbResult *
 wwb_analyse(const WwbText *t, const WwbOptions *o);
+
+/* The bit of a kind of finding in the field off of the options and results. */
+#define WWB_KIND_BIT(kind) (1u << (kind))
 
 void
 wwb_result_free(WwbResult *r);

@@ -43,6 +43,33 @@ config_defaults(Config *c)
     c->show_marks = 1;
     c->undo_levels = CONFIG_UNDO_DEFAULT;
     c->backups = CONFIG_BACKUPS_DEFAULT;
+
+    for (int i = 0; i < CONFIG_WA_COUNT; i++) {
+        c->wa_on[i] = config_wa_default(i);
+    }
+}
+
+
+static const char *const wa_keys[CONFIG_WA_COUNT] = {
+    "wa_long", "wa_expletive", "wa_passive", "wa_doubled", "wa_phrases"};
+
+
+const char *
+config_wa_key(int rule)
+{
+    if (rule < 0 || rule >= CONFIG_WA_COUNT) {
+        return NULL;
+    }
+
+    return wa_keys[rule];
+}
+
+
+int
+config_wa_default(int rule)
+{
+    /* The doubled words are off until their rule is right (W129). */
+    return rule != CONFIG_WA_DOUBLED;
 }
 
 
@@ -349,6 +376,18 @@ set_bool(int *v, const char *s)
 }
 
 
+/* A rule of the Writing Aids: yes or no; any other text keeps the value. */
+static void
+set_rule(int *v, const char *s)
+{
+    if (strcmp(s, "yes") == 0 || strcmp(s, "1") == 0) {
+        *v = 1;
+    } else if (strcmp(s, "no") == 0 || strcmp(s, "0") == 0) {
+        *v = 0;
+    }
+}
+
+
 /* One line, key=value, of the file or of an older file. */
 static void
 set_value(Config *c, const char *key, const char *val)
@@ -369,6 +408,12 @@ set_value(Config *c, const char *key, const char *val)
         set_int(&c->autosave_seconds, val, 1, 86400);
     } else if (strcmp(key, "autopreview") == 0) {
         set_bool(&c->autopreview, val);
+    } else if (strncmp(key, "wa_", 3) == 0) {
+        for (int i = 0; i < CONFIG_WA_COUNT; i++) {
+            if (strcmp(key, wa_keys[i]) == 0) {
+                set_rule(&c->wa_on[i], val);
+            }
+        }
     } else if (strcmp(key, "expanded_status") == 0) {
         set_bool(&c->expanded_status, val);
     } else if (strcmp(key, "onscreen_help") == 0) {
@@ -674,6 +719,11 @@ config_save(const Config *c, char *err, int errcap)
     fprintf(f, "autosave=%s\nautosave_seconds=%d\n",
             c->autosave != 0 ? "yes" : "no", c->autosave_seconds);
     fprintf(f, "autopreview=%s\n", c->autopreview != 0 ? "yes" : "no");
+
+    for (int i = 0; i < CONFIG_WA_COUNT; i++) {
+        fprintf(f, "%s=%s\n", wa_keys[i], c->wa_on[i] != 0 ? "yes" : "no");
+    }
+
     fprintf(f, "expanded_status=%s\nonscreen_help=%s\nshow_marks=%s\n",
             c->expanded_status != 0 ? "yes" : "no",
             c->onscreen_help != 0 ? "yes" : "no",

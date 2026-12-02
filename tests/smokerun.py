@@ -73,7 +73,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'setuppages.py',
            'gsdoc.py', 'tplfield.py', 'inslist.py', 'cursorpos.py',
            'deepsect.py', 'wwbtui.py', 'wwbprint.py', 'wwbmark.py',
-           'wwbmarkall.py', 'wwbmarkkind.py', 'titlesect.py',
+           'wwbmarkall.py', 'wwbmarkkind.py', 'wwbrules.py', 'titlesect.py',
            'termresize.py',
            'commentkeys.py', 'spellmarker.py', 'keylist.py', 'letters.py', 'envsamples.py', 'story.py', 'keymap_check.py',
            'commentkeys.py', 'spellmarker.py', 'keylist.py', 'keyassign.py', 'letters.py', 'envsamples.py', 'story.py', 'keymap_check.py',

@@ -130,6 +130,25 @@ footer shows "Settings saved to {c:PATH}" with the full path of {c:config}.
 The third page, the advanced settings, has the Initial Macro Set, the Initial
 Library, Terminal Characters, the Editor program and the Help File; {k:PgUp}
 and {k:PgDn} go from page to page, and {k:Ins} on any page keeps all of them.
+.h3 The rules of the Writing Aids [appcfg-key-rules]
+.ix wa_long
+.ix wa_expletive
+.ix wa_passive
+.ix wa_doubled
+.ix wa_phrases
+The fourth page has a choice of Yes and No for each rule of the Writing Aids.
+.table 22 16 22
+Rule | Key | Default
+Long Sentences | {c:wa_long} | yes
+Expletive Openers | {c:wa_expletive} | yes
+Passive Sentences | {c:wa_passive} | yes
+Doubled Words | {c:wa_doubled} | no
+Wordy Phrases | {c:wa_phrases} | yes
+.end
+The value is {c:yes} or {c:no}; {c:1} and {c:0} are read as well, and any other
+text keeps the default of the rule.  The keys are always saved.  A rule that
+is {c:no} is left out of the reports and of Mark the findings
+({n:str-setup-writing}).
 .pic pictures/str-setup-panel.png 5 The Setup panel.
 .h2 The Options panel and the keys [appcfg-options]
 .ix Options panel, keys

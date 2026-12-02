@@ -122,6 +122,31 @@ percent(int part, int whole)
 }
 
 
+#define OFF_TEXT "off (Setup, Writing Aids)"
+
+
+/* 1 when the rule of the kind was turned off in Setup (W145). */
+static int
+rule_off(const WwbResult *r, int kind)
+{
+    return (r->off & WWB_KIND_BIT(kind)) != 0;
+}
+
+
+/* The count of a kind for a line of the summary: the number, or off. */
+static const char *
+count_text(const WwbResult *r, int kind, int n, char *buf, size_t cap)
+{
+    if (rule_off(r, kind) != 0) {
+        return "off";
+    }
+
+    snprintf(buf, cap, "%d", n);
+
+    return buf;
+}
+
+
 static void
 rep_header(const WwbResult *r, const char *scope, const char *lang,
            WwbLines *l)
@@ -169,9 +194,15 @@ rep_summary(const WwbResult *r, const char *scope, const char *lang,
     wl_addf(l, 0, "Pos %ld  Sect %s  Shortest sentence: %d word%s",
             r->shortest_pos, r->shortest_sect, r->shortest,
             r->shortest == 1 ? "" : "s");
-    wl_addf(l, 0, "Short sentences (fewer than 14 words): %d  Long sentences "
-                  "(more than %d words): %d", r->short_sentences,
-            r->long_words, r->long_sentences);
+    if (rule_off(r, WWB_K_LONG) != 0) {
+        wl_addf(l, 0, "Short sentences (fewer than 14 words): %d  Long "
+                      "sentences: " OFF_TEXT, r->short_sentences);
+    } else {
+        wl_addf(l, 0, "Short sentences (fewer than 14 words): %d  Long "
+                      "sentences (more than %d words): %d",
+                r->short_sentences, r->long_words, r->long_sentences);
+    }
+
     wl_add(l, 0, "Readability grades (W words, N sentences, S syllables, L "
                  "letters):");
     wl_addf(l, 0, "Kincaid grade %.1f = 11.8*S/W + 0.39*W/N - 15.59",
@@ -187,10 +218,22 @@ rep_summary(const WwbResult *r, const char *scope, const char *lang,
     wl_addf(l, 0, "Nominalizations (ESTIMATE): %d words end in tion, ment, "
                   "ness or ity, %.1f%% of the words", r->nominalizations,
             percent(r->nominalizations, r->words));
-    wl_addf(l, 0, "Passive sentences (ESTIMATE): %d, %.1f%% of the sentences",
-            r->passives, percent(r->passives, r->sentences));
-    wl_addf(l, 0, "Expletive openers: %d  Doubled words: %d  Phrases: %d",
-            r->expletives, r->doubled, r->phrases);
+    if (rule_off(r, WWB_K_PASSIVE) != 0) {
+        wl_add(l, 0, "Passive sentences: " OFF_TEXT);
+    } else {
+        wl_addf(l, 0, "Passive sentences (ESTIMATE): %d, %.1f%% of the "
+                      "sentences", r->passives,
+                percent(r->passives, r->sentences));
+    }
+
+    char ne[16];
+    char nd[16];
+    char np[16];
+
+    wl_addf(l, 0, "Expletive openers: %s  Doubled words: %s  Phrases: %s",
+            count_text(r, WWB_K_EXPLETIVE, r->expletives, ne, sizeof ne),
+            count_text(r, WWB_K_DOUBLED, r->doubled, nd, sizeof nd),
+            count_text(r, WWB_K_PHRASE, r->phrases, np, sizeof np));
 
     if (r->notes_on == 0) {
         wl_addf(l, 0, "Usage notes are off: %d found.  The line +notes in "
@@ -208,6 +251,12 @@ rep_phrases(const WwbResult *r, WwbLines *l)
                  "is a suggestion.  The line !phrase in strata.phrases "
                  "dismisses an entry.");
 
+    if (rule_off(r, WWB_K_PHRASE) != 0) {
+        wl_add(l, 0, "The rule of the phrases is " OFF_TEXT ".");
+
+        return;
+    }
+
     if (r->phrases == 0) {
         wl_add(l, 0, "No phrase of the list was found.");
 
@@ -222,16 +271,31 @@ static void
 rep_sentences(const WwbResult *r, WwbLines *l)
 {
     wl_add(l, 1, "Sentences");
-    wl_addf(l, 0, "Long sentences (more than %d words): %d", r->long_words,
-            r->long_sentences);
-    wl_list(l, &r->long_list, r->long_sentences);
-    wl_addf(l, 0, "Sentences that open with an expletive (There is, It is ... "
-                  "that): %d", r->expletives);
-    wl_list(l, &r->expletive_list, r->expletives);
-    wl_addf(l, 0, "Sentences with a passive (ESTIMATE: a form of to be and a "
-                  "participle; the form is in square brackets): %d",
-            r->passives);
-    wl_list(l, &r->passive_list, r->passives);
+
+    if (rule_off(r, WWB_K_LONG) != 0) {
+        wl_add(l, 0, "Long sentences: " OFF_TEXT);
+    } else {
+        wl_addf(l, 0, "Long sentences (more than %d words): %d",
+                r->long_words, r->long_sentences);
+        wl_list(l, &r->long_list, r->long_sentences);
+    }
+
+    if (rule_off(r, WWB_K_EXPLETIVE) != 0) {
+        wl_add(l, 0, "Sentences that open with an expletive: " OFF_TEXT);
+    } else {
+        wl_addf(l, 0, "Sentences that open with an expletive (There is, It "
+                      "is ... that): %d", r->expletives);
+        wl_list(l, &r->expletive_list, r->expletives);
+    }
+
+    if (rule_off(r, WWB_K_PASSIVE) != 0) {
+        wl_add(l, 0, "Sentences with a passive: " OFF_TEXT);
+    } else {
+        wl_addf(l, 0, "Sentences with a passive (ESTIMATE: a form of to be "
+                      "and a participle; the form is in square brackets): "
+                      "%d", r->passives);
+        wl_list(l, &r->passive_list, r->passives);
+    }
 }
 
 
@@ -239,6 +303,12 @@ static void
 rep_doubled(const WwbResult *r, WwbLines *l)
 {
     wl_add(l, 1, "Doubled words");
+
+    if (rule_off(r, WWB_K_DOUBLED) != 0) {
+        wl_add(l, 0, "The rule of the doubled words is " OFF_TEXT ".");
+
+        return;
+    }
 
     if (r->doubled == 0) {
         wl_add(l, 0, "No doubled word was found.");

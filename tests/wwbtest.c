@@ -84,6 +84,133 @@ has(const WwbList *l, const char *needle)
 }
 
 
+/* ----------------------------------------------------------- rules off */
+/* The analysis of a string with a long limit of 5 words and rules off. */
+static WwbResult *
+an_off(const char *text, unsigned off)
+{
+    WwbOptions o;
+    WwbText *t = wwb_text_from_string(text);
+    WwbResult *r;
+
+    memset(&o, 0, sizeof o);
+    o.long_words = 5;
+    o.off = off;
+    r = wwb_analyse(t, &o);
+    wwb_text_free(t);
+
+    return r;
+}
+
+
+static int
+count_of(const WwbResult *r, int kind)
+{
+    switch (kind) {
+    case WWB_K_LONG:
+        return r->long_sentences;
+    case WWB_K_EXPLETIVE:
+        return r->expletives;
+    case WWB_K_PASSIVE:
+        return r->passives;
+    case WWB_K_DOUBLED:
+        return r->doubled;
+    case WWB_K_PHRASE:
+        return r->phrases;
+    default:
+        return -1;
+    }
+}
+
+
+static const WwbList *
+list_of(const WwbResult *r, int kind)
+{
+    const WwbList *lists[WWB_K_COUNT] = {&r->long_list, &r->expletive_list,
+                                         &r->passive_list, &r->doubled_list,
+                                         &r->phrase_list};
+
+    return lists[kind];
+}
+
+
+/* A rule that is off finds nothing and the other rules find what they did. */
+static void
+test_rules_off(void)
+{
+    const char *text = "There is a dog in the park today. The ball was "
+                       "thrown by the boy to the girl. We went in order to "
+                       "see the the sea.";
+    WwbResult *all = an_off(text, 0);
+
+    for (int k = 0; k < WWB_K_COUNT; k++) {
+        CHECK(count_of(all, k) > 0, "kind %d has no finding to turn off", k);
+        CHECK(list_of(all, k)->n == count_of(all, k),
+              "kind %d: list %d, count %d", k, list_of(all, k)->n,
+              count_of(all, k));
+    }
+
+    CHECK(all->off == 0, "off of the usual analysis is %u", all->off);
+
+    for (int off = 0; off < WWB_K_COUNT; off++) {
+        WwbResult *r = an_off(text, WWB_KIND_BIT(off));
+
+        CHECK(r->off == WWB_KIND_BIT(off), "off %u", r->off);
+
+        for (int k = 0; k < WWB_K_COUNT; k++) {
+            if (k == off) {
+                CHECK(count_of(r, k) == 0 && list_of(r, k)->n == 0,
+                      "rule %d is off: count %d, list %d", k,
+                      count_of(r, k), list_of(r, k)->n);
+            } else {
+                CHECK(count_of(r, k) == count_of(all, k) &&
+                      list_of(r, k)->n == list_of(all, k)->n,
+                      "rule %d is on and must not change: %d, %d", k,
+                      count_of(r, k), list_of(r, k)->n);
+            }
+        }
+
+        CHECK(r->words == all->words && r->sentences == all->sentences &&
+              near(r->flesch, all->flesch),
+              "the counts of words and the grades do not change");
+        wwb_result_free(r);
+    }
+
+    /* Every rule off: no finding of any kind, and the report says off. */
+    WwbResult *none = an_off(text, (1u << WWB_K_COUNT) - 1u);
+    WwbLines lines;
+    int off_lines = 0;
+
+    for (int k = 0; k < WWB_K_COUNT; k++) {
+        CHECK(count_of(none, k) == 0, "kind %d found %d", k,
+              count_of(none, k));
+    }
+
+    wwb_report(none, WWB_FULL, "the test", "en_US", &lines);
+
+    for (int i = 0; i < lines.n; i++) {
+        if (strstr(lines.v[i].s, "off (Setup, Writing Aids)") != NULL) {
+            off_lines++;
+        }
+    }
+
+    CHECK(off_lines >= 7, "the report has %d lines that say off", off_lines);
+    wwb_lines_free(&lines);
+
+    /* A rule that is on does not say off. */
+    wwb_report(all, WWB_FULL, "the test", "en_US", &lines);
+
+    for (int i = 0; i < lines.n; i++) {
+        CHECK(strstr(lines.v[i].s, "off (Setup, Writing Aids)") == NULL,
+              "a rule that is on says off: %s", lines.v[i].s);
+    }
+
+    wwb_lines_free(&lines);
+    wwb_result_free(none);
+    wwb_result_free(all);
+}
+
+
 /* ---------------------------------------------------------------- counts */
 static void
 test_counts(void)
@@ -1145,6 +1272,7 @@ main(int argc, char **argv)
     }
 
     test_counts();
+    test_rules_off();
     test_syllables();
     test_findings();
     test_document();

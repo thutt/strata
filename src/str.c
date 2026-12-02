@@ -72,6 +72,8 @@ static int autosave_secs = 120;
 
 /* Automatic Preview: an open Viewer follows the text by itself. */
 static int autopreview_yes = 1;
+/* Writing Aids rules: 1 when the rule is on (Setup, the CONFIG_WA_ rules). */
+static int wa_on_val[CONFIG_WA_COUNT];
 static char workdir[PATH_MAX];
 /* The default CUPS queue of Setup, Printer; "" for none. */
 /* Where a print goes (Setup): "printer", "file" or "open"; the queue ("" is
@@ -124,6 +126,11 @@ conf_load(void)
     autosave_yes = cfg.autosave;
     autosave_secs = cfg.autosave_seconds;
     autopreview_yes = cfg.autopreview;
+
+    for (int i = 0; i < CONFIG_WA_COUNT; i++) {
+        wa_on_val[i] = cfg.wa_on[i];
+    }
+
     str_copy(print_to_val, sizeof print_to_val,
              config_print_to(&cfg) == CONFIG_PRINT_PRINTER ? "printer" :
              config_print_to(&cfg) == CONFIG_PRINT_OPEN    ? "viewer" :
@@ -171,6 +178,11 @@ conf_save(void)
     cfg.autosave = autosave_yes;
     cfg.autosave_seconds = autosave_secs;
     cfg.autopreview = autopreview_yes;
+
+    for (int i = 0; i < CONFIG_WA_COUNT; i++) {
+        cfg.wa_on[i] = wa_on_val[i];
+    }
+
     cfg.printer[0] = '\0';
     str_copy(cfg.print_to, sizeof cfg.print_to, print_to_val);
     str_copy(cfg.print_queue, sizeof cfg.print_queue, print_queue_val);
@@ -2497,11 +2509,21 @@ enum {
     SU_A_TEMPLATES,
     SU_A_FILE,
     SU_A_NOTE,
+    SU_W_H,
+    SU_W_LONG,
+    SU_W_EXPLETIVE,
+    SU_W_PASSIVE,
+    SU_W_DOUBLED,
+    SU_W_PHRASE,
+    SU_W_NOTE,
     SU_COUNT
 };
 
 /* The first field of the second page. */
 #define SU_PAGE2 SU_A_MACRO_SET
+
+/* The first field of the fourth page: the rules of the Writing Aids. */
+#define SU_PAGE4 SU_W_H
 
 #define SU_NOT_NOW " (not available now)"
 #define SU_DEFAULT_QUEUE "System default"
@@ -2736,7 +2758,8 @@ field_hint(Field *f, const char *help, const char *def, const char *defshow)
 /* The titles of the two pages of Setup. */
 static const char *const setup_titles[] = {"Setup (settings)",
                                            "Setup (screen colors)",
-                                           "Setup (advanced settings)"};
+                                           "Setup (advanced settings)",
+                                           "Setup (Writing Aids)"};
 
 
 static void
@@ -2933,12 +2956,52 @@ do_setup(void)
     field_init(&f[SU_A_NOTE], "", "", 0, NULL);
     f[SU_A_NOTE].note = 1;
 
+    /* The fourth page: the rules of the Writing Aids, a Yes or No each. */
+    field_heading(&f[SU_W_H], "Rules: No leaves a rule out of the reports and "
+                              "the markers");
+
+    static const struct {
+        int place;
+        const char *label;
+        const char *help;
+        int rule;
+    } wa_rules[] = {
+        {SU_W_LONG, "Long Sentences:",
+         "Sentences of more than 40 words.", CONFIG_WA_LONG},
+        {SU_W_EXPLETIVE, "Expletive Openers:",
+         "Sentences that open with There is, There are or It is ... that.",
+         CONFIG_WA_EXPLETIVE},
+        {SU_W_PASSIVE, "Passive Sentences:",
+         "Sentences with a form of to be and a participle (an estimate).",
+         CONFIG_WA_PASSIVE},
+        {SU_W_DOUBLED, "Doubled Words:",
+         "A word that is typed twice in a row, such as the the.",
+         CONFIG_WA_DOUBLED},
+        {SU_W_PHRASE, "Wordy Phrases:",
+         "The wordy and misused phrases of the list and of strata.phrases.",
+         CONFIG_WA_PHRASE}};
+
+    for (size_t i = 0; i < sizeof wa_rules / sizeof wa_rules[0]; i++) {
+        Field *w = &f[wa_rules[i].place];
+
+        field_init(w, wa_rules[i].label,
+                   wa_on_val[wa_rules[i].rule] != 0 ? "Yes" : "No", 0, NULL);
+        w->choices = yes_no;
+        w->nchoices = 2;
+        field_hint(w, wa_rules[i].help,
+                   config_wa_default(wa_rules[i].rule) != 0 ? "Yes" : "No",
+                   NULL);
+    }
+
+    field_init(&f[SU_W_NOTE], "", "", 0, NULL);
+    f[SU_W_NOTE].note = 1;
+
     for (int i = SU_PAGE2; i < SU_COUNT; i++) {
-        f[i].page = 2;
+        f[i].page = i >= SU_PAGE4 ? 3 : 2;
     }
 
     colors_page_begin();
-    f_pages_set = 3;
+    f_pages_set = 4;
     f_custom_set = 1;
     f_page_titles_set = setup_titles;
 
@@ -2981,6 +3044,11 @@ do_setup(void)
     str_copy(helppath, sizeof helppath, f[SU_A_HELP].val);
     autosave_yes = strcmp(f[SU_AUTOSAVE].val, "Yes") == 0;
     autopreview_yes = strcmp(f[SU_AUTOPREVIEW].val, "Yes") == 0;
+    wa_on_val[CONFIG_WA_LONG] = strcmp(f[SU_W_LONG].val, "Yes") == 0;
+    wa_on_val[CONFIG_WA_EXPLETIVE] = strcmp(f[SU_W_EXPLETIVE].val, "Yes") == 0;
+    wa_on_val[CONFIG_WA_PASSIVE] = strcmp(f[SU_W_PASSIVE].val, "Yes") == 0;
+    wa_on_val[CONFIG_WA_DOUBLED] = strcmp(f[SU_W_DOUBLED].val, "Yes") == 0;
+    wa_on_val[CONFIG_WA_PHRASE] = strcmp(f[SU_W_PHRASE].val, "Yes") == 0;
     autosave_secs = atoi(f[SU_INTERVAL].val);
     undo_levels_val = config_clamp_undo(atoi(f[SU_UNDO].val));
     str_copy(charset_val, sizeof charset_val,

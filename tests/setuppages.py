@@ -15,12 +15,13 @@
 
 """The Setup panel of the Document Manager: pages and choice keys.
 
-Setup is one panel of three pages (the settings, the screen colors, the
-advanced settings).  PgUp goes forward and PgDn backward, round and round,
-as the multi-page panels of the Editor do.  Ins keeps the changes of every
-page, Esc takes them all back.  A choice field takes Right (the next, none
-after the last), Left (the previous, none before the first), Space (the next,
-round to the first) and F2 or Keypad + (the list); a letter does nothing.
+Setup is one panel of four pages (the settings, the screen colors, the
+advanced settings, the rules of the Writing Aids).  PgUp goes forward and
+PgDn backward, round and round, as the multi-page panels of the Editor do.
+Ins keeps the changes of every page, Esc takes them all back.  A choice
+field takes Right (the next, none after the last), Left (the previous, none
+before the first), Space (the next, round to the first) and F2 or Keypad +
+(the list); a letter does nothing.
 
 Every check fails when its feature is turned off: a mutation of the program
 for each of them was run (see docs/DM-SETUP-DESIGN.txt).
@@ -93,18 +94,22 @@ def value(d, label):
 P1 = 'Setup (settings)'
 P2 = 'Setup (screen colors)'
 P3 = 'Setup (advanced settings)'
+P4 = 'Setup (Writing Aids)'
 
 # ---- the pages and the keys that go from page to page ------------------------
-d, h = run(SETUP + ['show', 'PGUP', 'show', 'PGUP', 'show', 'PGUP', 'show'])
-check('pages: PgUp goes forward: settings, colors, advanced, settings again',
-      P1 in d[0] and P2 in d[1] and P3 in d[2] and P1 in d[3], d)
-d, h = run(SETUP + ['PGDN', 'show', 'PGDN', 'show', 'PGDN', 'show'])
-check('pages: PgDn goes backward: advanced, colors, settings',
-      P3 in d[0] and P2 in d[1] and P1 in d[2], d)
+d, h = run(SETUP + ['show', 'PGUP', 'show', 'PGUP', 'show', 'PGUP', 'show',
+                    'PGUP', 'show'])
+check('pages: PgUp goes forward: settings, colors, advanced, Writing Aids, '
+      'settings again', P1 in d[0] and P2 in d[1] and P3 in d[2] and
+      P4 in d[3] and P1 in d[4], d)
+d, h = run(SETUP + ['PGDN', 'show', 'PGDN', 'show', 'PGDN', 'show', 'PGDN',
+                    'show'])
+check('pages: PgDn goes backward: Writing Aids, advanced, colors, settings',
+      P4 in d[0] and P3 in d[1] and P2 in d[2] and P1 in d[3], d)
 check('pages: the first page has no line Screen Colors and no line Advanced, '
       'and the frame names PgUp/PgDn',
-      'Screen Colors:' not in d[2] and 'Advanced:' not in d[2] and
-      'PgUp/PgDn: Page' in d[2], d[2])
+      'Screen Colors:' not in d[3] and 'Advanced:' not in d[3] and
+      'PgUp/PgDn: Page' in d[3], d[3])
 d, h = run(SETUP + ['PGUP', 'PGDN', 'show'])
 check('pages: PgDn goes back from the second page to the first',
       P1 in d[0], d[0])
@@ -226,7 +231,7 @@ check('choice: the old printer=Open to print is shown as PDF viewer',
       'PDF viewer' in value(d[0], 'Print To:') and
       'Open to print' not in d[0], d[0])
 
-# ---- the PDF viewer of an old file: a bare name is not used -------------------
+# ---- the PDF viewer of an old file: a bare name is not used ----------------
 d, h = run(SETUP + ['DOWN'] * 7 + ['show'], config='pdf_viewer=evince\n')
 check('viewer: an old setting that is a bare name is not used: the field is '
       'empty and the foot says why',
@@ -236,6 +241,47 @@ d, h = run(SETUP + ['INS', 'wait'], config='pdf_viewer=evince\nprint_to=open\n')
 check('viewer: and saving writes no pdf_viewer line',
       'pdf_viewer' not in conf(h) and '\nprint_to=viewer\n' in conf(h),
       conf(h))
+
+# ---- the fourth page: the rules of the Writing Aids (W145) -----------------
+RULES = ['Long Sentences:', 'Expletive Openers:', 'Passive Sentences:',
+         'Doubled Words:', 'Wordy Phrases:']
+KEYS = ['wa_long', 'wa_expletive', 'wa_passive', 'wa_doubled', 'wa_phrases']
+WA = SETUP + ['PGDN']
+d, h = run(WA + ['show'])
+check('rules: the page is named Setup (Writing Aids) and has the five rules',
+      P4 in d[0] and all(r in d[0] for r in RULES), d[0])
+check('rules: with no settings every rule is Yes and the doubled words are No',
+      all('Yes' in value(d[0], r) for r in RULES if 'Doubled' not in r) and
+      'No' in value(d[0], 'Doubled Words:'), d[0])
+check('rules: the heading says what a rule that is No does',
+      'No leaves a rule out of the reports and the markers' in d[0], d[0])
+check('rules: the line under the rules says what the rule at the cursor '
+      'finds', 'Sentences of more than 40 words.' in d[0], d[0])
+d, h = run(WA + ['text: ', 'INS', 'wait'])
+c = conf(h)
+check('rules: Space on the first rule (Long Sentences) takes No and Ins '
+      'saves wa_long=no, the others as they were', '\nwa_long=no\n' in c and
+      '\nwa_expletive=yes\n' in c and '\nwa_passive=yes\n' in c and
+      '\nwa_doubled=no\n' in c and '\nwa_phrases=yes\n' in c, c)
+d, h = run(WA + ['DOWN'] * 3 + ['text: ', 'INS', 'wait'])
+c = conf(h)
+check('rules: Space on Doubled Words takes Yes and Ins saves wa_doubled=yes',
+      '\nwa_doubled=yes\n' in c and '\nwa_long=yes\n' in c, c)
+d, h = run(WA + ['text: ', 'ESC', 'wait'])
+check('rules: Esc takes the change back: no file', conf(h) == '', conf(h))
+d, h = run(WA + ['show'], config=''.join('%s=no\n' % k for k in KEYS))
+check('rules: a settings file with every key no shows every rule No',
+      all('No' in value(d[0], r) for r in RULES), d[0])
+d, h = run(WA + ['show'], config='wa_passive=maybe\nwa_doubled=perhaps\n')
+check('rules: a wrong value shows the default of the rule',
+      'Yes' in value(d[0], 'Passive Sentences:') and
+      'No' in value(d[0], 'Doubled Words:'), d[0])
+d, h = run(WA + ['DOWN'] * 3 + ['text: ', 'DEL', 'show'])
+check('rules: Del puts the default of the rule back (the doubled words: No)',
+      'No' in value(d[0], 'Doubled Words:'), d[0])
+d, h = run(SETUP + ['INS', 'wait'], config='wa_passive=no\n')
+check('rules: a rule that was set is kept when Setup is saved on page 1',
+      '\nwa_passive=no\n' in conf(h), conf(h))
 
 print('setuppages: %d failures' % fails)
 sys.exit(1 if fails else 0)

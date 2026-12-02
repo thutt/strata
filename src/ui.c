@@ -1187,6 +1187,32 @@ open_finding(const Tok *k)
 }
 
 
+/*
+ * The rules of the Writing Aids that Setup turned off, as the bits of
+ * WwbOptions.off.  The file of the settings is read at each run, so that a
+ * change made in Setup of the Document Manager applies to the next run.
+ */
+static unsigned
+wwb_rules_off(void)
+{
+    static const int kind_of[CONFIG_WA_COUNT] = {
+        WWB_K_LONG, WWB_K_EXPLETIVE, WWB_K_PASSIVE, WWB_K_DOUBLED,
+        WWB_K_PHRASE};
+    Config c;
+    unsigned off = 0;
+
+    config_load(&c);
+
+    for (int i = 0; i < CONFIG_WA_COUNT; i++) {
+        if (c.wa_on[i] == 0) {
+            off |= WWB_KIND_BIT(kind_of[i]);
+        }
+    }
+
+    return off;
+}
+
+
 /* Tools, Writing: make the report of kind what (one of WWB_FULL ...). */
 static void
 wwb_run(int what)
@@ -1224,6 +1250,7 @@ wwb_run(int what)
     memset(&o, 0, sizeof o);
     o.long_words = WWB_LONG_WORDS;
     o.user = user;
+    o.off = wwb_rules_off();
 
     WwbText *t = wwb_text_from_doc(ED->doc, lo, hi);
     WwbResult *r = wwb_analyse(t, &o);
@@ -1270,6 +1297,7 @@ wwb_mark(void)
     memset(&o, 0, sizeof o);
     o.long_words = WWB_LONG_WORDS;
     o.user = user;
+    o.off = wwb_rules_off();
 
     WwbText *t = wwb_text_from_doc(ED->doc, lo, hi);
     WwbResult *r = wwb_analyse(t, &o);
@@ -1281,7 +1309,10 @@ wwb_mark(void)
     free(user);
 
     if (n == 0) {
-        ed_msg(ED, "No findings in %s; the old markers are gone", scope);
+        ed_msg(ED, o.off != 0 ?
+               "No findings in %s; the old markers of the rules that are on "
+               "are gone" : "No findings in %s; the old markers are gone",
+               scope);
     } else if (unmarked > 0) {
         ed_msg(ED, "%d finding%s marked in the text; %d in places that cannot "
                "hold a marker", n, n == 1 ? "" : "s", unmarked);

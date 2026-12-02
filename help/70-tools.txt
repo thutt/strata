@@ -200,7 +200,10 @@ A line of the report that begins with Pos names a place of the document that
 was read.  In the window of the report choose Go To ({Alt-F7}), Finding of this
 line: the other window goes to that place.  The counts and the lists are made
 for English text.  The passives, the nominalizations and the syllables are
-estimates.
+estimates.  Setup of the Document Manager, the page Writing Aids, turns each
+rule on or off: Long Sentences, Expletive Openers, Passive Sentences, Doubled
+Words (off until you turn it on) and Wordy Phrases.  A rule that is off is
+left out of the reports and of the markers.
 
 = Writing Report
 ~ Menu:Tools:Writing:Report
@@ -254,7 +257,9 @@ the markers of the last run), Next finding and Previous finding (they wrap at
 the end), Clear this finding, Clear findings of a kind (a list of the kinds in
 the text with their numbers; the kind that is chosen is removed and no other)
 and Clear all findings.  Comments of people are never touched, and the text is
-not changed.  Put the cursor on a marker and
+not changed.  A rule that is turned off in Setup, page Writing Aids, makes no
+marker, and the markers of such a rule that are in the text stay until Clear
+findings of a kind removes them.  Put the cursor on a marker and
 press the marker key (Ctrl-F12): the lower pane shows the rule, the measure
 and the advice and cannot be changed; Ctrl-W goes between the windows, and Esc
 closes the pane.  The markers are saved in the file: clear them before the

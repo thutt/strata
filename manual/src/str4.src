@@ -335,11 +335,11 @@ Setup is the panel of the settings of the user: the working directory, the
 number of backups that Save keeps, the autosave, where a print goes and the
 program that shows a PDF, the paper of a new document, the language of the
 dictionary, the number of operations that Undo keeps, the height of the
-windows.  Setup is one panel of three pages, as the panels of the Editor
-that have more than one page are: the settings, the colors of the screen
-and the settings that are seldom changed (the macro set and the library that
+windows.  Setup is one panel of four pages, as the panels of the Editor
+that have more than one page are: the settings, the colors of the screen,
+the settings that are seldom changed (the macro set and the library that
 the Editor loads at start, the characters of the terminal, the Editor
-program and the help file).  {k:PgUp} goes to the next page and {k:PgDn} to
+program and the help file) and the rules of the Writing Aids.  {k:PgUp} goes to the next page and {k:PgDn} to
 the one before; after the last page {k:PgUp} returns to the first.  The
 values are kept in the
 file {c:~/.strata/config} (see
@@ -368,7 +368,8 @@ file {c:~/.strata/config} (see
 The focus is on the first field when the panel opens.  The fields of the
 first page stand in four groups, each under a heading: Documents, Printing,
 Writing and Screen.  The title of the panel names the page: Setup (settings),
-Setup (screen colors) or Setup (advanced settings), and the frame at the
+Setup (screen colors), Setup (advanced settings) or Setup (Writing Aids), and
+the frame at the
 bottom says {c:PgUp/PgDn: Page}.  A line at the foot
 of the panel gives a few words about the field that has the focus.  At the right
 of a field its default is shown, when there is room; {k:Del} puts the default
@@ -581,6 +582,31 @@ Backups Kept (0 to 99) | The number of numbered backups, such as
  | {c:backup} (yes or no) of the first versions is not read, because those
  | versions wrote it in every file; it is never saved.
 .end
+.h3 The rules of the Writing Aids [str-setup-writing]
+.ix Setup, Writing Aids
+.ix Writing Aids, rules on and off
+.ix Rules of the Writing Aids
+The fourth page of Setup, Setup (Writing Aids), has one choice of Yes and No
+for each rule of the Writing Aids ({n:spell-writing}).  A rule that is No finds
+nothing: its lines are left out of the reports, its findings are not counted,
+and Mark the findings makes no marker for it.  The markers that a rule made
+before it was turned off stay in the text, and a new Mark the findings does
+not replace them; Clear findings of a kind removes them.  The setting applies
+to the next run, also in an Editor that is already open.
+.table 22 39
+Field | What it turns on or off
+Long Sentences | Sentences of more than 40 words.  Yes by default.
+Expletive Openers | Sentences that open with There is, There are or It is
+ | ... that.  Yes by default.
+Passive Sentences | Sentences with a form of to be and a participle, as an
+ | estimate.  Yes by default.
+Doubled Words | A word that is typed twice in a row.  No by default, until
+ | the rule is right for the text of the manuals.
+Wordy Phrases | The wordy and misused phrases of the list and of the file
+ | {c:strata.phrases}.  Yes by default.
+.end
+The keys of the file are {c:wa_long}, {c:wa_expletive}, {c:wa_passive},
+{c:wa_doubled} and {c:wa_phrases} ({n:appcfg-key-rules}).
 .h3 Choices and pages of Setup [str-setup-keys]
 .ix Setup, keys
 .ix Setup, pages

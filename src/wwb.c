@@ -1993,6 +1993,43 @@ add_finding_text(WwbList *l, int *count, long pos, long end, int kind,
 
 
 /*
+ * The rules that Setup turned off (the bits of off): their findings and counts
+ * are dropped, so that the report and the markers do not have them (W145).
+ * The grades and the counts of words and sentences are not findings and stay.
+ */
+static void
+drop_rules_off(WwbResult *r, unsigned off)
+{
+    r->off = off;
+
+    if ((off & WWB_KIND_BIT(WWB_K_LONG)) != 0) {
+        list_free(&r->long_list);
+        r->long_sentences = 0;
+    }
+
+    if ((off & WWB_KIND_BIT(WWB_K_EXPLETIVE)) != 0) {
+        list_free(&r->expletive_list);
+        r->expletives = 0;
+    }
+
+    if ((off & WWB_KIND_BIT(WWB_K_PASSIVE)) != 0) {
+        list_free(&r->passive_list);
+        r->passives = 0;
+    }
+
+    if ((off & WWB_KIND_BIT(WWB_K_DOUBLED)) != 0) {
+        list_free(&r->doubled_list);
+        r->doubled = 0;
+    }
+
+    if ((off & WWB_KIND_BIT(WWB_K_PHRASE)) != 0) {
+        list_free(&r->phrase_list);
+        r->phrases = 0;
+    }
+}
+
+
+/*
  * The number of the last character of word i: the position of the last byte
  * of the word that has one (a byte of a keycap's legend has the position of
  * the character after the keycap).
@@ -2225,6 +2262,8 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
     free(a.w);
     free(a.pool);
     free(a.s);
+
+    drop_rules_off(r, o->off);
 
     return r;
 }

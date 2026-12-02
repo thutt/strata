@@ -87,7 +87,32 @@ typedef struct {
      */
     char colors[2][CK_COUNT][2][COLOR_TEXT_MAX];
     int undo_levels; /* Setup: operations that Undo keeps, 0 for none */
+    /* Setup, Writing Aids: 1 when a rule is on (the CONFIG_WA_ rules). */
+    int wa_on[5];
 } Config;
+
+
+/*
+ * The rules of the Writing Aids that Setup turns on and off, in the order of
+ * the array wa_on and of the kinds of finding of wwb.h (WWB_K_LONG to
+ * WWB_K_PHRASE).  The key of rule i in the file is config_wa_key(i).
+ */
+#define CONFIG_WA_COUNT 5
+#define CONFIG_WA_LONG 0
+#define CONFIG_WA_EXPLETIVE 1
+#define CONFIG_WA_PASSIVE 2
+#define CONFIG_WA_DOUBLED 3
+#define CONFIG_WA_PHRASE 4
+
+
+/* The key of a rule in the file of the settings, or NULL for a bad number. */
+const char *
+config_wa_key(int rule);
+
+
+/* 1 when the rule is on by default: every rule except the doubled words. */
+int
+config_wa_default(int rule);
 
 
 /* The numbered backups of a saved document: the most and the default. */
