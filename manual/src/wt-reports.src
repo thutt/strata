@@ -173,6 +173,7 @@ is right.
 1. Choose {b:Tools}, {b:Writing}, {b:Doubled}, and {b:Document}.
 
 The report lists one pair for the sample, in section 1.2: the secretary is to
-"to to remind the members".  This one is an error.  The tool is often wrong too:
-the pair of a name and its description, and two keycaps side by side, look
-like a doubled word and are not.  Read the line before you change anything.
+"to to remind the members".  This one is an error.  The list holds only
+the same word twice with a blank between.  Two words with a comma or a colon
+between them, two keycaps side by side and an example in quotation marks are
+not in it.  Read the line before you change anything.

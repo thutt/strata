@@ -127,14 +127,21 @@ docs/NOT-IMPLEMENTED.txt.
     Coleman-Liau 5.88*L/W - 29.5*N/W - 15.8; Flesch 206.835 - 84.6*S/W -
     1.015*W/N (W words, N sentences, S syllables, L letters and digits).
  8. The phrases.  The list is the English phrase file of GNU diction (GPL-3+;
-    see section 4) in src/wwbphr.c, made by tools/wwbphrases.py: 700 entries,
+    see section 4) in src/wwbphr.c, made by tools/wwbphrases.py: 701 entries,
     whole words, lower case; the references of the form "= other" followed;
-    24 exceptions (about which and similar: the words that an exception
-    covers begin no match); the entries of one word (288) are USAGE NOTES and
-    are OFF, because they are most of the matches on a normal text (the
-    research measured it); the 92 entries without advice get "Consider
-    omitting it.".  Where two entries begin at one word the longer one is
-    taken, and a match is not overlapped by the next.
+    29 exceptions (about which and similar, and there is no, there is
+    nothing, there is none, there are no, there are none: the words that an
+    exception covers begin no match, but an entry that is longer than the
+    exception, such as there is no doubt that, stands); the entries of one
+    word (288) are USAGE NOTES and are OFF, because they are most of the
+    matches on a normal text (the research measured it); the 90 entries
+    without advice get "Consider omitting it.".  Where two entries begin at
+    one word the longer one is taken, and a match is not overlapped by the
+    next.  Strata leaves out six entries of the source that misjudged the
+    text of its manuals (W129): number of (a count: the number of the
+    section), kind of (the kind of a document), the author and the authors
+    (the field Author), make a and make an (a verb); kind of like and kind
+    of a, the hedge that kind of meant, are put in.
  9. The user phrase file strata.phrases: the settings folder ($STRATA_HOME or
     ~/.strata) and the working directory are both read, in that order.  A line
     is "phrase" or "phrase | replacement"; "!phrase" dismisses that phrase for
@@ -143,20 +150,32 @@ docs/NOT-IMPLEMENTED.txt.
     comment.  A phrase of the user is always on, also a single word.  No
     panel: the settings of this stage are in this file and in the report.
 10. The sentence checks.  Long: more than 40 words (the limit is in the
-    report, not in a panel).  Expletive: There is, There are, There was,
-    There were, There's, There will be and the like at the start of the
-    sentence, and It is, It was, It's followed within five words by that or
-    who.  Passive (ESTIMATE): a form of to be (is, are, was, were, be, been,
-    being, am), one adverb at most (not, never, also, ... or a word in ly),
-    and a participle: a word of four letters or more that ends in ed (except
-    need, indeed, speed, hundred, ahead and a short list) or a word of the
-    list of the irregular participles (done, made, given, written, ...; the
-    words in en are taken from this list only).  One passive is counted for
-    a sentence.  Nominalizations (ESTIMATE): words of six letters or more
-    that end in tion, ment, ness or ity, except a short list of nouns that
-    are no nominalization (moment, document, nation, section ...).  Doubled
-    words: two equal words in a row in one sentence (not that that and had
-    had, not numbers), also across a line end that does not end a paragraph.
+    report, not in a panel).  Expletive: There is, There are, There was, There
+    were, There's, There will be and the like at the start of the sentence, and
+    It is, It was, It's followed within five words by that or who.  A sentence
+    that goes on with no, nothing, none or nobody after there is or there are
+    denies that something exists ("There is no current section", a message of
+    the Editor) and is not an expletive opening.  Passive (ESTIMATE): a form of
+    to be (is, are, was, were, be, been, being, am), one adverb at most (not,
+    never, also, ... or a word in ly), and a participle: a word of four
+    letters or more that ends in ed (except need, indeed, speed, hundred, ahead
+    and a short list) or a word of the list of the irregular participles (done,
+    made, given, written, ...; the words in en are taken from this list only).
+    Participles that name a state are no passive: structured and every word of
+    six letters or more that begins with un (unstructured, unchanged, unused).
+    One passive is counted for a sentence.  Nominalizations (ESTIMATE): words
+    of six letters or more that end in tion, ment, ness or ity, except a short
+    list of nouns that are no nominalization (moment, document, nation, section
+    ...).  Doubled words: the same word twice in a row in one sentence, in the
+    same case (a capital first word that begins the sentence may differ: The
+    the), with nothing but spaces between them, also across a line end that
+    does not end a paragraph.  A comma, a colon, a closing quote or the end of
+    a cell between the words makes two statements.  Not that that and had had,
+    not numbers, not a word of one letter, not a word in capitals of two
+    letters or more (a placeholder), not the legend of a keycap, not a pair in
+    quotation marks (W129).  A hanging label (the text-indent character 1A) and
+    a tab that follows text end the paragraph, so that a term and its
+    definition are two sentences and not one.
 11. The report.  A new unnamed document, structured, one section for each
     heading (Summary, Phrases, Sentences, Doubled words) and the lines of a
     section as the lines of one block, so that the screen does not rule

@@ -107,6 +107,7 @@ tx_room(WwbText *t, int more)
 
         t->buf = xrealloc(t->buf, usz(t->cap));
         t->pos = xrealloc(t->pos, usz(t->cap) * sizeof *t->pos);
+        t->key = xrealloc(t->key, usz(t->cap) * sizeof *t->key);
     }
 }
 
@@ -148,6 +149,7 @@ tx_end(Tx *x)
         tx_room(t, 1);
         t->buf[t->n] = '\0';
         t->pos[t->n] = 0;
+        t->key[t->n] = 0;
         t->n++;
 
         if (t->npara == t->cappara) {
@@ -191,6 +193,7 @@ tx_put(Tx *x, int c, long pos)
         tx_room(t, 1);
         t->buf[t->n] = ' ';
         t->pos[t->n] = 0;
+        t->key[t->n] = 0;
         t->n++;
 
         return;
@@ -199,6 +202,7 @@ tx_put(Tx *x, int c, long pos)
     tx_room(t, 1);
     t->buf[t->n] = chr(c);
     t->pos[t->n] = pos;
+    t->key[t->n] = x->in_key != 0 ? 1 : 0;
     t->n++;
     x->last = c;
 
@@ -252,6 +256,40 @@ tx_nl(Tx *x, int next)
     }
 
     tx_put(x, ' ', 0);
+}
+
+
+/* The text-indent character of the format: 1A, the end of a hanging label. */
+#define INDENT_CTRL 0x1A
+
+
+/*
+ * A tab or a text-indent character.  After text it separates two cells of a
+ * row, such as a term and its definition (the label of a hanging indent) or
+ * a name and its description: the text before it is a paragraph of its own,
+ * so that the cells are not read as one sentence.  Before any text it is an
+ * indent and is a space.
+ */
+static void
+tx_tab(Tx *x)
+{
+    if (x->open == 0) {
+        return;
+    }
+
+    if (x->last == 0) {
+        tx_put(x, ' ', 0);
+
+        return;
+    }
+
+    int item = x->item;
+    int col = x->col;
+    int hl = x->headline;
+    int sect = x->sect;
+
+    tx_end(x);
+    tx_begin(x, item, col, hl, sect);
 }
 
 
@@ -438,9 +476,12 @@ wwb_text_from_doc(const Doc *d, int lo, int hi)
                                tok_mtype(tk) == 37) {
                         keycap_words(&x, tk, pos + 1);
                     } else if (in != 0 && tk->kind == TK_TAB) {
-                        tx_put(&x, ' ', 0);
+                        tx_tab(&x);
                     } else if (in != 0 && tk->kind == TK_NL) {
                         tx_nl(&x, next_line_char(tx, k));
+                    } else if (in != 0 && tk->kind == TK_CTRL &&
+                               tk->a == INDENT_CTRL) {
+                        tx_tab(&x);
                     } else if (in != 0 && tk->kind == TK_CTRL &&
                                tk->a == NBSP_CTRL) {
                         tx_put(&x, ' ', 0);
@@ -497,6 +538,14 @@ wwb_text_from_string(const char *s)
             continue;
         }
 
+        if (*p == '\t') {
+            tx_tab(&x);
+            line_start = 0;
+            p++;
+
+            continue;
+        }
+
         if (*p == '\n') {
             const char *q = p + 1;
 
@@ -537,6 +586,7 @@ wwb_text_free(WwbText *t)
     free(t->sects);
     free(t->para);
     free(t->pos);
+    free(t->key);
     free(t->buf);
     free(t);
 }
@@ -1663,10 +1713,23 @@ in_list(const char *const *list, const char *w)
 }
 
 
+/*
+ * Participles that name a state and not an act: "A document is structured".
+ * A word that begins with un and is at least six letters long ("unchanged",
+ * "unused", "unnamed") is one too, so it is not on the list.
+ */
+static const char *const state_words[] = {"structured", NULL};
+
+
 static int
 is_participle(const char *w)
 {
     size_t n = strlen(w);
+
+    if (in_list(state_words, w) != 0 ||
+        (n >= 6 && w[0] == 'u' && w[1] == 'n')) {
+        return 0;
+    }
 
     if (in_list(irregular, w) != 0) {
         return 1;
@@ -1729,6 +1792,17 @@ find_passive(const An *a, int w0, int nw, int *part)
 }
 
 
+/* The words that deny that something exists. */
+static int
+is_none(const char *w)
+{
+    static const char *const none[] = {"no", "nothing", "none", "nobody",
+                                       NULL};
+
+    return in_list(none, w);
+}
+
+
 /* Does the sentence open with an expletive? */
 static int
 find_expletive(const An *a, int w0, int nw)
@@ -1743,6 +1817,15 @@ find_expletive(const An *a, int w0, int nw)
         const char *s = a->pool + a->w[w0 + 1].lo;
 
         if (strcmp(f, "there's") == 0 || is_be(s) != 0) {
+            /*
+             * "There is no ..." and "There is nothing ..." say that
+             * something does not exist, as a message or a definition does;
+             * they are not the expletive that a rewrite improves.
+             */
+            if (nw > 2 && is_none(a->pool + a->w[w0 + 2].lo) != 0) {
+                return 0;
+            }
+
             return 1;
         }
 
@@ -1771,6 +1854,131 @@ find_expletive(const An *a, int w0, int nw)
     }
 
     return 0;
+}
+
+
+/* The byte of the text at the offset off, or 0 outside the text. */
+static int
+byte_at(const An *a, int off)
+{
+    if (off < 0 || off >= a->t->n) {
+        return 0;
+    }
+
+    return u8(a->t->buf[off]);
+}
+
+
+/* Is the word a placeholder or an acronym: two capitals or more? */
+static int
+all_capitals(const An *a, const Word *w)
+{
+    int letters = 0;
+
+    for (int k = 0; k < w->len; k++) {
+        int c = u8(a->t->buf[w->off + k]);
+
+        if (is_letter(c) != 0) {
+            letters++;
+
+            if (is_capital(c) == 0) {
+                return 0;
+            }
+        }
+    }
+
+    return letters >= 2;
+}
+
+
+/* Has a byte of the word a keycap's legend? */
+static int
+in_keycap(const An *a, const Word *w)
+{
+    for (int k = 0; k < w->len; k++) {
+        if (a->t->key[w->off + k] != 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+
+/*
+ * Are the words i - 1 and i of the sentence a doubled word of running text?
+ * The words are the same word twice, in the same case (or a capital first
+ * word that begins the sentence), with nothing but a space between them: a
+ * comma, a colon, a closing quote or the end of a cell between them make two
+ * words of two statements ("Copy: copy to the library").  A word of one
+ * letter, a placeholder in capitals, a number and the words of a keycap's
+ * legend are not read, nor is a pair inside quotation marks, which quotes an
+ * example on purpose ("the the").  "that that" and "had had" are left as the
+ * rule always left them.
+ */
+static int
+doubled_pair(const An *a, int i, int sentence_start)
+{
+    const Word *p = &a->w[i - 1];
+    const Word *q = &a->w[i];
+    const char *x = a->t->buf + p->off;
+    const char *y = a->t->buf + q->off;
+    int gap = p->off + p->len;
+
+    if (p->len != q->len || p->letters < 2 || q->letters < 2 ||
+        is_digit(u8(x[0])) != 0) {
+        return 0;
+    }
+
+    /* The same word, whatever the case (the pool is in lower case). */
+    if (strcmp(a->pool + p->lo, a->pool + q->lo) != 0 ||
+        strcmp(a->pool + p->lo, "that") == 0 ||
+        strcmp(a->pool + p->lo, "had") == 0) {
+        return 0;
+    }
+
+    /* The same case; a capital first word is the start of the sentence. */
+    if (memcmp(x, y, usz(p->len)) != 0) {
+        int capital_start = sentence_start != 0 && is_capital(u8(x[0])) != 0 &&
+                            is_capital(u8(y[0])) == 0;
+
+        if (capital_start == 0) {
+            return 0;
+        }
+
+        for (int k = 1; k < p->len; k++) {
+            if (is_capital(u8(x[k])) != 0) {
+                return 0;
+            }
+        }
+    }
+
+    if (all_capitals(a, p) != 0 || all_capitals(a, q) != 0 ||
+        in_keycap(a, p) != 0 || in_keycap(a, q) != 0) {
+        return 0;
+    }
+
+    /* Nothing but spaces between the two words. */
+    if (q->off <= gap) {
+        return 0;
+    }
+
+    for (int k = gap; k < q->off; k++) {
+        if (a->t->buf[k] != ' ') {
+            return 0;
+        }
+    }
+
+    /* A quoted pair is an example. */
+    int before = byte_at(a, p->off - 1);
+    int after = byte_at(a, q->off + q->len);
+
+    if (before == '"' || after == '"' || before == '\'' || after == '\'' ||
+        before == '`') {
+        return 0;
+    }
+
+    return 1;
 }
 
 
@@ -1941,11 +2149,7 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
 
         /* The doubled words. */
         for (int i = s->w0 + 1; i < s->w0 + s->nw; i++) {
-            const char *x = a.pool + a.w[i - 1].lo;
-            const char *y = a.pool + a.w[i].lo;
-
-            if (strcmp(x, y) != 0 || is_digit(u8(x[0])) != 0 ||
-                strcmp(x, "that") == 0 || strcmp(x, "had") == 0) {
+            if (doubled_pair(&a, i, i - 1 == s->w0) == 0) {
                 continue;
             }
 
@@ -1966,12 +2170,18 @@ wwb_analyse(const WwbText *t, const WwbOptions *o)
         for (int i = s->w0; i < s->w0 + s->nw; i++) {
             int exc = 0;
             int k = ph_best(&a, ph, i, s->w0, s->nw, &exc);
+            int covered = i < until;
 
             if (i + exc > until) {
                 until = i + exc;
             }
 
-            if (k < 0 || i < until) {
+            /*
+             * An exception stops the entries of its own length or less; an
+             * entry that is longer than the exception stands.
+             */
+            if (k < 0 || covered != 0 ||
+                (exc > 0 && ph->e[k].nt <= exc)) {
                 continue;
             }
 

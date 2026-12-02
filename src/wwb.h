@@ -88,6 +88,7 @@ typedef struct {
     char *buf; /* the bytes of all the paragraphs, each ending in a NUL */
     int n;
     long *pos; /* the position of each byte of buf (0 for a NUL) */
+    unsigned char *key; /* 1 for a byte of the legend of a keycap */
     WwbPara *para;
     int npara;
     int cappara;

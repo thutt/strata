@@ -703,6 +703,11 @@ error, and many of them are right where they stand.  The list is part of the
 Editor.  It has about four hundred phrases ("in order to", "due to the fact
 that", "a lot of") and a few places where a phrase is left alone.  A longer
 phrase is taken in place of a shorter one that begins at the same word.
+Some entries of the source list are left out because they misjudge a
+document: "number of" (a count), "kind of" (the kind of a document), "the
+author" (a field) and "make a" (a verb); the hedges "kind of like" and "kind
+of a" stay.  "There is no" and "There are no" are places where the entry
+"there is" is left alone.
 
 The list also has about three hundred notes on single words ("actually",
 "utilize", "which").  They are right so seldom that they are OFF.  The Summary
@@ -745,6 +750,8 @@ Long sentences | The sentences of more than 40 words, with their number of
 Expletive openers | The sentences that open with There is, There are, There
  | was, There were or the like, or with It is or It was and, within
  | five words, that or who: "It is clear that the plan works."
+ | A sentence that denies that something exists, such as "There
+ | is no current section", is not listed.
 Passive verbs | An ESTIMATE.  The sentences with a form of to be (is, are,
  | was, were, be, been, being, am), then at most one adverb, then a
  | word that ends in ed or a known participle such as written or made:
@@ -752,15 +759,23 @@ Passive verbs | An ESTIMATE.  The sentences with a form of to be (is, are,
  | brackets.  A sentence is listed once.
 .end
 The estimate takes a verb that is no passive, such as "is tired", and misses
-the passive of a question and the passive with get.  A long sentence or a
+the passive of a question and the passive with get.  A word that names a
+state is left out: structured, and the words that begin with un, such as
+unchanged and unused.  A long sentence or a
 passive is not always wrong.
 
 .h3 Doubled words [spell-writing-doubled]
 .ix Doubled words, report
 The section Doubled words lists the words that are written twice in a row, as
-in "the the", in one sentence.  A pair across the end of a line is found as
-well.  "That that" and "had had" are left out, and so are numbers.  The pair
-is in square brackets in the line.
+in "the the", in one sentence.  A pair across the end of a line of running
+text is found as well.  The two words must be the same word in the same case
+with nothing but a blank between them (a capital first word that begins the
+sentence may differ in case: "The the tree"), so that a comma, a colon or the
+end of a cell between them makes two words of two statements: "Copy: copy to
+the library".  A word of one letter, a word in capital letters (a placeholder
+such as PAGE), a number, the legend of a keycap, a pair in quotation marks
+(an example on purpose), "that that" and "had had" are left out.  The pair is
+in square brackets in the line.
 
 .h3 Go to the place of a line [spell-writing-goto]
 .ix Pos

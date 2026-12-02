@@ -840,6 +840,192 @@ test_audit(void)
 }
 
 
+
+/* The number of findings of one kind in a string, by the usual options. */
+static int
+found(const char *text, int kind)
+{
+    WwbResult *r = an(text, NULL);
+    int n = 0;
+
+    switch (kind) {
+    case WWB_K_LONG:
+        n = r->long_sentences;
+        break;
+    case WWB_K_EXPLETIVE:
+        n = r->expletives;
+        break;
+    case WWB_K_PASSIVE:
+        n = r->passives;
+        break;
+    case WWB_K_DOUBLED:
+        n = r->doubled;
+        break;
+    default:
+        n = r->phrases;
+        break;
+    }
+
+    wwb_result_free(r);
+
+    return n;
+}
+
+
+/*
+ * The rules that misjudged the real text of the manuals (W129, task 71): a
+ * doubled word of two statements, of a keycap, of a name and a placeholder or
+ * of a quoted example; the phrases that are a count, a field or a verb; the
+ * "There is no" of a message; the term and the definition of a hanging label;
+ * a participle that names a state.
+ */
+static void
+test_rules(void)
+{
+    /* A doubled word of running text is found, also at a sentence start. */
+    CHECK(found("This is the the best.", WWB_K_DOUBLED) == 1,
+          "a doubled word of running text");
+    CHECK(found("The the tree is old.", WWB_K_DOUBLED) == 1,
+          "a doubled word that begins the sentence has a capital");
+
+    /* A comma, a colon or a quote between the words makes two statements. */
+    CHECK(found("Lib Copy: copy to the library.", WWB_K_DOUBLED) == 0,
+          "a colon between the words");
+    CHECK(found("Ends the line: an end-of-line is put in, in the block.",
+                WWB_K_DOUBLED) == 0, "a comma between the words");
+    CHECK(found("Use the keys, and and or are words.", WWB_K_DOUBLED) == 1,
+          "a pair after a comma is a pair");
+    CHECK(found("Say \"the the\" to test it.", WWB_K_DOUBLED) == 0,
+          "a quoted example is on purpose");
+    CHECK(found("A printer Printer field.", WWB_K_DOUBLED) == 0,
+          "a name and a field name differ in case");
+    CHECK(found("Set the value No NO now.", WWB_K_DOUBLED) == 0,
+          "a value and a placeholder");
+    CHECK(found("The counter format letters are i I and a A.",
+                WWB_K_DOUBLED) == 0, "letters of one character");
+    CHECK(found("Go to page PAGE or PAGE PAGE here.", WWB_K_DOUBLED) == 0,
+          "a placeholder in capitals");
+    CHECK(found("Press P P to set it.", WWB_K_DOUBLED) == 0,
+          "a pair of one letter");
+    CHECK(found("Read the list: list items follow.", WWB_K_DOUBLED) == 0,
+          "a colon between two words of the same case");
+
+    /* The legend of a keycap is a word of the text, but not a doubled one. */
+    Doc *d = doc_new(1);
+    Block *b = block_new(1);
+
+    put_keys(b, "Press ", "Alt", " Alt works as it should.");
+    doc_insert_item(d, 4, IT_BLOCK, b);
+
+    WwbText *t = wwb_text_from_doc(d, 0, d->nitems - 1);
+    WwbOptions o;
+
+    memset(&o, 0, sizeof o);
+    o.long_words = WWB_LONG_WORDS;
+
+    WwbResult *r = wwb_analyse(t, &o);
+
+    CHECK(r->doubled == 0 && r->sentences == 1,
+          "a keycap beside the same word: %d doubled, %d sentences",
+          r->doubled, r->sentences);
+    wwb_result_free(r);
+    wwb_text_free(t);
+    doc_free(d);
+
+    /* A count, a field and a verb are no wordy phrase. */
+    CHECK(found("The number of the section is printed.", WWB_K_PHRASE) == 0,
+          "number of is a count");
+    CHECK(found("A number of cases are open.", WWB_K_PHRASE) == 1,
+          "a number of is wordy");
+    CHECK(found("It changes the kind of an open document.", WWB_K_PHRASE) == 0,
+          "the kind of a document");
+    CHECK(found("It was kind of like a brother.", WWB_K_PHRASE) == 1,
+          "kind of like is a hedge");
+    CHECK(found("The author of the document is kept.", WWB_K_PHRASE) == 0,
+          "the author is a field");
+    CHECK(found("We make a new first level section.", WWB_K_PHRASE) == 0,
+          "make a is a verb");
+    CHECK(found("They make an adjustment in the margin.", WWB_K_PHRASE) == 1,
+          "make an adjustment in is still wordy");
+
+    /* There is no ... denies that something exists: no phrase, no opener. */
+    CHECK(found("There is no current section.", WWB_K_PHRASE) == 0 &&
+          found("There is no current section.", WWB_K_EXPLETIVE) == 0,
+          "a message that denies");
+    CHECK(found("There is nothing to undo.", WWB_K_EXPLETIVE) == 0 &&
+          found("There are no files.", WWB_K_EXPLETIVE) == 0 &&
+          found("There are no files.", WWB_K_PHRASE) == 0,
+          "nothing and no files");
+    CHECK(found("There is a problem with the model.", WWB_K_EXPLETIVE) == 1,
+          "an expletive that asserts");
+    CHECK(found("There are two ways to make it.", WWB_K_EXPLETIVE) == 1,
+          "an expletive with a number");
+    CHECK(found("The change helps where there is one.", WWB_K_PHRASE) == 1,
+          "there is one in a sentence is still a dead phrase");
+    CHECK(found("There is no doubt that it works.", WWB_K_PHRASE) == 1,
+          "the longer entry stands over the exception");
+
+    /* A participle that names a state is no passive. */
+    CHECK(found("A document is unstructured or structured.",
+                WWB_K_PASSIVE) == 0, "unstructured and structured");
+    CHECK(found("The file is unchanged and the name is unused.",
+                WWB_K_PASSIVE) == 0, "an un word");
+    CHECK(found("The document is structured.", WWB_K_PASSIVE) == 0,
+          "structured names a state");
+    CHECK(found("The file was saved by the Editor.", WWB_K_PASSIVE) == 1,
+          "a passive is still found");
+
+    /* The term and the definition of a hanging label are two sentences. */
+    char def[600];
+    size_t n = 0;
+
+    for (int i = 0; i < 40; i++) {
+        n += usz(snprintf(def + n, sizeof def - n, "word%d ", i));
+    }
+
+    def[n - 1] = '.';
+    def[n] = '\0';
+
+    d = doc_new(1);
+    b = block_new(1);
+
+    Text *tx = &b->cols[0].text;
+    Tok ctl;
+
+    memset(&ctl, 0, sizeof ctl);
+    ctl.kind = TK_CTRL;
+    ctl.a = 0x1A;
+    text_delete(tx, 0, tx->n);
+
+    for (const char *s = "Hyphenation list"; *s != '\0'; s++) {
+        text_insert(tx, tx->n, tok_char(u8(*s)));
+    }
+
+    text_insert(tx, tx->n, ctl);
+
+    for (const char *s = def; *s != '\0'; s++) {
+        text_insert(tx, tx->n, tok_char(u8(*s)));
+    }
+
+    doc_insert_item(d, 4, IT_BLOCK, b);
+    t = wwb_text_from_doc(d, 0, d->nitems - 1);
+    r = wwb_analyse(t, &o);
+    CHECK(r->sentences == 2 && r->long_sentences == 0,
+          "a hanging label and its text: %d sentences, %d long", r->sentences,
+          r->long_sentences);
+    wwb_result_free(r);
+    wwb_text_free(t);
+    doc_free(d);
+
+    /* A tab after text separates two cells; before text it is an indent. */
+    CHECK(found("\tThe indent is no cell and the sentence goes on and on.",
+                WWB_K_DOUBLED) == 0 && sentences_of("\tAn indent only.", NULL)
+          == 1, "a leading tab is an indent");
+    CHECK(sentences_of("Term\tThe definition of the term.", NULL) == 2,
+          "a tab after text separates two cells");
+}
+
+
 /* The report of a document file, as text. */
 static int
 report_file(const char *path)
@@ -964,6 +1150,7 @@ main(int argc, char **argv)
     test_document();
     test_report();
     test_audit();
+    test_rules();
     printf("wwbtest: %d checks, %d failures\n", checks, fails);
 
     return fails != 0;
