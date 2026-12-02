@@ -39,6 +39,11 @@ helpf = os.environ.get('STRATA_HELP', os.path.join(bdir, 'strata.hlp'))
 LIMIT = int(os.environ.get('PVEND_LIMIT', '30'))
 fails = 0
 tmp = tempfile.mkdtemp(prefix='pve')
+
+# The name of a socket must fit an address (about 107 characters), and the
+# Editor takes another folder for a name that does not fit: the socket folders
+# are short folders under /tmp, removed at the end (mkdtemp makes mode 0700).
+short_dirs = []
 src_doc = os.path.join(sample, 'plan-title-table.doc')
 
 VIEWER = r'''#!/usr/bin/env python3
@@ -232,8 +237,8 @@ class Ctx:
         os.makedirs(self.dir)
         self.tmpdir = os.path.join(self.dir, 'tmp')
         os.makedirs(self.tmpdir)
-        self.vdir = os.path.join(self.dir, 'views')
-        os.makedirs(self.vdir, mode=0o700)
+        self.vdir = tempfile.mkdtemp(prefix='pv', dir='/tmp')
+        short_dirs.append(self.vdir)
         self.log = os.path.join(self.dir, 'log')
         open(self.log, 'w').close()
         self.gate = os.path.join(self.dir, 'gate')
@@ -513,6 +518,9 @@ try:
     os.unlink(c.env['PVGATE'])
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
+
+    for d in short_dirs:
+        shutil.rmtree(d, ignore_errors=True)
 
 print('pvend: %s' % ('all passed' if fails == 0 else '%d FAILURES' % fails))
 sys.exit(1 if fails else 0)
