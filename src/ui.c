@@ -2734,7 +2734,7 @@ hangup_save(void)
     Doc *d = A->ed->doc;
     char why[160];
 
-    preview_auto_stop();
+    preview_end_all();
 
     if (autosave_on == 0 || d->modified == 0 || d->path == NULL) {
         return;
@@ -7196,6 +7196,7 @@ app_run(App *a, const char *initial)
     }
 
     term_on_hangup(hangup_save);
+    term_on_fatal(preview_signal_end);
     redraw();
 
     /*
@@ -7286,7 +7287,7 @@ app_run(App *a, const char *initial)
         redraw();
     }
 
-    preview_auto_stop();
+    preview_end_all();
     term_close();
 
     if (a->nwin == 2) {

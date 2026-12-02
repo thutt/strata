@@ -225,7 +225,7 @@ try:
     check('x11: the next Preview starts a new Viewer', bool(nvw) and
           len(viewer_pids()) == 1, (nvw, viewer_pids()))
 
-    # The Editor ends; the Viewer stays until its window is closed.
+    # The Editor ends (W150): the Viewer ends with it.
     pid2 = viewer_pids()[0] if viewer_pids() else 0
     ed.terminate()
     try:
@@ -233,13 +233,10 @@ try:
     except subprocess.TimeoutExpired:
         ed.kill()
         ed.wait(timeout=60)
-    check('x11: the Viewer is still there after the Editor ended',
-          viewer_pids() == [pid2] and len(socks()) == 1,
+    check('x11: the Viewer ended when the Editor ended',
+          pid2 != 0 and until(lambda: viewer_pids() == []),
           (pid2, viewer_pids(), socks()))
-    vw2 = viewer_windows()
-    if vw2:
-        key(vw2[-1], 'q')
-    check('x11: nothing is left when the Viewer is closed',
+    check('x11: nothing is left when the Editor ended',
           until(lambda: viewer_pids() == [] and socks() == [] and
                 strpv() == []),
           (viewer_pids(), socks(), os.listdir(tdir)))

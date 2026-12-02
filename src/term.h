@@ -371,4 +371,16 @@ term_set_idle(int (*poll)(void));
  */
 void
 term_on_hangup(void (*hook)(void));
+
+
+/*
+ * Fatal-signal hook.  When a signal ends the program (SIGHUP, SIGINT,
+ * SIGQUIT, SIGTERM and the signals of a crash) the hook runs first, inside the
+ * handler: it may use only functions that are safe in a signal handler (kill,
+ * waitpid and the like), and it may not use the screen.  The Editor's hook
+ * ends the Viewers that it opened (W150).  The program then dies of the same
+ * signal.
+ */
+void
+term_on_fatal(void (*hook)(void));
 #endif

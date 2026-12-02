@@ -50,6 +50,7 @@
 #include <X11/Xft/Xft.h>
 #endif
 #include <limits.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2061,6 +2062,44 @@ term_on_hangup(void (*hook)(void))
 {
     hangup_hook = hook;
     XSetIOErrorHandler(display_lost);
+}
+
+
+/*
+ * The window version has no handler for the signals that end a program, so
+ * the Editor would die at once and leave the Viewers that it opened (W150).
+ * The hook runs first, then the signal takes its usual course.
+ */
+static void (*fatal_hook)(void);
+
+
+static void
+x11_on_fatal(int s)
+{
+    if (fatal_hook != NULL) {
+        fatal_hook();
+    }
+
+    signal(s, SIG_DFL);
+    raise(s);
+}
+
+
+void
+term_on_fatal(void (*hook)(void))
+{
+    static const int fatal[] = {SIGHUP, SIGINT, SIGQUIT, SIGTERM};
+
+    fatal_hook = hook;
+
+    for (size_t i = 0; i < sizeof fatal / sizeof fatal[0]; i++) {
+        struct sigaction sa;
+
+        memset(&sa, 0, sizeof sa);
+        sa.sa_handler = x11_on_fatal;
+        sigemptyset(&sa.sa_mask);
+        sigaction(fatal[i], &sa, NULL);
+    }
 }
 
 

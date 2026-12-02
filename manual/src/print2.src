@@ -81,10 +81,11 @@ Close the Viewer ({k:Q} or {k:Esc} in it) when you are done with it.
 .ix Preview, Viewer stays open
 .ix Viewer, one for each document
 .ix Preview, edit while the Viewer is open
-The Viewer does not hold the Editor.  You can change the text, save, open
-another file, or leave the Editor while the Viewer is open; the Viewer is a
-program of its own and ends when you close its window ({k:Q}, {k:Esc} or the
-close button of the window).
+The Viewer does not hold the Editor.  You can change the text, save or open
+another file while the Viewer is open.  The Viewer is a program of its own: it
+ends when you close its window ({k:Q}, {k:Esc} or the close button of the
+window), and it ends when the Editor that opened it ends, whatever the way the
+Editor ends.
 A second Preview of the same document does not open a second Viewer: the
 Viewer that is open shows the new pages and keeps the page that it showed
 (the last page when the new pages are fewer), its zoom and its position.

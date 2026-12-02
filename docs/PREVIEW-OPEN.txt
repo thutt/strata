@@ -54,10 +54,10 @@ ends, then removes the directory).  preview_set_wait(1) in preview_file does
 it.
 
 The Viewer is a program of its own and ends when its window is closed (q or
-Escape or the close button of the window).  It does not end when the Editor
-ends or when the document is closed in the Editor: it stays open with the
-pages it shows, and removes what it owns (the temporary directory and its
-control socket) when it ends.
+Escape or the close button of the window), and, since W150, when the Editor
+that opened it ends (section 10).  It does not end when the document is
+closed in the Editor: it stays open with the pages it shows.  It removes what
+it owns (the temporary directory and its control socket) when it ends.
 
 2. ONE VIEWER FOR A DOCUMENT
 
@@ -103,6 +103,9 @@ closes the connection.  The Editor waits for the reply for at most 5 seconds.
   FRESH                  The mark is taken away (an OPEN does it too).
                          Reply: OK.
   PING                   Reply: OK PID.
+  QUIT                   The Editor that opened this Viewer ends: the Viewer
+                         ends.  Reply: OK (then it removes what it owns and
+                         ends).
 
 The Viewer is started with these options in addition to the ones it had:
 --control SOCKET (the control socket), --own DIR (the directory that it owns),
@@ -150,7 +153,7 @@ known.
     again at the page it was on;
   - Preview that fails: the Viewer is not touched;
   - the person closes the Viewer: the next Preview starts a new one;
-  - the Editor ends (Alt-X or terminal gone): the Viewer stays;
+  - the Editor ends (Quit, terminal gone, a signal): its Viewers end (10);
   - the document is closed or another file is opened: the Viewer stays open
     with the old pages; a Preview of the same file updates it;
   - no DISPLAY: Preview is refused as before;
@@ -177,6 +180,38 @@ fake Printer (tests/fakeprinter.sh) and the real Viewer: the Editor takes keys
 while the Viewer is open, a second Preview starts no second Viewer, a Viewer
 that was closed is started again, Block and Section previews have their own
 Viewers, the failing Preview keeps the Viewer, the Editor ends and the Viewer
-stays, no file remains when all Viewers are closed.  tests/xpvopen.py does the
-same in the X11 window.  No test waits for a time: each waits for a file, a
-screen line or an answer, with a timeout.
+ends with it (tests/pvend.py), no file remains when all Viewers are closed.
+tests/xpvopen.py does the same in the X11 window.  No test waits for a time:
+each waits for a file, a screen line or an answer, with a timeout.
+
+10. THE END OF THE EDITOR (W150)
+
+The Viewers that an Editor opened end when that Editor ends.  It holds for
+every end of the Editor: the Quit command, the end of the program through
+exit(), the loss of the terminal or of the connection to the display, and a
+signal that ends the program (SIGHUP, SIGINT, SIGQUIT, SIGTERM).
+
+preview_end_all() (src/preview.c) is called at the normal ends (the end of the
+loop of the Editor, the hook of the lost terminal, and an atexit handler that
+is set when the first Viewer is noted).  It stops the automatic run that is
+going, with the whole process group of its Printer, then sends the request
+QUIT to every Viewer that this Editor started, all of them at once (300 ms
+for the answer of each).  A Viewer that has not ended after 1.5 seconds gets
+SIGTERM to its process group, and one that is still there a second later gets
+SIGKILL.  A signal goes only to a child that has not been reaped by waitpid,
+so the number of a process that ended and was given to another one is never
+used.  The Viewer answers QUIT, and SIGTERM, by removing its directory and
+its socket and ending, so no file is left.
+
+A signal that ends the Editor runs preview_signal_end() in the handler
+(term_on_fatal in src/term.c and src/term_x11.c): it uses only calls that are
+safe in a handler, sends SIGTERM to the process group of each Viewer that this
+Editor started and SIGKILL to the process group of the Printer of a run that
+is going.  The directory of a run that was going is not removed in this case
+(a handler cannot do it): it stays in $TMPDIR until the system cleans that.
+
+Not affected: a Viewer that another Editor started (the Editor finds it
+through its socket and does not have its process number), a Viewer that was
+started by hand, and the preview mode of the Editor (stred --preview), which
+has no control socket and ends when its Viewer ends.  tests/pvend.py has the
+tests of this section.

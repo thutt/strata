@@ -659,11 +659,117 @@ view_slot(void)
 }
 
 
+/* The time that an ending viewer is given before the next harder step. */
+#define VIEW_END_MS 1500
+#define VIEW_TERM_MS 1000
+#define VIEW_QUIT_MS 300
+
+
+/*
+ * Waits at most ms milliseconds for the viewer that this Editor started to
+ * end.  Returns 1 when it has ended and is reaped, 0 when it is still there.
+ */
+static int
+view_wait_end(const OpenView *v, int ms)
+{
+    for (int t = 0; t <= ms; t += 10) {
+        int st;
+
+        if (waitpid(v->pid, &st, WNOHANG) != 0) {
+            return 1;
+        }
+
+        poll(NULL, 0, 10);
+    }
+
+    return 0;
+}
+
+
+/*
+ * The Editor ends: the viewers that it opened end with it (W150, section 1 of
+ * docs/PREVIEW-OPEN.txt).  Every viewer that this Editor started is asked to
+ * end by the request QUIT, all of them at once.  One that has not ended in
+ * VIEW_END_MS gets SIGTERM, and one that is still there after VIEW_TERM_MS
+ * gets SIGKILL.  A signal goes only to a child that has not been reaped yet,
+ * so the number of a process that ended and was given to another one is
+ * never used.  A viewer of another Editor has no process number in the table
+ * and is not touched.  The automatic run that is going is stopped too.
+ */
+void
+preview_end_all(void)
+{
+    char reply[64];
+
+    for (int i = 0; i < VIEW_MAX; i++) {
+        OpenView *v = &views[i];
+
+        if (v->used == 0) {
+            continue;
+        }
+
+        auto_abort(v);
+
+        if (v->pid > 0) {
+            view_request(v->sock, "QUIT", reply, sizeof reply,
+                         VIEW_QUIT_MS);
+        }
+    }
+
+    for (int i = 0; i < VIEW_MAX; i++) {
+        OpenView *v = &views[i];
+        int st;
+
+        if (v->used != 0 && v->pid > 0 && view_wait_end(v, VIEW_END_MS) == 0) {
+            kill(-v->pid, SIGTERM);
+
+            if (view_wait_end(v, VIEW_TERM_MS) == 0) {
+                kill(-v->pid, SIGKILL);
+                waitpid(v->pid, &st, 0);
+            }
+        }
+    }
+
+    memset(views, 0, sizeof views);
+}
+
+
+/*
+ * The same for a signal that ends the Editor: only calls that are safe in a
+ * signal handler are used.  Each viewer that this Editor started and that is
+ * not reaped gets SIGTERM, which the Viewer answers by removing what it owns
+ * and ending; the Printer of a run that is going is stopped.
+ */
+void
+preview_signal_end(void)
+{
+    for (int i = 0; i < VIEW_MAX; i++) {
+        pid_t pid = views[i].used != 0 ? views[i].pid : 0;
+        pid_t job = views[i].used != 0 ? views[i].job.pid : 0;
+
+        if (pid > 0 && waitpid(pid, NULL, WNOHANG) == 0) {
+            kill(-pid, SIGTERM);
+        }
+
+        if (job > 0) {
+            kill(-job, SIGKILL);
+        }
+    }
+}
+
+
 /* Remember the viewer of a document and the state of the pages it shows. */
 static void
 view_note(Editor *e, const char *key, const char *sock, pid_t pid)
 {
+    static int exit_hooked;
     OpenView *v = view_find(key);
+
+    if (exit_hooked == 0) {
+        /* Every end of the program through exit() ends the viewers. */
+        exit_hooked = 1;
+        atexit(preview_end_all);
+    }
 
     if (v == NULL) {
         v = view_slot();

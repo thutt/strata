@@ -43,7 +43,7 @@ src_doc = os.path.join(sample, 'plan-title-table.doc')
 
 VIEWER = r'''#!/usr/bin/env python3
 # A stand-in for dviview that speaks the control protocol.
-import os, shutil, socket, sys
+import os, shutil, signal, socket, sys
 a = sys.argv[1:]
 dvi = a[0]
 opt = {}
@@ -78,6 +78,18 @@ def drop(path):
         shutil.rmtree(path, ignore_errors=True)
 
 
+def on_term(sig, frame):
+    # As dviview does: remove what it owns and end.
+    try:
+        os.unlink(opt.get('--control', ''))
+    except OSError:
+        pass
+    drop(own)
+    note('end %d' % os.getpid())
+    os._exit(128 + sig)
+
+
+signal.signal(signal.SIGTERM, on_term)
 sys.stderr = open(log, 'a')
 note('start %d %s' % (os.getpid(), dvi))
 if '--control' not in opt:
@@ -470,16 +482,14 @@ try:
     check('and it is alive', request(os.path.join(c.vdir, c.socks()[0]),
           'PING') is not None)
 
-    # The Editor ends: the viewer stays.
+    # The Editor ends: the viewer ends with it (W150, tests/pvend.py).
     vpid = int(c.lines('start')[0].split(' ')[1])
     ed.close()
-    check('the viewer is alive after the Editor ended', pid_alive(vpid))
-    check('and its socket still answers', request(os.path.join(c.vdir,
-          c.socks()[0]), 'PING') == 'OK %d' % vpid)
-    check('the viewer is ended through its socket', quit_viewers(c))
+    check('the viewer ended when the Editor ended', until(
+          lambda: not pid_alive(vpid)), c.lines())
     check('and its socket and the directory it owned are gone',
-          c.socks() == [] and c.leftovers() == [], (c.socks(),
-          c.leftovers()))
+          until(lambda: c.socks() == [] and c.leftovers() == []),
+          (c.socks(), c.leftovers()))
 
     # ---- a block and a section have viewers of their own -------------------
     c = Ctx()
@@ -495,9 +505,11 @@ try:
           len(c.lines('start')) == 3 and len(c.lines('open')) == 1,
           c.lines())
     ed.close()
-    check('all three ended through their sockets', quit_viewers(c),
+    check('all three ended when the Editor ended', until(
+          lambda: not c.socks() and len(c.lines('end')) == 3),
           (c.socks(), c.lines()))
-    check('nothing is left', c.leftovers() == [], c.leftovers())
+    check('nothing is left', until(lambda: c.leftovers() == []),
+          c.leftovers())
 
     # ---- a viewer that the person closed: the next Preview starts a new one
     c = Ctx(PVLIFE='1')
@@ -532,14 +544,20 @@ try:
     c = Ctx()
     ed = Ed(c)
     ed.preview('document')
-    ed.close()
-    ed = Ed(c)
+    vpid = int(c.lines('start')[0].split(' ')[1])
+    ed2 = Ed(c)
     # A second Editor of the same document finds the viewer of the first.
-    ed.preview('document')
+    ed2.preview('document')
     check('another Editor process of the same document finds the open '
           'viewer through its socket', len(c.lines('start')) == 1 and
           len(c.lines('open')) == 1, c.lines())
+    ed2.close()
+    check('the Editor that did not start the viewer leaves it open',
+          pid_alive(vpid) and request(os.path.join(c.vdir, c.socks()[0]),
+          'PING') == 'OK %d' % vpid, c.lines())
     ed.close()
+    check('the Editor that started it ends it', until(
+          lambda: not pid_alive(vpid)), c.lines())
     quit_viewers(c)
 
     # ---- a socket that nobody listens at is replaced -----------------------

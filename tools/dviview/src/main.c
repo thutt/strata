@@ -70,6 +70,9 @@ static int plain;
 static int show_legend = 1;
 static int stale; /* The Editor said that the document was changed. */
 static const char *control_path;
+
+/* Set by the request QUIT of the Editor that started this Viewer (W150). */
+static int quit_asked;
 static const char *own_path;
 static int ready_fd = -1;
 static int entering;
@@ -821,6 +824,10 @@ control_service(const Ui *ui, int *dirty)
     } else if (strcmp(line, "PING") == 0) {
         snprintf(reply, sizeof reply, "OK %ld", (long)getpid());
         control_reply(reply);
+    } else if (strcmp(line, "QUIT") == 0) {
+        /* The Editor that opened this Viewer ends: so does the Viewer. */
+        quit_asked = 1;
+        control_reply("OK");
     } else {
         control_reply("ERR unknown request");
     }
@@ -883,7 +890,7 @@ main(int argc, char **argv)
 
     ready_signal(ready_fd);
 
-    while (!quit) {
+    while (!quit && quit_asked == 0) {
         XEvent ev;
 
         /*

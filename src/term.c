@@ -51,6 +51,7 @@ static int have_orig_tio;
 static int is_open;
 static int handlers_installed;
 static void (*hangup_hook)(void);
+static void (*fatal_hook)(void);
 
 /* The sequence that selects the ASCII set and the one that selects the
    graphics set (DEC Special Graphics) for the characters that follow. */
@@ -524,6 +525,10 @@ restore_terminal(void)
 static void
 on_fatal(int s)
 {
+    if (fatal_hook != NULL) {
+        fatal_hook();
+    }
+
     if (is_open != 0) {
         restore_terminal();
     }
@@ -571,6 +576,13 @@ void
 term_on_hangup(void (*hook)(void))
 {
     hangup_hook = hook;
+}
+
+
+void
+term_on_fatal(void (*hook)(void))
+{
+    fatal_hook = hook;
 }
 
 

@@ -60,6 +60,24 @@ void
 preview_note_edit(Editor *e);
 
 
+/*
+ * The Editor ends: the viewers that it opened end with it (W150).  Each one
+ * is asked to end (request QUIT), then given SIGTERM and at last SIGKILL, and
+ * the automatic run that is going is stopped.  It is called at every end of
+ * the Editor and does nothing when no viewer is known.
+ */
+void
+preview_end_all(void);
+
+
+/*
+ * The same for a signal that ends the Editor (term_on_fatal): safe to call
+ * in a signal handler.
+ */
+void
+preview_signal_end(void);
+
+
 /* The kinds of part that a viewer can follow (preview_set_auto). */
 enum {
     PA_NONE,

@@ -155,7 +155,7 @@ The Viewer stays open while you edit.  Preview again and the same Viewer shows
 the new pages at the page it was on; its bar shows OUT OF DATE after you
 changed the text, and when you stop typing for a few seconds the Viewer
 shows the new pages by itself (Setup: Automatic Preview).  A run that fails
-changes nothing.  Close it with {Q}.
+changes nothing.  Close it with {Q}; it closes by itself when the Editor ends.
 
 If the print found errors the pages carry a banner, and the Viewer shows a
 red line: PRINT FAILED.  See [[Print Errors]].
