@@ -72,9 +72,12 @@ one_level_function_keys(disp)
 tmp = tempfile.mkdtemp(prefix='xpo')
 dump = os.path.join(tmp, 'dump')
 tdir = os.path.join(tmp, 'tmp')
-vdir = os.path.join(tmp, 'views')
+# The socket folder is under a SHORT path, whatever TMPDIR is: the name of a
+# socket must fit an address (about 107 characters), and the Editor takes
+# another folder for a name that does not fit.  mkdtemp makes it mode 0700 and
+# it is removed at the end.
+vdir = tempfile.mkdtemp(prefix='xv', dir='/tmp')
 os.makedirs(tdir)
-os.makedirs(vdir, mode=0o700)
 shadowbin = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          'shadowbin')
 env = dict(os.environ, DISPLAY=disp, STRATA_X11_DUMP=dump, TMPDIR=tdir,
@@ -256,6 +259,7 @@ finally:
     except subprocess.TimeoutExpired:
         xvfb.kill()
     shutil.rmtree(tmp, ignore_errors=True)
+    shutil.rmtree(vdir, ignore_errors=True)
 
 print('xpvopen: %s' % ('all passed' if fails == 0 else '%d FAILURES' % fails))
 sys.exit(1 if fails else 0)

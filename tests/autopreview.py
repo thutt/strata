@@ -37,6 +37,7 @@ helpf = os.environ.get('STRATA_HELP', os.path.join(bdir, 'strata.hlp'))
 LIMIT = int(os.environ.get('PVOPEN_LIMIT', '30'))
 fails = 0
 tmp = tempfile.mkdtemp(prefix='pvo')
+short_dirs = []
 src_doc = os.path.join(sample, 'plan-title-table.doc')
 
 VIEWER = r'''#!/usr/bin/env python3
@@ -236,8 +237,10 @@ class Ctx:
         os.makedirs(self.dir)
         self.tmpdir = os.path.join(self.dir, 'tmp')
         os.makedirs(self.tmpdir)
-        self.vdir = os.path.join(self.dir, 'views')
-        os.makedirs(self.vdir, mode=0o700)
+        # A SHORT path, whatever TMPDIR is: the name of a socket must fit an
+        # address.  mkdtemp makes it mode 0700.
+        self.vdir = tempfile.mkdtemp(prefix='pv', dir='/tmp')
+        short_dirs.append(self.vdir)
         self.log = os.path.join(self.dir, 'log')
         self.clock = os.path.join(self.dir, 'clock')
         self.tick = os.path.join(self.dir, 'tick')
@@ -801,6 +804,8 @@ try:
     ed.close()
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
+    for d in short_dirs:
+        shutil.rmtree(d, ignore_errors=True)
 
 print('autopreview: %s' % ('all passed' if fails == 0 else '%d FAILURES' %
       fails))

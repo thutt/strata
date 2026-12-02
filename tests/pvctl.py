@@ -108,8 +108,10 @@ while not num.endswith(b'\n'):
 os.close(dfd_r)
 disp = ':' + num.decode().strip()
 env = dict(os.environ, DISPLAY=disp, DVIVIEW_PLAIN='1')
-vdir = os.path.join(tmp, 'views')
-os.makedirs(vdir, mode=0o700)
+# The socket folder is under a SHORT path, whatever TMPDIR is: the name of a
+# socket must fit an address (about 107 characters).  mkdtemp makes it mode
+# 0700 and it is removed at the end.
+vdir = tempfile.mkdtemp(prefix='pv', dir='/tmp')
 sock = os.path.join(vdir, 'vtest.sock')
 
 
@@ -298,6 +300,7 @@ finally:
     except subprocess.TimeoutExpired:
         xvfb.kill()
     shutil.rmtree(tmp, ignore_errors=True)
+    shutil.rmtree(vdir, ignore_errors=True)
 
 print('pvctl: %s' % ('all passed' if fails == 0 else '%d FAILURES' % fails))
 sys.exit(1 if fails else 0)

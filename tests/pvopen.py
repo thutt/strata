@@ -21,7 +21,7 @@ for a line of the log or a text on the screen, with a limit.
 """
 import sys as _s; _s.dont_write_bytecode = True
 import fcntl, os, pty, select, shutil, signal, socket, struct, subprocess
-import sys, tempfile, termios, time
+import stat, sys, tempfile, termios, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tui
 
@@ -34,6 +34,11 @@ helpf = os.environ.get('STRATA_HELP', os.path.join(bdir, 'strata.hlp'))
 LIMIT = int(os.environ.get('PVOPEN_LIMIT', '30'))
 fails = 0
 tmp = tempfile.mkdtemp(prefix='pvo')
+# The sockets of the Viewers are in folders under a SHORT path, whatever
+# TMPDIR is: the name of a socket must fit an address (about 107 characters),
+# and the Editor takes another folder for a name that does not fit.  The
+# folders are removed at the end (mkdtemp makes them mode 0700).
+short_dirs = []
 src_doc = os.path.join(sample, 'plan-title-table.doc')
 
 VIEWER = r'''#!/usr/bin/env python3
@@ -78,6 +83,7 @@ note('start %d %s' % (os.getpid(), dvi))
 if '--control' not in opt:
     sys.exit(0)
 sock = opt['--control']
+note('control %s' % sock)
 srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 srv.bind(sock)
 os.chmod(sock, 0o600)
@@ -217,21 +223,30 @@ def script(path, text):
 class Ctx:
     n = 0
 
-    def __init__(self, **env):
+    def __init__(self, fallback=False, **env):
         Ctx.n += 1
         self.dir = os.path.join(tmp, 'c%d' % Ctx.n)
         os.makedirs(self.dir)
         self.tmpdir = os.path.join(self.dir, 'tmp')
         os.makedirs(self.tmpdir)
-        self.vdir = os.path.join(self.dir, 'views')
-        os.makedirs(self.vdir, mode=0o700)
+        if fallback:
+            # The Editor gets a name that is too long for a socket and takes
+            # the folder of the user in /tmp: see view_dir() in preview.c.
+            self.long_dir = os.path.join(self.dir, 'v' * 60, 'w' * 60)
+            os.makedirs(self.long_dir, mode=0o700)
+            self.vdir = fallback_dir()
+        else:
+            self.vdir = tempfile.mkdtemp(prefix='pv', dir='/tmp')
+            short_dirs.append(self.vdir)
+            self.long_dir = self.vdir
+        self.shared = fallback
         self.log = os.path.join(self.dir, 'log')
         open(self.log, 'w').close()
         self.doc = os.path.join(self.dir, 'doc.doc')
         shutil.copy(src_doc, self.doc)
         self.env = {'TMPDIR': self.tmpdir, 'PVLOG': self.log,
             'STRATA_HOME': os.path.join(self.dir, 'home'),
-            'STRATA_VIEW_DIR': self.vdir,
+            'STRATA_VIEW_DIR': self.long_dir,
             'STRATA_STRPRINT': script(os.path.join(self.dir, 'printer.sh'),
                 PRINTER),
             'STRATA_DVIVIEW': script(os.path.join(self.dir, 'viewer.py'),
@@ -245,7 +260,15 @@ class Ctx:
                 l.split(' ')[0] == word)]
 
     def socks(self):
-        return sorted(n for n in os.listdir(self.vdir) if n.endswith('.sock'))
+        names = sorted(n for n in os.listdir(self.vdir)
+                       if n.endswith('.sock'))
+        if not self.shared:
+            return names
+
+        # The folder is shared by every run of the user: only the sockets
+        # that the stand-ins of this context noted are its own.
+        own = [l.split(' ', 1)[1] for l in self.lines('control')]
+        return [n for n in names if os.path.join(self.vdir, n) in own]
 
     def leftovers(self):
         return sorted(os.listdir(self.tmpdir))
@@ -338,6 +361,12 @@ class Ed:
 DOCUMENT = ['F12', 'text:P', 'text:P', 'ENTER', 'INS']
 BLOCK = ['F12', 'text:P', 'text:P', 'RIGHT', 'ENTER']
 SECTION = ['F12', 'text:P', 'text:P', 'RIGHT', 'RIGHT', 'ENTER']
+
+
+def fallback_dir():
+    """The folder that the Editor takes when the name of a socket is too
+    long, as view_dir() in src/preview.c names it."""
+    return '/tmp/strata-view-%d' % os.getuid()
 
 
 def request(sock, line, limit=10):
@@ -576,6 +605,51 @@ try:
     check('nothing is left of the preview mode', until(
           lambda: c.leftovers() == []), c.leftovers())
 
+    # ---- a name that is too long for a socket: the folder of the user ------
+    fb = fallback_dir()
+    st = os.lstat(fb) if os.path.lexists(fb) else None
+    if st is not None and (not stat.S_ISDIR(st.st_mode) or
+                           st.st_uid != os.getuid() or
+                           st.st_mode & 0o077):
+        print('SKIP: %s exists and is not a private folder of this user, '
+              'the fallback is not tested' % fb)
+    else:
+        c = Ctx(fallback=True)
+        check('the name given to the Editor is longer than a socket name '
+              'can be', len(c.long_dir) > 100, len(c.long_dir))
+        ed = Ed(c)
+        ok, runs = ed.preview('document')
+        check('a Preview with a name that is too long starts one viewer',
+              ok and len(c.lines('start')) == 1 and runs == 1, c.lines())
+        check('the control socket is in the folder of the user in /tmp, '
+              'not in the folder that was given', len(c.socks()) == 1 and
+              not os.listdir(c.long_dir), (c.socks(),
+              os.listdir(c.long_dir)))
+        st = os.lstat(fb)
+        check('that folder is a directory of the user, mode 700',
+              stat.S_ISDIR(st.st_mode) and st.st_uid == os.getuid() and
+              stat.S_IMODE(st.st_mode) == 0o700, oct(st.st_mode))
+        sp = os.path.join(fb, c.socks()[0]) if c.socks() else ''
+        check('the socket is mode 600', sp != '' and
+              stat.S_IMODE(os.stat(sp).st_mode) == 0o600, sp)
+        check('the viewer shows the pages: it replied to the open',
+              until(lambda: len(c.lines('replied')) + len(c.lines('ready'))
+                    >= 1), c.lines())
+        check('the viewer answers on that socket', sp != '' and
+              request(sp, 'PING') is not None)
+        ed.keys(['text:QQQ'])
+        ed.until(lambda: 'QQQ' in ed.screen())
+        ok, runs = ed.preview('document')
+        check('a second Preview of the document goes to the same viewer',
+              ok and len(c.lines('start')) == 1 and
+              len(c.lines('open')) == 1 and len(c.socks()) == 1 and
+              len(c.lines('replied')) == 1, c.lines())
+        ed.close()
+        check('the viewers of this run are ended through their sockets',
+              quit_viewers(c), (c.socks(), c.lines()))
+        check('and their sockets are gone, the folder is kept for others',
+              c.socks() == [] and os.path.isdir(fb))
+
     # ---- the private directory must be safe --------------------------------
     c = Ctx()
     os.chmod(c.vdir, 0o777)
@@ -588,6 +662,8 @@ try:
     ed.close()
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
+    for d in short_dirs:
+        shutil.rmtree(d, ignore_errors=True)
 
 print('pvopen: %s' % ('all passed' if fails == 0 else '%d FAILURES' % fails))
 sys.exit(1 if fails else 0)
