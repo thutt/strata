@@ -138,7 +138,8 @@ shows now.
     globalmenu.c; nothing; Page N of M, the place in the series.  The titles
     "Counter Format (1 of 2)" and "Marker Display Modes (1 of 3)" count
     inside their group and are kept.
- 6. Setup of the Document Manager (three pages, the third is the colors);
+ 6. Setup of the Document Manager (four pages; the last holds the rules of
+    the Writing Aids);
     str.c paint_form and paint_custom_page; nothing; Page N of M.
  7. The personal dictionary (Document Manager); dictmenu.c paint; arrows for
     more above and below; Page N of M, and the arrows are kept.

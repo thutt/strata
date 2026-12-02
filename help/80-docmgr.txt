@@ -167,7 +167,7 @@ Your settings, which are kept for every document.  Setup is one panel of four
 pages: the settings, the colors of the screen, the advanced settings and the
 rules of the Writing Aids.
 {PgUp} goes to the next page and {PgDn} to the one before, as in the panels of
-the Editor; the bottom border shows the page, as in Page 1 of 3.  {Ins} saves
+the Editor; the bottom border shows the page, as in Page 1 of 4.  {Ins} saves
 what was typed on all the pages; {Esc} takes it all back.  The fields of the
 first page are in four groups, Documents, Printing, Writing and Screen.  A
 field with choices takes {Right} (the next), {Left} (the one before), {Space}
