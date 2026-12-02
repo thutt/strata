@@ -250,9 +250,8 @@ WA = SETUP + ['PGDN']
 d, h = run(WA + ['show'])
 check('rules: the page is named Setup (Writing Aids) and has the five rules',
       P4 in d[0] and all(r in d[0] for r in RULES), d[0])
-check('rules: with no settings every rule is Yes and the doubled words are No',
-      all('Yes' in value(d[0], r) for r in RULES if 'Doubled' not in r) and
-      'No' in value(d[0], 'Doubled Words:'), d[0])
+check('rules: with no settings every rule is Yes, the doubled words too',
+      all('Yes' in value(d[0], r) for r in RULES), d[0])
 check('rules: the heading says what a rule that is No does',
       'No leaves a rule out of the reports and the markers' in d[0], d[0])
 check('rules: the line under the rules says what the rule at the cursor '
@@ -262,11 +261,11 @@ c = conf(h)
 check('rules: Space on the first rule (Long Sentences) takes No and Ins '
       'saves wa_long=no, the others as they were', '\nwa_long=no\n' in c and
       '\nwa_expletive=yes\n' in c and '\nwa_passive=yes\n' in c and
-      '\nwa_doubled=no\n' in c and '\nwa_phrases=yes\n' in c, c)
+      '\nwa_doubled=yes\n' in c and '\nwa_phrases=yes\n' in c, c)
 d, h = run(WA + ['DOWN'] * 3 + ['text: ', 'INS', 'wait'])
 c = conf(h)
-check('rules: Space on Doubled Words takes Yes and Ins saves wa_doubled=yes',
-      '\nwa_doubled=yes\n' in c and '\nwa_long=yes\n' in c, c)
+check('rules: Space on Doubled Words takes No and Ins saves wa_doubled=no',
+      '\nwa_doubled=no\n' in c and '\nwa_long=yes\n' in c, c)
 d, h = run(WA + ['text: ', 'ESC', 'wait'])
 check('rules: Esc takes the change back: no file', conf(h) == '', conf(h))
 d, h = run(WA + ['show'], config=''.join('%s=no\n' % k for k in KEYS))
@@ -275,10 +274,11 @@ check('rules: a settings file with every key no shows every rule No',
 d, h = run(WA + ['show'], config='wa_passive=maybe\nwa_doubled=perhaps\n')
 check('rules: a wrong value shows the default of the rule',
       'Yes' in value(d[0], 'Passive Sentences:') and
-      'No' in value(d[0], 'Doubled Words:'), d[0])
-d, h = run(WA + ['DOWN'] * 3 + ['text: ', 'DEL', 'show'])
-check('rules: Del puts the default of the rule back (the doubled words: No)',
-      'No' in value(d[0], 'Doubled Words:'), d[0])
+      'Yes' in value(d[0], 'Doubled Words:'), d[0])
+d, h = run(WA + ['DOWN'] * 3 + ['text: ', 'DEL', 'show'],
+           config='wa_doubled=no\n')
+check('rules: Del puts the default of the rule back (the doubled words: Yes)',
+      'Yes' in value(d[0], 'Doubled Words:'), d[0])
 d, h = run(SETUP + ['INS', 'wait'], config='wa_passive=no\n')
 check('rules: a rule that was set is kept when Setup is saved on page 1',
       '\nwa_passive=no\n' in conf(h), conf(h))

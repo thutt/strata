@@ -589,7 +589,7 @@ Each rule of the Writing Aids (the long sentences, the expletive openers, the
 passives, the doubled words and the phrases) can be turned off in Setup, on
 the page Writing Aids ({n:str-setup-writing}).  A rule that is off is left out
 of the reports, with the words "off (Setup, Writing Aids)" in its place, and
-out of the markers.  The doubled words are off until you turn them on.
+out of the markers.  Every rule is on at the start.
 
 .h3 What is read [spell-writing-read]
 .ix Writing Aids, scope

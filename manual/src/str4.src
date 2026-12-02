@@ -600,8 +600,7 @@ Expletive Openers | Sentences that open with There is, There are or It is
  | ... that.  Yes by default.
 Passive Sentences | Sentences with a form of to be and a participle, as an
  | estimate.  Yes by default.
-Doubled Words | A word that is typed twice in a row.  No by default, until
- | the rule is right for the text of the manuals.
+Doubled Words | A word that is typed twice in a row.  Yes by default.
 Wordy Phrases | The wordy and misused phrases of the list and of the file
  | {c:strata.phrases}.  Yes by default.
 .end

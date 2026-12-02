@@ -142,7 +142,7 @@ Rule | Key | Default
 Long Sentences | {c:wa_long} | yes
 Expletive Openers | {c:wa_expletive} | yes
 Passive Sentences | {c:wa_passive} | yes
-Doubled Words | {c:wa_doubled} | no
+Doubled Words | {c:wa_doubled} | yes
 Wordy Phrases | {c:wa_phrases} | yes
 .end
 The value is {c:yes} or {c:no}; {c:1} and {c:0} are read as well, and any other

@@ -110,7 +110,7 @@ const char *
 config_wa_key(int rule);
 
 
-/* 1 when the rule is on by default: every rule except the doubled words. */
+/* 1 when the rule is on by default: every rule is. */
 int
 config_wa_default(int rule);
 

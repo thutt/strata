@@ -14,8 +14,8 @@
 # Copyright (c) 2026 Logic Magicians Software
 
 """The rules of the Writing Aids that Setup turns on and off (W145): with no
-settings file every rule is on except the doubled words; the keys wa_long,
-wa_expletive, wa_passive, wa_doubled and wa_phrases (yes or no) turn a rule
+settings file every rule is on; the keys wa_long, wa_expletive, wa_passive,
+wa_doubled and wa_phrases (yes or no) turn a rule
 on or off; a wrong value keeps the default; the markers of a rule that is off
 are not made, and the markers of such a rule that are in the text already stay
 when Mark the findings runs again (Clear findings of a kind removes them); the
@@ -129,15 +129,10 @@ KEY = {'wwb-long-sentence': 'wa_long', 'wwb-expletive-opening':
        'wa_expletive', 'wwb-passive-voice': 'wa_passive',
        'wwb-doubled-word': 'wa_doubled', 'wwb-wordy-phrase': 'wa_phrases'}
 
-# ---- no settings file: every rule is on except the doubled words ----
+# ---- no settings file: every rule is on, the doubled words too ----
 have = marked(None)
 for k in ALL:
-    if k == 'wwb-doubled-word':
-        check('no settings file: the doubled words are off, no marker of '
-              'them', have[k] == 0, have)
-    else:
-        check('no settings file: %s is on, it is marked' % k, have[k] > 0,
-              have)
+    check('no settings file: %s is on, it is marked' % k, have[k] > 0, have)
 
 # ---- every rule on in the file: all the kinds are marked ----
 on = marked(ON)
@@ -154,16 +149,17 @@ for k in ALL:
 
 # ---- a wrong value keeps the default ----
 got = marked('wa_passive=maybe\nwa_doubled=perhaps\n')
-check('a wrong value keeps the default: the passives are on, the doubled '
-      'words are off', got['wwb-passive-voice'] > 0 and
-      got['wwb-doubled-word'] == 0, got)
+check('a wrong value keeps the default: the passives and the doubled '
+      'words are on', got['wwb-passive-voice'] > 0 and
+      got['wwb-doubled-word'] > 0, got)
 
 # ---- the report says that a rule is off ----
-d = run(make(LINES), SUMMARY + ['show', 'ESC'], None, rows=70)
-check('the Summary says that the doubled words are off',
+d = run(make(LINES), SUMMARY + ['show', 'ESC'],
+        ON.replace('wa_doubled=yes', 'wa_doubled=no'), rows=70)
+check('with the doubled words off the Summary says that they are off',
       'Doubled words: off' in d[0].replace('\n', ' '), d[0])
-d = run(make(LINES), SUMMARY + ['show', 'ESC'], ON, rows=70)
-check('with every rule on the Summary does not say off',
+d = run(make(LINES), SUMMARY + ['show', 'ESC'], None, rows=70)
+check('with no settings file (every rule on) the Summary does not say off',
       'off (Setup, Writing Aids)' not in d[0] and
       'Doubled words: off' not in d[0], d[0])
 d = run(make(LINES), SUMMARY + ['show', 'ESC'],

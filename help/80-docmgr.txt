@@ -227,7 +227,7 @@ in the line at the foot.  Nothing else that you typed is lost.
   and Wordy Phrases are each a choice of Yes and No.  A rule that is No is
   left out of the reports and of Mark the findings of Tools, Writing; the
   markers that it made earlier stay until Clear findings of a kind removes
-  them.  Every rule is Yes at the start except Doubled Words, which is No.
+  them.  Every rule is Yes at the start.
   See [[Writing Aids]].
 
 = Screen Colors

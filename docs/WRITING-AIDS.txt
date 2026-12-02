@@ -295,9 +295,9 @@ choice of Yes and No for each rule: Long Sentences, Expletive Openers, Passive
 Sentences, Doubled Words and Wordy Phrases.  The keys of the file of the
 settings (src/config.c) are wa_long, wa_expletive, wa_passive, wa_doubled and
 wa_phrases, always saved; a value other than yes, no, 1 or 0 keeps the
-default.  The defaults are yes for every rule except the doubled words, which
-is no until the rule is right on real text (docs of task 71: 0 of 134
-findings were right).
+default.  The default is yes for every rule; W129 made the rule of the doubled
+words right on real text (135 false findings of the Reference Manual became
+1, a real typo).
 
 The Editor reads the file at each run of a report or of Mark the findings (the
 function wwb_rules_off in src/ui.c), so a change made in Setup applies to the

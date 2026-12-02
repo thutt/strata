@@ -68,8 +68,10 @@ config_wa_key(int rule)
 int
 config_wa_default(int rule)
 {
-    /* The doubled words are off until their rule is right (W129). */
-    return rule != CONFIG_WA_DOUBLED;
+    /* Every rule is on by default, since W129 made the doubled words right. */
+    (void) rule;
+
+    return 1;
 }
 
 
