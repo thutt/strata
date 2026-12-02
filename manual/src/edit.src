@@ -1431,7 +1431,8 @@ with a title and a list of choices.  The keys are the same for all of them.
 Key | What it does
 {k:Up}, {k:Down} | The previous or the next choice; no wrap at the ends.
 {k:Home}, {k:End} | The first or the last choice.
-{k:PgUp}, {k:PgDn} | A page up or down, when the list is longer than the box.
+{k:PgUp}, {k:PgDn} | A page up or down, when the list is longer than the box;
+ the box shows the page ({n:edit-page-display}).
 {k:Return}, {k:Ins} | Takes the selected choice.
 {k:F1} | Help for the list.
 A letter | The next choice that starts with the letter; with 12 choices or
@@ -1444,6 +1445,26 @@ When two choices start with the same letter, the key takes the first after
 the one that is selected, and the second press the other.  The box of
 Append and Split opens with Block selected, the box of Set Attributes with
 Bold selected, the others with the first choice.
+
+.h3 The page number of a panel [edit-page-display]
+.ix Page N of M
+.ix Page number of a panel
+.ix PgUp, PgDn in panels
+A panel that {k:PgUp} and {k:PgDn} move through, because it has more rows than
+the screen shows or because it is one of a group of panels, shows the words
+"Page 2 of 5" at the right end of its bottom border.  The first number is the
+page that is shown and the second the number of pages.  Nothing is shown when
+the panel has one page.  The pop-up lists, the Help, the list of the key
+bindings, the Setup panel of the Document Manager, the personal dictionary, the
+senses of the Thesaurus, the reports that the pager shows and the panels of the
+Global menu all show it, in the same place and with the same words.
+
+In a list, a page is the part that {k:PgDn} moves to: the page of a list with
+a highlighted entry is the page that holds the entry.  In a group of panels,
+such as Global, Format, the number is the place of the panel in the group and
+the second number is the number of panels.  A panel that is too narrow for the
+words shows the shorter "2/5", and one that is narrower still shows nothing;
+the display is drawn again when the size of the window changes.
 
 .h3 The prompts [edit-prompts]
 .ix Prompt

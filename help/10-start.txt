@@ -100,6 +100,7 @@ cursor is in, or for the panel.
 - {F2} or {Keypad +} lists the choices, or the files or directories that fit
   the field, when it has such a list.  See [[Checklists]].
 - {PgDn} and {PgUp} show the next and the previous panel of a group of panels.
+  The bottom border shows the place in the group as Page 2 of 14.
 
 If a value is not acceptable, a message shows why and the panel stays open.
 See [[Messages]].

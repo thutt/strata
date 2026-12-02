@@ -162,6 +162,7 @@ Key | Effect
 {k:Ins} | Accept: check and apply every panel of the group.
 {k:Esc} | Cancel: nothing of any panel of the group is applied.
 {k:PgUp} | The next panel of the group, wrapping from the last to the first.
+ The panel shows its place as Page 2 of 14 ({n:edit-page-display}).
 {k:PgDn} | The previous panel of the group, wrapping from the first to the last.
 {k:Down}, {k:Tab}, {k:Return} | The next field; there is no wrap from the last.
 {k:Up}, {k:Shift-Tab} | The previous field.

@@ -129,7 +129,9 @@ success the new values are in effect at once, the file is written, and the
 footer shows "Settings saved to {c:PATH}" with the full path of {c:config}.
 The third page, the advanced settings, has the Initial Macro Set, the Initial
 Library, Terminal Characters, the Editor program and the Help File; {k:PgUp}
-and {k:PgDn} go from page to page, and {k:Ins} on any page keeps all of them.
+and {k:PgDn} go from page to page, the bottom border shows which one as
+Page 1 of 4 ({n:edit-page-display}), and {k:Ins} on any page keeps all of
+them.
 .h3 The rules of the Writing Aids [appcfg-key-rules]
 .ix wa_long
 .ix wa_expletive

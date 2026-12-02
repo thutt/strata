@@ -1,0 +1,200 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+PAGE DISPLAY: PAGE N OF M IN EVERY PANEL WITH PGUP AND PGDN (W153)
+===================================================================
+
+Files: src/widgets.c and src/widgets.h (the helper widgets_page_mark and the
+functions that count pages), src/thesmenu.c, src/dictmenu.c, src/str.c and
+src/globalmenu.c (the panels that call it), tests/pageinfo.py (the Editor and
+the Document Manager on a pty), tests/xpageinfo.py (the Editor in the X11
+window).
+
+The order of the owner: all panels with PgUp and PgDn logic must have a
+display that indicates the current page number and how many pages are
+available.
+
+
+1. THE RULE
+-----------
+
+One display, the same words in the same place in every panel, in the terminal
+and in the X11 window (both draw with the same functions):
+
+    " Page N of M "
+
+at the right end of the bottom border of the panel, one cell in from the
+corner.  The pager, which has no box, shows it at the right end of the bar at
+the top of the screen.
+
+ - It is shown only when M is greater than 1.  A panel of one page shows
+   nothing.  (The order asks for a display of "how many pages are available"
+   in a panel with PgUp and PgDn logic; a panel that has one page has no page
+   to go to, so the display would only add words.  Decision.)
+ - Why the bottom border: the list of the key bindings (Shift-F1) has shown
+   "Page N of M" there since W27, the bottom border holds the hint of the keys
+   at its left, and the top border holds the title in the middle.  The words
+   of the display never cover the text that the row already has: the helper is
+   given the first column after that text.
+ - A row with too little room gets the short form " N/M ".  A row with no room
+   for that gets nothing.  This is decided each time the panel is drawn, so
+   it follows a change of the size of the terminal or the window.
+ - The hint of a panel of a series (the forms with PgUp and PgDn panels) and
+   the bottom text of the Setup panel of the Document Manager are at the left
+   of the border, not in the middle, so that the long form fits at 80
+   columns.  The bottom text of the Setup panel is "Ins: Use  Del: Default
+   PgUp/PgDn: Page  Esc: Cancel" (it was "Ins: Use Settings ...").
+
+The helper (src/widgets.c):
+
+    int widgets_page_mark(int x, int y, int w, int used_end, int page,
+                          int pages, int attr);
+
+ x, y, w     the left column, the row and the width of the border row;
+ used_end    the first column after the text that the row has already;
+ page, pages N and M; nothing is written when pages is less than 2;
+ attr        the attribute to write with (the bar of the pager has its own);
+ result      the first column used, or x + w when nothing was written.
+
+A new panel with PgUp and PgDn calls this one function and one of the
+counting functions below; it does not write the words itself.
+
+
+2. N AND M
+----------
+
+Lists that scroll by lines have a window of vis lines (or items).  PgDn moves
+the window by step lines (the selection by vis items in a list that has one).
+
+    pages(n, vis, step) = 1                          when n <= vis
+                          1 + ceil((n - vis) / step) otherwise
+
+ This is the number of presses of PgDn that reach the end, plus one.
+
+    page_top(top, n, vis, step)    for a window that starts at line top:
+        1                  when top <= 0
+        pages              when the window shows the end (top >= n - vis)
+        ceil(top / step) + 1   otherwise (at most pages)
+
+ So a window moved by single lines (Up and Down) is on page k + 1 as soon as
+ it has left page k, and the last page is the window at the end of the list,
+ which may overlap the one before it.
+
+    page_item(item, n, vis)    for a list with a selected item:
+        item / vis + 1  (at most pages)
+
+ The selection moves by vis with PgDn and stops at the last item, so the
+ number goes from 1 to pages in as many presses as pages - 1.
+
+Grids and panels of a series: N and M are the place of the panel in the series
+and the number of panels (Setup of the Document Manager: 3; Global, Format,
+Global, Page and Global, Marker have one panel for each step that PgUp goes
+through).  PgUp goes forward in a series (the
+number rises) and PgDn goes back; the last is followed by the first.
+
+The pager (the report of a comparison, the text of a list that is long) lets
+the last line reach the top, so it counts n + vis - 1 lines with a step of
+vis - 1.
+
+The Help: step vis - 1; vis is the number of lines of the box.
+
+
+3. THE PANELS (survey of every place that takes PgUp or PgDn, or that is
+   longer than its screen)
+-------------------------------------------------------------------
+
+grep -n 'K_PGUP\|K_PGDN' src/*.c gives: dictmenu.c, macro.c, str.c, term.c,
+term_x11.c, thesmenu.c, ui.c, widgets.c.  term.c and term_x11.c turn the keys
+of the terminal and the window into K_PGUP and K_PGDN; macro.c records and
+plays them; ui.c moves the cursor of the document with them (that is the
+text, not a panel).  The panels:
+
+Each entry: the panel; where the code is; what it showed before; what it
+shows now.
+
+ 1. Key bindings (Shift-F1); widgets.c popup_pages; "Page N of M" (also for
+    one page); the same words, from the helper, and only when M > 1.
+ 2. Help (F1) and its topics; widgets.c help_viewer; nothing; Page N of M.
+ 3. Lists in a box (the menus, the list of folders and files, Retrieve, the
+    choice lists); widgets.c popup_menu; nothing; Page N of M.  The page of
+    the selected item.
+ 4. List with a text under it (the templates); widgets.c list_desc_run;
+    nothing; Page N of M.
+ 5. Panels of a series (Global Format, Level Format, Page layout, Marker
+    Format and the panels behind it: display modes, keycaps, notes,
+    counters); widgets.c popup_form_nav with paging, called from
+    globalmenu.c; nothing; Page N of M, the place in the series.  The titles
+    "Counter Format (1 of 2)" and "Marker Display Modes (1 of 3)" count
+    inside their group and are kept.
+ 6. Setup of the Document Manager (three pages, the third is the colors);
+    str.c paint_form and paint_custom_page; nothing; Page N of M.
+ 7. The personal dictionary (Document Manager); dictmenu.c paint; arrows for
+    more above and below; Page N of M, and the arrows are kept.
+ 8. Thesaurus, the senses of a word; thesmenu.c draw_panel; "MORE:" and an
+    arrow; Page N of M, and "MORE:" is kept.
+ 9. Thesaurus, the other words (a word that was not found); thesmenu.c
+    key_names; "MORE:"; unchanged: the list is a window on the whole list of
+    words and has no number of pages.
+10. Pager (the report of a comparison, the list of versions); widgets.c
+    pager; "line N/M" in the top bar; Page N of M in the top bar and the
+    line count at its left.
+11. Marker Commands (grid); widgets.c popup_grid; nothing; nothing: it has
+    no PgUp or PgDn and shows all its entries.
+12. Setup of the Document Manager, the fields of one page when they are more
+    than the rows; str.c paint_form; arrows; arrows (no page key).
+
+The Writing Aids reports, the Print Errors and the comment lists are windows
+of the Editor on a document: PgUp and PgDn there move the cursor in the text
+of the document (ui.c), as in any document, and have no pages of a panel.
+
+The table of the test (PANEL_FILES and OTHER_FILES in tests/pageinfo.py)
+lists the source files that handle the keys: widgets.c, thesmenu.c,
+dictmenu.c and str.c are panel files and must call widgets_page_mark;
+term.c, term_x11.c, macro.c and ui.c are not panels.  A source file that
+handles K_PGUP or K_PGDN and is in neither list fails the test.
+
+
+4. A DEFECT FOUND AND FIXED
+---------------------------
+
+The Help did not go past the page that holds the selected link: PgDn moved
+the window and the next draw moved it back to show the link, so a topic whose
+first link was near the top could not be read down with PgDn.  A key that
+scrolls (Up, Down, Home, End, PgUp, PgDn, Space) now moves the selection to
+the first link in view and leaves the window where it was put (src/widgets.c,
+help_viewer).  tests/pageinfo.py walks the Help and fails without this.
+
+
+5. THE TESTS
+------------
+
+tests/pageinfo.py (the terminal): the scan of the source (above); the key
+list, the Help, Global Format, Global Page, Global Marker, the Setup of the
+Document Manager, the personal dictionary and the report of a comparison are
+each opened so that they have more than one page; N is read at each press of
+the key that goes forward (it must take the values 1 to M in order), one press
+after the last page (the last page again, or the first for a series), and one
+back; the thesaurus senses; a panel of one page shows nothing; a list of
+folders in a narrow box shows the short form and goes from 1 to 4; the key
+list follows a resize of the terminal (more pages in a smaller one, the same
+again in the old size), a narrower one (the short form) and one too narrow.
+
+tests/xpageinfo.py (the X11 window): the key list and Global Format walked
+with the keys of the window (the code that draws is the same).
+
+Each test waits for the screen to show the event (tests/tui.py settles on
+the output; the X11 test waits for the text in the dump), never for a fixed
+time, and works with a long TMPDIR (the only folder that sets the width of a
+panel is under /tmp).
