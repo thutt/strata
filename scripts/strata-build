@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Logic Magicians Software
+#
 # Strata is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free
 # Software Foundation, either version 3 of the License, or (at your option)
@@ -11,8 +13,7 @@
 #
 # You should have received a copy of the GNU General Public License along
 # with Strata.  If not, see <https://www.gnu.org/licenses/>.
-# Copyright (c) 2026 Logic Magicians Software
-
+#
 # strata-build builds Strata.  All output goes into the build directory.
 #
 # First choose a build directory, once per shell:

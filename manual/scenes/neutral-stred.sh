@@ -1,6 +1,19 @@
 #!/bin/bash
 # Copyright (c) 2026 Logic Magicians Software
 #
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+#
 # Starts the Editor for the pictures that show the path of the document (the
 # marker Pathname) so that no folder of the machine that takes the pictures is
 # shown.  A private view of the file system (made by bwrap: nothing is
