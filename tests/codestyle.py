@@ -215,6 +215,87 @@ for name, text, kind in CLEAN:
     check('a sample must pass: %s' % name,
           len(hits_of(texts_of('x.c', text + '\n'))) == 0, text)
 
+# ---- every bash script carries the license block after the copyright ------
+# The owner's header: the shebang (a sourced file has none), the copyright
+# line, then the GNU General Public License version 3 block, then the rest.
+LICENSE_BLOCK = (
+    "Strata is free software: you can redistribute it and/or modify it under",
+    "the terms of the GNU General Public License as published by the Free",
+    "Software Foundation, either version 3 of the License, or (at your option)",
+    "any later version.",
+    "",
+    "Strata is distributed in the hope that it will be useful, but WITHOUT ANY",
+    "WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS",
+    "FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more",
+    "details.",
+    "",
+    "You should have received a copy of the GNU General Public License along",
+    "with Strata.  If not, see <https://www.gnu.org/licenses/>.",
+)
+COPYRIGHT_LINE = re.compile(
+    r"# Copyright \(c\) \d{4}(-\d{4})? Logic Magicians Software$")
+SHELL_SHEBANG = re.compile(r"#!\s*\S*(bash|/sh|env\s+(bash|sh))\b")
+
+
+def header_problem(text):
+    """What is wrong with the header of a bash script, or an empty text."""
+    lines = text.split('\n')
+    i = 1 if lines and lines[0].startswith('#!') else 0
+    if i >= len(lines) or COPYRIGHT_LINE.match(lines[i]) is None:
+        head = lines[:i + 16]
+        if any(l.startswith('# Strata is free software') for l in head):
+            return 'the license block stands before the copyright line'
+        return 'the line after the shebang is not the copyright line'
+    want = ['#'] + [('# ' + b).rstrip() for b in LICENSE_BLOCK]
+    if lines[i + 1:i + 1 + len(want)] != want:
+        return 'the license block does not follow the copyright line'
+    return ''
+
+
+def bash_scripts():
+    """The regular bash and sh scripts of the project, and scripts/setup."""
+    for top in ('scripts', 'tests', 'tools', 'manual', 'templates', 'docs'):
+        for dp, dn, fn in os.walk(os.path.join(root, top)):
+            dn[:] = [d for d in dn if d not in ('build', '__pycache__')]
+            for f in sorted(fn):
+                path = os.path.join(dp, f)
+                if os.path.islink(path):
+                    continue
+                try:
+                    with open(path, encoding='utf-8') as fh:
+                        first = fh.readline()
+                except (OSError, UnicodeDecodeError):
+                    continue
+                if SHELL_SHEBANG.match(first) or \
+                   os.path.relpath(path, root) == 'scripts/setup':
+                    yield path
+
+
+bad = []
+count = 0
+for path in bash_scripts():
+    count += 1
+    with open(path, encoding='utf-8') as f:
+        why = header_problem(f.read())
+    if why != '':
+        bad.append('%s: %s' % (os.path.relpath(path, root), why))
+check('every bash script (%d) has the license block after the copyright '
+      'line' % count, count > 0 and not bad, bad[:12])
+
+GOOD_HEADER = ('#!/bin/bash\n' + '# Copyright (c) 2026 Logic Magicians '
+               'Software\n#\n' + ''.join(('# ' + b).rstrip() + '\n' for b in
+                                         LICENSE_BLOCK) + '#\n# Text.\n')
+check('a sample must pass: a bash script with the block after the copyright',
+      header_problem(GOOD_HEADER) == '', header_problem(GOOD_HEADER))
+check('a sample must fail: a bash script without the block',
+      header_problem('#!/bin/bash\n# Copyright (c) 2026 Logic Magicians '
+                     'Software\n#\n# Text.\n') != '')
+LINES = GOOD_HEADER.split('\n')
+BEFORE = '\n'.join([LINES[0]] + LINES[3:15] + [LINES[1]] + LINES[15:])
+check('a sample must fail: the block before the copyright line',
+      'before the copyright' in header_problem(BEFORE),
+      header_problem(BEFORE))
+
 print('codestyle: %s' % ('all passed' if fails == 0 else
                          '%d FAILURES' % fails))
 sys.exit(1 if fails != 0 else 0)
