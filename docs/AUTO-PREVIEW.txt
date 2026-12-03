@@ -175,8 +175,12 @@ somewhere else and the items have moved.  printmenu_preview gives the block (the
 block of the item for a Block; the headline block of the section of the cursor
 for a Section) an identity if it has none (Block.sid, the number that the
 cross-references use too; it is not written into the file), and the Viewer
-keeps that number.  The automatic run searches the items of the document for
-the block with that number:
+keeps that number.  The item of a section (IT_SECT) holds no block: the
+headline block is the block that follows it, and a Section Preview of a
+structured document takes the number from that block (before W155 it found
+no block there, so such a Viewer stayed OUT OF DATE for good).
+The automatic run searches the items of the document for the block with that
+number:
 
   - items that move (text is added or taken away before the block, sections
     move): the number moves with the block, and the part is found;

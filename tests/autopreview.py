@@ -707,6 +707,33 @@ try:
         quit_viewers(c)
         ed.close()
 
+        # ---- a Section viewer of a structured document follows ------------
+        # The item of a section holds no block: the headline block that
+        # follows it carries the identity of the section (the manual).
+        c = Ctx()
+        clock_env(c)
+        ed = Ed(c)
+        ed.keys(['A-F7', 'DOWN', 'DOWN', 'ENTER'])
+        ed.until(lambda: 'Section' in ed.screen())
+        ed.keys(['text:1', 'ENTER'])
+        ed.until(lambda: 'Sect: 1' in ed.screen())
+        ok, runs = ed.preview('section')
+        check('a Preview of a section of a structured document opens a '
+              'viewer', ok and runs == 1, c.lines())
+        first = runs_of(c)[-1]
+        base_runs = len(runs_of(c))
+        ed.type('ZZ1')
+        t = 6000
+        set_clock(c, t)
+        check('the Section viewer is made current by a run of its section',
+              until(lambda: len(runs_of(c)) == base_runs + 1), c.lines())
+        run = runs_of(c)[-1]
+        check('the run is of the section (not of the document)',
+              lines_of(run) - lines_of(first) <= 2, (first, run))
+        check('the run has the typed text', 'ZZ1' in run, run)
+        quit_viewers(c)
+        ed.close()
+
         # ---- the settings of the run that opened the viewer ---------------
         c = Ctx()
         clock_env(c)

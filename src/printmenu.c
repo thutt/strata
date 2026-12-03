@@ -1002,7 +1002,21 @@ printmenu_preview(Editor *e, PreviewKind kind)
     } else {
         int first = (kind == PV_SECTION && e->doc->structured != 0) ?
                     sect_start(e->doc, e->cur.item) : e->cur.item;
-        Block *b = first >= 0 ? e->doc->items[first].blk : NULL;
+        Block *b = NULL;
+
+        /*
+         * The item of a section holds no block of its own: the headline is
+         * the block that follows it, and that block carries the identity.
+         */
+        if (first >= 0 && e->doc->items[first].type == IT_SECT &&
+            first + 1 < e->doc->nitems &&
+            e->doc->items[first + 1].type == IT_BLOCK) {
+            first++;
+        }
+
+        if (first >= 0) {
+            b = e->doc->items[first].blk;
+        }
 
         if (b != NULL && b->sid == 0) {
             b->sid = ++e->doc->next_sid;
