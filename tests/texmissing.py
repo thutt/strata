@@ -135,7 +135,8 @@ def folder(name, drop=(), leave_out=None):
 def env_for(dirs):
     h = tempfile.mkdtemp(prefix='h', dir=tmp)
     os.chmod(h, 0o700)
-    return {'STRATA_PROGRAM_DIRS': dirs, 'STRATA_HOME': h, 'TMUX': None,
+    return {'STRATA_PROGRAM_DIRS': dirs, 'STRATA_PREREQS': LIST,
+            'STRATA_HOME': h, 'TMUX': None,
             'LANG': 'en_US.UTF-8', 'LC_ALL': None, 'STRATA_ASCII': '0',
             'DISPLAY': ':99', 'TMPDIR': tmp, 'STRATA_HELP': helpf}
 
@@ -147,7 +148,7 @@ def edit(dirs, steps, doc):
 
 def printer_run(dirs, doc, pdf):
     env = dict(os.environ, STRATA_PROGRAM_DIRS=dirs, TMPDIR=tmp,
-               STRATA_HOME=env_for(dirs)['STRATA_HOME'])
+               STRATA_PREREQS=LIST, STRATA_HOME=env_for(dirs)['STRATA_HOME'])
     r = subprocess.run([printer, doc, '-o', pdf, '--no-banner',
                         '--no-error-log'], env=env, capture_output=True,
                        text=True, errors='replace', timeout=300)
@@ -176,11 +177,10 @@ def size12(name):
 FINAL = ['F12', 'text:P', 'RIGHT', 'ENTER']
 
 # ---- The list is found next to the programs of a build ----------------------
-check('prereqs.list is next to the programs of the build (share/strata)',
-      os.path.exists(os.path.join(os.path.dirname(termdir), 'share',
-                                  'strata', 'prereqs.list')) or
-      os.path.exists(os.path.join(termdir, '..', 'share', 'strata',
-                                  'prereqs.list')), termdir)
+if build:
+    check('prereqs.list is in the build folder (share/strata), as an '
+          'installation has it', os.path.exists(os.path.join(build, 'share',
+          'strata', 'prereqs.list')), build)
 
 # ---- Print, Final without pdflatex -----------------------------------------
 pkg, lost = listed('pdflatex')

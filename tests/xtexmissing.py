@@ -268,7 +268,9 @@ class Run:
             STRATA_X11_SIZE='16', STRATA_HOME=os.path.join(self.dir, 'home'),
             XDG_CONFIG_HOME=os.path.join(self.dir, 'cfg'),
             XDG_CACHE_HOME=cache, SHELL='/bin/true',
-            STRATA_PROGRAM_DIRS=dirs, STRATA_LOG_SOCKET='log-' + name)
+            STRATA_PROGRAM_DIRS=dirs, STRATA_LOG_SOCKET='log-' + name,
+            STRATA_PREREQS=os.path.join(os.path.dirname(here), 'scripts',
+                                        'prereqs.list'))
         self.logname = 'log-' + name
         self.logsock = log_server(self.logname)
         self.proc = subprocess.Popen([os.path.join(bindir, 'stred'),

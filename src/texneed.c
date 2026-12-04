@@ -17,6 +17,7 @@
 /* texneed.c - the facts about the optional TeX items; see texneed.h. */
 #include "util.h"
 #include "texneed.h"
+#include "build_type.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -60,6 +61,14 @@ open_list(void)
 
     if (list_path[0] != '\0') {
         return fopen(list_path, "r");
+    }
+
+    /* A debug or asan build reads the file that the variable names, as it
+       reads STRATA_PROGRAM_DIRS: the tests that run a copy of a program
+       (with nothing beside it) name the list of the source tree. */
+    if (strata_release == 0 && getenv("STRATA_PREREQS") != NULL &&
+        getenv("STRATA_PREREQS")[0] == '/') {
+        return fopen(getenv("STRATA_PREREQS"), "r");
     }
 
     k = readlink("/proc/self/exe", self, sizeof self - 1);

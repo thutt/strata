@@ -17,8 +17,9 @@
 /*
  * texneed.h - what the optional TeX programs and files are for.  The one
  * list of them is the file prereqs.list (scripts/prereqs.list in the source,
- * share/strata/prereqs.list in an installation), which strata-doctor reads
- * as well; this module reads it too, so that a message of the Editor names a
+ * share/strata/prereqs.list in an installation; a debug or asan build also
+ * reads the file that STRATA_PREREQS names), which strata-doctor reads as
+ * well; this module reads it too, so that a message of the Editor names a
  * program or a file as strata-doctor does, with its package and with what
  * is lost without it.
  */

@@ -858,8 +858,8 @@ engine_missing(const char *engine, char *out, size_t cap)
 
     sp_tried(tried, sizeof tried);
     texneed_text(0, engine, need, sizeof need);
-    snprintf(out, cap, "%s did not run (%s; programs are looked for in %s "
-             "and not in PATH)", engine, need, tried);
+    snprintf(out, cap, "%s did not run (is it installed? %s; programs are "
+             "looked for in %s and not in PATH)", engine, need, tried);
 }
 
 
