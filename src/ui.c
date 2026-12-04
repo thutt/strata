@@ -3514,7 +3514,7 @@ tex_notices(void)
     int shown = 0;
 
     while (eqr_notice_take(msg, sizeof msg) != 0) {
-        log_warn("%s", msg);
+        log_warn("Pictures cannot be made, a TeX item is missing: %s", msg);
         shown = 1;
 
         if (A != NULL && A->ed != NULL && A->ed->msg[0] == '\0') {
