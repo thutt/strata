@@ -86,10 +86,13 @@ see 3 below) and the marker that is named PATH.
    installation of the user may need it.
 
 4. Messages
-   When a program is not found the Printer says which folders it looked in
-   ("Print needs LaTeX: pdflatex was not found in /usr/bin, /bin, ..."; "the
-   engine did not run (is it installed? sudo apt install ...; programs are
-   looked for in the folders ... and not in PATH)").
+   When a program is not found the message names the program, its package
+   and what is lost, as scripts/prereqs.list gives them, and the directories
+   that were searched ("Print needs LaTeX: The program pdflatex is missing
+   (package texlive-latex-base); lost: ...  The directories searched are
+   /usr/bin, /bin, ..."; "the engine did not run (The program pdflatex is
+   missing (package ...); lost: ...; programs are looked for in ... and not
+   in PATH)").  See MISSING-TOOLS.txt.
 
 5. The hook of the tests
    sp_dirs_set() replaces the list of folders (the unit test of sysprog.c).

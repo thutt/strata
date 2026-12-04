@@ -1,0 +1,211 @@
+MISSING TeX PROGRAMS AND FILES (W156)
+
+The Editor makes pictures of equations, key caps with a look of their own,
+Picture markers and LaTeX markers with TeX programs.  When a program or a
+file of TeX that a picture needs is missing, the Editor draws the marker as
+text, as it always did; since W156 it also tells the user what is missing,
+once, and it does not remember the failure.  This document is the survey of
+the places that need TeX, the finding of the investigation of the dots of
+W152, the rules of the error condition and the tests.
+
+1. THE ERROR CONDITION
+
+  a. Once for each item and each run of the Editor (not for each marker) the
+     message line and the log tell which program or TeX file is missing,
+     with the package and what is lost, in the words of scripts/prereqs.list
+     (the file that strata-doctor reads; src/texneed.c reads it too, so that
+     there is one source of the names):
+
+       The TeX file standalone.cls is missing (package texlive-latex-extra);
+       lost: equations and LaTeX markers as images.  Equations are drawn as
+       text
+
+     A program that is missing is found when a picture is asked for (a
+     document with no marker never shows a message).  A file of TeX that is
+     missing is found when a job ends: the log of TeX says "File `x' not
+     found".  Several items at the same time are all written to the log; the
+     message line shows the first.
+  b. A marker, key cap, equation or picture whose job failed is drawn as its
+     text (as before).  The first lines of the TeX error are in the log with
+     the place of the marker, and the message line shows them when the
+     cursor is on the marker ("LaTeX reported: ...").  The error list of a
+     print (the Printer, Print Errors) names the package of a file that TeX
+     did not find: "File `x.sty' not found. (package texlive-latex-extra)".
+  c. A failure that a missing program or file caused is never a result to
+     keep.  The job writes it to the file KEY.miss in the cache folder
+     (~/.cache/strata/eqn); only the run that started the job reads it, and
+     it is removed when it is read.  The next run asks again, so a package
+     that was installed meanwhile works at once without clearing the cache.
+     The key of the cache has a generation (g3): failures that an earlier
+     program kept as KEY.err files are not found under the new key.  The
+     failures that are kept in KEY.err are those of the text of the marker
+     (an error of TeX in the text, no ink, too large), which stay the same.
+  d. A picture is put on the display only when it is whole.  The job decodes
+     the file that the program made, writes it under a temporary name,
+     checks that every byte was written and that the file was closed
+     without an error, and only then gives it its name; the Editor decodes
+     it again when it reads it.  The window makes the pixels of a picture
+     from the visual of the display: the class must be TrueColor, a pixel
+     of 16, 24 or 32 bits, and the masks of red, green and blue are used as
+     they are (the layout of 32 bits with ff0000, ff00 and ff is one case
+     of many; a display of 30 bits has the masks 3ff00000, ffc00 and 3ff).
+     A display with another visual draws the markers as text and says why
+     (once).
+
+2. THE SURVEY: WHAT NEEDS TeX, AND WHAT IS SHOWN
+
+  FEATURE: equations (Equation marker, in a line or displayed), window only
+    Needs:   latex, dvipng; standalone.cls and amsmath (texlive-latex-extra)
+    Code:    eqrender.c job_main; ui.c eq_find and image_log
+    Before:  the marker is drawn as its text, "[EQN ...]".  A program that is
+             missing: one log line for each marker, "LaTeX is not
+             installed", no message line.  A file that is missing: the TeX
+             lines in the log and, with the cursor on the marker, on the
+             message line; the failure was kept in the cache.
+    Now:     the text as before; one message for the missing program or
+             file with its package; nothing kept.
+
+  FEATURE: pictures (Picture marker), window only
+    Needs:   pdflatex, pdftoppm; standalone.cls (texlive-latex-extra),
+             graphicx; pdfinfo (poppler-utils) for the exact size
+    Code:    eqrender.c picture_main
+    Before:  the text "[PIC name]"; every failure was "LaTeX could not make
+             the picture (is the file a valid image?)", also when a class
+             was missing; kept in the cache.
+    Now:     the text; the first lines of the TeX error; the message for the
+             item; nothing kept.  Without pdfinfo the pictures are made and
+             the item is named once (the size is worked out from the
+             resolution).
+
+  FEATURE: key caps with a look of their own, window only
+    Needs:   pdflatex, pdftoppm; standalone.cls, tikz.sty (texlive-pictures)
+    Code:    eqrender.c keycap_main
+    Before:  the text "[Key: ...]"; "LaTeX could not make the keycap" for
+             every failure; kept in the cache.  A key cap of the standard
+             look is drawn by the window and needs nothing.
+    Now:     as for pictures.
+
+  FEATURE: LaTeX markers as pictures, window only
+    Needs:   pdflatex, pdftoppm; extarticle.cls (texlive-latex-extra) and
+             the packages of the preamble of the Printer
+    Code:    eqrender.c latexmark_main; ui.c latex_find and latex_note
+    Before:  the marker by its display mode; a program that is missing:
+             "LaTeX is not installed" for each marker in the log; a file
+             that is missing: the TeX line in the log and on the message
+             line; kept in the cache.
+    Now:     as for equations, with the message for the item.
+
+  FEATURE: Print to a PDF file or to a printer (Print, Final; Print, Draft)
+    Needs:   pdflatex (texlive-latex-base); extarticle.cls, needspace.sty,
+             adjustbox.sty, pmboxdraw.sty (texlive-latex-extra), the fonts
+             of the document, dvipdfmx; gs for pictures of PDF and EPS files
+    Code:    printjob.c (the check before the Printer is started),
+             strprint.c (engine_missing, the run of the engines), diag.c
+             (the error list)
+    Before:  "Print needs LaTeX: pdflatex was not found in FOLDERS.  See
+             README.txt for the packages."  The Printer: "pdflatex did not
+             run (is it installed? sudo apt install texlive-latex-recommended
+             texlive-latex-extra ...)", a list of packages written in the
+             code.  A TeX file that is missing: the error list had the line
+             of TeX without the package.
+    Now:     "Print needs LaTeX: The program pdflatex is missing (package
+             texlive-latex-base); lost: printing to a PDF file or to a
+             printer.  The directories searched are DIRECTORIES."  The Printer says
+             the same after "pdflatex did not run".  The error list adds
+             "(package texlive-latex-extra)" to the line of a TeX file that
+             is missing.  The packages come from prereqs.list.
+
+  FEATURE: Preview
+    Needs:   the Printer, latex, the Viewer (dviview)
+    Code:    pvcache.c, preview.c, pvcore.c
+    Before and now: "Preview failed" with "latex did not run" (checked by
+             tests/nolatex.py); not changed.
+
+  FEATURE: Export LaTeX, Check Validity
+    Needs:   pdflatex only when the box Check Validity is set
+    Code:    printjob.c
+    Before and now: the export is written without LaTeX; not changed.
+
+  FEATURE: fonts (the font list, Install Now)
+    Needs:   kpsewhich, the packages that hold the fonts; curl and unzip
+    Code:    fonts.c
+    Before and now: "kpsewhich did not run (is TeX installed?)" and the
+             messages of the font panels; not changed.
+
+  OTHER OPTIONAL PROGRAMS (not TeX; not changed): aspell or hunspell (spell
+  check), lp, lpstat, lpinfo (printing on paper), curl and unzip (Install
+  Now).  strata-doctor lists them all.
+
+3. WHERE THE PROGRAMS ARE LOOKED FOR, AND THE STAND-INS OF THE TESTS
+
+sp_find (src/sysprog.c) looks for a program in the fixed folders of the
+system (/usr/bin, /bin, /usr/local/bin, /usr/sbin and a TeX Live
+installation made by hand) and never in PATH.  A debug or asan build also
+reads the variable STRATA_PROGRAM_DIRS (full paths of folders, separated by
+colons); a release build never reads it.  No new way was added: the tests
+use that variable.  A folder of stand-ins holds a short script for each
+program that starts the real program.  The decisive stand-in is a pdflatex
+and a latex that set TEXINPUTS to the folders of the TeX tree without the
+folder of the class (standalone, extsizes) and then start the real TeX:
+the log is the true log of an install without the extras, "! LaTeX Error:
+File `standalone.cls' not found."  The tests find the tree with kpsewhich
+article.cls and skip when its folders are not those of Debian and Ubuntu.
+
+4. THE FINDING OF THE INVESTIGATION (THE DOTS OF W152)
+
+The hypothesis of the owner was that the dots were a bitmap of a marker that
+was not made because TeX programs or packages were missing.  The Editor was
+run under Xvfb (depth 24, 16 and 30) on a document with two LaTeX markers, a
+key cap, an equation and a picture, with the stand-ins: all programs there,
+standalone.cls missing, extarticle.cls missing, both missing (the install
+without the extras), no pdflatex, no pdftoppm, no latex, no gs, no program
+at all.  The pixels of the lines were read from a capture of the window
+(xwd): the number of different colors, the share of horizontal neighbours
+that are equal (text and pictures have large areas of one color, noise does
+not: a share under 0.3 is noise), and for the picture a count of the pixels
+of its three bands.
+
+  - No dots at any depth in any case: in every case every line was drawn
+    as its text label or as a right picture.  Missing programs and missing
+    packages, including the case of the owner (pdflatex there and its
+    packages missing), draw the text labels.  The hypothesis is not
+    confirmed: the code does not draw an unwritten bitmap in these cases.
+  - A real defect was found by the same probe, at the other depths:
+    paint_images() assumed a pixel of 32 bits with the masks ff0000, ff00
+    and ff.  On a display of 16 bits (masks f800, 7e0, 1f) and on one of 30
+    bits (3ff00000, ffc00, 3ff) every picture of the window was drawn with
+    wrong colors (the three bands of the test picture came out as one band
+    of blue or as noise), and on a display that is not TrueColor the bytes
+    were read in a layout that does not exist.  Since the Editor of the owner
+    used the visual of the server over ssh, which was 24 bits with the usual
+    masks, this does not explain the dots of his machine; it is fixed (the
+    pixels are made from the masks of the visual).
+  - A failure that a missing package caused stayed in the cache (a .err file
+    is the result of the key whatever the reason) so that after the package
+    was installed the old failure was found first.  The owner saw his cache
+    with small .err files.  It does not draw dots; it did hide the pictures
+    that the new install could make.  This is fixed (rule 1c).
+  - What was not found: nothing could be made to draw dots.  It remains
+    possible that the dots of W152 came from a state of that display (a
+    visual or an X server) that the probe did not have.
+
+5. TESTS
+
+  tests/xtexmissing.py (X11, in the target xtest): the cases of the finding,
+  with the checks of rule 1, at the depths 24, 16 and 30 and on a display of
+  8 bits.  The picture is checked by the count of the pixels of its bands.
+  tests/texmissing.py (pty and command line, in the smoke run): Print without
+  pdflatex, the Printer without pdflatex and without extarticle.cls, the
+  recovery, and the terminal Editor, which draws no pictures and shows no
+  message.  The test of the source of the names compares the package with the
+  file scripts/prereqs.list.
+  The mutation check is in REPORT-84.txt of the task.
+
+6. WHAT IS NOT DONE
+
+  - A TeX file that is missing is found from the log of TeX by the words
+    "File `x' not found"; another failure of a TeX tree (a font that cannot
+    be made, mktexpk) is not named.
+  - The message line shows one message at a time; the others are in the log.
+  - The generation of the cache key is not tested by a mutation (a test would
+    need the keys of the old program).

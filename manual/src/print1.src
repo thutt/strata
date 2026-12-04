@@ -784,8 +784,9 @@ LaTeX failed: ! TEXT l.12 THE LINE | LaTeX stopped.  The first error line of
 Print failed: ... TEXT | Any other message of the Printer.
 Print needs ...: it was not found next to ... or in the system directories. | The
  Printer is missing.
-Print needs LaTeX: {c:pdflatex} was not found in FOLDERS.  See ... | {c:pdflatex} is
- missing ({n:print-prereq}).
+Print needs LaTeX: The program {c:pdflatex} is missing (package ...) ... | {c:pdflatex} is
+ missing ({n:print-prereq}): the message names the package, what is lost and
+ the directories searched.
 Cannot write the PDF: REASON | The PDF could not be put in its place.
 Wrote FILE.pdf (N pages) and opened it to print | PDF viewer: the PDF is made
  and a program of the machine that shows PDF files was started.

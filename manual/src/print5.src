@@ -77,8 +77,9 @@ needed to edit: without them the commands of this chapter say what is
 missing and the Editor goes on.
 .table 26 34
 Without | What you see
-{c:pdflatex} | A Draft or a Final stops with "Print needs LaTeX: pdflatex was not
- found in" and the system directories.
+{c:pdflatex} | A Draft or a Final stops with "Print needs LaTeX" and names
+ {c:pdflatex} as the missing program, with the package to install, what is
+ lost and the system directories.
 {c:lp} | The PDF is made and the message shows that it was not sent.
 An X display or the Viewer | A Preview reports this ({n:print-preview}).
 .end

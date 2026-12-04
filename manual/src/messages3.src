@@ -146,6 +146,16 @@ The picture is too large or has no | The picture that LaTeX made is
  size | refused, as is one with more than eight million
  | dots, a cut off or damaged one, or an
  | interlaced one; the message shows which.
+The program NAME is missing (package PACKAGE); lost: TEXT.  THINGS are drawn
+ as text | A program that the images of equations, pictures, key caps and LaTeX
+ markers need is not installed ({c:latex}, {c:dvipng}, {c:pdflatex}, {c:pdftoppm}).  The
+ package and what is lost are the ones that the program that lists the missing
+ software gives.  THINGS is what is drawn as text instead.  The message is
+ shown once for each program in a run of the Editor.
+The TeX file NAME is missing (package PACKAGE); lost: TEXT.  THINGS are drawn
+ as text | The job of an image ended because LaTeX did not find the file (for
+ example the file of the class {c:standalone}).  It is shown once for each file
+ in a run of the Editor.
 Typesetting... | The equation viewer while the job runs.
 .end
 .h2 What the programs write at start [msg-start]

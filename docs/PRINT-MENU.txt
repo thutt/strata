@@ -211,8 +211,8 @@ Popups for what went wrong:
   Print failed: strprint: TEXT
       Any other message that strprint gave.
   Print needs strprint: it was not found next to stred or in PATH.
-  Print needs LaTeX: pdflatex was not found in PATH.  See README.txt for
-      the packages.
+  Print needs LaTeX: The program pdflatex is missing (package PACKAGE);
+      lost: TEXT.  The directories searched are DIRECTORIES.
   Wrote FILE.pdf but lp was not found, so it was not sent to QUEUE.
       The PDF is made.  Install cups-client, or STRATA_LP names another lp.
   lp failed (status N): TEXT  The PDF FILE was made.

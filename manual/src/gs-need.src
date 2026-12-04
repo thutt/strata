@@ -59,7 +59,9 @@ without LaTeX; without it, nothing can be printed to a PDF file or to a printer
 and Preview cannot be shown.  Editing and saving need nothing besides the
 Editor.  When a program or the data that a feature needs is missing, a box
 names what is missing and the package to install, and everything else goes on
-working.  The install script run by an administrator installs the programs
+working.  In the window version a program or a file of LaTeX that the images
+need is named once in each run, on the message line and in the log of the run,
+with the package and what is lost.  The install script run by an administrator installs the programs
 after a question.  The install script run by anybody else installs Strata
 whether or not they are there, and shows the missing ones in the report of
 {c:strata-doctor} at the end, as the next chapter tells.  To list which of the

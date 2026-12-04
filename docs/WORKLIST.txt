@@ -5606,3 +5606,27 @@ W109: hot keys for the next and the previous comment marker (task 69,
     tests keymap.py, keymap_check.py and menuwidth.py.
   - Left: no key for the comments of one person; Search does not look into a
     comment.
+
+W156: missing TeX programs and files are an error condition that is tested
+and reported (task 84, 2026-12-03)
+  -- DONE (see MISSING-TOOLS.txt).
+  - The hypothesis of W152 (dots because TeX programs were missing) was
+    tested under Xvfb at the depths 16, 24 and 30 with stand-in programs, the
+    true failure "File `standalone.cls' not found" included: no dots in any
+    case, the markers were drawn as text.  Found instead: the window drew
+    every picture with wrong colors on a display that is not 24 bits with
+    the masks ff0000 ff00 ff, and a failure that a missing package caused
+    stayed in the cache.  Both are fixed.
+  - A missing program (latex, dvipng, pdflatex, pdftoppm, pdfinfo) or TeX
+    file (standalone.cls, extarticle.cls and the others of prereqs.list) is
+    told once for each item and run, on the message line and in the log, with
+    the package and what is lost (src/texneed.c reads scripts/prereqs.list);
+    the failure goes to a .miss file that is never a result to keep; the
+    error list of a print names the package; a picture is delivered only
+    when whole; paint_images() makes the pixels from the masks of the visual
+    and a display without a TrueColor visual shows the text and says why.
+  - Tests: tests/xtexmissing.py (X11), tests/texmissing.py (pty and command
+    line); both fail without the change (15 mutations, REPORT-84.txt).
+  - Left: only a file that TeX reports as "File `x' not found" is named; the
+    message line shows one message at a time; the generation of the cache key
+    has no test of its own.

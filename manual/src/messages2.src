@@ -117,8 +117,9 @@ PRINT FAILED: Wrote PATH (N pages).  E errors and W warnings. | The PDF is made
 Print needs <Printer>: it was not found next to <Editor> or in the system
  directories. | The
  | program that makes the PDF is not installed.
-Print needs LaTeX: pdflatex was not found in FOLDERS. See README.txt for the
- packages. | The prerequisites are not met: install the LaTeX packages.
+Print needs LaTeX: The program pdflatex is missing (package PACKAGE); lost: TEXT.
+ The directories searched are DIRECTORIES. | The prerequisites are not met: install the
+ package that the message names.
 Print stopped by a signal | The Editor got SIGINT, SIGTERM or SIGHUP during
  | the job.  The working files are removed.
 Sent to QUEUE: N pages, C copies, SIDES.  No PDF was kept | A print to a queue:

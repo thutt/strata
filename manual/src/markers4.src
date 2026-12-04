@@ -99,6 +99,16 @@ LaTeX is also in the log of the run ({n:appcfg-log}), with the block and the lin
 the marker and the first line of what LaTeX said.  A marker that makes nothing
 visible is not a failure and has no entry.  There is no dialog and nothing
 waits.
+When the picture cannot be made because a program or a file of LaTeX is
+missing, it is told once for each program or file in a run of the Editor,
+however many markers need it: the message line and the log of the run name the
+program or the file, the package to install and the feature that is
+lost, for example {c:The program pdflatex is missing} followed by the package
+and by the pictures that are lost.  The markers are in the Short form meanwhile.  Nothing about
+the failure is kept: after the package is installed the next run of the Editor
+makes the pictures, and the pictures that were kept need not be cleared.  A
+display that cannot show pictures (it has no TrueColor visual) shows the Short
+form too and gives the reason once.
 Vertical space belongs in a Whitespace marker ({n:marker-whitespace}), not in a
 LaTeX marker that is meant to be drawn as a picture.  A LaTeX marker that holds
 vertical space and also something to see is drawn with the something to see.
