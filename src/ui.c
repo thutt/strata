@@ -4259,6 +4259,7 @@ equations_init(void)
 
     eqr_configure(eq_cell_h * 7, fg, bg);
     eqr_set_marker_head(latex_head);
+    term_set_busy(eqr_busy);
 
     /* A marker whose picture cannot be made is drawn Short, also when
        LaTeX is not installed. */

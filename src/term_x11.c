@@ -874,6 +874,10 @@ dump_screen(void)
             "\x01"
             "draws %lu\n",
             dump_draws);
+    fprintf(f,
+            "\x01"
+            "busy %d\n",
+            term_busy());
     fclose(f);
     rename(tmp, path);
 }

@@ -2226,8 +2226,8 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
 
         sp_tried(tried, sizeof tried);
         texneed_text(0, "pdflatex", need, sizeof need);
-        snprintf(m, sizeof m, "Print needs LaTeX: pdflatex was not found in "
-                              "%s.  %s.", tried, need);
+        snprintf(m, sizeof m, "Print needs LaTeX: %s.  The folders searched "
+                              "are %s.", need, tried);
         fail(res, PJ_FAILED, "Print", m);
 
         return res->status;

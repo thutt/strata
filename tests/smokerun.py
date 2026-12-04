@@ -86,6 +86,7 @@ SCRIPTS = ['smoke.py', 'movesect.py', 'windows.py', 'retnamed.py', 'textindent.p
            'checklist.py', 'fontsample.py', 'fontprogress.py', 'printmemory.py',
            'fileversion.py',
            'spacechoice.py', 'installuser.py', 'installdoctor.py', 'nolatex.py',
+           'texmissing.py',
            'menuroute.py', 'tplfolders.py', 'installtarball.py',
            'publishclone.py', 'release.py', 'pdfguard.py',
            'errata.py', 'readmemd.py', 'challenge.py', 'dviviewbuild.py',

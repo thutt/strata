@@ -373,6 +373,21 @@ term_set_idle(int (*poll)(void));
 
 
 /*
+ * Busy hook: the function that is set answers whether a job of the pictures
+ * is still running or waiting.  The X11 version writes the answer into the dump of the screen
+ * that the tests read (STRATA_X11_DUMP), so that a test waits for the event
+ * that the last picture job has ended and not for a time.
+ */
+void
+term_set_busy(int (*busy)(void));
+
+
+/* The answer of the busy hook, 0 when none is set. */
+int
+term_busy(void);
+
+
+/*
  * Hang-up hook.  When the terminal is gone (the keyboard reads end of file
  * or fail, as when the other end of the pseudo-terminal was closed and the
  * program has no controlling terminal to get SIGHUP from), term_getkey runs

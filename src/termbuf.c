@@ -328,12 +328,27 @@ term_recorded(int *n)
 
 
 static int (*idle_poll)(void);
+static int (*busy_fn)(void);
 
 
 void
 term_set_idle(int (*poll)(void))
 {
     idle_poll = poll;
+}
+
+
+void
+term_set_busy(int (*busy)(void))
+{
+    busy_fn = busy;
+}
+
+
+int
+term_busy(void)
+{
+    return busy_fn != NULL ? busy_fn() : 0;
 }
 
 

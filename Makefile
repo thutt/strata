@@ -733,6 +733,7 @@ xtest: x11
 	STRATA_HELP=$(O)/strata.hlp $(PYT) tests/xclose.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 TBIN=$(O)/term \
 	STRATA_HELP=$(O)/strata.hlp $(PYT) tests/xlmpic.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xtexmissing.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xpicscroll.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 STRATA_HELP=$(O)/strata.hlp \
 	$(PYT) tests/xmouse.py
