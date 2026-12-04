@@ -110,10 +110,10 @@ W152, the rules of the error condition and the tests.
              of TeX without the package.
     Now:     "Print needs LaTeX: The program pdflatex is missing (package
              texlive-latex-base); lost: printing to a PDF file or to a
-             printer.  The directories searched are DIRECTORIES."  The Printer says
-             the same after "pdflatex did not run".  The error list adds
-             "(package texlive-latex-extra)" to the line of a TeX file that
-             is missing.  The packages come from prereqs.list.
+             printer.  The directories searched are DIRECTORIES."  The
+             Printer says the same after "pdflatex did not run".  The error
+             list adds "(package texlive-latex-extra)" to the line of a TeX
+             file that is missing.  The packages come from prereqs.list.
 
   FEATURE: Preview
     Needs:   the Printer, latex, the Viewer (dviview)
@@ -174,9 +174,11 @@ of its three bands.
     paint_images() assumed a pixel of 32 bits with the masks ff0000, ff00
     and ff.  On a display of 16 bits (masks f800, 7e0, 1f) and on one of 30
     bits (3ff00000, ffc00, 3ff) every picture of the window was drawn with
-    wrong colors (the three bands of the test picture came out as one band
-    of blue or as noise), and on a display that is not TrueColor the bytes
-    were read in a layout that does not exist.  Since the Editor of the owner
+    wrong colors (the three bands of the test picture came out as one band,
+    of blue at 16 bits and of green at 30 bits, and the other two were not
+    there).  On a display of 8 bits (PseudoColor, no color masks) the picture
+    cells were drawn from bytes that are not pixels of that display; their
+    colors could not be counted.  Since the Editor of the owner
     used the visual of the server over ssh, which was 24 bits with the usual
     masks, this does not explain the dots of his machine; it is fixed (the
     pixels are made from the masks of the visual).
