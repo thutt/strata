@@ -219,10 +219,13 @@ texneed_notice(int is_file, const char *name, const char *effect, char *msg,
     texneed_text(is_file, name, msg, cap);
 
     if (effect != NULL) {
+        char tail[200];
         size_t used = strlen(msg);
 
-        if (used + 2 < cap) {
-            snprintf(msg + used, cap - used, ".  %s", effect);
+        snprintf(tail, sizeof tail, ".  %s", effect);
+
+        if (used < cap) {
+            str_copy(msg + used, cap - used, tail);
         }
     }
 

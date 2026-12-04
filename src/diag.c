@@ -1065,13 +1065,15 @@ name_package(char *msg, size_t cap)
     char name[96];
     char packages[160];
     char lost[240];
+    char tail[200];
     size_t used = strlen(msg);
 
     if (texneed_missing_file(msg, name, sizeof name) != 0 &&
         texneed_find(name, packages, sizeof packages, lost,
                      sizeof lost) != 0 &&
-        used + 2 < cap) {
-        snprintf(msg + used, cap - used, " (package %s)", packages);
+        used < cap) {
+        snprintf(tail, sizeof tail, " (package %s)", packages);
+        str_copy(msg + used, cap - used, tail);
     }
 }
 
