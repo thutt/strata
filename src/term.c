@@ -1210,6 +1210,15 @@ term_gui_info(int *cell_w UNUSED, int *cell_h UNUSED, unsigned *fg UNUSED,
 }
 
 
+int
+term_images_supported(char *why, size_t cap)
+{
+    str_copy(why, cap, "The terminal draws no pictures");
+
+    return 0;
+}
+
+
 /*
  * The character that the UTF-8 mode writes for the character cp of a cell.
  * The marks of the end of a line (U+25C4), of a tab (U+25BA) and of the focus

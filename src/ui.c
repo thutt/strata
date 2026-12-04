@@ -3502,6 +3502,46 @@ latex_seen(const char *key)
 
 
 /*
+ * Tell the messages about a missing program or file of TeX: each is written
+ * to the log and, when the message line is free, shown there.  The renderer
+ * makes a message once for each item in a run, so that a document with many
+ * markers does not repeat it.
+ */
+static int
+tex_notices(void)
+{
+    char msg[400];
+    int shown = 0;
+
+    while (eqr_notice_take(msg, sizeof msg) != 0) {
+        log_warn("%s", msg);
+        shown = 1;
+
+        if (A != NULL && A->ed != NULL && A->ed->msg[0] == '\0') {
+            ed_msg(A->ed, "%s", msg);
+        }
+    }
+
+    return shown;
+}
+
+
+/* The picture of a marker, asked for (want) or only looked at. */
+static const EqImage *
+image_ask(const char *tex, int display, int want)
+{
+    const EqImage *im = want != 0 ? eqr_request(tex, display) :
+                                    eqr_peek(tex, display);
+
+    if (want != 0) {
+        tex_notices();
+    }
+
+    return im;
+}
+
+
+/*
  * Why the LaTeX marker k is drawn in the Short form although its display mode
  * is Inline: 1 and the reason, or 0 when it is drawn as a picture (or still
  * being made).  The text is given to LaTeX alone; the reasons are that LaTeX
@@ -3527,7 +3567,9 @@ latex_failure(const Doc *doc, const Tok *k, char *why, size_t wcap)
     }
 
     if (eqr_pictures_enabled() == 0) {
-        str_copy(why, wcap, "LaTeX is not installed");
+        const char *gone = eqr_unavailable(4);
+
+        str_copy(why, wcap, gone != NULL ? gone : "LaTeX is not installed");
 
         return 1;
     }
@@ -3596,7 +3638,7 @@ latex_find(const Text *t, int tok, int want)
         return NULL;
     }
 
-    const EqImage *im = want != 0 ? eqr_request(spec, 4) : eqr_peek(spec, 4);
+    const EqImage *im = image_ask(spec, 4, want);
 
     if (im == NULL && want != 0) {
         const char *err = eqr_error_take(spec, 4, eqr_dpi());
@@ -3687,7 +3729,10 @@ image_failure(const Tok *k, char *why, size_t wcap)
 
         if (display >= 2 ? eqr_pictures_enabled() == 0 :
                            eqr_enabled() == 0) {
-            str_copy(why, wcap, "LaTeX is not installed");
+            const char *gone = eqr_unavailable(display);
+
+            str_copy(why, wcap, gone != NULL ? gone :
+                                              "LaTeX is not installed");
 
             return 1;
         }
@@ -3757,8 +3802,13 @@ image_log(const Text *t, int tok)
                                            eqr_enabled() == 0)) {
             char key[1100];
 
+            const char *gone = eqr_unavailable(display);
+
             snprintf(key, sizeof key, "nolatex|%s", spec);
-            err = latex_seen(key) == 0 ? "LaTeX is not installed" : NULL;
+            err = latex_seen(key) == 0 ? (gone != NULL ? gone :
+                                                         "LaTeX is not "
+                                                         "installed") :
+                                         NULL;
         }
 
         if (err == NULL) {
@@ -3850,7 +3900,7 @@ eq_find(const Text *t, int tok, int display, int want)
             return NULL;
         }
 
-        const EqImage *ki = want != 0 ? eqr_request(tex, 3) : eqr_peek(tex, 3);
+        const EqImage *ki = image_ask(tex, 3, want);
 
         if (ki == NULL && want != 0) {
             image_log(t, tok);
@@ -3871,7 +3921,7 @@ eq_find(const Text *t, int tok, int display, int want)
             return NULL;
         }
 
-        const EqImage *pi = want != 0 ? eqr_request(tex, 2) : eqr_peek(tex, 2);
+        const EqImage *pi = image_ask(tex, 2, want);
 
         if (pi == NULL && want != 0) {
             image_log(t, tok);
@@ -3890,8 +3940,7 @@ eq_find(const Text *t, int tok, int display, int want)
         return NULL;
     }
 
-    const EqImage *ei = want != 0 ? eqr_request(tex, display) :
-                                    eqr_peek(tex, display);
+    const EqImage *ei = image_ask(tex, display, want);
 
     if (ei == NULL && want != 0) {
         image_log(t, tok);
@@ -4172,7 +4221,13 @@ equation_view(void)
 static int
 eq_poll(void)
 {
-    if (eqr_poll() != 0) {
+    int done = eqr_poll();
+
+    if (tex_notices() != 0) {
+        done = 1;
+    }
+
+    if (done != 0) {
         if (A != NULL && A->ed != NULL) {
             ed_invalidate(A->ed);
         }
@@ -4192,6 +4247,14 @@ equations_init(void)
 
     if (term_gui_info(&eq_cell_w, &eq_cell_h, &fg, &bg) == 0) {
         return;
+    }
+
+    char why[200];
+
+    /* A display that cannot show a picture draws the markers as text, and
+       says why when a picture is asked for. */
+    if (term_images_supported(why, sizeof why) == 0) {
+        eqr_set_unsupported(why);
     }
 
     eqr_configure(eq_cell_h * 7, fg, bg);

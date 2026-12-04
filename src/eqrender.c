@@ -21,6 +21,7 @@
 #include "png.h"
 #include "fonts.h"
 #include "sysprog.h"
+#include "texneed.h"
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -134,6 +135,140 @@ have_program(const char *name)
     char full[PATH_MAX];
 
     return sp_find(name, full, sizeof full, NULL) == 0;
+}
+
+
+/* ------------------------------------------------------------- notices */
+#define NOTICE_MAX 8
+#define NOTICE_TEXT 400
+
+/* The programs that the equations (latex, dvipng) and the pictures, key
+   caps and LaTeX markers (pdflatex, pdftoppm) need. */
+static const char *const eq_programs[] = {"latex", "dvipng", NULL};
+static const char *const pic_programs[] = {"pdflatex", "pdftoppm", NULL};
+
+/* The messages that the program has not shown yet, oldest first. */
+static char notices[NOTICE_MAX][NOTICE_TEXT];
+static int nnotices;
+/* Why the display cannot show pictures, or empty. */
+static char unsupported[200];
+static int unsupported_told;
+static int pdfinfo_checked;
+
+
+static void
+push_notice(const char *msg)
+{
+    if (nnotices < NOTICE_MAX) {
+        str_copy(notices[nnotices++], NOTICE_TEXT, msg);
+    }
+}
+
+
+/* What the program does instead of a picture of the kind of display. */
+static const char *
+effect_text(int display)
+{
+    switch (display) {
+        case 0:
+        case 1:
+            return "Equations are drawn as text";
+
+        case 2:
+            return "Pictures are drawn as text";
+
+        case 3:
+            return "Key caps with a look of their own are drawn as text";
+
+        default:
+            return "LaTeX markers are drawn as text";
+    }
+}
+
+
+/* A program or file of TeX is missing: the first time, a message waits. */
+static void
+note_missing(int is_file, const char *name, int display)
+{
+    char msg[NOTICE_TEXT];
+
+    if (texneed_notice(is_file, name, effect_text(display), msg,
+                       sizeof msg) != 0) {
+        push_notice(msg);
+    }
+}
+
+
+int
+eqr_notice_take(char *msg, size_t cap)
+{
+    if (cap > 0) {
+        msg[0] = '\0';
+    }
+
+    if (nnotices == 0) {
+        return 0;
+    }
+
+    str_copy(msg, cap, notices[0]);
+    nnotices--;
+    memmove(notices[0], notices[1], usz(nnotices) * NOTICE_TEXT);
+
+    return 1;
+}
+
+
+/* A picture was asked for and cannot be made: say what is missing. */
+static void
+note_disabled(int display)
+{
+    const char *const *list = display >= 2 ? pic_programs : eq_programs;
+
+    if (unsupported[0] != '\0') {
+        if (unsupported_told == 0) {
+            unsupported_told = 1;
+            push_notice(unsupported);
+        }
+
+        return;
+    }
+
+    for (int i = 0; list[i] != NULL; i++) {
+        if (have_program(list[i]) == 0) {
+            note_missing(0, list[i], display);
+        }
+    }
+}
+
+
+const char *
+eqr_unavailable(int display)
+{
+    static char why[120];
+    const char *const *list = display >= 2 ? pic_programs : eq_programs;
+
+    if (unsupported[0] != '\0') {
+        return unsupported;
+    }
+
+    for (int i = 0; list[i] != NULL; i++) {
+        if (have_program(list[i]) == 0) {
+            snprintf(why, sizeof why, "%s is not installed", list[i]);
+
+            return why;
+        }
+    }
+
+    return NULL;
+}
+
+
+void
+eqr_set_unsupported(const char *why)
+{
+    str_copy(unsupported, sizeof unsupported, why);
+    enabled = 0;
+    pic_enabled = 0;
 }
 
 
@@ -255,8 +390,9 @@ eqr_configure(int dpi, unsigned fg, unsigned bg)
     cfg_dpi = dpi;
     cfg_fg = fg;
     cfg_bg = bg;
-    enabled = have_program("latex") != 0 && have_program("dvipng") != 0;
-    pic_enabled = have_program("pdflatex") != 0 &&
+    enabled = unsupported[0] == '\0' && have_program("latex") != 0 &&
+              have_program("dvipng") != 0;
+    pic_enabled = unsupported[0] == '\0' && have_program("pdflatex") != 0 &&
                   have_program("pdftoppm") != 0;
 }
 
@@ -320,6 +456,14 @@ eqr_unsafe(const char *tex)
 
 
 /*
+ * The generation of the cache.  A result that an earlier program kept (a
+ * failure that was caused by a program or a file of TeX that was missing at
+ * that time) is not found under a key of this generation, so that it cannot
+ * hold a picture back after the missing item was installed.
+ */
+#define KEY_GENERATION "g3"
+
+/*
  * The key of a picture in the cache: the display, the resolution, the colors
  * and the text.  The pictures of a LaTeX marker (display 4) have the number
  * of the rule that made them: a refusal that an earlier rule kept in the
@@ -331,8 +475,9 @@ make_key(const char *tex, int display, int dpi, char *key)
 {
     uint64_t h = 1469598103934665603ULL;
     char buf[EQ_TEXT + 64];
-    int n = snprintf(buf, sizeof buf, "%d%s|%d|%06x|%06x|%s", display,
-                     display == 4 ? "r2" : "", dpi, cfg_fg, cfg_bg, tex);
+    int n = snprintf(buf, sizeof buf, "%d%s%s|%d|%06x|%06x|%s", display,
+                     display == 4 ? "r2" : "", KEY_GENERATION, dpi, cfg_fg,
+                     cfg_bg, tex);
 
     for (int i = 0; i < n; i++) {
         h ^= u8(buf[i]);
@@ -413,9 +558,16 @@ has_ink(const uint8_t *rgb, int w, int h)
 }
 
 
-/* Read the result of a finished job, or of an earlier run. */
+/*
+ * Read the result of a finished job, or of an earlier run.  fresh is 1 for
+ * a job that this run of the program has just seen end, and 0 for a result
+ * that is found on the disk.  A failure that a missing program or file of
+ * TeX caused is written to a file of its own (.miss), which only a fresh
+ * result reads: the program or file may be installed by the next run, so
+ * such a failure is never a result to keep.
+ */
 static int
-load_result(Eq *q)
+load_result(Eq *q, int fresh)
 {
     char path[PATH_MAX];
     int w;
@@ -460,9 +612,30 @@ load_result(Eq *q)
         return 1;
     }
 
-    cache_path(q, "err", path, sizeof path);
+    FILE *fp = NULL;
 
-    FILE *fp = fopen(path, "r");
+    cache_path(q, "miss", path, sizeof path);
+
+    if (fresh != 0) {
+        fp = fopen(path, "r");
+
+        if (fp != NULL) {
+            char head[160];
+
+            /* The first line names the item: P|program or F|file. */
+            if (fgets(head, sizeof head, fp) != NULL && head[1] == '|') {
+                head[strcspn(head, "\r\n")] = '\0';
+                note_missing(head[0] == 'F', head + 2, q->display);
+            }
+        }
+    }
+
+    unlink(path);
+
+    if (fp == NULL) {
+        cache_path(q, "err", path, sizeof path);
+        fp = fopen(path, "r");
+    }
 
     if (fp == NULL) {
         char png[PATH_MAX];
@@ -527,6 +700,10 @@ now_ms(void)
 
 
 /* --------------------------------------------------------------- jobs */
+/* The name of the program that the last run_program did not find. */
+static char miss_prog[64];
+
+
 static int
 run_program(const char *const argv[], const char *out)
 {
@@ -534,9 +711,13 @@ run_program(const char *const argv[], const char *out)
     char prog[PATH_MAX];
     int n = 0;
 
+    miss_prog[0] = '\0';
+
     /* The program is looked for in the fixed folders of the system and run
        by its full path: PATH is never searched. */
     if (sp_find(argv[0], prog, sizeof prog, NULL) != 0) {
+        str_copy(miss_prog, sizeof miss_prog, argv[0]);
+
         return -1;
     }
 
@@ -655,15 +836,31 @@ color_arg(unsigned c, char *out, size_t cap)
 
 
 
-/* Copy the picture that a job made to the cache under its name. */
+/*
+ * Copy the picture that a job made to the cache under its name.  The file is
+ * read and decoded first, and it is written under a temporary name that is
+ * renamed only when every byte was written and the file was closed without
+ * an error: a picture that is not whole never gets the name that is read.
+ */
 static int
 deliver_png(const char *png_tmp, const char *png)
 {
     FILE *in = fopen("eq.png", "rb");
-    FILE *out = fopen(png_tmp, "wb");
+    FILE *out = NULL;
     char buf[8192];
     size_t k;
-    int ok = in != NULL && out != NULL;
+    int w;
+    int h;
+    uint8_t *rgb;
+    int ok = in != NULL;
+
+    if (ok != 0 && png_load("eq.png", cfg_bg, &w, &h, &rgb) == 0) {
+        ok = 0;
+    } else if (ok != 0) {
+        free(rgb);
+        out = fopen(png_tmp, "wb");
+        ok = out != NULL;
+    }
 
     while (ok != 0 && (k = fread(buf, 1, sizeof buf, in)) > 0) {
         if (fwrite(buf, 1, k, out) != k) {
@@ -672,14 +869,146 @@ deliver_png(const char *png_tmp, const char *png)
     }
 
     if (in != NULL) {
+        if (ferror(in) != 0) {
+            ok = 0;
+        }
+
         fclose(in);
     }
 
-    if (out != NULL) {
-        fclose(out);
+    if (out != NULL && fclose(out) != 0) {
+        ok = 0;
     }
 
-    return ok != 0 && rename(png_tmp, png) == 0 ? 0 : -1;
+    if (ok != 0 && rename(png_tmp, png) == 0) {
+        return 0;
+    }
+
+    unlink(png_tmp);
+
+    return -1;
+}
+
+
+/*
+ * The name of the file that TeX did not find, from its log: the line "File
+ * `name' not found" of the error that stops a run when a class, a style or
+ * a font file is not installed.  Returns 1 when there is such a line.
+ */
+static int
+log_missing_file(const char *log, char *name, size_t cap)
+{
+    FILE *fp = fopen(log, "r");
+    char buf[400];
+    int found = 0;
+
+    while (fp != NULL && found == 0 && fgets(buf, sizeof buf, fp) != NULL) {
+        found = texneed_missing_file(buf, name, cap);
+    }
+
+    if (fp != NULL) {
+        fclose(fp);
+    }
+
+    return found;
+}
+
+
+/*
+ * The message of TeX for its first error: the line of the log that starts
+ * with an exclamation mark (without it) and up to extra of the lines after
+ * it, joined by line ends.  Returns 1 when there was an error.
+ */
+static int
+error_lines(const char *log, int extra, char *line, size_t cap)
+{
+    FILE *fp = fopen(log, "r");
+    char buf[400];
+    int seen = 0;
+
+    if (cap > 0) {
+        line[0] = '\0';
+    }
+
+    while (fp != NULL && fgets(buf, sizeof buf, fp) != NULL) {
+        buf[strcspn(buf, "\r\n")] = '\0';
+
+        if (seen == 0 && buf[0] == '!') {
+            str_copy(line, cap, buf + 1 + (buf[1] == ' ' ? 1 : 0));
+            seen = 1;
+        } else if (seen != 0 && seen <= extra && buf[0] != '\0') {
+            size_t used = strlen(line);
+
+            if (used + 2 < cap) {
+                line[used++] = '\n';
+                str_copy(line + used, cap - used, buf);
+            }
+
+            seen++;
+        } else if (seen != 0 && seen > extra) {
+            break;
+        }
+    }
+
+    if (fp != NULL) {
+        fclose(fp);
+    }
+
+    return seen != 0;
+}
+
+
+/*
+ * A job of TeX failed (in the child).  The reason is written for the parent:
+ * the first lines of the error of TeX from eq.log, or the fallback text when
+ * the log has none.  A marker (display 4) has the kind in front: E for an
+ * error that TeX told and R for another reason.  When a program was not
+ * found (rc is -1) or TeX did not find a file, the reason goes to the file
+ * .miss, with the item named in its first line, and not to the file .err
+ * that a later run would read as the result (see load_result).
+ */
+static void
+job_failed(const Eq *q, int rc, const char *fallback)
+{
+    char errp[PATH_MAX];
+    char missp[PATH_MAX];
+    char line[400];
+    char name[96];
+    char text[640];
+    int is_file = 0;
+    int missing = 0;
+    int marker = q->display == 4;
+
+    cache_path(q, "err", errp, sizeof errp);
+    cache_path(q, "miss", missp, sizeof missp);
+
+    if (rc < 0 && miss_prog[0] != '\0') {
+        str_copy(name, sizeof name, miss_prog);
+        missing = 1;
+        snprintf(line, sizeof line, "%s is not installed", name);
+        snprintf(text, sizeof text, "%s%s\n", marker != 0 ? "R:" : "", line);
+    } else if (error_lines("eq.log", marker != 0 ? 0 : 3, line,
+                           sizeof line) != 0) {
+        if (log_missing_file("eq.log", name, sizeof name) != 0) {
+            missing = 1;
+            is_file = 1;
+        }
+
+        snprintf(text, sizeof text, "%s%s\n", marker != 0 ? "E:" : "", line);
+    } else {
+        snprintf(text, sizeof text, "%s%s\n", marker != 0 ? "R:" : "",
+                 fallback);
+    }
+
+    if (missing != 0) {
+        char both[800];
+
+        snprintf(both, sizeof both, "%c|%s\n%s", is_file != 0 ? 'F' : 'P',
+                 name, text);
+        write_text(missp, both);
+    } else {
+        write_text(errp, text);
+    }
 }
 
 
@@ -849,8 +1178,8 @@ picture_main(const Eq *q)
         write_text(depp, "0\n");
         rc = 0;
     } else {
-        write_text(errp, "LaTeX could not make the picture (is the file a "
-                         "valid image?)\n");
+        job_failed(q, rc, "LaTeX could not make the picture (is the file a "
+                          "valid image?)");
         rc = 1;
     }
 
@@ -1078,7 +1407,7 @@ keycap_main(const Eq *q)
         write_text(depp, depth);
         rc = 0;
     } else {
-        write_text(errp, "LaTeX could not make the keycap\n");
+        job_failed(q, rc, "LaTeX could not make the keycap");
         rc = 1;
     }
 
@@ -1100,34 +1429,6 @@ static int
 centi_points(double pt)
 {
     return (int)(pt * 100.0 + (pt < 0.0 ? -0.5 : 0.5));
-}
-
-
-/*
- * The first line of the message of LaTeX for an error: the line that starts
- * with an exclamation mark in the log, without it.  Returns 1 when there
- * was one.
- */
-static int
-latex_first_error(const char *log, char *line, size_t cap)
-{
-    FILE *fp = fopen(log, "r");
-    char buf[400];
-    int found = 0;
-
-    while (fp != NULL && found == 0 && fgets(buf, sizeof buf, fp) != NULL) {
-        if (buf[0] == '!') {
-            buf[strcspn(buf, "\r\n")] = '\0';
-            str_copy(line, cap, buf + 1 + (buf[1] == ' ' ? 1 : 0));
-            found = 1;
-        }
-    }
-
-    if (fp != NULL) {
-        fclose(fp);
-    }
-
-    return found;
 }
 
 
@@ -1230,13 +1531,7 @@ latexmark_main(const Eq *q)
     rc = run_program(latex, "eq.out");
 
     if (rc != 0) {
-        if (latex_first_error("eq.log", line, sizeof line) != 0) {
-            snprintf(msg, sizeof msg, "E:%s\n", line);
-        } else {
-            snprintf(msg, sizeof msg, "R:latex did not typeset it\n");
-        }
-
-        write_text(errp, msg);
+        job_failed(q, rc, "latex did not typeset it");
         rc = 1;
     } else {
         fp = fopen("eq.out", "r");
@@ -1308,7 +1603,7 @@ latexmark_main(const Eq *q)
                     write_text(depp, depth);
                     rc = 0;
                 } else {
-                    write_text(errp, "R:the picture could not be made\n");
+                    job_failed(q, rc, "the picture could not be made");
                     rc = 1;
                 }
             }
@@ -1387,36 +1682,7 @@ job_main(const Eq *q)
     int rc = run_program(latex, "eq.out");
 
     if (rc != 0) {
-        char line[400] = "The equation did not typeset";
-        FILE *fp = fopen("eq.log", "r");
-        int seen = 0;
-
-        while (fp != NULL && fgets(tex, sizeof tex, fp) != NULL) {
-            tex[strcspn(tex, "\r\n")] = '\0';
-
-            if (seen == 0 && tex[0] == '!') {
-                str_copy(line, sizeof line, tex + 1 + (tex[1] == ' ' ? 1 : 0));
-                seen = 1;
-            } else if (seen != 0 && seen < 4 && tex[0] != '\0') {
-                size_t used = strlen(line);
-
-                if (used + 2 < sizeof line) {
-                    line[used++] = '\n';
-                    str_copy(line + used, sizeof line - used, tex);
-                }
-
-                seen++;
-            } else if (seen >= 4) {
-                break;
-            }
-        }
-
-        if (fp != NULL) {
-            fclose(fp);
-        }
-
-        strcat(line, "\n");
-        write_text(errp, line);
+        job_failed(q, rc, "The equation did not typeset");
         unlink("eq.tex");
         unlink("eq.aux");
         unlink("eq.log");
@@ -1459,31 +1725,13 @@ job_main(const Eq *q)
         snprintf(l, sizeof l, "%d\n", depth);
         write_text(depp, l);
 
-        /* Copy to the cache under a temporary name, then rename. */
-        FILE *in = fopen("eq.png", "rb");
-        FILE *out = fopen(png_tmp, "wb");
-        char buf[8192];
-        size_t k;
+        rc = deliver_png(png_tmp, png) == 0 ? 0 : 1;
+    } else if (rc == 0) {
+        rc = 1;
+    }
 
-        while (in != NULL && out != NULL &&
-               (k = fread(buf, 1, sizeof buf, in)) > 0) {
-            if (fwrite(buf, 1, k, out) != k) {
-                break;
-            }
-        }
-
-        if (in != NULL) {
-            fclose(in);
-        }
-
-        if (out != NULL) {
-            fclose(out);
-        }
-
-        rename(png_tmp, png);
-        rc = 0;
-    } else {
-        write_text(errp, "dvipng did not make an image\n");
+    if (rc != 0) {
+        job_failed(q, rc, "dvipng did not make an image");
         rc = 1;
     }
 
@@ -1514,7 +1762,7 @@ start_next(void)
             continue;
         }
 
-        if (load_result(eqs[i]) != 0) {
+        if (load_result(eqs[i], 0) != 0) {
             finished = 1;
             continue;
         }
@@ -1572,7 +1820,7 @@ eqr_poll(void)
         if (r == q->pid) {
             drop_job_dir();
 
-            if (load_result(q) == 0) {
+            if (load_result(q, 1) == 0) {
                 str_copy(q->err, sizeof q->err,
                          "The equation did not typeset");
                 q->state = ST_FAILED;
@@ -1621,7 +1869,25 @@ eqr_request_dpi(const char *tex, int display, int dpi)
     Eq *q;
 
     if (display >= 2 ? pic_enabled == 0 : enabled == 0) {
+        note_disabled(display);
+
         return NULL;
+    }
+
+    /* The size of a picture is read with pdfinfo; without it the size is
+       worked out from the resolution, so the pictures are still made. */
+    if (display >= 2 && pdfinfo_checked == 0) {
+        pdfinfo_checked = 1;
+
+        if (have_program("pdfinfo") == 0) {
+            char msg[NOTICE_TEXT];
+
+            if (texneed_notice(0, "pdfinfo", "The sizes of pictures are "
+                               "worked out without it", msg,
+                               sizeof msg) != 0) {
+                push_notice(msg);
+            }
+        }
     }
 
     q = find(tex, display, dpi, flat);

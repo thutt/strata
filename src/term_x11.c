@@ -1316,6 +1316,161 @@ forget_box(void)
 }
 
 
+/*
+ * How a pixel is stored on this display: the visual must be of the class
+ * TrueColor, and its masks say which bits of a pixel are red, green and
+ * blue.  The pixels of a picture are made from these masks; no layout is
+ * assumed (the common one is 32 bits with the masks ff0000, ff00 and ff, but
+ * a display of 16 bits or of 30 bits has others).
+ */
+typedef struct {
+    int ok;
+    int bytes; /* in a pixel of the format that the server uses */
+    unsigned long max[3]; /* the largest value of red, green and blue */
+    int shift[3];
+    char why[160];
+} PixFormat;
+
+
+/* The place of the lowest bit of a mask and the number of bits in it. */
+static void
+mask_place(unsigned long mask, int *shift, unsigned long *max)
+{
+    *shift = 0;
+
+    while (mask != 0 && (mask & 1UL) == 0) {
+        mask >>= 1;
+        (*shift)++;
+    }
+
+    *max = mask;
+}
+
+
+/* Work out how the pixels of a picture are stored (once). */
+static const PixFormat *
+pix_format(void)
+{
+    static PixFormat pf;
+    static int done;
+
+    if (done != 0) {
+        return &pf;
+    }
+
+    done = 1;
+
+    int scr = DefaultScreen(dpy);
+    const Visual *vis = DefaultVisual(dpy, scr);
+    int depth = DefaultDepth(dpy, scr);
+    int n = 0;
+    XPixmapFormatValues *fv = XListPixmapFormats(dpy, &n);
+    int bits = 0;
+
+    for (int i = 0; fv != NULL && i < n; i++) {
+        if (fv[i].depth == depth) {
+            bits = fv[i].bits_per_pixel;
+        }
+    }
+
+    if (fv != NULL) {
+        XFree(fv);
+    }
+
+    if (vis->class != TrueColor) {
+        snprintf(pf.why, sizeof pf.why, "The display has no TrueColor "
+                 "visual (depth %d), so pictures cannot be shown", depth);
+
+        return &pf;
+    }
+
+    if (bits != 16 && bits != 24 && bits != 32) {
+        snprintf(pf.why, sizeof pf.why, "The display stores a pixel in %d "
+                 "bits (depth %d), so pictures cannot be shown", bits, depth);
+
+        return &pf;
+    }
+
+    mask_place(vis->red_mask, &pf.shift[0], &pf.max[0]);
+    mask_place(vis->green_mask, &pf.shift[1], &pf.max[1]);
+    mask_place(vis->blue_mask, &pf.shift[2], &pf.max[2]);
+
+    if (pf.max[0] == 0 || pf.max[1] == 0 || pf.max[2] == 0) {
+        snprintf(pf.why, sizeof pf.why, "The visual of the display has an "
+                 "empty color mask, so pictures cannot be shown");
+
+        return &pf;
+    }
+
+    pf.bytes = bits / 8;
+    pf.ok = 1;
+
+    return &pf;
+}
+
+
+int
+term_images_supported(char *why, size_t cap)
+{
+    const PixFormat *pf;
+
+    if (dpy == NULL) {
+        str_copy(why, cap, "There is no display");
+
+        return 0;
+    }
+
+    pf = pix_format();
+
+    if (pf->ok == 0) {
+        str_copy(why, cap, pf->why);
+    }
+
+    return pf->ok;
+}
+
+
+/* The pixels of a picture, as the server stores them; NULL if not made. */
+static char *
+image_pixels(const TImage *im, const PixFormat *pf, int *bpl)
+{
+    unsigned long lut[3][256];
+    int lsb = ImageByteOrder(dpy) == LSBFirst;
+    int bytes = pf->bytes;
+    size_t stride = ((usz(im->w) * usz(bytes) * 8 + 31) / 32) * 4;
+    char *data = calloc(usz(im->h) > 0 ? usz(im->h) : 1, stride);
+
+    if (data == NULL) {
+        return NULL;
+    }
+
+    for (int c = 0; c < 3; c++) {
+        for (int v = 0; v < 256; v++) {
+            unsigned long level = uns(v);
+
+            lut[c][v] = (level * pf->max[c] / 255UL) << pf->shift[c];
+        }
+    }
+
+    for (int y = 0; y < im->h; y++) {
+        for (int x = 0; x < im->w; x++) {
+            const uint8_t *in = im->rgb + 3 * (usz(y) * usz(im->w) + usz(x));
+            unsigned long v = lut[0][in[0]] | lut[1][in[1]] | lut[2][in[2]];
+            char *o = data + usz(y) * stride + usz(x) * usz(bytes);
+
+            for (int b = 0; b < bytes; b++) {
+                o[lsb != 0 ? b : bytes - 1 - b] = chr(iun((v >> (8 * b)) &
+                                                           0xFFUL));
+            }
+        }
+    }
+
+    *bpl = isz(stride);
+
+    return data;
+}
+
+
 /* Paint the pictures over the cells that are still free for them. */
 static void
 paint_images(void)
@@ -1329,34 +1484,29 @@ paint_images(void)
 
         image_cells(im, &x0, &y0, &x1, &y1);
 
-        char *data = malloc(usz(im->w) * usz(im->h) * 4);
+        const PixFormat *pf = pix_format();
+        int bpl = 0;
+        char *data = pf->ok != 0 && im->rgb != NULL && im->w > 0 &&
+                             im->h > 0 ?
+                         image_pixels(im, pf, &bpl) :
+                         NULL;
+        XImage *xi = NULL;
 
-        if (data == NULL) {
+        /* A picture that cannot be turned into pixels of this display is
+           left out: the cells stay as they were drawn and nothing that is
+           not a picture is put on the screen. */
+        if (data != NULL) {
+            xi = XCreateImage(dpy, DefaultVisual(dpy, DefaultScreen(dpy)),
+                              uns(DefaultDepth(dpy, DefaultScreen(dpy))),
+                              ZPixmap, 0, data, uns(im->w), uns(im->h), 32,
+                              bpl);
+        }
+
+        if (xi == NULL) {
+            free(data);
+
             continue;
         }
-
-        int lsb = ImageByteOrder(dpy) == LSBFirst;
-
-        for (int k = 0; k < im->w * im->h; k++) {
-            char *o = data + 4 * k;
-
-            if (lsb != 0) {
-                o[0] = chr(im->rgb[3 * k + 2]);
-                o[1] = chr(im->rgb[3 * k + 1]);
-                o[2] = chr(im->rgb[3 * k]);
-                o[3] = 0;
-            } else {
-                o[0] = 0;
-                o[1] = chr(im->rgb[3 * k]);
-                o[2] = chr(im->rgb[3 * k + 1]);
-                o[3] = chr(im->rgb[3 * k + 2]);
-            }
-        }
-
-        XImage *xi = XCreateImage(dpy, DefaultVisual(dpy, DefaultScreen(dpy)),
-                                  uns(DefaultDepth(dpy, DefaultScreen(dpy))),
-                                  ZPixmap, 0, data, uns(im->w), uns(im->h),
-                                  32, 0);
 
         for (int y = y0; y < y1 && y < tb_R; y++) {
             for (int x = x0; x < x1 && x < tb_C; x++) {

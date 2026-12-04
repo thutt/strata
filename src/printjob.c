@@ -18,6 +18,7 @@
 #include "util.h"
 #include "printjob.h"
 #include "sysprog.h"
+#include "texneed.h"
 #include "build_type.h"
 #include "vars.h"
 #include "log.h"
@@ -2220,11 +2221,13 @@ pj_run(const PjOpts *o, Doc *part, const char *docdir, int estimate,
 
     if (sp_find("pdflatex", pdflatex, sizeof pdflatex, NULL) != 0) {
         char tried[512];
-        char m[800];
+        char need[400];
+        char m[1300];
 
         sp_tried(tried, sizeof tried);
+        texneed_text(0, "pdflatex", need, sizeof need);
         snprintf(m, sizeof m, "Print needs LaTeX: pdflatex was not found in "
-                              "%s.  See README.txt for the packages.", tried);
+                              "%s.  %s.", tried, need);
         fail(res, PJ_FAILED, "Print", m);
 
         return res->status;

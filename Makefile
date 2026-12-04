@@ -124,7 +124,7 @@ TERMO   ?= term
 LDLIBS  ?=
 LIBOBJ   = $(BIN)/color.o $(BIN)/msdoc.o $(BIN)/readfile.o $(BIN)/layout.o $(BIN)/marker.o $(BIN)/diag.o \
            $(BIN)/log.o $(BIN)/vars.o $(BIN)/backup.o $(BIN)/calc.o \
-           $(BIN)/border.o $(BIN)/sysprog.o
+           $(BIN)/border.o $(BIN)/sysprog.o $(BIN)/texneed.o
 EDOBJ    = $(BIN)/editor.o $(BIN)/view.o $(BIN)/move.o $(BIN)/fileops.o \
            $(BIN)/tplfind.o \
            $(BIN)/markereval.o $(BIN)/note.o $(BIN)/spell.o \
@@ -262,6 +262,7 @@ HELPSRC  = $(sort $(wildcard help/*.txt))
 templates-link:
 	$(Q)mkdir -p $(O)/share/strata
 	$(Q)ln -sfn $(CURDIR)/templates $(O)/share/strata/templates
+	$(Q)ln -sfn $(CURDIR)/scripts/prereqs.list $(O)/share/strata/prereqs.list
 	$(Q)mkdir -p $(O)/share/strata/samples
 	$(Q)ln -sfn $(CURDIR)/samples/envelopes $(O)/share/strata/samples/envelopes
 	$(Q)ln -sfn $(CURDIR)/samples/story $(O)/share/strata/samples/story

@@ -19,6 +19,7 @@
  * ncurses backend could replace term.c without touching anything else. */
 #ifndef TERM_H
 #define TERM_H
+#include <stddef.h>
 #include <stdint.h>
 
 /* attribute bits (same values as layout.h DA_*) */
@@ -325,6 +326,16 @@ term_idle(void);
 
 int
 term_gui_info(int *cell_w, int *cell_h, unsigned *fg, unsigned *bg);
+
+
+/*
+ * Can this display show the pictures?  The X11 version needs a TrueColor
+ * visual of 16, 24 or 32 bits per pixel; the pixels are made from its
+ * masks.  Returns 1, or 0 and the reason in why.  The terminal returns 0
+ * (it draws no images).
+ */
+int
+term_images_supported(char *why, size_t cap);
 
 
 void

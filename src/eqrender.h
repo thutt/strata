@@ -133,6 +133,38 @@ eqr_error(const char *tex, int display);
 
 
 /*
+ * The next message about a missing program or file of TeX that has not been
+ * shown yet: 1 and the text in msg, or 0 when there is none.  A message is
+ * made once for each program or file in a run of the program, whatever the
+ * number of markers that need it, with the package and what is lost as
+ * prereqs.list gives them (texneed.h).  The messages come from a request
+ * for a picture that cannot be made because a program is not installed,
+ * and from a job that ends because TeX did not find a file.
+ */
+int
+eqr_notice_take(char *msg, size_t cap);
+
+
+/*
+ * Why no picture of the kind of display can be made: the text (for example
+ * "pdflatex is not installed") or NULL when the programs are there and the
+ * display can show pictures.
+ */
+const char *
+eqr_unavailable(int display);
+
+
+/*
+ * The display cannot show pictures (its visual is not one that the images
+ * are made for): no picture is asked for from then on, the markers are
+ * drawn as text, and why is the reason given to the user.  Call it before
+ * eqr_configure.
+ */
+void
+eqr_set_unsupported(const char *why);
+
+
+/*
  * Look at the jobs.  Returns 1 when one has finished since the last call,
  * so that the screen should be drawn again.
  */

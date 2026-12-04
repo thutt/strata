@@ -81,6 +81,7 @@
 #include "config.h"
 #include "readfile.h"
 #include "sysprog.h"
+#include "texneed.h"
 #include <dirent.h>
 #include <errno.h>
 #include <signal.h>
@@ -853,12 +854,12 @@ static void
 engine_missing(const char *engine, char *out, size_t cap)
 {
     char tried[512];
+    char need[400];
 
     sp_tried(tried, sizeof tried);
-    snprintf(out, cap, "%s did not run (is it installed? sudo apt install "
-             "texlive-latex-recommended texlive-latex-extra "
-             "texlive-extra-utils lmodern; programs are looked for in %s "
-             "and not in PATH)", engine, tried);
+    texneed_text(0, engine, need, sizeof need);
+    snprintf(out, cap, "%s did not run (%s; programs are looked for in %s "
+             "and not in PATH)", engine, need, tried);
 }
 
 

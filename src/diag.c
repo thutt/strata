@@ -18,6 +18,7 @@
 #include "util.h"
 #include "diag.h"
 #include "marker.h"
+#include "texneed.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1054,6 +1055,27 @@ diag_refind(const Doc *d, Diag *g, int *item, int *col, int *tok)
 
 
 /* ------------------------------------------------------------- TeX logs */
+/*
+ * The error "File `x.sty' not found" gets the package that holds the file,
+ * when prereqs.list knows it: the user then sees what to install.
+ */
+static void
+name_package(char *msg, size_t cap)
+{
+    char name[96];
+    char packages[160];
+    char lost[240];
+    size_t used = strlen(msg);
+
+    if (texneed_missing_file(msg, name, sizeof name) != 0 &&
+        texneed_find(name, packages, sizeof packages, lost,
+                     sizeof lost) != 0 &&
+        used + 2 < cap) {
+        snprintf(msg + used, cap - used, " (package %s)", packages);
+    }
+}
+
+
 int
 diag_tex_errors(const char *log, TexErr *v, int max)
 {
@@ -1075,6 +1097,7 @@ diag_tex_errors(const char *log, TexErr *v, int max)
             len = len < sizeof x->msg - 1 ? len : sizeof x->msg - 1;
             memcpy(x->msg, p + 2, len);
             x->msg[len] = '\0';
+            name_package(x->msg, sizeof x->msg);
 
             for (int k = 0; k < 14 && *q != '\0'; k++) {
                 const char *qe = strchr(q, '\n');
