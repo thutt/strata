@@ -481,11 +481,11 @@ try:
     check('LaTeX missing: the three markers are drawn in the Short form, no image '
           'cell, and the log has one entry for each', ok and
           '\ue000' not in r.screen() and len(got4) == 3 and
-          all('LaTeX is not installed' in l for l in got4), (r.rows()[:3],
+          all('latex is not installed' in l for l in got4), (r.rows()[:3],
                                                          got4))
     key_to_marker(r, 2)
     check('LaTeX missing: the message line shows why when the cursor is on '
-          'the keycap', r.wait(lambda run: 'Keycap drawn as Short: LaTeX '
+          'the keycap', r.wait(lambda run: 'Keycap drawn as Short: pdflatex '
                                'is not installed' in run.screen(), 20),
           r.screen())
     r.stop()

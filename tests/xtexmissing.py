@@ -324,7 +324,7 @@ class Run:
         """The event that every picture job has ended: all five lines are
         on the screen and the dump says that no job is running or waiting."""
         s = self.screen()
-        return len(self.tags()) == 5 and re.search(r'\x01busy 0\n', s)
+        return len(self.tags()) == 5 and re.search(r' busy 0\n', s)
 
     def settle(self, limit=240):
         return xrest.until(self.settled, limit)

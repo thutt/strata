@@ -531,8 +531,8 @@ try:
           s.count('[LaTeX instructions]') == 3 and '\ue000' not in s, s)
     for _ in range(3):
         r.key('Right')
-    check('LaTeX missing: the message line shows that LaTeX is not '
-          'installed', r.wait(lambda run: 'drawn as Short: LaTeX is not '
+    check('LaTeX missing: the message line names the program that is not '
+          'installed', r.wait(lambda run: 'drawn as Short: pdflatex is not '
           'installed' in run.screen(), 20), r.screen())
     r.stop()
 

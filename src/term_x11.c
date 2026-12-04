@@ -870,14 +870,12 @@ dump_screen(void)
             "\x01"
             "grid %d %d %d %d\n",
             tb_C, tb_R, cw, chh);
+    /* The busy answer is on the line of the draws, so that the number of
+       lines of the dump stays what the tests that count lines expect. */
     fprintf(f,
             "\x01"
-            "draws %lu\n",
-            dump_draws);
-    fprintf(f,
-            "\x01"
-            "busy %d\n",
-            term_busy());
+            "draws %lu busy %d\n",
+            dump_draws, term_busy());
     fclose(f);
     rename(tmp, path);
 }
