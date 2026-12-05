@@ -20,6 +20,7 @@
 #include "../src/marker.h"
 #include "../src/note.h"
 #include "../src/fonts.h"
+#include <ftw.h>
 #include <sys/stat.h>
 #include "../src/ui.h"
 #include "../src/fileops.h"
@@ -35,6 +36,56 @@
 #include <string.h>
 #include <time.h>
 static int fails = 0;
+
+
+/* The folders that the test makes in the directory for temporary files. */
+enum {
+    TMP_MADE_MAX = 8
+};
+
+static char tmp_made[TMP_MADE_MAX][PATH_MAX];
+static int ntmp_made = 0;
+
+
+/* Removes one entry of a tree that nftw visits; the entries of a folder come
+   before the folder because the walk is depth first. */
+static int
+rm_entry(const char *path, const struct stat *sb, int flag, struct FTW *ftwbuf)
+{
+    if (sb == NULL || ftwbuf == NULL || flag == FTW_NS) {
+        return 1;
+    }
+
+    return remove(path);
+}
+
+
+/* Removes the folders that the test made; it runs when the test ends. */
+static void
+tmp_cleanup(void)
+{
+    for (int i = 0; i < ntmp_made; i++) {
+        if (nftw(tmp_made[i], rm_entry, 16, FTW_DEPTH | FTW_PHYS) != 0) {
+            fprintf(stderr, "edtest: the folder %s was not removed\n",
+                    tmp_made[i]);
+        }
+    }
+}
+
+
+/* Remembers a folder that the test made, so that it is removed at the end. */
+static void
+tmp_track(const char *dir)
+{
+    if (ntmp_made == 0 && atexit(tmp_cleanup) != 0) {
+        fprintf(stderr, "edtest: the folders will not be removed\n");
+    }
+
+    if (ntmp_made < TMP_MADE_MAX) {
+        str_copy(tmp_made[ntmp_made], sizeof tmp_made[ntmp_made], dir);
+        ntmp_made++;
+    }
+}
 
 
 /*
@@ -3517,6 +3568,7 @@ main(int argc, char **argv)
         tmp_path(cdir, sizeof cdir, "strata-eqtest-XXXXXX");
 
         if (mkdtemp(cdir) != NULL) {
+            tmp_track(cdir);
             setenv("XDG_CACHE_HOME", cdir, 1);
             eqr_configure(100, 0xFFFFFF, 0x000000);
 
@@ -4390,6 +4442,8 @@ main(int argc, char **argv)
 
         if (mkdtemp(fdir) != NULL) {
             char fpath[PATH_MAX + 64];
+
+            tmp_track(fdir);
 
             setenv("STRATA_HOME", fdir, 1);
             str_copy(ft[19].name, sizeof ft[19].name, "Charter Again");
