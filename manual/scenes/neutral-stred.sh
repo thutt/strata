@@ -49,7 +49,12 @@ if [ -n "${NEUTRAL_TEMPLATES:-}" ]; then
                --bind "${NEUTRAL_TEMPLATES}" /home/writer/templates
                --setenv STRATA_TEMPLATES /home/writer/templates)
 fi
+# The Viewer puts its control socket in a folder of its own ($STRATA_VIEW_DIR,
+# else $XDG_RUNTIME_DIR/strata-view), and the private view shows /run as a
+# folder that cannot be written: the folder of the sockets is in the home
+# directory of the view, which can be written and goes with the view.
 set -- --ro-bind / / --bind /tmp /tmp --dev /dev --proc /proc --tmpfs /home \
-    --dir /home/writer --setenv HOME /home/writer "${templates[@]}" \
+    --dir /home/writer --setenv HOME /home/writer \
+    --setenv STRATA_VIEW_DIR /home/writer/view "${templates[@]}" \
     --bind "${DOCS}" "${NEW}" --chdir "${NEW}" "${XBIN}/stred" "${@}"
 exec bwrap "${@}"

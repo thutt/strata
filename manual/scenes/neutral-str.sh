@@ -37,6 +37,7 @@ set -- --ro-bind / / --dev /dev --proc /proc --tmpfs /home --tmpfs /usr/local \
     --bind "${DOCS}" /home/writer/documents --chdir /home/writer/documents \
     --bind "${STRATA_HOME}" /home/writer/.strata \
     --setenv STRATA_HOME /home/writer/.strata \
+    --setenv STRATA_VIEW_DIR /home/writer/.strata/view \
     --ro-bind "${XBIN}/stred" /usr/local/strata/stred \
     --ro-bind "${HELP}" /usr/local/strata/strata.hlp \
     "${XBIN}/str" "${@}"
