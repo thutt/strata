@@ -127,7 +127,8 @@ Option | Meaning
  only spaces: any other text is refused and the program ends with status 2.
 {c:--watermark-darkness PERCENT} | How dark the watermark is, in percent of black,
  from 0 to 100 (Watermark Darkness; the default is 35).  Any other value is
- refused and the program ends with status 2.
+ refused and the program ends with status 2.  A printer in a toner-saving mode
+ may print the grey unevenly ({n:print-watermark}).
 {c:--recover} | Print the part of a damaged document that can be read; the error
  output says what was left out.  Without it a damaged file is refused.
 {c:--index}, {c:--no-index} | Make the index at the end, or leave it out; the

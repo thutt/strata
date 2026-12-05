@@ -231,7 +231,8 @@ Watermark Text | Empty (default), or 1 to 40 characters | The text that is print
 Watermark Darkness | 35 (default), a whole number from 0 to 100 | How dark the
  watermark is, in percent of black: 100 is black, 0 is white, so that nothing
  shows ({n:print-watermark}).  It has no effect while Watermark Text is empty.
- Typing stops at 3 digits.
+ Typing stops at 3 digits.  A printer in a toner-saving mode may print the
+ grey unevenly ({n:print-watermark}).
 Print Status | (shown, not a field) | Present only when {c:lp} is not found: "{c:lp}
  not found: only the PDF is made".
 .end
@@ -543,6 +544,14 @@ same grey as the print.  On some printers a watermark of less than about 20
 percent of black prints faintly, or on some pages not at all; if a print
 shows too little of it, raise the darkness.  The file of the print has the
 watermark on every page.
+A printer that has a toner-saving mode (it may be called economy mode, toner
+save or draft quality) prints light areas lightly and unevenly.  A
+watermark is a flat light grey, so it may come out lighter or darker from page
+to page, or patchy, although the file has the same grey on every page, and a
+higher darkness does not make it even.  Turn the toner-saving mode off in the
+printer, or choose a print quality that is not the draft quality, when the
+watermark has to print evenly.  A watermark that is even on the screen and in
+the file of the print and uneven on paper comes from the printer.
 The watermark belongs to one print: the fields are empty (the text) or show 35
 (the darkness) each time a panel opens,
 and neither is kept in the document or in the settings.  The

@@ -45,8 +45,8 @@ panel has these fields:
 - Watermark Text: a text of 1 to 40 characters is printed on every page, large
   and light, behind the text; empty is no watermark.  See [[Watermark]].
 - Watermark Darkness: a whole number from 0 to 100, in percent of black; the
-  start is 35.  It does nothing while Watermark Text is empty.  See
-  [[Watermark]].
+  start is 35.  It does nothing while Watermark Text is empty.  A printer in a
+  toner-saving mode may print it unevenly.  See [[Watermark]].
 
 If the file exists you are asked whether to replace it; a print to a queue
 asks nothing, because it makes no file.  See [[Print Draft]],
@@ -87,6 +87,12 @@ whole number from 0 (white, nothing shows) to 100 (black), with 3 digits at
 most; the start is 35.  It does nothing while the text is empty.  The panel
 does not keep either field.  The Preview of a section or a block has no
 watermark.
+A printer that has a toner-saving mode (economy mode, toner save or draft
+quality) prints a flat light grey such as a watermark lightly and unevenly: it
+may be lighter or darker from page to page although the file is the same on
+every page, and a higher darkness does not help.  Turn the toner-saving mode
+off in the printer.  A watermark that is even in the file of the print and
+uneven on paper comes from the printer.
 
 = Colours in Print
 ~ Print Document:Print in Black and White?
