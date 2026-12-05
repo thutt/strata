@@ -586,6 +586,7 @@ Backups Kept (0 to 99) | The number of numbered backups, such as
 .ix Setup, Writing Aids
 .ix Writing Aids, rules on and off
 .ix Rules of the Writing Aids
+.pic pictures/str-setup-writing.png 5 The fourth page of Setup: the rules of the Writing Aids.
 The fourth page of Setup, Setup (Writing Aids), has one choice of Yes and No
 for each rule of the Writing Aids ({n:spell-writing}).  A rule that is No finds
 nothing: its lines are left out of the reports, its findings are not counted,

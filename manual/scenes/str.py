@@ -50,10 +50,14 @@ SCENES = [
     ("str-setup-viewer", NEUTRAL, [],
      "End Up Return Down Down Down Down Down Down Down text:evince Insert "
      "wait:1", (40, 225, 760, 700)),
-    # The third page of Setup (PgDn from the first): the settings that are seldom
-    # changed.
-    ("str-setup-advanced", NEUTRAL, [], "End Up Return Next wait:1",
+    # The third page of Setup (PgUp twice from the first): the settings that
+    # are seldom changed.
+    ("str-setup-advanced", NEUTRAL, [], "End Up Return Prior Prior wait:1",
      (40, 250, 760, 700)),
+    # The fourth page of Setup (PgDn from the first): the rules of the Writing
+    # Aids.
+    ("str-setup-writing", NEUTRAL, [], "End Up Return Next wait:1",
+     (40, 320, 760, 570)),
     # The Setup panel in a window of 20 rows: it scrolls.
     ("str-setup-scrolled", NEUTRAL, [], "height:380 End Up Return",
      (0, 0, 800, 380)),
