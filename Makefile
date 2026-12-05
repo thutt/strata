@@ -727,6 +727,7 @@ xtest: x11
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xdisplaygone.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeytable.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xkeycursor.py
+	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xcursorbox.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xpanelfields.py
 	PYTHONDONTWRITEBYTECODE=1 XBIN=$(O)/x11 $(PYT) tests/xpanelcursor.py
 	PYTHONDONTWRITEBYTECODE=1 STRED_X11=$(O)/x11/stred \

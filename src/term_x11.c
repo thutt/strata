@@ -1292,6 +1292,30 @@ box_rect(const TBox *b, int *x0, int *y0, int *x1, int *y1)
 }
 
 
+/* 1 when a box or a panel of this frame covers a cell of the cursor box. */
+static int
+box_covered(const TBox *b)
+{
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+
+    box_rect(b, &x0, &y0, &x1, &y1);
+
+    for (int i = 0; i < tb_npopup; i++) {
+        const TRect *r = &tb_popup[i];
+
+        if (r->x <= x1 / cw && r->x + r->w - 1 >= x0 / cw &&
+            r->y <= y1 / chh && r->y + r->h - 1 >= y0 / chh) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+
 static void
 forget_box(void)
 {
@@ -1602,6 +1626,11 @@ term_present(void)
         tb_invalidate();
         forget_images();
         mark_dirty(0, 0, tb_C * cw, tb_R * chh);
+    }
+
+    /* A panel that opens over the picture hides it, and its outline too. */
+    if (tb_cbox.valid != 0 && box_covered(&tb_cbox) != 0) {
+        tb_cbox.valid = 0;
     }
 
     forget_images();

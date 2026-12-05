@@ -119,6 +119,8 @@ TImage *tb_img;
 int tb_nimg;
 static int tb_img_cap;
 TBox tb_cbox;
+TRect tb_popup[TB_POPUP_MAX];
+int tb_npopup;
 
 
 void
@@ -168,6 +170,7 @@ void
 term_clear(void)
 {
     tb_nimg = 0;
+    tb_npopup = 0;
     tb_cbox.valid = 0;
     cur_style = 0;
 
@@ -244,6 +247,14 @@ term_box(int x, int y, int w, int h, int attr, int dbl)
     uint8_t br = dbl != 0 ? 0xBC : 0xD9;
     uint8_t hz = dbl != 0 ? 0xCD : 0xC4;
     uint8_t vt = dbl != 0 ? 0xBA : 0xB3;
+
+    if (tb_npopup < TB_POPUP_MAX) {
+        tb_popup[tb_npopup].x = x;
+        tb_popup[tb_npopup].y = y;
+        tb_popup[tb_npopup].w = w;
+        tb_popup[tb_npopup].h = h;
+        tb_npopup++;
+    }
 
     term_put(x, y, tl, attr);
     term_put(x + w - 1, y, tr, attr);

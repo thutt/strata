@@ -59,6 +59,26 @@ typedef struct {
 } TBox;
 
 extern TBox tb_cbox;
+
+/*
+ * The frames of the boxes and panels that were drawn over the text in this
+ * frame (term_box), in cells.  The X11 version does not draw the outline of
+ * the picture that the cursor is on when one of these covers it.
+ */
+typedef struct {
+    int x;
+    int y;
+    int w;
+    int h;
+} TRect;
+
+enum {
+    TB_POPUP_MAX = 32
+};
+
+extern TRect tb_popup[TB_POPUP_MAX];
+extern int tb_npopup;
+
 extern TImage *tb_img;
 extern int tb_nimg;
 
