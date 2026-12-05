@@ -20,8 +20,8 @@
 #include "../src/marker.h"
 #include "../src/note.h"
 #include "../src/fonts.h"
-#include <ftw.h>
 #include <sys/stat.h>
+#include "tmptree.h"
 #include "../src/ui.h"
 #include "../src/fileops.h"
 #include "../src/template.h"
@@ -47,25 +47,12 @@ static char tmp_made[TMP_MADE_MAX][PATH_MAX];
 static int ntmp_made = 0;
 
 
-/* Removes one entry of a tree that nftw visits; the entries of a folder come
-   before the folder because the walk is depth first. */
-static int
-rm_entry(const char *path, const struct stat *sb, int flag, struct FTW *ftwbuf)
-{
-    if (sb == NULL || ftwbuf == NULL || flag == FTW_NS) {
-        return 1;
-    }
-
-    return remove(path);
-}
-
-
 /* Removes the folders that the test made; it runs when the test ends. */
 static void
 tmp_cleanup(void)
 {
     for (int i = 0; i < ntmp_made; i++) {
-        if (nftw(tmp_made[i], rm_entry, 16, FTW_DEPTH | FTW_PHYS) != 0) {
+        if (tmptree_remove(tmp_made[i]) != 0) {
             fprintf(stderr, "edtest: the folder %s was not removed\n",
                     tmp_made[i]);
         }

@@ -12,8 +12,10 @@ A mutation (the title page generators with the space back in the LaTeX
 marker) is the first case: it must fail.
 
     python3 -I -B tests/latexspace.py"""
+import atexit
 import glob
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,6 +26,7 @@ CHECK = os.path.join(ROOT, "manual", "checklatexspace.py")
 CRLF = b"\r\n"
 fails = 0
 tmp = tempfile.mkdtemp(prefix="lspace")
+atexit.register(shutil.rmtree, tmp, True)
 
 
 def check(name, ok, detail=""):

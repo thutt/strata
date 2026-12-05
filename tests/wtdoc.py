@@ -158,6 +158,8 @@ def check_samples(t):
         with open(out, "rb") as f:
             made = f.read()
         os.remove(out)
+        if os.path.exists(out + ".meta"):
+            os.remove(out + ".meta")
         with open(os.path.join(SAMPLES, name + ".doc"), "rb") as f:
             if f.read() != made:
                 bad.append(name + ".doc")

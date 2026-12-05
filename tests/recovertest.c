@@ -30,6 +30,7 @@
  * load.  The first argument is the directory of the test data.
  */
 #include "../src/util.h"
+#include "tmptree.h"
 #include "../src/msdoc.h"
 #include <dirent.h>
 #include <errno.h>
@@ -436,6 +437,8 @@ test_names(void)
         free(a);
         free(b);
     }
+
+    check("the folder of the names is removed", tmptree_remove(dir) == 0);
 }
 
 

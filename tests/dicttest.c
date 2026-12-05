@@ -28,6 +28,7 @@
 #include "../src/spell.h"
 #include "../src/dictlist.h"
 #include "../src/hyphlist.h"
+#include "tmptree.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -750,6 +751,12 @@ main(void)
     test_hyph_list();
     test_hyph_tex();
     test_old_codepage();
+
+    if (home[0] != '\0' && tmptree_remove(home) != 0) {
+        printf("FAIL the folder %s was not removed\n", home);
+        fails++;
+    }
+
     printf("dicttest: %d checks, %d failures\n", checks, fails);
 
     return fails != 0 ? 1 : 0;
