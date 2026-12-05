@@ -90,6 +90,72 @@ leave_dir(void)
     }
 }
 
+/*
+ * The directory of a job of an equation, a picture or a key cap is named for
+ * the process of the job, so that the program that stops the job can remove
+ * the directory that the job leaves when it is stopped.
+ */
+void
+eqr_job_dir_name(char *out, size_t cap, long pid)
+{
+    char name[48];
+
+    snprintf(name, sizeof name, "strata-eq%ld", pid);
+    tmp_path(out, cap, name);
+}
+
+
+int
+eqr_job_dir_drop(long pid)
+{
+    char dir[PATH_MAX];
+    DIR *d;
+    struct dirent *e;
+
+    eqr_job_dir_name(dir, sizeof dir, pid);
+    d = opendir(dir);
+
+    if (d == NULL) {
+        return 0;
+    }
+
+    while ((e = readdir(d)) != NULL) {
+        char path[PATH_MAX + 300];
+
+        if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) {
+            continue;
+        }
+
+        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
+        unlink(path);
+    }
+
+    closedir(d);
+
+    return rmdir(dir);
+}
+
+
+/* Makes the directory of the job that runs in this process. */
+static int
+job_mkdir(char *dir, size_t cap)
+{
+    eqr_job_dir_name(dir, cap, getpid());
+
+    if (mkdir(dir, 0700) == 0) {
+        return 0;
+    }
+
+    if (errno != EEXIST) {
+        return -1;
+    }
+
+    /* The directory of an earlier process with the same number is stale. */
+    eqr_job_dir_drop(getpid());
+
+    return mkdir(dir, 0700);
+}
+
 enum {
     ST_QUEUED,
     ST_RUNNING,
@@ -340,6 +406,7 @@ free_all(void)
         if (eqs[i]->state == ST_RUNNING && eqs[i]->pid > 0) {
             kill(-eqs[i]->pid, SIGKILL);
             waitpid(eqs[i]->pid, NULL, 0);
+            eqr_job_dir_drop(eqs[i]->pid);
             drop_job_dir();
         }
 
@@ -365,6 +432,7 @@ stop_jobs_at_exit(void)
         if (eqs[i]->state == ST_RUNNING && eqs[i]->pid > 0) {
             kill(-eqs[i]->pid, SIGKILL);
             waitpid(eqs[i]->pid, NULL, 0);
+            eqr_job_dir_drop(eqs[i]->pid);
             eqs[i]->state = ST_FAILED;
         }
     }
@@ -1100,9 +1168,7 @@ picture_main(const Eq *q)
 
     f[0] = full;
 
-    tmp_path(dir, sizeof dir, "strata-eqXXXXXX");
-
-    if (mkdtemp(dir) == NULL || chdir(dir) != 0) {
+    if (job_mkdir(dir, sizeof dir) != 0 || chdir(dir) != 0) {
         write_text(errp, "No temporary directory for latex\n");
         _exit(1);
     }
@@ -1328,9 +1394,7 @@ keycap_main(const Eq *q)
     mix_color(cfg_fg, cfg_bg, bgv * 10, kbg, sizeof kbg);
     mix_color(cfg_bg, cfg_bg, 0, pbg, sizeof pbg);
 
-    tmp_path(dir, sizeof dir, "strata-eqXXXXXX");
-
-    if (mkdtemp(dir) == NULL || chdir(dir) != 0) {
+    if (job_mkdir(dir, sizeof dir) != 0 || chdir(dir) != 0) {
         write_text(errp, "No temporary directory for latex\n");
         _exit(1);
     }
@@ -1658,9 +1722,7 @@ job_main(const Eq *q)
     cache_path(q, "err", errp, sizeof errp);
     cache_path(q, "dep", depp, sizeof depp);
 
-    tmp_path(dir, sizeof dir, "strata-eqXXXXXX");
-
-    if (mkdtemp(dir) == NULL || chdir(dir) != 0) {
+    if (job_mkdir(dir, sizeof dir) != 0 || chdir(dir) != 0) {
         write_text(errp, "No temporary directory for latex\n");
         _exit(1);
     }
@@ -1831,6 +1893,7 @@ eqr_poll(void)
             /* Every job has the same limit: 5 seconds. */
             kill(-q->pid, SIGKILL);
             waitpid(q->pid, NULL, 0);
+            eqr_job_dir_drop(q->pid);
             str_copy(q->err, sizeof q->err, "latex took more than 5 seconds");
             q->kind = 'R';
             q->state = ST_FAILED;

@@ -173,6 +173,7 @@ def main():
     finally:
         xvfb.terminate()
         xvfb.wait(timeout=60)
+        shutil.rmtree(tmp, ignore_errors=True)
 
     print('xclose: %d failures' % len(FAILS))
 

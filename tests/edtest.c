@@ -3549,6 +3549,28 @@ main(int argc, char **argv)
         CHECK(eqr_unsafe("e^{i\\pi} + 1 = 0") == NULL,
               "ordinary math is allowed");
 
+        /* The directory that a stopped job leaves is removed by its owner. */
+        {
+            char jd[PATH_MAX];
+            char jf[PATH_MAX + 16];
+            FILE *jp;
+
+            eqr_job_dir_name(jd, sizeof jd, 2147483000L);
+            CHECK(mkdir(jd, 0700) == 0, "the directory of a job is made");
+            snprintf(jf, sizeof jf, "%s/eq.tex", jd);
+            jp = fopen(jf, "w");
+            CHECK(jp != NULL, "a file of the job is made");
+
+            if (jp != NULL) {
+                fclose(jp);
+            }
+
+            CHECK(eqr_job_dir_drop(2147483000L) == 0 && access(jd, F_OK) != 0,
+                  "the directory of a stopped job is removed with its files");
+            CHECK(eqr_job_dir_drop(2147483000L) == 0,
+                  "no directory is not an error");
+        }
+
         /* The renderer runs latex and dvipng, when they are installed. */
         char cdir[PATH_MAX];
 

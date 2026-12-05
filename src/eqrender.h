@@ -172,6 +172,19 @@ int
 eqr_poll(void);
 
 
+/*
+ * The name of the directory of the job of the process pid (an equation, a
+ * picture or a key cap job), and the removal of that directory with the files
+ * in it when the job was stopped before it could remove them.  Returns 0 when
+ * the directory is gone, also when there was none.  The tests use them.
+ */
+void
+eqr_job_dir_name(char *out, size_t cap, long pid);
+
+int
+eqr_job_dir_drop(long pid);
+
+
 /* 1 while there is a job running or waiting. */
 int
 eqr_busy(void);
