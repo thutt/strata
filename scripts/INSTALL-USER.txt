@@ -66,6 +66,11 @@ WHAT YOU NEED
 
           bash strata-install
 
+      To see the steps of the install without changing any file,
+      execute:
+
+          bash strata-install --dry-run
+
       If the install ends with the message "install stops: a required
       program is missing", install the program that the message names.
       Execute the same install command again.
@@ -75,6 +80,11 @@ WHAT YOU NEED
       Strata is installed in /usr, and the programs are in /usr/bin.
 
           sudo bash strata-install
+
+      To see the steps of the install without changing any file,
+      execute:
+
+          sudo bash strata-install --dry-run
 
       If the install ends with the message "install stops: a required
       program is missing", install the program that the message names.
@@ -190,14 +200,6 @@ The PDF files are in:
   User installed:  ~/usr/share/strata/pdf
 
   root installed:  /usr/share/strata/pdf
-
-
-TO SEE WHAT THE INSTALL WOULD DO
-
-In the directory strata-@NAME@,
-execute the command below.  The steps are shown and no file is changed:
-
-    bash strata-install --dry-run
 
 
 TO REMOVE STRATA
