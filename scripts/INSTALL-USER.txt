@@ -85,10 +85,10 @@ WHAT YOU NEED
 
           Install these packages? [y/N]
 
-      Type y and press Enter to install the packages with apt.  Any other
-      answer, and an empty answer, installs nothing: Strata is not
-      installed either, and the install ends with the exit status 3.  To
-      install Strata without the packages, execute:
+      Type 'y' or 'Y' and press Enter to install the packages with apt.
+      Any other answer installs nothing: Strata is not installed either,
+      and the install ends with the exit status 3.  To install Strata
+      without the packages, execute:
 
           sudo bash strata-install --no-prereqs
 
