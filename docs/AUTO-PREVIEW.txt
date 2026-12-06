@@ -35,8 +35,9 @@ existing preview will not be destroyed by errant, unfinished latex code."
 
 A Viewer that was opened by a Preview shows OUT OF DATE as soon as the text
 changes (W107).  With the setting Automatic Preview on, the Editor makes the
-Viewer current again by itself: when no key and no mouse event has arrived for
-as long as the last run of that Viewer took (never less than two seconds), the
+Viewer current again by itself: when the text has not changed for
+as long as the last run of that Viewer took (never less than two seconds;
+moving the cursor, scrolling and reading do not count), the
 Editor runs the Printer on a copy of the text in the background and gives the
 new pages to the Viewer, which keeps its page, its zoom and its scroll
 position.  The user goes on typing during the run, and nothing on the screen
@@ -91,9 +92,11 @@ Autosave.  The automatic Preview uses the same wait:
   - the loop takes the smaller of the two waits.  When the wait ended with no
     event, preview_auto_poll(e) is called.  No thread is started and nothing
     is polled in a busy loop.
-  - preview_auto_input() is called when an event arrived, and again after the
-    key was handled, so that the keys that a dialog took also start the idle
-    time again.  The idle time is the time since that call.
+  - auto_track() looks at the change counter of the document (doc->gen) in
+    preview_note_edit (after each key) and in preview_auto_poll.  When the
+    counter or the document differs from the last look, the time is noted.
+    The idle time is the time since that note, so only a change of the text
+    restarts it; keys that move the cursor or scroll, and the mouse, do not.
 
 The time of the idle wait is max(run_ms of the Viewer, 2 seconds).  The floor
 can be changed with STRATA_AUTOPREVIEW_FLOOR_MS (milliseconds); the tests use it.

@@ -105,11 +105,6 @@ void
 preview_auto_enable(int on);
 
 
-/* Notes that a key or a mouse event arrived: the idle time starts again. */
-void
-preview_auto_input(void);
-
-
 /*
  * Called by the event loop when it has waited without an event: follows the
  * runs that go and starts the run of a viewer that is out of date and has

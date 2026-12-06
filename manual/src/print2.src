@@ -114,8 +114,9 @@ It does so when the Viewer was opened by a Preview of this Editor and is still
 open, the text has changed since its pages were made, no automatic run of that
 Viewer is going, the same text did not fail in an earlier automatic run, the
 automatic Preview of the Viewer is not off (see below), and the Editor has been
-idle (no key pressed, no use of the mouse) for longer than the last Preview of
-that Viewer took to make its pages, never less than two seconds.
+idle for longer than the last Preview of that Viewer took to make its pages,
+never less than two seconds.  Idle means that the text has not changed: moving
+the cursor, scrolling, searching and reading do not hold the regeneration back.
 The pages are made in the background, so you can go on typing, and the Viewer
 shows them at the page, zoom and position that it had.  If the text changes
 while the pages are made, the pages are still shown and the Viewer shows OUT OF

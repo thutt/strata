@@ -699,6 +699,22 @@ try:
         quit_viewers(c)
         ed.close()
 
+        # ---- moving the cursor does not hold the run back ----------------
+        c = Ctx()
+        clock_env(c)
+        ed = Ed(c)
+        ok, runs = ed.preview('document')
+        base_runs = len(runs_of(c))
+        ed.type('ZZ1')
+        set_clock(c, 3500)
+        ed.keys(['LEFT', 'LEFT', 'UP'])
+        set_clock(c, 3600)
+        check('keys that only move the cursor do not restart the idle time',
+              until(lambda: len(runs_of(c)) == base_runs + 1 and
+                    'ZZ1' in runs_of(c)[-1]), c.lines())
+        quit_viewers(c)
+        ed.close()
+
         # ---- a Block viewer follows its block ----------------------------
         c = Ctx()
         clock_env(c)

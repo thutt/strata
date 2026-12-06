@@ -7304,8 +7304,6 @@ app_run(App *a, const char *initial)
      */
     int draw_owed = 0;
 
-    preview_auto_input();
-
     while (a->quit == 0) {
         /*
          * The wait is that of the Autosave or, while an open Viewer is to be
@@ -7337,10 +7335,6 @@ app_run(App *a, const char *initial)
             continue;
         }
 
-        if (k != K_NONE && k != K_RESIZE) {
-            preview_auto_input();
-        }
-
         if (k == K_RESIZE || k == K_NONE) {
             redraw();
             continue;
@@ -7358,8 +7352,6 @@ app_run(App *a, const char *initial)
             layout_after_key(&before);
         }
 
-        /* A dialog that the key opened took keys: the idle time restarts. */
-        preview_auto_input();
         preview_note_edit(ED);
 
         if (a->quit != 0) {

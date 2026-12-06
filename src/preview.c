@@ -796,6 +796,29 @@ view_note(Editor *e, const char *key, const char *sock, pid_t pid)
 }
 
 
+static long auto_input_ms; /* When the text last changed. */
+static const void *auto_chg_doc; /* The document whose change is tracked. */
+static unsigned auto_chg_gen; /* Its change counter at the last look. */
+
+static long
+auto_now(void);
+
+
+/*
+ * The idle time of the automatic Preview is the time since the text last
+ * changed: keys that only move the cursor, scroll or search do not restart it.
+ */
+static void
+auto_track(const Editor *e)
+{
+    if (e->doc != auto_chg_doc || e->doc->gen != auto_chg_gen) {
+        auto_chg_doc = e->doc;
+        auto_chg_gen = e->doc->gen;
+        auto_input_ms = auto_now();
+    }
+}
+
+
 /*
  * Called after each key: reaps the viewers that this Editor started and that
  * have ended, and tells a viewer that the document of its pages was changed
@@ -804,6 +827,8 @@ view_note(Editor *e, const char *key, const char *sock, pid_t pid)
 void
 preview_note_edit(Editor *e)
 {
+    auto_track(e);
+
     for (int i = 0; i < VIEW_MAX; i++) {
         OpenView *v = &views[i];
         char reply[64];
@@ -1330,7 +1355,6 @@ preview_set_key(const char *key)
 #define AUTO_FAIL_MAX 10
 
 static int auto_enabled = 1;
-static long auto_input_ms; /* When the last key or mouse event arrived. */
 
 /* How the next explicit Preview makes its part. */
 static int spec_kind;
@@ -1426,13 +1450,6 @@ void
 preview_auto_enable(int on)
 {
     auto_enabled = on != 0 && getenv("STRATA_NO_AUTOPREVIEW") == NULL;
-}
-
-
-void
-preview_auto_input(void)
-{
-    auto_input_ms = auto_now();
 }
 
 
@@ -1810,8 +1827,11 @@ auto_drain(OpenView *v)
 void
 preview_auto_poll(Editor *e)
 {
-    long now = auto_now();
+    long now;
     int running = 0;
+
+    auto_track(e);
+    now = auto_now();
 
     for (int i = 0; i < VIEW_MAX; i++) {
         OpenView *v = &views[i];
