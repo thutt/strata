@@ -30,7 +30,13 @@ the file is complete and is the published file.  Go on to step 2.
 If the output ends with FAILED, or says that a file was not found, do not
 go on.  Delete both files, download them again, and repeat step 1.  If the
 check fails a second time, do not install.  The file is damaged or is not
-the published one: tell the person who gave you the link.
+the published one.  Report the problem on the Strata project page on
+GitHub:
+
+    https://github.com/thutt/strata
+
+Give the name of the file, the output of the check, and where you
+downloaded the file from.
 
 
 STEP 2.  UNPACK THE TARBALL
@@ -45,9 +51,6 @@ This makes the directory strata-@NAME@ here.  Change into it:
 
 
 STEP 3.  RUN THE INSTALL
-
-Use bash.  Do not use sh: the install needs bash, and sh stops with a
-message.
 
 If you are an ordinary user, type:
 
