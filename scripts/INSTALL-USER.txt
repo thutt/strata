@@ -162,7 +162,7 @@ WHAT YOU NEED
        /usr/bin/str-x11
 
 
-8. UPDATE THE PATH
+8. UPDATE THE PATH (OPTIONAL)
 
    With the directory of the programs in the PATH, the commands str and
    str-x11 are executed without the directory name.  The directory to add
