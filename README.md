@@ -34,6 +34,44 @@ typeset by LaTeX, and Preview shows the pages that result.
 - In the X11 window, the wheel of the mouse scrolls the text and a click
   puts the cursor there; every command is also on a key.
 
+## Screenshots
+
+An unstructured document is a plain run of blocks of text, with no sections.
+
+![An unstructured document in the Editor](docs/images/readme-unstructured.png)
+
+*Field notes in an unstructured document: each block is a paragraph, and the
+cursor is on the first character.*
+
+A structured document has numbered sections. A picture, equations and keycaps
+stand in the text where they are used.
+
+![A structured document with a picture, equations and keycaps](docs/images/readme-structured.png)
+
+*A structured document in the X11 window: a screenshot as a figure, equations
+inside the lines of text, and the keys Ctrl-S, F12 and Alt-2 as keycaps.*
+
+Preview typesets the document through LaTeX and shows the pages in a window of
+its own. The Editor stays at the same place in the document.
+
+![The Editor and its Preview side by side](docs/images/readme-preview.png)
+
+*The same document, with the Editor on the left and the Preview on the right,
+at the same place in the document.*
+
+In a long document the outline view shows the shape of the whole. Alt-1 to
+Alt-9 show the headlines down to that level.
+
+![The outline of a large document to level 2](docs/images/readme-outline-2.png)
+
+*A large structured document in the outline view, down to the second level:
+chapters and sections, with their text folded away.*
+
+![The outline of a large document to level 3 with one section open](docs/images/readme-outline-3.png)
+
+*The same document down to the third level, with the text of one section
+shown.*
+
 ## Install
 
 For a person who has the tarball `strata-X.Y.0.tar.xz` and its file

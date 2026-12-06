@@ -1,0 +1,12 @@
+.doc Deflection of a loaded beam
+.fontmarkers short
+.h1 Deflection of a loaded beam
+This note derives the deflection of a simply supported beam and shows how Strata keeps the derivation, its figure and its keys together in one document.
+
+.h2 The model
+A beam of length {eq:L} rests on two supports and carries a load {eq:w(x)} along its span.  The figure shows the Document Manager that holds the notes for this project.
+.pic pictures/readme-menu.png 3.0 The Document Manager, from which the document is opened.
+.h2 The result
+With the stiffness {eq:EI} constant, the deflection at the position x follows from {eq:y(x)=\frac{{1}}{{EI}}\int_{{0}}^{{x}}\!\!\int_{{0}}^{{s}}\left[\frac{{wL}}{{2}}\,t-\frac{{w\,t^{{2}}}}{{2}}\right]dt\,ds=\frac{{w\,x}}{{24\,EI}}\left(L^{{3}}-2Lx^{{2}}+x^{{3}}\right)}, which is largest at the middle of the span.  Press {k:Ctrl-S} to save the document, {k:F12} to open the menu, and {k:Alt-2} to show only the headlines.
+.h2 Checking the result
+At the middle of the span the deflection is {eq:y_{{\max}}=\frac{{5\,wL^{{4}}}}{{384\,EI}}}, which agrees with the tables.

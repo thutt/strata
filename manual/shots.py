@@ -138,7 +138,8 @@ class Display:
     def __init__(self):
         r, w = os.pipe()
         self.xvfb = subprocess.Popen(
-            ["Xvfb", "-displayfd", str(w), "-screen", "0", "1280x1024x24"],
+            ["Xvfb", "-displayfd", str(w), "-screen", "0",
+             os.environ.get("SHOTS_SCREEN", "1280x1024") + "x24"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             pass_fds=(w,))
         os.close(w)
@@ -157,6 +158,7 @@ class Display:
         finally:
             os.close(r)
         self.name = ":" + num.decode().strip()
+        self.whole = False
         self.tmp = tempfile.mkdtemp(prefix="strata-shots")
         # The pictures must not depend on the print queues of the machine
         # that takes them: a lpstat that lists no queue is named, so that
@@ -230,6 +232,15 @@ class Display:
                 found = self.xdo("search", "--name", item[4:]).split()
                 if found:
                     self.win = found[-1]
+            elif item.startswith("move:"):
+                # move:NAME:X:Y puts the window with that name at X, Y.
+                name, x, y = item[5:].rsplit(":", 2)
+                found = self.xdo("search", "--name", name).split()
+                if found:
+                    self.xdo("windowmove", found[-1], x, y)
+            elif item == "root":
+                # The next shot is the whole screen, not one window.
+                self.whole = True
             elif item.startswith("hold:"):
                 # a function key with its modifier held down for a while
                 self.xdo("windowfocus", self.win)
@@ -268,7 +279,8 @@ class Display:
         # (at most twelve times).
         last = None
         for _ in range(12):
-            r = subprocess.run(["xwd", "-silent", "-id", self.win],
+            which = ["-root"] if self.whole else ["-id", self.win]
+            r = subprocess.run(["xwd", "-silent"] + which,
                                env=self.env, capture_output=True,
                                timeout=HELPER_TIMEOUT)
             if r.stdout == last:
