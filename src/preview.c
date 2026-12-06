@@ -399,6 +399,8 @@ typedef struct {
     size_t nout;
     int failed; /* 1: the text of failed_gen was tried and is not run again. */
     unsigned failed_gen;
+    int auto_fails; /* The automatic runs that failed one after the other. */
+    int auto_off; /* 1: the automatic Preview of this viewer is off. */
 } OpenView;
 
 static OpenView views[VIEW_MAX];
@@ -788,6 +790,8 @@ view_note(Editor *e, const char *key, const char *sock, pid_t pid)
     v->stale_sent = 0;
     v->age = ++view_clock;
     v->failed = 0;
+    v->auto_fails = 0;
+    v->auto_off = 0;
     auto_note_spec(v);
 }
 
@@ -1323,14 +1327,10 @@ preview_set_key(const char *key)
  */
 #define AUTO_FLOOR_MS 2000L
 #define AUTO_TICK_MS 100
-#define AUTO_LIMIT 30
-#define AUTO_LIMIT_MAX 64
-#define AUTO_HOUR_MS 3600000L
+#define AUTO_FAIL_MAX 10
 
 static int auto_enabled = 1;
 static long auto_input_ms; /* When the last key or mouse event arrived. */
-static long auto_starts[AUTO_LIMIT_MAX]; /* The starts of the last hour. */
-static int auto_nstarts;
 
 /* How the next explicit Preview makes its part. */
 static int spec_kind;
@@ -1393,16 +1393,6 @@ auto_now(void)
     clock_gettime(CLOCK_MONOTONIC, &ts);
 
     return ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
-}
-
-
-/* The limit of runs in an hour, and the hour (a test makes them small). */
-static long
-auto_limit(void)
-{
-    long n = auto_env("STRATA_AUTOPREVIEW_LIMIT", AUTO_LIMIT);
-
-    return n > AUTO_LIMIT_MAX ? AUTO_LIMIT_MAX : n;
 }
 
 
@@ -1551,7 +1541,7 @@ auto_eligible(Editor *e, const OpenView *v)
         return 0;
     }
 
-    if (v->gen == e->doc->gen) {
+    if (v->gen == e->doc->gen || v->auto_off != 0) {
         return 0;
     }
 
@@ -1569,22 +1559,24 @@ auto_threshold(const OpenView *v)
 }
 
 
-/* 1 when the limit of runs in the last hour is reached. */
-static int
-auto_limited(long now)
+/*
+ * The run of a viewer failed: the text of this change counter is not run
+ * again.  After AUTO_FAIL_MAX failures one after the other the automatic
+ * Preview of this viewer is off until the next Preview that a person asks for.
+ */
+static void
+auto_failed(OpenView *v, unsigned gen)
 {
-    long hour = auto_env("STRATA_AUTOPREVIEW_HOUR_MS", AUTO_HOUR_MS);
-    int n = 0;
+    v->failed = 1;
+    v->failed_gen = gen;
+    v->auto_fails++;
 
-    for (int i = 0; i < auto_nstarts; i++) {
-        if (now - auto_starts[i] < hour) {
-            auto_starts[n++] = auto_starts[i];
-        }
+    if (v->auto_fails >= AUTO_FAIL_MAX && v->auto_off == 0) {
+        v->auto_off = 1;
+        log_note("stred: the automatic preview of the viewer %s is off: %d "
+                 "runs failed one after the other; a Preview that you ask "
+                 "for turns it on again", v->key, v->auto_fails);
     }
-
-    auto_nstarts = n;
-
-    return n >= auto_limit();
 }
 
 
@@ -1618,8 +1610,7 @@ auto_start(Editor *e, OpenView *v, long now)
     int rc;
 
     if (auto_part(e, v, &part) != 0) {
-        v->failed = 1;
-        v->failed_gen = e->doc->gen;
+        auto_failed(v, e->doc->gen);
         log_note("stred: the automatic preview of the viewer %s cannot find "
                  "its part in the document again: the viewer stays out of "
                  "date", v->key);
@@ -1632,8 +1623,7 @@ auto_start(Editor *e, OpenView *v, long now)
         pv_mkdtemp(v->dir, sizeof v->dir) != 0) {
         doc_part_free(&part);
         v->dir[0] = '\0';
-        v->failed = 1;
-        v->failed_gen = e->doc->gen;
+        auto_failed(v, e->doc->gen);
 
         return -1;
     }
@@ -1658,8 +1648,7 @@ auto_start(Editor *e, OpenView *v, long now)
     if (rc != 0) {
         pv_rmtree(v->dir);
         v->dir[0] = '\0';
-        v->failed = 1;
-        v->failed_gen = e->doc->gen;
+        auto_failed(v, e->doc->gen);
 
         return -1;
     }
@@ -1702,8 +1691,7 @@ auto_start(Editor *e, OpenView *v, long now)
     if (pv_job_start(&v->job, argv, v->dir) != 0) {
         pv_rmtree(v->dir);
         v->dir[0] = '\0';
-        v->failed = 1;
-        v->failed_gen = e->doc->gen;
+        auto_failed(v, e->doc->gen);
 
         return -1;
     }
@@ -1713,10 +1701,6 @@ auto_start(Editor *e, OpenView *v, long now)
     v->start_gen = e->doc->gen;
     v->nout = 0;
     v->out[0] = '\0';
-
-    if (auto_nstarts < AUTO_LIMIT_MAX) {
-        auto_starts[auto_nstarts++] = now;
-    }
 
     log_note("stred: automatic preview of %s started (change counter %u)",
              e->doc->path != NULL ? e->doc->path : "the document with no name",
@@ -1735,8 +1719,7 @@ auto_fail(OpenView *v, const char *why)
               "; output of the Printer: " : "", v->out);
     pv_rmtree(v->dir);
     v->dir[0] = '\0';
-    v->failed = 1;
-    v->failed_gen = v->start_gen;
+    auto_failed(v, v->start_gen);
     auto_trace(auto_now(), "failed");
 }
 
@@ -1775,6 +1758,7 @@ auto_finish(Editor *e, OpenView *v, long now)
         v->gen = v->start_gen;
         v->stale_sent = 0;
         v->failed = 0;
+        v->auto_fails = 0;
         v->run_ms = now - v->start_ms;
         v->age = ++view_clock;
         log_note("stred: the viewer %s shows the pages of the automatic "
@@ -1868,10 +1852,6 @@ preview_auto_poll(Editor *e)
 
         if (auto_eligible(e, v) == 0 || now - auto_input_ms <=
                                         auto_threshold(v)) {
-            continue;
-        }
-
-        if (auto_limited(now) != 0) {
             continue;
         }
 

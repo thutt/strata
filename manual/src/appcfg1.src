@@ -630,9 +630,8 @@ changes it.
 .if .STRATA_BUILD_TYPE # release
 For developers: the environment variable {c:STRATA_NO_AUTOPREVIEW} turns it off
 for one run of the Editor, whatever the file says.  {c:STRATA_AUTOPREVIEW_FLOOR_MS}
-(the shortest idle time, 2000), {c:STRATA_AUTOPREVIEW_LIMIT} (the runs in an
-hour, 30) and {c:STRATA_AUTOPREVIEW_HOUR_MS} (the length of that hour) change
-the times and the limit for one run; the tests use them.
+(the shortest idle time, 2000) changes that time for one run; the tests
+use it.
 .endif
 .h3 expanded_status [appcfg-key-expanded]
 .ix expanded_status

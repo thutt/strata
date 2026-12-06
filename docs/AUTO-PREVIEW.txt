@@ -230,12 +230,15 @@ at its start.  The environment variable STRATA_NO_AUTOPREVIEW turns the feature
 off for one run of the Editor whatever the setting is (tests/tui.py sets it for
 all the tests of other things; tests/autopreview.py takes it away).
 
-At most 30 automatic runs in an hour for one Editor (a list of the start times
-of the last hour).  When the limit is reached, nothing is started until the
-oldest run is an hour old; the Viewer stays OUT OF DATE and the explicit
-Preview works as always.  STRATA_AUTOPREVIEW_LIMIT (the number) and
-STRATA_AUTOPREVIEW_HOUR_MS (the length of the hour) change the limit; the tests
-use them.
+There is no limit to the number of automatic runs.  When 10 automatic runs of
+a Viewer fail one after the other (AUTO_FAIL_MAX in src/preview.c), the
+automatic Preview of that Viewer is off: nothing is started for it, even when
+the text changes, and the Viewer stays OUT OF DATE.  A run that succeeds sets
+the count to 0.  A Preview that is asked for (the Viewer is told by
+view_note) sets the count to 0 and turns the automatic Preview of the Viewer
+on again; it uses the window that is open and shows the new pages at the page
+that the Viewer was on.  A line in the log says that the automatic Preview
+is off.
 
 
 9. THE TESTS

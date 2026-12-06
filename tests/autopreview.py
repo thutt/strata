@@ -657,32 +657,45 @@ try:
         quit_viewers(c)
         ed.close()
 
-        # ---- the limit of runs in an hour --------------------------------
+        # ---- ten failed runs in a row turn the automatic Preview off ------
         c = Ctx()
-        clock_env(c, STRATA_AUTOPREVIEW_LIMIT='2',
-                  STRATA_AUTOPREVIEW_HOUR_MS='100000')
+        clock_env(c)
         ed = Ed(c)
         ok, runs = ed.preview('document')
         base_runs = len(runs_of(c))
+        ed.type('FAILNOW')
         t = 1000
-        for n in (1, 2):
-            ed.type('ZZ%d' % n)
+        for n in range(1, 11):
+            ed.type('x')
             t += 5000
             set_clock(c, t)
             until(lambda: len(runs_of(c)) == base_runs + n)
-            until(lambda: len(c.lines('open')) >= n)
-        check('two automatic runs are made', len(runs_of(c)) == base_runs + 2,
+            until(lambda: len([l for l in ticks(c)
+                               if l.startswith('failed')]) >= n)
+        check('ten runs are made and fail', len(runs_of(c)) == base_runs + 10,
               c.lines())
-        ed.type('ZZ3')
+        ed.type('x')
         t += 5000
         set_clock(c, t)
         line = decided(c, t)
-        check('the third run of the hour is not made', idle(line) and
-              len(runs_of(c)) == base_runs + 2, (line, c.lines()))
-        t += 100000
+        check('the eleventh changed text is not run: the automatic Preview '
+              'is off', idle(line) and len(runs_of(c)) == base_runs + 10,
+              (line, c.lines()))
+        ed.keys(['BKSP'] * 18)
+        ed.until(lambda: 'FAILNOW' not in ed.screen())
+        t += 5000
         set_clock(c, t)
-        check('once the hour has passed it is made',
-              until(lambda: len(runs_of(c)) == base_runs + 3), c.lines())
+        line = decided(c, t)
+        check('a repaired text is not run while the automatic Preview is off',
+              idle(line) and len(runs_of(c)) == base_runs + 10,
+              (line, c.lines()))
+        ok, runs = ed.preview('document')
+        ed.type('ZZ1')
+        t += 5000
+        set_clock(c, t)
+        check('a Preview that is asked for turns the automatic Preview on '
+              'again', until(lambda: len(runs_of(c)) > base_runs + 10 and
+                             'ZZ1' in runs_of(c)[-1]), c.lines())
         quit_viewers(c)
         ed.close()
 
