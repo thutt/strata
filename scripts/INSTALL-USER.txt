@@ -27,11 +27,11 @@ WHAT YOU NEED
 
    the file is complete and is the published file.  Go on to step 2.
 
-   If the output ends with FAILED, or says that a file was not found, do
-   not go on.  Delete both files, download them again, and repeat step 1.
-   If the check fails a second time, do not install.  The file is damaged
-   or is not the published one.  Report the problem on the Strata project
-   page on GitHub:
+   If the output ends with FAILED, or is a message that a file was not
+   found, do not go on.  Delete both files, download them again, and
+   repeat step 1.  If the check fails a second time, do not install.
+   The file is damaged or is not the published one.  Report the
+   problem on the Strata project page on GitHub:
 
        https://github.com/thutt/strata
 
@@ -80,8 +80,8 @@ WHAT YOU NEED
       program is missing", install the program that the message names.
       Execute the same install command again.
 
-      Before any package is installed, the install shows the packages that
-      are missing and their sizes, and asks:
+      Before any package is installed, the missing packages and their sizes
+      are shown, followed by the question:
 
           Install these packages? [y/N]
 
@@ -96,11 +96,14 @@ WHAT YOU NEED
 5. READ THE REPORT
 
    The last output of the install is the report of the program
-   strata-doctor.  It lists the programs, files and libraries that Strata
-   can use and that this machine does not have.  For each one it names the
-   package and says what is lost without it, and it ends with one command
-   that installs all of them.  If nothing is missing, the report says so
-   in one line.
+   strata-doctor.  The report contains:
+
+   - the programs, files and libraries that Strata can use and that are
+     not installed on this machine;
+   - for each one, its package and the feature that is lost without it;
+   - one command that installs all of them.
+
+   If nothing is missing, the report is one line that says so.
 
 
 6. INSTALL THE MISSING PACKAGES
@@ -121,7 +124,7 @@ WHAT YOU NEED
 
 7. START STRATA
 
-   Strata starts with the Document Manager, the program str.  Execute:
+   The Document Manager is the program str.  Execute:
 
        ~/usr/bin/str
 
@@ -148,8 +151,8 @@ Close the terminal and open a new one.  Check the change:
     command -v str
 
 The output is the full name of the program, for example
-/home/yourname/usr/bin/str.  An installation in /usr has the command str
-already.
+/home/yourname/usr/bin/str.  For an installation in /usr, the command str
+works without this change.
 
 
 THE MANUALS
@@ -161,7 +164,7 @@ for an installation in /usr).  Start with GettingStarted.pdf.
 TO SEE WHAT THE INSTALL WOULD DO
 
 In the directory strata-@NAME@,
-execute the command below.  It shows the steps and changes no file:
+execute the command below.  The steps are shown and no file is changed:
 
     bash strata-install --dry-run
 
