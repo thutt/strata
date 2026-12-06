@@ -11,7 +11,7 @@ WHAT YOU NEED
   - A 64-bit PC (x86-64) with Ubuntu 24.04 or Ubuntu 26.04.
   - The tarball strata-@NAME@.tar.xz and its checksum file
     strata-@NAME@.tar.xz.sha256, both in the same directory.
-  - A terminal.  The window version of Strata also needs a graphical
+  - A terminal.  The graphical version of Strata also needs a graphical
     desktop.
 
 
@@ -111,7 +111,7 @@ WHAT YOU NEED
    If the report lists missing items, execute the command that ends the
    report.  The command needs root privileges.
 
-   The window version (str-x11) needs the libraries libxft2 and
+   The graphical version (str-x11) needs the libraries libxft2 and
    libfontconfig1, and starts when they are installed.
 
    To see the report again after installing with 4a, execute:
@@ -127,7 +127,10 @@ WHAT YOU NEED
 
 7. START STRATA
 
-   The Document Manager is the program str.  Execute:
+   Strata has two versions: the character based version, the program
+   str, and the graphical version, the program str-x11.
+
+   To start the character based version, execute:
 
      User installed:
 
@@ -137,29 +140,39 @@ WHAT YOU NEED
 
        /usr/bin/str
 
+   To start the graphical version, execute in a terminal of the graphical
+   desktop:
 
-STARTING THE WINDOW VERSION
+     User installed:
 
-In a terminal of the graphical desktop, execute:
+       ~/usr/bin/str-x11
 
-    ~/usr/bin/str-x11
+     root installed:
 
-For an installation in /usr, execute /usr/bin/str-x11.
+       /usr/bin/str-x11
 
 
-STARTING STRATA WITH THE COMMAND str
+8. UPDATE THE PATH
 
-Add ~/usr/bin to the PATH.  Execute:
+   With the directory of the programs in the PATH, the commands str and
+   str-x11 are executed without the directory name.  The directory to add
+   is:
 
-    echo 'export PATH="${HOME}/usr/bin:${PATH}"' >> ~/.bashrc
+     User installed:  ~/usr/bin
 
-Close the terminal and open a new one.  Check the change:
+     root installed:  /usr/bin
 
-    command -v str
+   For a user installed Strata, execute:
 
-The output is the full name of the program, for example
-/home/yourname/usr/bin/str.  For an installation in /usr, the command str
-works without this change.
+       echo 'export PATH="${HOME}/usr/bin:${PATH}"' >> ~/.bashrc
+
+   Close the terminal and open a new one.  Check the change:
+
+       command -v str
+
+   The output is the full name of the program, for example
+   /home/yourname/usr/bin/str.  The directory /usr/bin is in the PATH
+   already.
 
 
 THE MANUALS
