@@ -184,10 +184,10 @@ WHAT YOU NEED
    followed by the line "file format 3".
 
 
-THE MANUALS
+DOCUMENTATION
 
-The manuals are provided as Strata documents and as PDF files.  Start with
-GettingStarted.doc, or with GettingStarted.pdf.
+The documentation is provided as Strata documents and as PDF files.  Start
+with GettingStarted.doc, or with GettingStarted.pdf.
 
 The Strata documents are in:
 
