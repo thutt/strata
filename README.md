@@ -40,8 +40,9 @@ An unstructured document is a plain run of blocks of text, with no sections.
 
 ![An unstructured document in the Editor](docs/images/readme-unstructured.png)
 
-*Field notes in an unstructured document: each block is a paragraph, and the
-cursor is on the first character.*
+*A letter home from summer camp in an unstructured document: each block is a
+paragraph, and the cursor is on the first character. The window is 50 rows
+high.*
 
 A structured document has numbered sections. A picture, equations and keycaps
 stand in the text where they are used.
