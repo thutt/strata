@@ -19,7 +19,9 @@ SCENES = [
      H + "Down Down Down wait:40", (0, 0, 800, 950)),
     ("readme-preview", "stred", ["%S/readme-paper.doc"],
      H + "Down Down Down wait:40 " + PREVIEW +
-     " move:preview.dvi:800:0 root wait:2", (0, 0, 1650, 950)),
+     " wm size:preview.dvi:900:880 move:stred:0:30 move:preview.dvi:700:90 "
+     "wait:2 root wait:2",
+     (0, 0, 1650, 1060)),
     ("readme-outline-2", "stred", ["%S/readme-handbook.doc"],
      H + "wait:6 alt+2 wait:3", (0, 0, 800, 950)),
     ("readme-outline-3", "stred", ["%S/readme-handbook.doc"],

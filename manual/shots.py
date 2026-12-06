@@ -238,6 +238,24 @@ class Display:
                 found = self.xdo("search", "--name", name).split()
                 if found:
                     self.xdo("windowmove", found[-1], x, y)
+            elif item.startswith("size:"):
+                # size:NAME:W:H gives the window with that name a size.
+                name, w, h = item[5:].rsplit(":", 2)
+                found = self.xdo("search", "--name", name).split()
+                if found:
+                    self.xdo("windowsize", found[-1], w, h)
+            elif item == "wm":
+                # Start the window manager (the command in SHOTS_WM) now:
+                # the windows that are open get the frame and the title bar
+                # of a desktop, and the keys of the scene so far were not
+                # changed by it.
+                wm = os.environ.get("SHOTS_WM", "")
+                if wm != "":
+                    self.procs.append(subprocess.Popen(
+                        wm.split(), env=dict(self.env, HOME=self.tmp),
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL))
+                    time.sleep(3)
             elif item == "root":
                 # The next shot is the whole screen, not one window.
                 self.whole = True

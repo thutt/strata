@@ -57,8 +57,9 @@ its own. The Editor stays at the same place in the document.
 
 ![The Editor and its Preview side by side](docs/images/readme-preview.png)
 
-*The same document, with the Editor on the left and the Preview on the right,
-at the same place in the document.*
+*The same document in two windows: the Editor on the left and the Viewer of the
+Preview on the right, at the same place in the document. The Viewer shows the
+page as it will print.*
 
 In a long document the outline view shows the shape of the whole. Alt-1 to
 Alt-9 show the headlines down to that level.
