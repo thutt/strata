@@ -1,9 +1,9 @@
 HOW TO INSTALL STRATA
 
 This file tells you how to install Strata from the tarball
-strata-@NAME@.tar.xz.  Type each command exactly as shown, in a
-terminal, and press Enter after it.  Lines that start with a few spaces are
-commands.
+strata-@NAME@.tar.xz.
+Lines that start with a few spaces are commands.  To execute a command,
+type it exactly as shown, in a terminal, and press Enter.
 
 
 WHAT YOU NEED
@@ -17,7 +17,7 @@ WHAT YOU NEED
 
 STEP 1.  CHECK THE DOWNLOAD
 
-Go to the directory that holds the two files and type:
+In the directory that holds the two files, execute:
 
     sha256sum -c strata-@NAME@.tar.xz.sha256
 
@@ -41,7 +41,7 @@ downloaded the file from.
 
 STEP 2.  UNPACK THE TARBALL
 
-Type:
+Execute:
 
     tar -xJf strata-@NAME@.tar.xz
 
@@ -77,13 +77,13 @@ missing and their sizes, and asks:
 Type y and press Enter to install the packages with apt.  Any other answer,
 and an empty answer, installs nothing: Strata is not installed either, and
 the install ends with the exit status 3.  To install Strata without the
-packages, type:
+packages, execute:
 
     sudo bash strata-install --no-prereqs
 
 For step 3A and step 3B: if the install ends with the message "install
 stops: a required program is missing", install the program that the message
-names, and type the same command again.
+names, and execute the same command again.
 
 
 STEP 4.  READ THE REPORT
@@ -98,31 +98,32 @@ A missing item does not stop the install, and Strata works without it,
 except the window version (str-x11): it needs the libraries libxft2 and
 libfontconfig1, and does not start until they are installed.
 
-To install the missing packages, type the command that the report shows
+To install the missing packages, execute the command that the report shows
 (it starts with sudo apt-get install).  To see the report again at any
-time, type:
+time, execute:
 
     ~/usr/bin/strata-doctor
 
-For an installation in /usr, type /usr/bin/strata-doctor.
+For an installation in /usr, execute /usr/bin/strata-doctor.
 
 
 STEP 5.  START STRATA
 
 Strata starts with the Document Manager, the program str.  Everything is
-done from there.  Type:
+done from there.  Execute:
 
     ~/usr/bin/str
 
-For an installation in /usr, type /usr/bin/str.
+For an installation in /usr, execute /usr/bin/str.
 
-To start the window version, in a terminal of the graphical desktop, type:
+To start the window version, in a terminal of the graphical desktop, execute:
 
     ~/usr/bin/str-x11
 
-For an installation in /usr, type /usr/bin/str-x11.
+For an installation in /usr, execute /usr/bin/str-x11.
 
-To start Strata by typing only str, add ~/usr/bin to the PATH.  Type:
+To start Strata with the command str alone, add ~/usr/bin to the PATH.
+Execute:
 
     echo 'export PATH="${HOME}/usr/bin:${PATH}"' >> ~/.bashrc
 
@@ -139,20 +140,20 @@ for an installation in /usr).  Start with GettingStarted.pdf.
 
 TO SEE WHAT THE INSTALL WOULD DO
 
-In the directory strata-@NAME@, type the command
-below.  Nothing is changed:
+In the directory strata-@NAME@,
+execute the command below.  Nothing is changed:
 
     bash strata-install --dry-run
 
 
 TO REMOVE STRATA
 
-In the directory strata-@NAME@, type the command
-below.  It removes the files that the install put in ~/usr, and nothing
-else:
+In the directory strata-@NAME@,
+execute the command below.  It removes the files that the install put in
+~/usr, and nothing else:
 
     bash strata-install --uninstall
 
-For an installation in /usr, type:
+For an installation in /usr, execute:
 
     sudo bash strata-install --uninstall
