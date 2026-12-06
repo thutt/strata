@@ -124,7 +124,7 @@ WHAT YOU NEED
    The graphical version (str-x11) needs the libraries libxft2 and
    libfontconfig1, and starts when they are installed.
 
-   To see the report again after installing with 4a, execute:
+   To see the report again, execute:
 
      User installed:
 
