@@ -611,8 +611,9 @@ else:
 restore('strata-install-tarball')
 
 # INSTALL.txt tells the reader to use sh.
-if spoil('INSTALL-USER.txt', 'bash strata-install\n\n   An ordinary',
-         'sh strata-install\n\n   An ordinary'):
+anchor = '\n\nStrata is installed in the directory ~/usr'
+if spoil('INSTALL-USER.txt', 'bash strata-install' + anchor,
+         'sh strata-install' + anchor):
     make(mut, menv)
     with tarfile.open(tarball, 'r:xz') as tf:
         f = tf.extractfile(name + '/INSTALL.txt')
