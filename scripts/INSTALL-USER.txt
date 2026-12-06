@@ -114,11 +114,13 @@ WHAT YOU NEED
    The window version (str-x11) needs the libraries libxft2 and
    libfontconfig1, and starts when they are installed.
 
-   To see the report again, execute:
+   To see the report again after installing with 4a, execute:
 
        ~/usr/bin/strata-doctor
 
-   For an installation in /usr, execute /usr/bin/strata-doctor.
+   To see the report again after installing with 4b, execute:
+
+       /usr/bin/strata-doctor
 
 
 7. START STRATA
