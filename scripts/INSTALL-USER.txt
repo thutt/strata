@@ -168,11 +168,11 @@ WHAT YOU NEED
 
    Close the terminal and open a new one.  Check the change:
 
-       command -v str
+       str --version
 
-   The output is the full name of the program, for example
-   /home/yourname/usr/bin/str.  The directory /usr/bin is in the PATH
-   already.
+   The output is the version of Strata, for example "str (Strata) 2.0.0"
+   followed by the line "file format 3".  The directory /usr/bin is in the
+   PATH already.
 
 
 THE MANUALS
