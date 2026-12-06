@@ -177,8 +177,20 @@ WHAT YOU NEED
 
 THE MANUALS
 
-The manuals are PDF files in ~/usr/share/strata/pdf (in /usr/share/strata/pdf
-for an installation in /usr).  Start with GettingStarted.pdf.
+The manuals are provided as Strata documents and as PDF files.  Start with
+GettingStarted.doc, or with GettingStarted.pdf.
+
+The Strata documents are in:
+
+  User installed:  ~/usr/share/strata/doc
+
+  root installed:  /usr/share/strata/doc
+
+The PDF files are in:
+
+  User installed:  ~/usr/share/strata/pdf
+
+  root installed:  /usr/share/strata/pdf
 
 
 TO SEE WHAT THE INSTALL WOULD DO
