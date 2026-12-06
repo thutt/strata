@@ -57,7 +57,6 @@ If you are an ordinary user, execute:
     bash strata-install
 
 Strata is installed in the directory ~/usr.  The programs are in ~/usr/bin.
-No password is needed.
 
 If you want Strata for every user of the machine, type:
 
