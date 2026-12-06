@@ -52,19 +52,25 @@ This makes the directory strata-@NAME@ here.  Change into it:
 
 STEP 3.  RUN THE INSTALL
 
-If you are an ordinary user, execute:
+Do step 3A or step 3B.
+
+
+STEP 3A.  INSTALLING STRATA WITHOUT ROOT PRIVILEGES
+
+Strata is installed in the directory ~/usr, and the programs are in
+~/usr/bin.
 
     bash strata-install
 
-Strata is installed in the directory ~/usr.  The programs are in ~/usr/bin.
 
-If you want Strata for every user of the machine, type:
+STEP 3B.  INSTALLING STRATA WITH ROOT PRIVILEGES
+
+Strata is installed in /usr, and the programs are in /usr/bin.
 
     sudo bash strata-install
 
-Strata is installed in /usr.  The programs are in /usr/bin.  Before any
-package is installed, the install shows the packages that are missing and
-their sizes, and asks:
+Before any package is installed, the install shows the packages that are
+missing and their sizes, and asks:
 
     Install these packages? [y/N]
 
@@ -75,9 +81,9 @@ packages, type:
 
     sudo bash strata-install --no-prereqs
 
-If the install ends with the message "install stops: a required program is
-missing", install the program that the message names, and type the same
-command again.
+For step 3A and step 3B: if the install ends with the message "install
+stops: a required program is missing", install the program that the message
+names, and type the same command again.
 
 
 STEP 4.  READ THE REPORT

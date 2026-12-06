@@ -611,7 +611,7 @@ else:
 restore('strata-install-tarball')
 
 # INSTALL.txt tells the reader to use sh.
-anchor = '\n\nStrata is installed in the directory ~/usr'
+anchor = '\n\n\nSTEP 3B.'
 if spoil('INSTALL-USER.txt', 'bash strata-install' + anchor,
          'sh strata-install' + anchor):
     make(mut, menv)
