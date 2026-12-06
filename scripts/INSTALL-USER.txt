@@ -109,8 +109,7 @@ WHAT YOU NEED
 6. INSTALL THE MISSING PACKAGES
 
    If the report lists missing items, execute the command that ends the
-   report (it starts with sudo apt-get install).  The command needs root
-   privileges.
+   report.  The command needs root privileges.
 
    The window version (str-x11) needs the libraries libxft2 and
    libfontconfig1, and starts when they are installed.
