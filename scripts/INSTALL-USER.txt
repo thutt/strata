@@ -66,11 +66,19 @@ WHAT YOU NEED
 
           bash strata-install
 
+      If the install ends with the message "install stops: a required
+      program is missing", install the program that the message names.
+      Execute the same install command again.
+
    b. INSTALLING STRATA WITH ROOT PRIVILEGES
 
       Strata is installed in /usr, and the programs are in /usr/bin.
 
           sudo bash strata-install
+
+      If the install ends with the message "install stops: a required
+      program is missing", install the program that the message names.
+      Execute the same install command again.
 
       Before any package is installed, the install shows the packages that
       are missing and their sizes, and asks:
@@ -83,10 +91,6 @@ WHAT YOU NEED
       install Strata without the packages, execute:
 
           sudo bash strata-install --no-prereqs
-
-   For a and b: if the install ends with the message "install stops: a
-   required program is missing", install the program that the message
-   names, and execute the same command again.
 
 
 5. READ THE REPORT
