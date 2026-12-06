@@ -222,7 +222,11 @@ its legend in a box with round corners, in the colors of the window
 drawn in the colors of the cursor.  Where a picture is on the screen (an
 equation, a picture, a keycap drawn from a LaTeX picture or a LaTeX
 marker) the cursor is
-drawn as a frame around the picture.
+drawn as a frame around the picture.  While a panel or a list is open over
+such a picture (for example the list of key bindings), the frame is left out,
+and it is drawn again when the panel is closed.  A keycap that does not fit at
+the end of a line moves to the next line as a whole, also when its legend has a
+space, as in Page Down.
 
 .h2 The keyboard [appx11-keys]
 .ix Keyboard, X11
