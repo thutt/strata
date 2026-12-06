@@ -52,7 +52,7 @@ This makes the directory strata-@NAME@ here.  Change into it:
 
 STEP 3.  RUN THE INSTALL
 
-If you are an ordinary user, type:
+If you are an ordinary user, execute:
 
     bash strata-install
 
