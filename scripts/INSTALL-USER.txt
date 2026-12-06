@@ -15,113 +15,113 @@ WHAT YOU NEED
     desktop.
 
 
-STEP 1.  CHECK THE DOWNLOAD
+1. CHECK THE DOWNLOAD
 
-In the directory that holds the two files, execute:
+   In the directory that holds the two files, execute:
 
-    sha256sum -c strata-@NAME@.tar.xz.sha256
+       sha256sum -c strata-@NAME@.tar.xz.sha256
 
-If the output is
+   If the output is
 
-    strata-@NAME@.tar.xz: OK
+       strata-@NAME@.tar.xz: OK
 
-the file is complete and is the published file.  Go on to step 2.
+   the file is complete and is the published file.  Go on to step 2.
 
-If the output ends with FAILED, or says that a file was not found, do not
-go on.  Delete both files, download them again, and repeat step 1.  If the
-check fails a second time, do not install.  The file is damaged or is not
-the published one.  Report the problem on the Strata project page on
-GitHub:
+   If the output ends with FAILED, or says that a file was not found, do
+   not go on.  Delete both files, download them again, and repeat step 1.
+   If the check fails a second time, do not install.  The file is damaged
+   or is not the published one.  Report the problem on the Strata project
+   page on GitHub:
 
-    https://github.com/thutt/strata
+       https://github.com/thutt/strata
 
-Give the name of the file, the output of the check, and where you
-downloaded the file from.
-
-
-STEP 2.  UNPACK THE TARBALL
-
-Execute:
-
-    tar -xJf strata-@NAME@.tar.xz
-
-This makes the directory strata-@NAME@ here.
+   Give the name of the file, the output of the check, and where you
+   downloaded the file from.
 
 
-STEP 3.  CHANGE TO THE NEW DIRECTORY
+2. UNPACK THE TARBALL
 
-Execute:
+   Execute:
 
-    cd strata-@NAME@
+       tar -xJf strata-@NAME@.tar.xz
 
-
-STEP 4.  RUN THE INSTALL
-
-Do step 4A or step 4B.
+   This makes the directory strata-@NAME@ here.
 
 
-STEP 4A.  INSTALLING STRATA WITHOUT ROOT PRIVILEGES
+3. CHANGE TO THE NEW DIRECTORY
 
-Strata is installed in the directory ~/usr, and the programs are in
-~/usr/bin.
+   Execute:
 
-    bash strata-install
-
-
-STEP 4B.  INSTALLING STRATA WITH ROOT PRIVILEGES
-
-Strata is installed in /usr, and the programs are in /usr/bin.
-
-    sudo bash strata-install
-
-Before any package is installed, the install shows the packages that are
-missing and their sizes, and asks:
-
-    Install these packages? [y/N]
-
-Type y and press Enter to install the packages with apt.  Any other answer,
-and an empty answer, installs nothing: Strata is not installed either, and
-the install ends with the exit status 3.  To install Strata without the
-packages, execute:
-
-    sudo bash strata-install --no-prereqs
-
-For step 4A and step 4B: if the install ends with the message "install
-stops: a required program is missing", install the program that the message
-names, and execute the same command again.
+       cd strata-@NAME@
 
 
-STEP 5.  READ THE REPORT
+4. RUN THE INSTALL
 
-The last output of the install is the report of the program strata-doctor.
-It lists the programs, files and libraries that Strata can use and that
-this machine does not have.  For each one it names the package and says
-what is lost without it, and it ends with one command that installs all of
-them.  If nothing is missing, the report says so in one line.
+   Do a or b.
+
+   a. INSTALLING STRATA WITHOUT ROOT PRIVILEGES
+
+      Strata is installed in the directory ~/usr, and the programs are in
+      ~/usr/bin.
+
+          bash strata-install
+
+   b. INSTALLING STRATA WITH ROOT PRIVILEGES
+
+      Strata is installed in /usr, and the programs are in /usr/bin.
+
+          sudo bash strata-install
+
+      Before any package is installed, the install shows the packages that
+      are missing and their sizes, and asks:
+
+          Install these packages? [y/N]
+
+      Type y and press Enter to install the packages with apt.  Any other
+      answer, and an empty answer, installs nothing: Strata is not
+      installed either, and the install ends with the exit status 3.  To
+      install Strata without the packages, execute:
+
+          sudo bash strata-install --no-prereqs
+
+   For a and b: if the install ends with the message "install stops: a
+   required program is missing", install the program that the message
+   names, and execute the same command again.
 
 
-STEP 6.  INSTALL THE MISSING PACKAGES
+5. READ THE REPORT
 
-If the report lists missing items, execute the command that ends the report
-(it starts with sudo apt-get install).  The command needs root privileges.
-
-The window version (str-x11) needs the libraries libxft2 and libfontconfig1,
-and starts when they are installed.
-
-To see the report again, execute:
-
-    ~/usr/bin/strata-doctor
-
-For an installation in /usr, execute /usr/bin/strata-doctor.
+   The last output of the install is the report of the program
+   strata-doctor.  It lists the programs, files and libraries that Strata
+   can use and that this machine does not have.  For each one it names the
+   package and says what is lost without it, and it ends with one command
+   that installs all of them.  If nothing is missing, the report says so
+   in one line.
 
 
-STEP 7.  START STRATA
+6. INSTALL THE MISSING PACKAGES
 
-Strata starts with the Document Manager, the program str.  Execute:
+   If the report lists missing items, execute the command that ends the
+   report (it starts with sudo apt-get install).  The command needs root
+   privileges.
 
-    ~/usr/bin/str
+   The window version (str-x11) needs the libraries libxft2 and
+   libfontconfig1, and starts when they are installed.
 
-For an installation in /usr, execute /usr/bin/str.
+   To see the report again, execute:
+
+       ~/usr/bin/strata-doctor
+
+   For an installation in /usr, execute /usr/bin/strata-doctor.
+
+
+7. START STRATA
+
+   Strata starts with the Document Manager, the program str.  Execute:
+
+       ~/usr/bin/str
+
+   For an installation in /usr, execute /usr/bin/str.
 
 
 STARTING THE WINDOW VERSION
