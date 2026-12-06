@@ -116,9 +116,11 @@ WHAT YOU NEED
 
    To see the report again after installing with 4a, execute:
 
+     User installed:
+
        ~/usr/bin/strata-doctor
 
-   To see the report again after installing with 4b, execute:
+     root installed:
 
        /usr/bin/strata-doctor
 
@@ -127,9 +129,13 @@ WHAT YOU NEED
 
    The Document Manager is the program str.  Execute:
 
+     User installed:
+
        ~/usr/bin/str
 
-   For an installation in /usr, execute /usr/bin/str.
+     root installed:
+
+       /usr/bin/str
 
 
 STARTING THE WINDOW VERSION
