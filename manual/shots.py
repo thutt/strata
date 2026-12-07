@@ -199,6 +199,7 @@ class Display:
         """Start a program and find its window."""
         before = set(self.xdo("search", "--onlyvisible", "--name",
                               "").split())
+        self.cwd = cwd
         p = subprocess.Popen(argv, env=self.env, cwd=cwd,
                              stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL)
@@ -213,6 +214,79 @@ class Display:
                 break
         time.sleep(0.8)
         return p
+
+    def desktop_config(self):
+        """Write the settings of the window manager (Window Maker): a dock
+        down the left edge with the launchers of well known programs, whose
+        icons are those of the system.  A launcher whose icon or program is
+        missing is left out."""
+        icons = os.path.join(self.tmp, "icons")
+        os.makedirs(icons, exist_ok=True)
+        hicolor = "/usr/share/icons/hicolor"
+        launchers = [
+            ("Launch.Terminal", "xterm", "xterm",
+             hicolor + "/48x48/apps/xterm-color.png"),
+            ("Launch.Firefox", "firefox-esr", "firefox-esr",
+             hicolor + "/64x64/apps/firefox-esr.png"),
+            ("Launch.Evince", "evince", "evince",
+             hicolor + "/scalable/apps/org.gnome.Evince.svg"),
+            ("Launch.Files", "nautilus", "nautilus",
+             hicolor + "/scalable/apps/org.gnome.Nautilus.svg"),
+            ("Launch.Emacs", "emacs", "emacs",
+             hicolor + "/48x48/apps/emacs.png")]
+        slots = []
+        attrs = []
+        for name, command, program, icon in launchers:
+            if shutil.which(program) is None or not os.path.exists(icon):
+                continue
+            png = os.path.join(icons, name + ".png")
+            if icon.endswith(".svg"):
+                r = subprocess.run(
+                    ["convert", "-background", "none", "-resize", "64x64",
+                     icon, png], capture_output=True,
+                    timeout=HELPER_TIMEOUT)
+                if r.returncode != 0:
+                    continue
+            else:
+                shutil.copy(icon, png)
+            slots.append('{Command = "%s"; Name = "%s"; AutoLaunch = No; '
+                         'Forced = No; Position = "0,%d";}' %
+                         (command, name, len(slots) + 1))
+            attrs.append('"%s" = {Icon = "%s";};' % (name, png))
+        defaults = os.path.join(self.tmp, "GNUstep", "Defaults")
+        os.makedirs(defaults, exist_ok=True)
+        with open(os.path.join(defaults, "WMState"), "w") as f:
+            f.write('{Dock = {Applications = ({Command = "-"; '
+                    'Name = Logo.WMDock; AutoLaunch = No; Forced = No; '
+                    'Position = "0,0"; Lock = Yes;}, %s); '
+                    'Position = "0,0"; Lowered = Yes;};}\n' %
+                    ", ".join(slots))
+        with open(os.path.join(defaults, "WMWindowAttributes"), "w") as f:
+            f.write("{%s}\n" % " ".join(attrs))
+
+    def desk(self, xt, yt, xc, yc):
+        """Open a terminal that has listed the folder of the documents, at
+        xt, yt, and a clock at xc, yc; the windows of the program come to
+        the front again."""
+        shown = ("printf 'writer@desktop:~/documents$ ls\\n'; ls -C | "
+                 "head -n 8; printf 'writer@desktop:~/documents$ '; "
+                 "exec cat")
+        # The clock is small when it is put near the lower edge of the screen.
+        clock = "80x80" if yc > 900 else "140x140"
+        for argv in (["xterm", "-geometry", "74x14+%d+%d" % (xt, yt),
+                      "-fa", "DejaVu Sans Mono", "-fs", "11", "-bg", "black",
+                      "-fg", "gray90", "-e", "sh", "-c", shown],
+                     ["xclock", "-geometry", "%s+%d+%d" % (clock, xc, yc)]):
+            if shutil.which(argv[0]) is None:
+                continue
+            self.procs.append(subprocess.Popen(
+                argv, env=self.env, cwd=self.cwd,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        time.sleep(3)
+        for name in ("stred", "preview.dvi"):
+            for found in self.xdo("search", "--name", "^" + name +
+                                  "$").split():
+                self.xdo("windowraise", found)
 
     def keys(self, script):
         """Type a script: words are key names, text:ABC types text, wait:S
@@ -251,11 +325,16 @@ class Display:
                 # changed by it.
                 wm = os.environ.get("SHOTS_WM", "")
                 if wm != "":
+                    self.desktop_config()
                     self.procs.append(subprocess.Popen(
                         wm.split(), env=dict(self.env, HOME=self.tmp),
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL))
                     time.sleep(3)
+            elif item.startswith("desk:"):
+                # desk:XT:YT:XC:YC opens the terminal and the clock.
+                xt, yt, xc, yc = [int(v) for v in item[5:].split(":")]
+                self.desk(xt, yt, xc, yc)
             elif item == "root":
                 # The next shot is the whole screen, not one window.
                 self.whole = True
