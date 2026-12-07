@@ -134,9 +134,21 @@ def shot(w, env, name):
 
 
 def keys(w, env, *names):
+    """Send keys to the window w.  A function key, with or without Shift,
+    Ctrl or Alt, goes by its keycode through XTest (manual/xk.py), because
+    xdotool adds a stray Alt to a function key on a display whose keymap has
+    the function keys at several levels, and the key list then does not open;
+    the other keys go by xdotool."""
     for n in names:
-        subprocess.run(['xdotool', 'key', '--window', w, n], env=env,
-            timeout=600)
+        if re.match(r'^((shift|ctrl|alt)\+)*F\d+$', n):
+            subprocess.run(['xdotool', 'windowfocus', w], env=env,
+                timeout=600)
+            subprocess.run([sys.executable, '-I',
+                os.path.join(root, 'manual', 'xk.py')] +
+                n.replace('F', 'F').split('+'), env=env, timeout=600)
+        else:
+            subprocess.run(['xdotool', 'key', '--window', w, n], env=env,
+                timeout=600)
     time.sleep(0.8)
 
 
