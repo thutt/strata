@@ -532,6 +532,17 @@ def extra_scenes():
     return found
 
 
+def readme_scenes():
+    """The scenes of the screenshots of README.md, in manual/readme-scenes.py.
+    They are not pictures of the manual: no file of doc/pictures is made by
+    them, and the table of the pictures does not list them."""
+    path = os.path.join(HERE, "readme-scenes.py")
+    space = {"HERE": HERE}
+    with open(path, "r", encoding="ascii") as f:
+        exec(compile(f.read(), path, "exec"), space)
+    return space.get("SCENES", [])
+
+
 def on_alarm(signum, frame):
     """The time of a scene is over."""
     raise SceneStopped("took more than %d seconds" % SCENE_TIMEOUT)
@@ -567,7 +578,7 @@ def main(argv):
     signal.signal(signal.SIGTERM, on_signal)
     signal.signal(signal.SIGINT, on_signal)
     failed = 0
-    for scene in SCENES + extra_scenes():
+    for scene in SCENES + extra_scenes() + readme_scenes():
         if wanted and scene[0] not in wanted:
             continue
         signal.alarm(SCENE_TIMEOUT)
