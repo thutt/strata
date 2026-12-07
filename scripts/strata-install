@@ -66,6 +66,7 @@ with_prereqs="yes"
 with_prereqs_asked="no"
 no_prereqs_asked="no"
 assume_yes="no"
+retain_settings="no"
 list_only="no"
 dry_run="no"
 quiet="no"
@@ -122,7 +123,8 @@ function usage
 {
     cat <<EOF
 usage: strata-install [options]
-       strata-install --uninstall [--prefix DIR] [--destdir DIR]
+       strata-install --uninstall [--retain-settings] [--prefix DIR]
+                      [--destdir DIR]
        strata-install --check
        strata-install --list-prereqs
        strata-install --list-manuals
@@ -148,7 +150,19 @@ Install Strata under a prefix, or remove it again.
   --build-dir DIR   Install from the directory of the built programs of a
                     developer (default: the variable STRATA_BUILD_DIR).
   --uninstall       Remove what an install under the same prefix put there,
-                    using its manifest, and nothing else.
+                    using its manifest, and what the programs made for the
+                    user who runs the uninstall: the directory .strata of the
+                    home directory (the settings, the personal dictionary,
+                    the logs and the Preview cache) and the directory strata
+                    of the cache directory (\${XDG_CACHE_HOME}, else .cache of
+                    the home directory).  The logs and the caches are
+                    removed.  Before the settings and the personal dictionary
+                    are deleted, the uninstall warns that they cannot be
+                    recovered and asks "Delete DIRECTORY? [y/N]"; only y
+                    deletes them.  Without a terminal they are kept.
+  --retain-settings
+                    With --uninstall: keep the settings and the personal
+                    dictionary without asking.
   --check           Only check which programs that Strata needs are present
                     and which are missing.  Nothing is installed.
   --no-prereqs      Install Strata only: the programs that Strata can use
@@ -161,7 +175,8 @@ Install Strata under a prefix, or remove it again.
                     strata-doctor at the end.  This is an error only when
                     this system cannot do it (an administrator needs apt).
   -y, --yes         Do not ask the administrator's question: install the
-                    packages that were listed.  Without a terminal and
+                    packages that were listed.  With --uninstall, do not ask
+                    whether to delete the settings: delete them.  Without a terminal and
                     without --yes nothing is installed (exit status 4).
                     A "no" answer installs nothing (exit status 3).
   --list-prereqs    Only show what is present and what is missing, and for
@@ -2114,6 +2129,103 @@ function do_uninstall
     done
 
     note "Removed ${count} files."
+    remove_user_state
+}
+
+
+# Removes one folder of the user, if it is a folder and not a link.
+function remove_user_folder
+{
+    local path="${1}"
+
+    if [ ! -d "${path}" ] || [ -L "${path}" ]; then
+        return 0
+    fi
+
+    if [ "${dry_run}" = "yes" ]; then
+        note "would remove the folder ${path}"
+    else
+        rm -rf -- "${path}"
+        note "Removed the folder ${path}."
+    fi
+}
+
+
+# Removes what the programs made for the user who runs the uninstall, so that
+# Strata leaves no trace: the logs, the Preview cache and the cache of the
+# pictures always, and the directory .strata with the settings and the
+# personal dictionary when the user says so: the answer y to the question,
+# --yes, or no question when --retain-settings is given.  Without a terminal
+# and without --yes the settings are kept.  Nothing is removed for an
+# uninstall with a --destdir (a package) or when the home directory is not
+# known.
+function remove_user_state
+{
+    local state="${HOME:-}/.strata"
+    local cache="${XDG_CACHE_HOME:-${HOME:-}/.cache}/strata"
+    local answer=""
+
+    if [ -n "${destdir}" ] || [ -z "${HOME:-}" ]; then
+        return 0
+    fi
+
+    remove_user_folder "${state}/log"
+    remove_user_folder "${state}/preview-cache"
+    remove_user_folder "${cache}"
+
+    # The directory .cache of the home directory is removed when it is empty.
+    if [ -z "${XDG_CACHE_HOME:-}" ] && [ "${dry_run}" != "yes" ] &&
+       [ -d "${HOME}/.cache" ] && [ ! -L "${HOME}/.cache" ]; then
+        rmdir -- "${HOME}/.cache" 2>/dev/null || true
+    fi
+
+    if [ ! -d "${state}" ] || [ -L "${state}" ]; then
+        return 0
+    fi
+
+    if [ "${dry_run}" = "yes" ]; then
+        note "would ask whether to remove the settings in ${state}"
+
+        return 0
+    fi
+
+    if [ -z "$(ls -A -- "${state}")" ]; then
+        rmdir -- "${state}"
+        note "Removed the folder ${state}."
+
+        return 0
+    fi
+
+    if [ "${retain_settings}" = "yes" ]; then
+        note "Kept the settings and the personal dictionary in ${state}."
+
+        return 0
+    fi
+
+    if [ "${assume_yes}" != "yes" ]; then
+        if [ ! -t 0 ]; then
+            note "Kept the settings and the personal dictionary in ${state}:" \
+                 "there is no terminal to ask.  Run again with --yes to" \
+                 "delete them."
+
+            return 0
+        fi
+
+        echo
+        echo "The directory ${state} holds your settings and your personal"
+        echo "dictionary.  If it is deleted, they are lost for good: they"
+        echo "cannot be recovered."
+        printf 'Delete %s? [y/N] ' "${state}"
+        read -r answer || answer=""
+
+        if [ "${answer}" != "y" ]; then
+            note "Kept the settings and the personal dictionary in ${state}."
+
+            return 0
+        fi
+    fi
+
+    remove_user_folder "${state}"
 }
 
 
@@ -2197,6 +2309,10 @@ while [ ${#} -gt 0 ]; do
             ;;
         --uninstall)
             mode="uninstall"
+            shift
+            ;;
+        --retain-settings)
+            retain_settings="yes"
             shift
             ;;
         --check)
@@ -2290,6 +2406,10 @@ prefix="${prefix%/}"
 prereq_dir="${prefix}/lib/strata/prereq"
 
 trap cleanup EXIT
+
+if [ "${retain_settings}" = "yes" ] && [ "${mode}" != "uninstall" ]; then
+    die "--retain-settings is for --uninstall."
+fi
 
 case "${mode}" in
     install)

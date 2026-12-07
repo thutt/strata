@@ -206,7 +206,10 @@ TO REMOVE STRATA
 
 In the directory strata-@NAME@,
 execute the command below.  It removes the files that the install put in
-~/usr:
+~/usr and the logs and caches in ~/.strata and ~/.cache/strata.  Then it
+warns that your settings and your personal dictionary in ~/.strata cannot be
+recovered, and asks whether to delete them.  Type 'y' and press Enter to delete
+them; any other answer keeps them:
 
     bash strata-install --uninstall
 

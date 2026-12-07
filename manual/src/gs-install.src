@@ -55,7 +55,9 @@ Option | What the option does
  system; nothing is installed.
 {c:--dry-run} | Reports what would be done; nothing is done.
 {c:--uninstall} | Removes what an install under the same prefix directory put
- there.
+ there, and the settings, logs and caches of the user.
+{c:--retain-settings} | With {c:--uninstall}: keeps the settings and the personal
+ dictionary, and does not ask.
 {c:--no-prereqs} | Installs Strata alone: the programs that Strata can use are
  neither looked for nor installed, and no report about them is printed.
 {c:--with-prereqs} | The usual behaviour: the programs that Strata can use are
@@ -93,8 +95,16 @@ scripts/strata-install --uninstall --prefix ${{HOME}}/usr
 .end
 removes exactly the files that the manifest lists, and the directories that the
 install made once they are empty.  Files of your own in the prefix directory
-stay.  Packages that an administrator's install put in with {c:apt} stay,
-because other programs may use them.
+stay.  It also removes what the programs made for the user who runs it: the
+logs and the Preview cache in the directory {c:.strata} of the home directory,
+and the directory {c:strata} of the cache directory ({c:${{XDG_CACHE_HOME}}},
+else {c:.cache} of the home directory).  The settings and the personal
+dictionary are in {c:.strata} as well.  The uninstall warns that they cannot be
+recovered and asks {c:Delete DIRECTORY? [y/N]}: only {c:y} deletes them, and
+nothing of Strata is left.  The option {c:--retain-settings} keeps them without
+asking, {c:--yes} deletes them without asking, and with no terminal they are
+kept.  Packages that an administrator's install put in with {c:apt} stay, because
+other programs may use them.
 .h2 The programs that Strata needs [prereqs]
 All of these programs are optional for running Strata, and the table in
 {x:software} says what each one is for.  Printing and Preview need LaTeX.  In

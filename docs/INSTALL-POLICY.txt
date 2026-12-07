@@ -139,8 +139,12 @@ The script uses the directory payload next to itself when no --payload and
 no --build-dir is given, and --payload DIR names another one.  An install
 from a payload, like every install, writes only below the prefix (below
 ${HOME}/usr for an ordinary user); the uninstall (--uninstall) reads the
-manifest and removes what the install put there and nothing else, so the
-user needs no other tool.  --list-prereqs and --check need no payload.
+manifest and removes what the install put there, and what the programs made
+for the user who runs it: the logs and the caches always, and ~/.strata with
+the settings and the personal dictionary only when the user answers y to the
+warning that they cannot be recovered (--yes answers y; --retain-settings keeps
+them without asking; without a terminal they are kept), so that Strata can
+leave no trace; the user needs no other tool.  --list-prereqs and --check need no payload.
 
 The specification of the file formats (strata-file-format) is a document for
 developers.  It is never delivered: an install from the build directory

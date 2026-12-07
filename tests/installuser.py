@@ -83,12 +83,27 @@ version_name = ''
 
 def run(cmd, env, cwd, timeout=300):
     """Run a command; return (status, output of both streams)."""
-    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       env=env, cwd=cwd, timeout=timeout)
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, env=env, cwd=cwd,
+                       timeout=timeout)
     out = r.stdout.decode('utf-8', 'replace')
     if version_name != '':
         out = out.replace(version_name, '')
     return r.returncode, out
+
+
+def run_pty(cmd, answer, env, cwd):
+    """Run a command with a terminal as its input and the answer already
+    typed, as a user at a keyboard would; return (status, output)."""
+    master, slave = os.openpty()
+    os.write(master, answer.encode())
+    r = subprocess.run(cmd, stdin=slave, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, env=env, cwd=cwd,
+                       timeout=300)
+    os.close(master)
+    os.close(slave)
+
+    return r.returncode, r.stdout.decode('utf-8', 'replace')
 
 
 def snapshot(top):
@@ -501,11 +516,38 @@ mine = os.path.join(prefix, 'share', 'strata', 'mine.txt')
 open(mine, 'w').write('the file of the user\n')
 other = os.path.join(home, 'other.txt')
 open(other, 'w').write('another file of the user\n')
+
+
+def make_user_state():
+    """The folders that the programs make for a user: the settings and the
+    personal dictionary, a log, the Preview cache and the cache of the
+    pictures."""
+    for sub, name in (('.strata', 'config'), ('.strata', 'dictionary'),
+                      ('.strata/log', 'current.log'),
+                      ('.strata/preview-cache/aa', 'page1.png'),
+                      ('.cache/strata/eqn', 'x.png')):
+        folder = os.path.join(home, sub)
+        os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, name), 'w').write('made by a program\n')
+
+
+make_user_state()
 st, out = go(['--uninstall'])
 left = [n for n in snapshot(prefix) if os.path.isfile(os.path.join(prefix, n))]
 check('uninstall: the uninstall of the release directory removes every file '
       'that the install made and keeps the file of the user in the prefix',
       st == 0 and left == ['share/strata/mine.txt'], (st, left[:8], out))
+state = os.path.join(home, '.strata')
+check('uninstall: with no terminal the logs and the caches are removed, the '
+      'settings and the personal dictionary are kept, and the message names '
+      '--yes',
+      os.path.isfile(os.path.join(state, 'config')) and
+      os.path.isfile(os.path.join(state, 'dictionary')) and
+      not os.path.exists(os.path.join(state, 'log')) and
+      not os.path.exists(os.path.join(state, 'preview-cache')) and
+      not os.path.exists(os.path.join(home, '.cache')) and
+      '--yes' in out, out)
+shutil.rmtree(state)
 check('uninstall: a file of the user outside the prefix is untouched',
       open(other).read() == 'another file of the user\n')
 os.remove(mine)
@@ -519,6 +561,61 @@ check('uninstall: the install and the uninstall leave the home directory as '
           n for n in snapshot(home) if n not in before_home and
           n != 'other.txt'], [n for n in snapshot(home)
                               if n not in before_home][:6])
+def reinstall():
+    st, out = go(['--no-prereqs'])
+    make_user_state()
+
+
+def clear_prefix():
+    for d, dirs, files in os.walk(prefix, topdown=False):
+        try:
+            os.rmdir(d)
+        except OSError:
+            pass
+
+
+reinstall()
+st, out = go(['--uninstall', '--yes'])
+check('uninstall: --yes deletes the settings and the personal dictionary '
+      'too, and nothing of Strata is left in the home directory',
+      st == 0 and not os.path.exists(os.path.join(home, '.strata')) and
+      not os.path.exists(os.path.join(home, '.cache')), (st, out))
+clear_prefix()
+for answer, what, kept in (('y\n', 'y', False), ('n\n', 'n', True),
+                           ('\n', 'an empty answer', True),
+                           ('yes\n', 'yes', True)):
+    reinstall()
+    st, out = run_pty([os.path.join(rel, 'strata-install'), '--uninstall'],
+                      answer, env, work)
+    state = os.path.join(home, '.strata')
+    check('uninstall: at a terminal the question warns that the settings '
+          'cannot be recovered, and the answer %s %s them' %
+          (what, 'keeps' if kept else 'deletes'),
+          st == 0 and 'cannot be' in out and 'recovered' in out and
+          'Delete' in out and '[y/N]' in out and
+          os.path.isfile(os.path.join(state, 'config')) == kept and
+          not os.path.exists(os.path.join(state, 'log')), (st, out))
+    shutil.rmtree(state, ignore_errors=True)
+    clear_prefix()
+reinstall()
+st, out = go(['--uninstall', '--retain-settings'])
+state = os.path.join(home, '.strata')
+check('uninstall: --retain-settings keeps the settings and the personal '
+      'dictionary and removes the logs and the caches',
+      st == 0 and os.path.isfile(os.path.join(state, 'config')) and
+      os.path.isfile(os.path.join(state, 'dictionary')) and
+      not os.path.exists(os.path.join(state, 'log')) and
+      not os.path.exists(os.path.join(state, 'preview-cache')) and
+      not os.path.exists(os.path.join(home, '.cache')), (st, out))
+shutil.rmtree(state)
+for d, dirs, files in os.walk(prefix, topdown=False):
+    try:
+        os.rmdir(d)
+    except OSError:
+        pass
+st, out = go(['--retain-settings'])
+check('uninstall: --retain-settings without --uninstall is refused',
+      st != 0 and '--uninstall' in out, out)
 st, out = go(['--uninstall'])
 check('uninstall: with nothing installed the uninstall stops with a message '
       'and removes nothing', st != 0 and 'nothing to remove' in out, out)
