@@ -196,7 +196,7 @@ if grep -q FAILNOW "${doc}"; then
 fi
 
 printf '\367\002' > "${out}"
-head -c 200 /dev/zero >> "${out}"
+dd if=/dev/zero bs=200 count=1 2>/dev/null >> "${out}"
 echo "pic" > "$(dirname "${out}")/picture.png"
 
 if [ -n "${errs}" ]; then
@@ -473,8 +473,10 @@ try:
     ed.until(lambda: 'FAILNOW' in ed.screen())
     ed.keys(DOCUMENT)
     check('a Preview that fails keeps the viewer and tells it nothing '
-          'but the change', ed.until(lambda: 'FAILED' in ed.screen() or
-          'failed' in ed.screen().lower() or 'error' in ed.screen().lower())
+          'but the change',
+          # The message comes when the run is over.  Until then the Editor
+          # draws, and it must be read from and not be sent a signal.
+          ed.until(lambda: 'Preview failed' in ed.screen())
           and len(c.lines('open')) == n_open and
           len(c.lines('start')) == 1, (c.lines(), ed.screen()))
     check('and it is alive', request(os.path.join(c.vdir, c.socks()[0]),

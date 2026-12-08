@@ -605,7 +605,21 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
     if st is None:
         try: os.kill(pid, 15)
         except Exception: pass
-        reap(pid, 5)
+        # A BSD system holds a process that ends until its terminal output
+        # has been read, so the output is read while the end is waited for.
+        end = time.time() + 5
+        ended = False
+        while not ended and time.time() < end:
+            try:
+                pump(0.05)
+                ended = os.waitpid(pid, os.WNOHANG)[0] != 0
+            except OSError:
+                break
+        if not ended:
+            reap(pid, 5)
+    # A system with few pseudo terminals runs out when they are kept open.
+    try: os.close(fd)
+    except OSError: pass
     return (dumps, st) if status else dumps
 
 def main():

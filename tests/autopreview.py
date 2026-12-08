@@ -192,7 +192,7 @@ if grep -q FAILNOW "${doc}"; then
 fi
 
 printf '\367\002' > "${out}"
-head -c 200 /dev/zero >> "${out}"
+dd if=/dev/zero bs=200 count=1 2>/dev/null >> "${out}"
 echo "pic" > "$(dirname "${out}")/picture.png"
 
 if [ -n "${errs}" ]; then

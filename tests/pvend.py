@@ -166,7 +166,7 @@ while [ -n "${PVGATE:-}" ] && [ -e "${PVGATE}" ]; do
 done
 
 printf '\367\002' > "${out}"
-head -c 200 /dev/zero >> "${out}"
+dd if=/dev/zero bs=200 count=1 2>/dev/null >> "${out}"
 
 if [ -n "${errs}" ]; then
     {

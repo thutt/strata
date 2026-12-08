@@ -402,8 +402,16 @@ raw, shown, h = dm(term='dumb', steps=['show', 'rawbytes'])
 check('TERM=dumb: ASCII', ON not in raw and NOTICE_ASCII in shown[0],
       shown[0])
 raw, shown, h = dm(term='linux', steps=['show', 'rawbytes'])
-check('TERM=linux, no answer: VT100 (the entry has the line characters)',
-      ON in raw, shown[0])
+# A system with no terminal database at all (FreeBSD as it is installed) goes
+# by the name of the terminal, and "linux" is not one of the names.
+if any(os.path.isdir(d) for d in ('/etc/terminfo', '/lib/terminfo',
+                                  '/usr/share/terminfo',
+                                  '/usr/lib/terminfo')):
+    check('TERM=linux, no answer: VT100 (the entry has the line characters)',
+          ON in raw, shown[0])
+else:
+    check('TERM=linux, no database and no answer: ASCII', ON not in raw,
+          shown[0])
 raw, shown, h = dm(term='nosuchterm-xyz', answer='utf8', force='0',
                    lang='en_US.UTF-8', steps=['show', 'rawbytes'])
 check('STRATA_ASCII=0 gives UTF-8 whatever the type', '\u2554' in shown[0] and

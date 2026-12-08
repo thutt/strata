@@ -96,9 +96,9 @@ CURL = ('echo $$ >> %s\n'
         '  if [ "$1" = "-o" ]; then out="$2"; fi\n'
         '  shift\n'
         'done\n'
-        'head -c 1500000 /dev/zero > "$out"\n'
+        'dd if=/dev/zero bs=1500000 count=1 2>/dev/null > "$out"\n'
         'sleep %s\n'
-        'head -c 1500000 /dev/zero >> "$out"\n'
+        'dd if=/dev/zero bs=1500000 count=1 2>/dev/null >> "$out"\n'
         'sleep %s\n'
         'cp "%s" "$out"\n')
 

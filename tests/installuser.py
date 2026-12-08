@@ -52,6 +52,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 
 here = os.path.dirname(os.path.abspath(__file__))
 tree = os.path.dirname(here)
@@ -269,10 +271,42 @@ BASICS = ('uniq expr od comm fold stat getconf perl bash sh yes cp tail cat '
           'xargs printf tee').split()
 OPTIONAL = ('pdflatex latex dvipdfmx dvipng pdftoppm pdfinfo gs kpsewhich '
             'aspell lp lpstat curl unzip').split()
-# The report of strata-doctor, which the install ends with.
+# The report of strata-doctor, which the install ends with.  The release is
+# the one of this system, so its package names and sentences are expected.
+LINUX = hostsys.NAME == 'linux'
 FIRST = ('Optional programs, files and libraries that Strata can use '
-         '(Debian')
-mythes = os.path.isdir('/usr/share/mythes')
+         '(%s' % ('Debian' if LINUX else hostsys.value('platform_system')))
+INSTALL = hostsys.value('platform_install_command')
+MYTHES = hostsys.value('platform_thesaurus_dir')
+mythes = os.path.isdir(MYTHES)
+PACKAGES = {}
+with open(os.path.join(project, 'scripts',
+                       hostsys.value('platform_prereqs'))) as f:
+    for line in f:
+        if line.count('|') == 3 and not line.startswith('#'):
+            fields = line.split('|')
+            PACKAGES[fields[1]] = fields[2].split()
+
+
+def packages(*items):
+    """The packages of the items of the list, each once."""
+    found = []
+
+    for item in items:
+        found += [p for p in PACKAGES[item] if p not in found]
+
+    return found
+
+
+def others_than(*items):
+    """Packages of programs that an item of items does not come from."""
+    every = packages('pdflatex', 'dvipng', 'pdftoppm', 'gs',
+                     'aspell/hunspell', 'curl', 'unzip', 'lp')
+    mine = packages(*items) if items else []
+
+    return [p for p in every if p not in mine]
+
+
 opt_count = [0]
 
 
@@ -310,7 +344,11 @@ def machine(present, tex_missing=(), libs_missing=False):
         with open(path, 'w') as f:
             f.write('#!/bin/sh\ncase "$1" in\n*-x11)\n'
                     'echo "\tlibXft.so.2 => not found"\n'
-                    'echo "\tlibfontconfig.so.1 => not found" ;;\n'
+                    'echo "\tlibfontconfig.so.1 => not found"\n'
+                    # The form of the loader of OpenBSD.
+                    'echo "x: can\'t load library \'libXft.so.2\'"\n'
+                    'echo "x: can\'t load library \'libfontconfig.so.1\'"'
+                    ' ;;\n'
                     '*) echo "\tlibc.so.6 => /lib/libc.so.6" ;;\nesac\n')
         os.chmod(path, 0o755)
     # The doctor looks for the programs in the fixed folders of Strata and
@@ -337,7 +375,10 @@ def only_block_lines(block):
              'with', 'what is lost without it.',
              'needs one reports that it is missing when the feature is used.',
              'An administrator installs the packages with:',
-             'If it fails with 404 Not Found, run sudo apt-get update first.')
+             'If it fails with 404 Not Found, run sudo apt-get update first.',
+             'package names).  What is missing is listed below with the '
+             'package and', 'with what is lost without it.',
+             hostsys.value('platform_install_failed'))
     return all(ln == '' or ln.startswith(' ') or ln in fixed or
                re.match(r'^\d+ item\(s\) are missing\.  Strata runs '
                         r'without them; each feature that$', ln)
@@ -356,29 +397,25 @@ check('optional: with no optional program present the install of an '
 check('optional: the warning block is there and is the last output: every '
       'line after its first line belongs to it', blk is not None and
       only_block_lines(blk), blk)
+every = packages('pdflatex', 'dvipng', 'pdftoppm', 'gs', 'aspell/hunspell',
+                 'lp', 'curl', 'unzip')
 check('optional: the block names each missing package with what is lost '
       'without it and the command of an administrator',
-      blk is not None and all(w in flat for w in (
-          'texlive-latex-base', 'printing to a PDF file or to a printer',
-          'dvipng', 'equations as images in the window version',
-          'poppler-utils',
+      blk is not None and all(w in flat for w in every + [
+          'printing to a PDF file or to a printer',
+          'equations as images in the window version',
           'pictures, LaTeX markers and styled keycaps (window)',
-          'ghostscript', 'pictures from PDF and EPS files', 'hunspell',
-          'hunspell-en-us', 'the spell check', 'cups-client',
-          'printing on a printer', 'curl', 'unzip',
-          'installing a font (Install Now)',
-          'sudo apt-get install --no-install-recommends')), flat[:600])
+          'pictures from PDF and EPS files', 'the spell check',
+          'printing on a printer', 'installing a font (Install Now)',
+          INSTALL]), flat[:600])
 check('optional: the command line of the administrator holds every package '
       'of the block', blk is not None and all(
-          p in flat.split('sudo apt-get install --no-install-recommends')[-1]
-          for p in ('texlive-latex-base', 'dvipng', 'poppler-utils',
-                    'ghostscript', 'hunspell', 'hunspell-en-us', 'cups-client',
-                    'curl', 'unzip')), flat)
+          p in flat.split(INSTALL)[-1] for p in every), flat)
 check('optional: nothing about the missing programs is printed before the '
       'block: no word missing, no "is not installed", no package, no '
       'command of an administrator', not [
           w for w in ('missing', 'is not installed', 'sudo', 'texlive',
-                      'ghostscript', 'hunspell', 'cups-client')
+                      'ghostscript', 'hunspell', packages('lp')[0] + '\n')
           if w in '\n'.join(early)], '\n'.join(early)[:500])
 check('optional: the install lists where it put everything before the '
       'block', 'Installed under' in '\n'.join(early))
@@ -398,11 +435,9 @@ early, blk = block_of(out)
 flat = ' '.join(' '.join(blk or []).split())
 check('optional: with only ghostscript missing the block names ghostscript '
       'and the thesaurus when it is missing, and no other package; status '
-      '0', st == 0 and blk is not None and 'ghostscript' in flat and
-      all(w not in flat for w in ('texlive', 'dvipng', 'poppler-utils',
-                                  'hunspell', 'curl', 'unzip',
-                                  'cups-client')) and
-      ('mythes-en-us' in flat) == (not mythes), flat)
+      '0', st == 0 and blk is not None and packages('gs')[0] in flat and
+      all(w not in flat for w in others_than('gs')) and
+      (hostsys.THESAURUS_PACKAGE in flat) == (not mythes), flat)
 
 # Only pdftoppm is missing: the window version shows the pictures and LaTeX
 # markers in their short form, and the block says so and names the package
@@ -413,17 +448,15 @@ st, out = run([os.path.join(rel, 'strata-install')], env_pp, work)
 all_output.append(out)
 early, blk = block_of(out)
 flat = ' '.join(' '.join(blk or []).split())
-cmd = flat.split('sudo apt-get install --no-install-recommends')[-1]
+cmd = flat.split(INSTALL)[-1]
 check('optional: with only pdftoppm missing the block names poppler-utils '
       'with what is lost and the command of the administrator has it, and '
       'no other package but the thesaurus when it is missing; status 0',
       st == 0 and blk is not None and 'poppler-utils' in flat and
       'pictures, LaTeX markers and styled keycaps (window)'
       in flat and 'poppler-utils' in cmd and
-      all(w not in flat for w in ('texlive', 'dvipng', 'ghostscript',
-                                  'hunspell', 'curl', 'unzip',
-                                  'cups-client')) and
-      ('mythes-en-us' in flat) == (not mythes), flat)
+      all(w not in flat for w in others_than('pdftoppm')) and
+      (hostsys.THESAURUS_PACKAGE in flat) == (not mythes), flat)
 
 # A shared library that the X11 programs need is missing: the install is made
 # all the same, status 0, and the block names the libraries and the programs
@@ -442,15 +475,15 @@ check('libraries: the report names each missing library, its package and '
       'what is lost without it',
       blk is not None and 'MISSING libXft.so' in flat and
       'MISSING libfontconfig.so' in flat and
-      flat.count('libxft2') >= 1 and flat.count('libfontconfig1') >= 1 and
+      flat.count(packages('libXft.so')[0]) >= 1 and
+      flat.count(packages('libfontconfig.so')[0]) >= 1 and
       'the X11 version of the Editor' in flat, flat[:700])
 check('libraries: the report gives the command of an administrator with the '
       'packages of the libraries and names no library that is there',
-      blk is not None and 'libxft2' in flat.split(
-          'sudo apt-get install --no-install-recommends')[-1] and
-      'libfontconfig1' in flat.split(
-          'sudo apt-get install --no-install-recommends')[-1] and
-      'libpng' not in flat and 'libfreetype' not in flat, flat)
+      blk is not None and all(
+          p in flat.split(INSTALL)[-1]
+          for p in packages('libXft.so', 'libfontconfig.so')) and
+      'MISSING libpng' not in flat and 'MISSING libfreetype' not in flat, flat)
 
 # Every file and font that a print needs is checked: when one is missing the
 # block names its package.
@@ -466,6 +499,9 @@ TEX_FILES = {'standalone.cls': 'texlive-latex-extra',
              'phvb8t.tfm': 'texlive-fonts-recommended',
              'pplr8t.tfm': 'texlive-fonts-recommended',
              'tgtermes.sty': 'tex-gyre'}
+if not LINUX:
+    TEX_FILES = {name: ' '.join(PACKAGES[name]) for name in TEX_FILES}
+
 for fname, pkg in sorted(TEX_FILES.items()):
     env_t, home_t = machine(OPTIONAL, tex_missing=[fname])
     st, out = run([os.path.join(rel, 'strata-install')], env_t, work)
@@ -475,7 +511,8 @@ for fname, pkg in sorted(TEX_FILES.items()):
     others = set(TEX_FILES.values()) - {pkg}
     check('tex: with %s missing the block names the package %s and the '
           'status is 0' % (fname, pkg), st == 0 and blk is not None and
-          pkg in flat and not any(o in flat for o in others), flat[:400])
+          'MISSING %s' % fname in flat and pkg in flat and
+          not any(o in flat for o in others), flat[:400])
 
 # Every optional program is there.
 env_all, home_all = machine(OPTIONAL)
@@ -490,8 +527,9 @@ else:
     early, blk = block_of(out)
     flat = ' '.join(' '.join(blk or []).split())
     check('optional: with every program present only the thesaurus is '
-          'named', st == 0 and blk is not None and 'mythes-en-us' in flat and
-          'texlive' not in flat, flat)
+          'named', st == 0 and blk is not None and
+          hostsys.THESAURUS_PACKAGE in flat and
+          all(w not in flat for w in others_than()), flat)
 
 # --no-prereqs looks for nothing and warns of nothing.
 env_np, home_np = machine([])
@@ -508,7 +546,7 @@ st, out = run([os.path.join(rel, 'strata-install'), '--list-prereqs'], env_l,
               work)
 all_output.append(out)
 check('optional: --list-prereqs reports what is missing at once, status 0, '
-      'and installs nothing', st == 0 and 'texlive-latex-base' in out and
+      'and installs nothing', st == 0 and packages('pdflatex')[0] in out and
       not os.path.exists(os.path.join(home_l, 'usr')), out[-300:])
 
 # ---- the uninstall ----------------------------------------------------------

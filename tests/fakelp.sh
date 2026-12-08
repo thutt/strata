@@ -35,7 +35,7 @@ done
 extra=""
 
 if [ -f "${last}" ]; then
-    extra=" size=$(($(wc -c < "${last}"))) magic=$(head -c 4 "${last}")"
+    extra=" size=$(($(wc -c < "${last}"))) magic=$(dd if="${last}" bs=4 count=1 2>/dev/null)"
 fi
 
 echo "lp${args}${extra}" >> "${log}"

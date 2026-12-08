@@ -126,6 +126,30 @@ def package(linux_name):
 
 
 NAME = value('platform_name')
+# The folder of the printer administration programs, as src/platform_*.c has.
+PRINT_ADMIN_DIR = '/usr/sbin' if NAME == 'linux' else '/usr/local/sbin'
+# The words of the Editor that differ, as src/platform_*.c has them.
+VIEWER_DIR = '/usr/bin' if NAME == 'linux' else '/usr/local/bin'
+EXAMPLE_VIEWER = VIEWER_DIR + '/evince'
+THESAURUS_PACKAGE = {'linux': 'mythes-en-us',
+                     'openbsd': 'libreoffice'}.get(NAME, 'en-mythes')
+SPELL_PACKAGES = (('packages hunspell and hunspell-en-us', 'aspell and '
+                   'aspell-en') if NAME == 'linux' else
+                  ('package hunspell', 'package hunspell')
+                  if NAME == 'openbsd' else
+                  ('packages hunspell and en-hunspell', 'aspell and '
+                   'en-aspell'))
+
+
+def dictionary_package(program, linux_name, language):
+    """The package of the dictionary of a language such as de_DE for
+    hunspell or aspell; linux_name is the name that Debian has."""
+    if NAME == 'linux':
+        return linux_name
+
+    return '%s-%s' % (language.split('_')[0], program)
+
+
 # The folders of the system programs, for a test that gives a list of its own.
 SYSTEM_DIRS = ['/usr/bin', '/bin'] if NAME == 'linux' else [
     '/usr/local/bin', '/usr/bin', '/bin']

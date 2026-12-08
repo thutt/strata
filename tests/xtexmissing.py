@@ -186,7 +186,7 @@ def folder(name, drop=(), leave_out=None, base_only=False, truncate=False):
             line = texinputs(keep)
         tail = 'exec %s "$@"\n' % real
         if n == 'pdftoppm' and truncate:
-            tail = ('%s "$@" || exit 1\nhead -c 100 eq.png > eq.cut && '
+            tail = ('%s "$@" || exit 1\ndd if=eq.png bs=100 count=1 2>/dev/null > eq.cut && '
                     'mv eq.cut eq.png\n' % real)
         wrapper(os.path.join(d, n), line + tail)
     return d
