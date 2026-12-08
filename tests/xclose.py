@@ -33,6 +33,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import hostsys
 import xrest
 BUILD = os.environ.get('STRATA_BUILD_DIR', '')
 STRED = os.environ.get('STRED_X11', os.path.join(BUILD, 'x11', 'stred'))
@@ -84,7 +85,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix='xc')
     helper = os.path.join(tmp, 'xclose')
     subprocess.run(['cc', '-o', helper, os.path.join(HERE, 'xclose.c'),
-                    '-lX11'], check=True, timeout=600)
+                    '-lX11'] + hostsys.X_FLAGS, check=True, timeout=600)
     disp = ':%d' % (700 + os.getpid() % 200)
     xvfb = subprocess.Popen(['Xvfb', disp, '-screen', '0', '1024x768x24'],
                             stdout=subprocess.DEVNULL,

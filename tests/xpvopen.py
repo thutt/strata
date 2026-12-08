@@ -143,7 +143,7 @@ def typ(w, s):
 
 def viewer_pids():
     """The processes of dviview that show a file in our private TMPDIR."""
-    out = subprocess.run(['ps', '-eo', 'pid,args'], capture_output=True,
+    out = subprocess.run(['ps', 'axww', '-o', 'pid,args'], capture_output=True,
         text=True, timeout=600).stdout
     pids = []
     for line in out.splitlines():

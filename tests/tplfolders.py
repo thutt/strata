@@ -40,6 +40,7 @@ import tempfile
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
+import hostsys
 import tui
 
 tree = os.path.dirname(here)
@@ -69,7 +70,9 @@ def compile_driver(src, out):
     r = subprocess.run(
         ['cc', '-std=gnu11', '-DSTRATA_DEBUG', '-iquote',
          os.path.join(tree, 'src'),
-         os.path.join(here, 'tplfinddrv.c'), src, '-o', out],
+         os.path.join(here, 'tplfinddrv.c'), src,
+         os.path.join(tree, 'src', 'platform_%s.c' % hostsys.NAME),
+         '-o', out],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
     if r.returncode != 0:
         print(r.stdout.decode('ascii', 'replace'))
