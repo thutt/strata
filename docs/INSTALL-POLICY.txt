@@ -1,3 +1,19 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
 INSTALL POLICY (WORKLIST W61)
 =============================
 
@@ -322,7 +338,12 @@ The tool makes these steps, in this order.
    and sha256sum; that the tools of the manual are there
    (scripts/check-tools --build --run: LaTeX and the packages of the Printer;
    without them a release cannot have its PDF files, and the tool refuses
-   before the tag is made); that it is in a repository whose top is the project
+   before the tag is made); that every text file of the repository carries
+   the notice of the copyright (tests/copyright.py: the words "Copyright (c)"
+   and "Logic Magicians Software" in the first or the last 40 lines; the files
+   that cannot carry one are listed in the test with the reason; this is a
+   REQUIREMENT of every release, and strata-build test runs the test too);
+   that it is in a repository whose top is the project
    directory; first of all that the tag vVERSION does not exist (a tag of any
    kind, annotated or not, counts; and a remote that has it counts too); that
    the commit exists and carries no release tag already (a commit is one

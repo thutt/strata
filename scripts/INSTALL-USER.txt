@@ -216,3 +216,6 @@ them; any other answer keeps them:
 For an installation in /usr, execute:
 
     sudo bash strata-install --uninstall
+
+Strata is free software, licensed under the GNU General Public
+License, version 3 or later.  Copyright (c) 2026 Logic Magicians Software.

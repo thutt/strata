@@ -1,3 +1,19 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
 # Worked examples of chapter 9: title ;; text ;; TeX.
 The quadratic formula ;; A fraction whose numerator holds a sign, a root and a power, in a displayed equation. ;; x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
 A sum with limits ;; The limits are a subscript and a superscript of the large operator; the fraction on the right is large because the equation is displayed. ;; \sum_{k=1}^{n}k=\frac{n(n+1)}{2}

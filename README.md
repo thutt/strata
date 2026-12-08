@@ -7,6 +7,8 @@ Preview typeset the document through LaTeX.
 License: GNU General Public License, version 3 or later
 ([COPYING](COPYING), <https://www.gnu.org/licenses/>).
 
+Copyright (c) 2026 Logic Magicians Software
+
 ## What is in it
 
 The program is `str`. It starts with a menu, from which a document is edited,

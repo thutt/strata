@@ -327,6 +327,14 @@ if [ "${rebuild}" = "no" ]; then
     fi
 fi
 
+# Every text file of the repository carries the notice of the copyright
+# (tests/copyright.py): a release is not made while one lacks it.
+if [ "${rebuild}" != "yes" ]; then
+    python3 -I -B "${project_dir}/tests/copyright.py" > /dev/null ||
+        die "a file lacks the notice of the copyright: run" \
+            "python3 tests/copyright.py, add the notice and commit.";
+fi
+
 worktree="${project_dir}/.claude/worktrees/release-${version}";
 [ ! -e "${worktree}" ] ||
     die "the scratch worktree ${worktree} exists: remove it first.";

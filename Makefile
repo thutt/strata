@@ -555,6 +555,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/stylerules.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/editorial.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/codestyle.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/copyright.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/version.py $(O)
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexname.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/srcwords.py
