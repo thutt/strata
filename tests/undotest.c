@@ -25,10 +25,10 @@
  * bytes of the saved document with the bytes before the operation; then it
  * redoes it and compares them with the bytes after it.
  */
+#include "../src/platform.h"
 #include "../src/util.h"
 #include "../src/editor.h"
 #include "../src/undo.h"
-#include <malloc.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -398,9 +398,9 @@ test_shadow_memory(void)
         /* The buffer is cut to the file with realloc.  An allocator rounds a
            large block up, by less than a quarter of the file, where a buffer
            that grew by doubling holds about twice the file. */
-        CHECK(malloc_usable_size(s.b) <= s.n + s.n / 4 + 8192,
+        CHECK(platform_usable_size(s.b) <= s.n + s.n / 4 + 8192,
               "save buffer: the size of the document, no more (%zu for %zu)",
-              malloc_usable_size(s.b), s.n);
+              platform_usable_size(s.b), s.n);
         CHECK(doc_serialize_runs == runs + 1,
               "save buffer: one run over the document (%zu runs)",
               doc_serialize_runs - runs);

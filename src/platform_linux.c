@@ -227,3 +227,10 @@ platform_heap_in_use(void)
 
     return mi.uordblks + mi.hblkhd;
 }
+
+
+size_t
+platform_usable_size(void *p)
+{
+    return malloc_usable_size(p);
+}

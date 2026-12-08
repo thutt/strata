@@ -205,7 +205,13 @@ function library_missing
     for program in str stred str-x11 stred-x11 dviview; do
         [ -x "${script_dir}/${program}" ] || continue
 
-        if ldd "${script_dir}/${program}" 2>/dev/null |
+        # A system whose ldd reports in another way names the libraries.
+        if declare -F platform_missing_libraries >/dev/null; then
+            if platform_missing_libraries "${script_dir}/${program}" |
+               grep -q "^${lib}"; then
+                found="yes"
+            fi
+        elif ldd "${script_dir}/${program}" 2>/dev/null |
            grep -q "^[[:space:]]*${lib}[^ ]* => not found"; then
             found="yes"
         fi

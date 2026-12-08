@@ -109,4 +109,8 @@ long platform_peak_rss_kb(void);
 /* The bytes of the heap that are in use, or 0 when this is not known. */
 size_t platform_heap_in_use(void);
 
+
+/* The size of the block that malloc gave at p, or 0 when this is not known. */
+size_t platform_usable_size(void *p);
+
 #endif

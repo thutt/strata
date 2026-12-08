@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Logic Magicians Software
+#
+# The list of what Strata can use on OpenBSD, with the package names of
+# pkg_add.  scripts/prereqs.list says what the fields and the kinds are.
+prog|pdflatex|texlive_base|printing to a PDF file or to a printer
+prog|latex|texlive_base|Preview, and equations and LaTeX markers as images
+prog|dvipdfmx|texlive_base|printing to a PDF file or to a printer
+prog|dvipng|texlive_base|equations as images in the window version
+prog|pdftoppm|poppler-utils|pictures, LaTeX markers and styled keycaps (window)
+prog|pdfinfo|poppler-utils|the size of the pictures of LaTeX markers (window)
+prog|gs|ghostscript--|pictures from PDF and EPS files
+prog|kpsewhich|texlive_base|finding the LaTeX fonts
+oneof|aspell/hunspell|hunspell|the spell check
+prog|lp|cups|printing on a printer
+prog|lpstat|cups|the list of printer queues in Setup
+prog|curl|curl|installing a font (Install Now)
+prog|unzip|unzip--|installing a font (Install Now)
+tex|lmodern.sty|texlive_texmf-full|the default LaTeX fonts
+tex|fancyhdr.sty|texlive_texmf-full|headers, footers and the table of contents
+tex|adjustbox.sty|texlive_texmf-full|tables of the Printer
+tex|standalone.cls|texlive_texmf-full|equations and LaTeX markers as images
+tex|needspace.sty|texlive_texmf-full|printing to a PDF file
+tex|extarticle.cls|texlive_texmf-full|printing to a PDF file
+tex|pmboxdraw.sty|texlive_texmf-full|printing to a PDF file
+tex|tikz.sty|texlive_texmf-full|borders and pictures
+tex|ulem.sty|texlive_texmf-full|underlined text in a print
+tex|xcolor.sty|texlive_texmf-full|colours in a print
+tex|setspace.sty|texlive_texmf-full|the line spacing of a print
+tex|pdflscape.sty|texlive_texmf-full|pages printed sideways
+tex|ptmr8t.tfm|texlive_texmf-full|the font Times of a print
+tex|phvb8t.tfm|texlive_texmf-full|the font Helvetica of a print
+tex|pplr8t.tfm|texlive_texmf-full|the font Palatino of a print
+tex|tgtermes.sty|texlive_texmf-full|the TeX Gyre fonts of the font list
+dir|/usr/local/lib/libreoffice/share/extensions/dict-en|libreoffice|the thesaurus (Tools, Thesaurus)
+library|libX11.so|xbase|the X11 version of the Editor
+library|libXft.so|xbase|the X11 version of the Editor
+library|libfreetype.so|xbase|the X11 version of the Editor
+library|libfontconfig.so|xbase|the X11 version of the Editor
+library|libpng.so|png|the X11 version of the Editor

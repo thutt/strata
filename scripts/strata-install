@@ -528,7 +528,12 @@ function check_libraries
                 fi
                 ;;
         esac
-    done < <(ldd "${program}" 2>/dev/null || true)
+    done < <(if declare -F platform_missing_libraries >/dev/null; then
+                 platform_missing_libraries "${program}" |
+                     sed 's/$/ => not found/'
+             else
+                 ldd "${program}" 2>/dev/null || true
+             fi)
 }
 
 
@@ -930,7 +935,7 @@ function manual_problems
             echo "missing: ${file}"
         elif [ ! -s "${file}" ]; then
             echo "empty: ${file}"
-        elif [ "$(head -c 4 -- "${file}")" != "%PDF" ]; then
+        elif [ "$(dd if="${file}" bs=4 count=1 2>/dev/null)" != "%PDF" ]; then
             echo "not a PDF file: ${file}"
         fi
     done
@@ -2431,8 +2436,8 @@ function do_make_release
     stage="${scratch}/stage"
     mkdir -p -- "${stage}"
 
-    "${BASH_SOURCE[0]}" --build-dir "${build_dir}" --destdir "${stage}" \
-        --prefix /release --no-prereqs --quiet --require-manuals
+    "${BASH}" "${BASH_SOURCE[0]}" --build-dir "${build_dir}" \
+        --destdir "${stage}" --prefix /release --no-prereqs --quiet --require-manuals
 
     rm -f -- "${stage}/release/share/strata/manifest" \
         "${stage}/release/bin/strata-run"
