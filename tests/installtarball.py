@@ -606,7 +606,7 @@ restore('strata-install-tarball')
 
 # The mode of the top directory is not fixed: a maker with another umask makes
 # other bytes.
-if spoil('strata-install-tarball', 'chmod 755 -- "${stage}"\n', ''):
+if spoil('strata-install-tarball', 'chmod -- 755 "${stage}"\n', ''):
     st, out, a = make(mut, menv)
     old_umask = os.umask(0o077)
     st2, out2, b = make(mut, menv)

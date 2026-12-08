@@ -61,7 +61,7 @@ def memory(pid):
                 if line.startswith(('VmHWM:', 'VmRSS:')):
                     out[line.split(':')[0]] = int(line.split()[1])
     else:
-        r = subprocess.run(['ps', '-o', 'rss=', '-p', str(pid)],
+        r = subprocess.run(['/bin/ps', '-o', 'rss=', '-p', str(pid)],
                            capture_output=True, text=True, check=True,
                            timeout=30)
         out['VmRSS'] = int(r.stdout)
@@ -70,42 +70,47 @@ def memory(pid):
 
 
 def process(pid):
-    """The state letter and the parent of a process, or None when there is no
-    such process."""
-    status = '/proc/%d/stat' % pid
+    """The state letter, the parent, the process group and the name of a
+    process, or None when there is no such process.  A process that has
+    slept for long (I on FreeBSD) is given as sleeping (S)."""
+    if not os.path.isdir('/proc/self'):
+        return processes().get(pid)
 
-    if os.path.isdir('/proc/self'):
-        try:
-            with open(status) as f:
-                fields = f.read().rsplit(')', 1)[1].split()
-        except (OSError, IndexError):
-            return None
+    try:
+        with open('/proc/%d/stat' % pid) as f:
+            text = f.read()
 
-        return fields[0], int(fields[1])
+        fields = text.rsplit(')', 1)[1].split()
+        name = text.split('(', 1)[1].rsplit(')', 1)[0]
+    except (OSError, IndexError):
+        return None
 
-    return processes().get(pid)
+    return fields[0], int(fields[1]), int(fields[2]), name
 
 
 def processes():
-    """Every process: its number, with the state letter and the parent."""
+    """Every process: its number, with what process() gives."""
     found = {}
 
     if os.path.isdir('/proc/self'):
-        for name in os.listdir('/proc'):
-            one = process(int(name)) if name.isdigit() else None
+        for entry in os.listdir('/proc'):
+            one = process(int(entry)) if entry.isdigit() else None
 
             if one is not None:
-                found[int(name)] = one
-    else:
-        # Each column has an option of its own: with one list, FreeBSD takes
-        # what follows the first equals sign as the header of that column.
-        r = subprocess.run(['ps', 'axww', '-o', 'pid=', '-o', 'state=',
-                            '-o', 'ppid='],
-                           capture_output=True, text=True, timeout=60)
+                found[int(entry)] = one
 
-        for line in r.stdout.splitlines():
-            pid, state, parent = line.split()
-            found[int(pid)] = (state[0], int(parent))
+        return found
+
+    # Each column has an option of its own: with one list, FreeBSD takes what
+    # follows the first equals sign as the header of that column.
+    r = subprocess.run(['/bin/ps', 'axww', '-o', 'pid=', '-o', 'state=', '-o',
+                        'ppid=', '-o', 'pgid=', '-o', 'ucomm='],
+                       capture_output=True, text=True, timeout=60)
+
+    for line in r.stdout.splitlines():
+        pid, state, parent, group, name = line.split(None, 4)
+        found[int(pid)] = (state[0].replace('I', 'S'), int(parent),
+                           int(group), name.strip())
 
     return found
 

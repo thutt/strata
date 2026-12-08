@@ -50,11 +50,10 @@ SAMPLES = 8
 
 
 def asleep(pid):
-    """Whether the process is blocked (state S), or gone.  FreeBSD writes I
-    for a process that has slept for a long time."""
+    """Whether the process is blocked (state S), or gone."""
     one = hostsys.process(pid)
 
-    return one is None or one[0] in ('S', 'I', 'Z', 'X')
+    return one is None or one[0] in ('S', 'Z', 'X')
 
 
 def at_rest(pid, limit=LIMIT):

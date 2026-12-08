@@ -304,7 +304,7 @@ def jobs(p):
     pictures (latex and the programs it starts) run there.  The CPU time of
     the Editor itself does not show them."""
     parent = {}
-    for pid, (state, above) in hostsys.processes().items():
+    for pid, (state, above, _, _) in hostsys.processes().items():
         # A process that has ended and is not yet waited for (state Z) is no
         # job: the Editor leaves such children of lpstat.
         if state != 'Z':
