@@ -147,6 +147,11 @@ def dictionary_package(program, linux_name, language):
     if NAME == 'linux':
         return linux_name
 
+    if NAME == 'openbsd':
+        kind = 'aspell' if program == 'aspell' else 'mozilla-dicts'
+
+        return '%s-%s' % (kind, language.split('_')[0])
+
     return '%s-%s' % (language.split('_')[0], program)
 
 

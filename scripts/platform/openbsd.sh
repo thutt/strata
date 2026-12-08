@@ -40,8 +40,9 @@ platform_program_dirs=(/usr/local/bin /usr/bin /bin /usr/local/sbin
                        /usr/sbin)
 platform_texlive_root="/usr/local/texlive"
 
-platform_include_dirs=(/usr/include /usr/local/include /usr/X11R6/include
-                       /usr/X11R6/include/freetype2)
+# The folder of X11 is the last one: the tests take their options from it.
+platform_include_dirs=(/usr/include /usr/local/include
+                       /usr/X11R6/include/freetype2 /usr/X11R6/include)
 platform_thesaurus_dir="/usr/local/lib/libreoffice/share/extensions/dict-en"
 
 platform_prereqs="platform/openbsd.prereqs"
