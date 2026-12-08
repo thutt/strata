@@ -23,6 +23,7 @@ import sys as _s; _s.dont_write_bytecode = True
 import fcntl, os, pty, select, shutil, signal, socket, struct, subprocess
 import stat, sys, tempfile, termios, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 import tui
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -405,11 +406,8 @@ def pid_alive(pid):
         os.kill(pid, 0)
     except OSError:
         return False
-    try:
-        with open('/proc/%d/stat' % pid) as f:
-            return f.read().split(')')[-1].split()[0] != 'Z'
-    except OSError:
-        return False
+    one = hostsys.process(pid)
+    return one is not None and one[0] != 'Z'
 
 
 def quit_viewers(ctx):

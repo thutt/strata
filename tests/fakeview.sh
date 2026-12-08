@@ -42,7 +42,10 @@ function record {
     fi
 
     cp "$(dirname "${dvi}")/part.doc" "${rec}/part.doc"
-    stat -c %a "$(dirname "${dvi}")" > "${rec}/mode"
+    {
+        stat -c %a "$(dirname "${dvi}")" 2>/dev/null ||
+            stat -f %Lp "$(dirname "${dvi}")"
+    } > "${rec}/mode"
     echo "${$}" > "${rec}/pid"
     echo "${#}" > "${rec}/argc"
     printf '%s\n' "${@}" > "${rec}/args"

@@ -150,11 +150,11 @@ made_stage="${stage}"
     --make-release "${stage}" --quiet
 sed -e "s/@NAME@/${safe}/g" "${script_dir}/INSTALL-USER.txt" \
     > "${stage}/INSTALL.txt"
-chmod 644 -- "${stage}/INSTALL.txt"
+chmod -- 644 "${stage}/INSTALL.txt"
 
 # The mode of the top directory comes from the umask of the maker, which
 # would change the bytes of the tarball: it is fixed.
-chmod 755 -- "${stage}"
+chmod -- 755 "${stage}"
 
 rm -f -- "${tarball}" "${tarball}.sha256"
 made_tarball="${tarball}"

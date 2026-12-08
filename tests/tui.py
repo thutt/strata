@@ -80,6 +80,7 @@ OPEN_PRINT_DRAFT = ['F12', 'text:P', 'ENTER', 'waitfor:Draft Print']
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from texgate import latex_missing, require_latex   # noqa: E402,F401
 from waitbound import reap   # noqa: E402,F401
+import hostsys
 
 
 def printer_entries(queues=('laser', 'office')):
@@ -353,36 +354,19 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                 scr.feed(d)
         return True
     def asleep():
-        """Whether the program is blocked (state S in /proc), or gone.  A
-        program that is runnable is still working on its input."""
-        try:
-            with open('/proc/%d/stat' % pid) as f:
-                state = f.read().rsplit(')', 1)[1].split()[0]
-        except (OSError, IndexError):
-            return True
-        return state in ('S', 'Z', 'X')
+        """Whether the program is blocked (state S), or gone.  A program
+        that is runnable is still working on its input."""
+        one = hostsys.process(pid)
+        return one is None or one[0] in ('S', 'Z', 'X')
     def tree():
         """The live processes (not zombies) below the program, as a list of
         (pid, name, state): a print runs strprint and LaTeX as children, a
         viewer is a child that holds for a moment, and the Document Manager
         runs the Editor as a child."""
         procs = {}
-        try:
-            names = os.listdir('/proc')
-        except OSError:
-            return []
-        for n in names:
-            if not n.isdigit():
-                continue
-            try:
-                with open('/proc/%s/stat' % n) as f:
-                    text = f.read()
-                rest = text.rsplit(')', 1)[1].split()
-                comm = text.split('(', 1)[1].rsplit(')', 1)[0]
-            except (OSError, IndexError):
-                continue
-            if rest[0] != 'Z':
-                procs[int(n)] = (int(rest[1]), comm, rest[0])
+        for q, (state, parent, _, comm) in hostsys.processes().items():
+            if state != 'Z':
+                procs[q] = (parent, comm, state)
         below = []
         todo = [pid]
         while todo:
