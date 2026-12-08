@@ -135,6 +135,11 @@ log_run_active(void)
 
 static void
 send_message(int level, const char *file, int line, const char *fmt,
+             va_list ap) __attribute__((format(printf, 4, 0)));
+
+
+static void
+send_message(int level, const char *file, int line, const char *fmt,
              va_list ap)
 {
     char buf[LOG_MAX + 1];

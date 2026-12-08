@@ -29,7 +29,6 @@
  * the variable BIGTEST_NEEDLE_AFTER is a percent, the needle must be found
  * after that part of the document.
  */
-#define _GNU_SOURCE
 #include "../src/platform.h"
 #include "../src/util.h"
 #include "../src/editor.h"

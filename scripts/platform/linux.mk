@@ -18,6 +18,12 @@
 # The feature macros of every compilation.
 PLATFORM_CPPFLAGS = -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=700
 
+# The terminal frontend uses ppoll, which is declared with this macro.
+%/term.o: PLATFORM_CPPFLAGS += -D_GNU_SOURCE
+
+# The list of what Strata can use, relative to the folder scripts.
+PLATFORM_PREREQS  = prereqs.list
+
 # The options of every link that name folders of libraries.
 PLATFORM_LDFLAGS  =
 

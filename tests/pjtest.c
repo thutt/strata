@@ -23,6 +23,7 @@
  */
 #include "../src/util.h"
 #include "../src/printjob.h"
+#include "../src/platform.h"
 #include "../src/build_type.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -578,12 +579,16 @@ test_viewer_policy(void)
             "rel/tool", "/a/../b", "/a/..", "~/tool", "tool\n", "/to ol",
             "a|b", "/a;b", "/a$b", "/a\nb", NULL};
         int all = 1;
+        char such[PATH_MAX];
+
+        snprintf(such, sizeof such, "full path, such as %s",
+                 platform_example_viewer);
 
         for (int i = 0; bad[i] != NULL; i++) {
             if (pj_viewer_check(bad[i], found, sizeof found, why,
                                 sizeof why) != PJ_VIEWER_BAD_FORM ||
                 found[0] != '\0' ||
-                strstr(why, "full path, such as /usr/bin/evince") == NULL) {
+                strstr(why, such) == NULL) {
                 all = 0;
                 printf("  accepted: [%s]\n", bad[i]);
             }

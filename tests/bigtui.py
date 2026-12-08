@@ -40,6 +40,7 @@ import time
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
+import hostsys
 import tui
 
 QUIET = 0.08
@@ -99,12 +100,7 @@ class Run:
 
     def rss(self):
         """The peak and the present resident memory in kilobytes."""
-        out = {}
-        with open("/proc/%d/status" % self.pid) as f:
-            for line in f:
-                if line.startswith(("VmHWM:", "VmRSS:")):
-                    out[line.split(":")[0]] = int(line.split()[1])
-        return out
+        return hostsys.memory(self.pid)
 
     def stop(self):
         try:

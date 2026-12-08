@@ -2125,6 +2125,8 @@ main(int argc, char **argv)
         }
     }
 
+    CHECK(vis2 > 0, "fold: blocks are visible after two toggles");
+
     for (int i = 0; i < d->nitems; i++) {
         d->items[i].fold = 0;
     }

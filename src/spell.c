@@ -743,7 +743,7 @@ spell_proc_pump(SpellProc *p, int timeout_ms)
             left = 0;
         }
 
-        int rc = poll(pf, usz(np), ms_int(left));
+        int rc = poll(pf, (nfds_t) np, ms_int(left));
 
         if (rc < 0 && errno != EINTR) {
             p->dead = 1;

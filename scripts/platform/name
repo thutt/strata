@@ -19,10 +19,17 @@
 # This is the one place of the scripts that asks the machine what it is; it
 # runs no program, so that it works with an empty PATH.
 # Run it as: bash scripts/platform/name
+# The tests of the install with apt set STRATA_TEST_PLATFORM to linux, so that
+# they run on every system.
 #
 set -o pipefail;
 set -o nounset;
 set -o errexit;
+
+if [ -n "${STRATA_TEST_PLATFORM:-}" ]; then
+    echo "${STRATA_TEST_PLATFORM}";
+    exit 0;
+fi
 
 case "${OSTYPE}" in
     linux*)   echo "linux" ;;

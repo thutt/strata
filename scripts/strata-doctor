@@ -104,7 +104,7 @@ function find_list
     fi
 
     for candidate in "${script_dir}/../share/strata/prereqs.list" \
-                     "${script_dir}/prereqs.list"; do
+                     "${script_dir}/${platform_prereqs}"; do
         if [ -r "${candidate}" ]; then
             list_file="${candidate}"
 

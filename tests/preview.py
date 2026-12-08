@@ -333,6 +333,10 @@ check('viewer note: without a run log the line has no pointer to one',
 POINTER = '; details in the log of the run'
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
+
 def abstract_name(prefix):
     """The name of a socket in the abstract namespace of Linux: it is not a
     file, so the length of TMPDIR does not matter (the name of a Unix
@@ -343,8 +347,7 @@ def abstract_name(prefix):
 
 
 def bind_abstract(sock, name):
-    sock.bind('\0' + name)
-    return '@' + name
+    return hostsys.bind_log_socket(sock, name)
 
 
 def log_socket(name):

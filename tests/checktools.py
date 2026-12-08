@@ -84,7 +84,9 @@ try:
         src = shutil.which(n)
         if src is not None:
             os.symlink(src, os.path.join(fake, n))
-    env = {'PATH': fake, 'HOME': wk, 'TMPDIR': wk}
+    # The machine that is stood in for is one with apt.
+    env = {'PATH': fake, 'HOME': wk, 'TMPDIR': wk,
+           'STRATA_TEST_PLATFORM': 'linux'}
 
     def with_tools(names):
         """A PATH of the core programs and the named programs, each a small
@@ -284,11 +286,14 @@ try:
               'texlive-fonts-recommended') == 1 and
           out.split('sudo apt-get install')[1].split().count('tex-gyre') == 1,
           out)
+    # On a system that is not laid out as Linux the thesaurus and the
+    # libraries are missing as well; a run that hides no font counts them.
+    others = run_without_fonts(['no-such-file'])[1].count('MISSING')
     for n, pk in FONT_FILES.items():
         st, out = run_without_fonts([n])
         check('run: only %s missing: it is named with %s' % (n, pk),
               ('MISSING   %s (package %s)' % (n, pk)) in out and
-              out.count('MISSING') == 1, out)
+              out.count('MISSING') == 1 + others, out)
     # A copy of the script without the lines of the font files must fail the
     # check above: the check can see an entry that is removed.
     text = open(script).read()

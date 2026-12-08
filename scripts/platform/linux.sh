@@ -25,6 +25,9 @@ platform_make="make"
 platform_bash="/bin/bash"
 platform_tar="tar"
 
+# Where an administrator's install goes.
+platform_prefix="/usr"
+
 # The names of the system in sentences about its packages.
 platform_system="Debian or Ubuntu"
 platform_packages_of="Debian and Ubuntu"

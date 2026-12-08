@@ -303,8 +303,8 @@ draw_bar(const Ui *ui)
 
     if (show_legend != 0) {
         static const char *const legend[] = {
-            "n PgDn Space: next   p PgUp: previous   Home End: first last   "
-            "g: go to page   + -: zoom   0: 100%   arrows: pan   q: quit",
+            ("n PgDn Space: next   p PgUp: previous   Home End: first last   "
+             "g: go to page   + -: zoom   0: 100%   arrows: pan   q: quit"),
             "n p: page   g: go to page   + - 0: zoom   arrows: pan   q: quit",
             "n p: page   g: go to   + - 0: zoom   q: quit",
             "g: go to   q: quit"

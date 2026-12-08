@@ -395,10 +395,10 @@ test_shadow_memory(void)
         size_t blen;
         uint8_t *again = doc_serialize(d, &blen);
 
-        /* The buffer is cut to the file with realloc: a large block is cut
-           in pages, so up to a page and a half of the file is left over,
-           where a buffer that grew by doubling holds about twice the file. */
-        CHECK(malloc_usable_size(s.b) <= s.n + 8192,
+        /* The buffer is cut to the file with realloc.  An allocator rounds a
+           large block up, by less than a quarter of the file, where a buffer
+           that grew by doubling holds about twice the file. */
+        CHECK(malloc_usable_size(s.b) <= s.n + s.n / 4 + 8192,
               "save buffer: the size of the document, no more (%zu for %zu)",
               malloc_usable_size(s.b), s.n);
         CHECK(doc_serialize_runs == runs + 1,

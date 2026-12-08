@@ -605,14 +605,15 @@ pv_sig_set(pid_t job, pid_t viewer)
 int
 pv_sig_caught(void)
 {
-    return sig_caught;
+    /* The type of sig_atomic_t is long on some systems. */
+    return (int) sig_caught;
 }
 
 
 void
 pv_sig_release(void)
 {
-    int sig = sig_caught;
+    int sig = (int) sig_caught;
 
     sig_job = 0;
     sig_viewer = 0;

@@ -241,6 +241,11 @@ function load_platform
     local file
     local name=""
 
+    if [ "${mode}" = "install" ] && [ -n "${payload_dir}" ] &&
+       [ ! -d "${payload_dir}" ]; then
+        die "no such directory: ${payload_dir}"
+    fi
+
     if [ -r "${script_dir}/platform/name" ]; then
         name="$("${BASH}" "${script_dir}/platform/name")"
     fi
@@ -552,7 +557,7 @@ function find_prereq_list
 
     for candidate in "${payload_dir}/share/strata/prereqs.list" \
                      "${build_dir:+${tree_dir}/scripts/${platform_prereqs}}" \
-                     "${script_dir}/prereqs.list" \
+                     "${script_dir}/${platform_prereqs}" \
                      "${destdir}${prefix}/share/strata/prereqs.list"; do
         if [ -n "${candidate}" ] && [ -r "${candidate}" ]; then
             echo "${candidate}"
@@ -2584,9 +2589,14 @@ fi
 prefix="${prefix%/}"
 [ -n "${prefix}" ] || die "the prefix must not be the root directory."
 
-prereq_dir="${prefix}/lib/strata/prereq"
-
 load_platform
+
+# An administrator's install goes to the usual place of the system.
+if [ "${prefix_given}" = "no" ] && [ "${prefix}" = "/usr" ]; then
+    prefix="${platform_prefix}"
+fi
+
+prereq_dir="${prefix}/lib/strata/prereq"
 
 trap cleanup EXIT
 

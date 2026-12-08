@@ -248,7 +248,8 @@ HELPSRC  = $(sort $(wildcard help/*.txt))
 templates-link:
 	$(Q)mkdir -p $(O)/share/strata
 	$(Q)ln -sfn $(CURDIR)/templates $(O)/share/strata/templates
-	$(Q)ln -sfn $(CURDIR)/scripts/prereqs.list $(O)/share/strata/prereqs.list
+	$(Q)ln -sfn $(CURDIR)/scripts/$(PLATFORM_PREREQS) \
+	    $(O)/share/strata/prereqs.list
 	$(Q)mkdir -p $(O)/share/strata/samples
 	$(Q)ln -sfn $(CURDIR)/samples/envelopes $(O)/share/strata/samples/envelopes
 	$(Q)ln -sfn $(CURDIR)/samples/story $(O)/share/strata/samples/story
@@ -667,7 +668,8 @@ dviview:
 	    h=$${spec%%:*}; \
 	    p=$${spec#*:}; \
 	    if ! printf '#include <%s>\n' "$$h" | \
-	        $(CC) $(FREETYPE_CFLAGS) -E -x c - >/dev/null 2>&1; then \
+	        $(CC) $(PLATFORM_CPPFLAGS) $(FREETYPE_CFLAGS) -E -x c - \
+	        >/dev/null 2>&1; then \
 	        missing="$$missing $$p"; \
 	    fi; \
 	done; \
