@@ -97,7 +97,10 @@ def processes():
             if one is not None:
                 found[int(name)] = one
     else:
-        r = subprocess.run(['ps', 'axww', '-o', 'pid=,state=,ppid='],
+        # Each column has an option of its own: with one list, FreeBSD takes
+        # what follows the first equals sign as the header of that column.
+        r = subprocess.run(['ps', 'axww', '-o', 'pid=', '-o', 'state=',
+                            '-o', 'ppid='],
                            capture_output=True, text=True, timeout=60)
 
         for line in r.stdout.splitlines():
@@ -118,6 +121,9 @@ def package(linux_name):
 
 
 NAME = value('platform_name')
+# The folders of the system programs, for a test that gives a list of its own.
+SYSTEM_DIRS = ['/usr/bin', '/bin'] if NAME == 'linux' else [
+    '/usr/local/bin', '/usr/bin', '/bin']
 # The options that a test needs to compile a program of its own with X11.
 X_FLAGS = [] if NAME == 'linux' else [
     '-I' + value('platform_include_dirs[-1]'),
