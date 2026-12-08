@@ -130,9 +130,12 @@ check('UTF-8 terminal with locale C: the locale wins, the VT100 lines',
 for lang, ascii_ in (('C', True), ('en_US.UTF-8', False), ('POSIX', True),
                      ('de_DE.utf8', False)):
     # (A locale that is not UTF-8 asks no question: see tests/vt100.py.)
+    # The time is counted until the notice of the first screen is there,
+    # and not for what the harness does after that.
+    del tui.matched_at[:]
     t0 = time.time()
     raw, s = start(lang, None, term=PLAIN)
-    took = time.time() - t0
+    took = tui.matched_at[0] - t0 if tui.matched_at else float('inf')
     check('no answer, locale %s: %s' % (lang, 'ASCII' if ascii_ else 'UTF-8'),
           (high(rest(raw)) == 0) == ascii_ and
           (NOTICE in s[0]) == ascii_, (high(rest(raw)), s[0]))

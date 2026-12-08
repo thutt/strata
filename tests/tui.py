@@ -83,6 +83,11 @@ from waitbound import reap   # noqa: E402,F401
 import hostsys
 
 
+# The times at which the texts of the steps 'waitfor' appeared, for a test
+# that bounds how long the program took to show something.
+matched_at = []
+
+
 def printer_entries(queues=('laser', 'office')):
     """The entries of the Printer field of a Print panel, in the order in
     which the space bar steps through them: File only, PDF viewer, each
@@ -539,6 +544,8 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             if want not in scr.dump():
                 trace('waitfor %r ended at its limit of %.0f s' % (
                     want, WAITFOR_LIMIT))
+            else:
+                matched_at.append(time.time())
             on_event = True
         elif line.startswith('sizehook:'):
             # Arm the hook of a debug build (STRATA_TEST_WINCH_FILE in env):

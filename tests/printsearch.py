@@ -29,6 +29,7 @@ the keys of the panel and reads the screen.  Nothing is sent to a printer.
 import sys as _s; _s.dont_write_bytecode = True
 import os, re, shutil, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 import tui
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -126,8 +127,9 @@ check('the search shows the network devices with their address',
 check('a device of another class and a backend with no address are not '
       'shown', 'serial://dev/ttyS0' not in s and 'network ipp' not in s, s)
 check('a socket device gets the command with a driver to look for',
-      'sudo /usr/sbin/lpadmin -p printer_192_168_1_201 -E' in s and
-      '-m DRIVER' in s and '/usr/sbin/lpinfo -m' in s, s)
+      'sudo %s/lpadmin -p printer_192_168_1_201 -E' % hostsys.PRINT_ADMIN_DIR
+      in s and '-m DRIVER' in s and
+      '%s/lpinfo -m' % hostsys.PRINT_ADMIN_DIR in s, s)
 check('a dnssd device gets the command with -m everywhere and its name',
       'HP_LaserJet_P2015dn' in s and '-m everywhere' in s, s)
 check('the panel shows that Strata adds no queue', 'does not add a queue' in s,

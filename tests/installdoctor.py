@@ -147,7 +147,9 @@ def machine(programs, missing_tex=(), listpath=None):
     shortlist = os.path.join(top, 'prereqs.list')
     with open(shortlist, 'w') as f:
         f.write(''.join(list_items()))
+    # The machine that is stood in for is one with apt.
     return {'PATH': bindir, 'HOME': hm, 'LANG': 'C',
+            'STRATA_TEST_PLATFORM': 'linux',
             'TMPDIR': os.path.join(top, 'tmp'),
             'STRATA_PROGRAM_DIRS': progdir,
             'STRATA_PREREQS': listpath or shortlist}
