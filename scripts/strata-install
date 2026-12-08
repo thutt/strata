@@ -1399,9 +1399,10 @@ function show_installed
         names=""
         count=0
 
+        # No program is run for a file: some systems are slow to start one.
         for path in "${installed_files[@]+"${installed_files[@]}"}"; do
-            if [ "$(dirname "${path}")" = "${dir}" ]; then
-                names="${names} $(basename "${path}")"
+            if [ "${path%/*}" = "${dir}" ]; then
+                names="${names} ${path##*/}"
                 count=$((count + 1))
             fi
         done
