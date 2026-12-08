@@ -33,7 +33,12 @@ the checks of the test fail then, as they must.  tests/xresttest.py tests
 these functions.
 """
 import sys as _s; _s.dont_write_bytecode = True
+import os
+import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 
 LIMIT = 60.0
 
@@ -45,14 +50,11 @@ SAMPLES = 8
 
 
 def asleep(pid):
-    """Whether the process is blocked (state S in /proc), or gone."""
-    try:
-        with open('/proc/%d/stat' % pid) as f:
-            state = f.read().rsplit(')', 1)[1].split()[0]
-    except (OSError, IndexError):
-        return True
+    """Whether the process is blocked (state S), or gone.  FreeBSD writes I
+    for a process that has slept for a long time."""
+    one = hostsys.process(pid)
 
-    return state in ('S', 'Z', 'X')
+    return one is None or one[0] in ('S', 'I', 'Z', 'X')
 
 
 def at_rest(pid, limit=LIMIT):

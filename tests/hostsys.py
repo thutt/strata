@@ -69,6 +69,44 @@ def memory(pid):
     return out
 
 
+def process(pid):
+    """The state letter and the parent of a process, or None when there is no
+    such process."""
+    status = '/proc/%d/stat' % pid
+
+    if os.path.isdir('/proc/self'):
+        try:
+            with open(status) as f:
+                fields = f.read().rsplit(')', 1)[1].split()
+        except (OSError, IndexError):
+            return None
+
+        return fields[0], int(fields[1])
+
+    return processes().get(pid)
+
+
+def processes():
+    """Every process: its number, with the state letter and the parent."""
+    found = {}
+
+    if os.path.isdir('/proc/self'):
+        for name in os.listdir('/proc'):
+            one = process(int(name)) if name.isdigit() else None
+
+            if one is not None:
+                found[int(name)] = one
+    else:
+        r = subprocess.run(['ps', 'axww', '-o', 'pid=,state=,ppid='],
+                           capture_output=True, text=True, timeout=60)
+
+        for line in r.stdout.splitlines():
+            pid, state, parent = line.split()
+            found[int(pid)] = (state[0], int(parent))
+
+    return found
+
+
 def value(variable):
     """The value of a variable of the file of the system."""
     return _ask('printf "%%s" "${%s}"' % variable)
@@ -80,5 +118,10 @@ def package(linux_name):
 
 
 NAME = value('platform_name')
+# The options that a test needs to compile a program of its own with X11.
+X_FLAGS = [] if NAME == 'linux' else [
+    '-I' + value('platform_include_dirs[-1]'),
+    '-L' + os.path.join(os.path.dirname(
+        value('platform_include_dirs[-1]')), 'lib')]
 MAKE = value('platform_make')
 PREREQS = os.path.join(_project, 'scripts', value('platform_prereqs'))

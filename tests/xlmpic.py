@@ -111,6 +111,7 @@ if not os.path.exists(os.path.join(bindir, 'stred')):
     sys.exit(0)
 
 sys.path.insert(0, os.path.join(root, 'manual'))
+import hostsys
 import shots
 import tui
 
@@ -621,11 +622,8 @@ try:
     t_start = float(started[1])
 
     def dead():
-        try:
-            st = open('/proc/%d/stat' % pid).read().split(')')[-1].split()[0]
-        except OSError:
-            return True
-        return st == 'Z'
+        one = hostsys.process(pid)
+        return one is None or one[0] == 'Z'
 
     while not dead() and time.time() - t_start < 12:
         time.sleep(0.05)
