@@ -20,6 +20,7 @@
  * name.  It needs nothing of the screen, so the programs that read documents
  * and the tests can use it.
  */
+#include "platform.h"
 #include "template.h"
 #include "util.h"
 #include <dirent.h>
@@ -81,12 +82,11 @@ template_dirs(char (*dirs)[PATH_MAX], int cap)
         path_join(dirs[n++], PATH_MAX, cfg, "templates");
     }
 
-    k = readlink("/proc/self/exe", self, sizeof self - 20);
+    k = platform_self_path(self, sizeof self - 19);
 
     if (k > 0 && n < cap) {
         char *sl;
 
-        self[k] = '\0';
         sl = strrchr(self, '/');
 
         if (sl != NULL) {
@@ -345,12 +345,11 @@ template_find(const char *name, const char *dir, char *out, size_t cap)
     }
 
     /* The folder of the running program itself, as before. */
-    k = readlink("/proc/self/exe", self, sizeof self - 1);
+    k = platform_self_path(self, sizeof self);
 
     if (k > 0) {
         char *sl;
 
-        self[k] = '\0';
         sl = strrchr(self, '/');
 
         if (sl != NULL) {

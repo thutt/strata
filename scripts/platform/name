@@ -1,0 +1,33 @@
+#!/bin/bash
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Prints the name of the platform of this machine, which names the files
+# scripts/platform/NAME.sh and NAME.mk and the source src/platform_NAME.c.
+# This is the one place of the scripts that asks the machine what it is; it
+# runs no program, so that it works with an empty PATH.
+# Run it as: bash scripts/platform/name
+#
+set -o pipefail;
+set -o nounset;
+set -o errexit;
+
+case "${OSTYPE}" in
+    linux*)   echo "linux" ;;
+    freebsd*) echo "freebsd" ;;
+    netbsd*)  echo "netbsd" ;;
+    openbsd*) echo "openbsd" ;;
+    *)        echo "unknown" ;;
+esac

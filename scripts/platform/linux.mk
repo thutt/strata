@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+# What the Makefiles need to know of Linux (Debian and Ubuntu).
+
+# The feature macros of every compilation.
+PLATFORM_CPPFLAGS = -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=700
+
+# The options of every link that name folders of libraries.
+PLATFORM_LDFLAGS  =
+
+# Where the headers of X11 and Xft are, and those of FreeType.
+X_INCLUDE         = /usr/include
+FREETYPE_CFLAGS   = -I/usr/include/freetype2
+
+# The packages that hold the headers, for the messages.
+PKG_X11_DEV       = libx11-dev
+PKG_XFT_DEV       = libxft-dev
+PKG_FONTCONFIG_DEV = libfontconfig-dev
+PKG_FREETYPE_DEV  = libfreetype-dev
+PKG_PNG_DEV       = libpng-dev

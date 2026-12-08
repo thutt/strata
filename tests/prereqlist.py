@@ -252,6 +252,8 @@ iscript = os.path.join(tmp, 'iscripts')
 os.makedirs(iscript)
 shutil.copy(install, os.path.join(iscript, 'strata-install'))
 shutil.copy(listfile, os.path.join(iscript, 'prereqs.list'))
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(iscript, 'platform'))
 env = {'PATH': tools, 'LANG': 'C', 'HOME': os.path.join(tmp, 'home')}
 os.makedirs(env['HOME'])
 st, out = run(['bash', os.path.join(iscript, 'strata-install'), '--check'],

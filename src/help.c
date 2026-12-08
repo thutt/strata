@@ -16,6 +16,7 @@
 
 /* help.c - read the help file and break its topics into lines.  The format
  * of the file is described in help.h. */
+#include "platform.h"
 #include "util.h"
 #include "help.h"
 #include "readfile.h"
@@ -753,14 +754,13 @@ help_find_near_program(char *buf, unsigned n)
                                       "/../share/strata/strata.hlp",
                                       NULL};
     char self[1024];
-    ssize_t k = readlink("/proc/self/exe", self, sizeof self - 1);
+    long k = platform_self_path(self, sizeof self);
     char *sl;
 
     if (k <= 0) {
         return NULL;
     }
 
-    self[k] = '\0';
     sl = strrchr(self, '/');
 
     if (sl == NULL) {
@@ -789,9 +789,6 @@ const char *
 help_find_file(const char *hint, char *buf, unsigned n)
 {
     const char *first[] = {hint, getenv("STRATA_HELP"), "strata.hlp", NULL};
-    const char *last[] = {"/usr/local/share/strata/strata.hlp",
-                          "/usr/share/strata/strata.hlp",
-                          NULL};
 
     for (int i = 0; first[i] != NULL; i++) {
         if (first[i][0] != '\0' && access(first[i], R_OK) == 0) {
@@ -808,9 +805,13 @@ help_find_file(const char *hint, char *buf, unsigned n)
         return buf;
     }
 
-    for (int i = 0; last[i] != NULL; i++) {
-        if (access(last[i], R_OK) == 0) {
-            snprintf(buf, n, "%s", last[i]);
+    for (int i = 0; platform_share_dirs[i] != NULL; i++) {
+        char path[1200];
+
+        snprintf(path, sizeof path, "%s/strata.hlp", platform_share_dirs[i]);
+
+        if (access(path, R_OK) == 0) {
+            snprintf(buf, n, "%s", path);
 
             return buf;
         }

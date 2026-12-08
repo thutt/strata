@@ -19,6 +19,7 @@
  * (docs/SPELL.txt): a bar of commands on the top lines, the unknown word, the
  * text round it, and the document, section and dictionary at the bottom.
  */
+#include "platform.h"
 #include "spellui.h"
 #include "config.h"
 #include "spell.h"
@@ -734,10 +735,12 @@ have_checker(void)
         return 1;
     }
 
-    popup_text("Spell", "No spelling checker was found.  Install the "
-                        "packages hunspell and hunspell-en-us (or aspell "
-                        "and aspell-en); the install script of Strata "
-                        "installs them.");
+    char text[256];
+
+    snprintf(text, sizeof text,
+             "No spelling checker was found.  %s; the install script of "
+             "Strata installs them.", platform_spell_install);
+    popup_text("Spell", text);
 
     return 0;
 }

@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* printjob.c - strprint and lp as child processes; see printjob.h. */
+#include "platform.h"
 #include "util.h"
 #include "printjob.h"
 #include "sysprog.h"
@@ -1208,15 +1209,15 @@ pj_search_report(const PjSearch *s, char *out, size_t cap)
         }
 
         o += (size_t)snprintf(out + o, cap - o,
-                              "   sudo /usr/sbin/lpadmin -p %s -E \\\n"
+                              "   sudo %s -p %s -E \\\n"
                               "        -v %s \\\n"
-                              "        -m %s\n", d->name, d->uri,
+                              "        -m %s\n", platform_lpadmin, d->name, d->uri,
                               d->driverless != 0 ? "everywhere" : "DRIVER");
 
         if (d->driverless == 0 && o + 1 < cap) {
             o += (size_t)snprintf(out + o, cap - o,
-                                  "   Find DRIVER with: /usr/sbin/lpinfo -m "
-                                  "| grep -i MODEL\n");
+                                  "   Find DRIVER with: %s -m "
+                                  "| grep -i MODEL\n", platform_lpinfo);
         }
     }
 
@@ -1636,22 +1637,22 @@ viewer_form_ok(const char *s)
  * setting is empty: never the environment variable PATH and never the
  * current directory.
  */
-static const char *const viewer_system_dirs[] = {"/usr/bin", "/usr/local/bin",
-                                                 "/bin", NULL};
-static const char *const *viewer_dirs = viewer_system_dirs;
+/* NULL means the folders of the system (platform_viewer_dirs). */
+static const char *const *viewer_dirs;
 
 
 void
 pj_viewer_dirs_set(const char *const *dirs)
 {
-    viewer_dirs = dirs != NULL ? dirs : viewer_system_dirs;
+    viewer_dirs = dirs;
 }
 
 
 static int
 viewer_find(const char *name, char *out, size_t cap, int *unsafe)
 {
-    const char *const *dirs = viewer_dirs;
+    const char *const *dirs = viewer_dirs != NULL ? viewer_dirs :
+                                                    platform_viewer_dirs;
     int st;
 
     if (strchr(name, '/') != NULL) {
@@ -1868,8 +1869,9 @@ pj_viewer_check(const char *setting, char *found, size_t fcap, char *why,
 
     if (viewer_form_ok(setting) == 0) {
         snprintf(why, wcap, "The PDF viewer must be given with its full "
-                            "path, such as /usr/bin/evince (letters, digits "
-                            "and . _ + - only, no space, no ..)");
+                            "path, such as %s (letters, digits "
+                            "and . _ + - only, no space, no ..)",
+                 platform_example_viewer);
 
         return PJ_VIEWER_BAD_FORM;
     }

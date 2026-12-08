@@ -32,7 +32,7 @@
 # exported, and the shell is left untouched, when the check (or any other
 # validation) fails.
 #
-# Exports   STRATA_HOST_OS     linux
+# Exports   STRATA_HOST_OS     linux, freebsd, netbsd or openbsd
 #           STRATA_DIR         the source tree: <project>
 #           STRATA_ROOT        the project directory (the root of the
 #                              repository: it holds scripts/ and the source
@@ -55,7 +55,7 @@
 # Functions strata-show-config, strata-set-build-type TYPE,
 #           strata-check-build-dir DIR
 #
-# Linux, bash or zsh.  (Modelled on the Oberon project's scripts/setup.)
+# Linux and the systems that scripts/platform has a file for; bash or zsh.  (Modelled on the Oberon project's scripts/setup.)
 
 function _strata_usage {
     echo "usage: source scripts/setup" \
@@ -73,7 +73,10 @@ function strata-check-build-dir {
         echo "setup: no build directory given" >&2
         return 1
     fi
-    target=$(realpath -m -- "${want}") || {
+    local scripts="${3:-${STRATA_DIR:-${root}}/scripts}" plat
+    plat=$(bash "${scripts%/scripts}/scripts/platform/name") || return 1
+    target=$(bash -c '. "${1}" && platform_realpath "${2}"' realpath \
+                  "${scripts%/scripts}/scripts/platform/${plat}.sh" "${want}") || {
         echo "setup: cannot resolve '${want}'" >&2
         return 1
     }
@@ -123,7 +126,7 @@ function strata-set-build-type {
 }
 
 function _strata_setup {
-    local self sdir dir root bod btype base target
+    local self sdir dir root bod btype base target plat
     if [ -n "${BASH_VERSION:-}" ]; then
         self="${BASH_SOURCE[0]}"
         if [ "${self}" = "${0}" ]; then
@@ -137,14 +140,14 @@ function _strata_setup {
         echo "setup: needs bash or zsh" >&2
         return 1
     fi
-    case "$(uname -s)" in
-        Linux) ;;
-        *) echo "setup: only Linux has been tested" \
-                "(uname -s = $(uname -s))" >&2
-           return 1;;
-    esac
     # this scripts/ directory
     sdir=$(cd "$(dirname -- "${self}")" && pwd -P) || return 1
+    plat=$(bash "${sdir}/platform/name") || return 1
+    if [ ! -r "${sdir}/platform/${plat}.sh" ]; then
+        echo "setup: this system is not supported" \
+             "(scripts/platform has no file for it)" >&2
+        return 1
+    fi
     # the project directory
     root=$(cd "${sdir}/.." && pwd -P) || return 1
     # the source tree: the root of the repository (the same directory as the
@@ -196,7 +199,7 @@ function _strata_setup {
     fi
 
     # validate everything before exporting anything
-    target=$(strata-check-build-dir "${bod}" "${root}") || return 1
+    target=$(strata-check-build-dir "${bod}" "${root}" "${sdir}") || return 1
     base=$(basename -- "${target}")
     case "${base}" in
         debug|release|asan)
@@ -212,7 +215,7 @@ function _strata_setup {
            return 1;;
     esac
 
-    export STRATA_HOST_OS=linux STRATA_DIR="${dir}" STRATA_ROOT="${root}"
+    export STRATA_HOST_OS="${plat}" STRATA_DIR="${dir}" STRATA_ROOT="${root}"
     export STRATA_BUILD_TYPE="${btype}" STRATA_BUILD_ROOT="${target}"
     export STRATA_BUILD_DIR="${target}/${btype}"
     case ":${PATH}:" in

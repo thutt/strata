@@ -44,7 +44,7 @@ PYT_LONG = TEST_LIMIT=7200 $(PYT)
 # tree that has no script, or no git repository, is an unsupported build
 # configuration.  The version has spaces, so every use of it is quoted.
 VERSION  := $(shell if test -x $(SRCROOT)/scripts/strata-version; then \
-                $(SRCROOT)/scripts/strata-version $(SRCROOT); \
+                bash $(SRCROOT)/scripts/strata-version $(SRCROOT); \
             else echo UNSUPPORTED BUILD CONFIGURATION; fi)
 # The version as one word of a shell command line: each space has a backslash
 # before it, and the sub-makes and the recipes pass the word on unchanged.
@@ -71,30 +71,10 @@ else
 Q        = @
 endif
 
-# Strict by default: every warning below is an error.
-WARN     = -std=c11 -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=700 -Werror \
-           -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion \
-           -Wcast-qual -Wcast-align=strict -Wpointer-arith \
-           -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations \
-           -Wold-style-definition -Wredundant-decls -Wnested-externs \
-           -Wformat=2 -Wformat-overflow=2 -Wformat-truncation=2 -Wundef \
-           -Wwrite-strings -Wfloat-equal -Wlogical-op -Wduplicated-cond \
-           -Wduplicated-branches -Wnull-dereference -Wjump-misses-init \
-           -Wswitch-default -Wswitch-enum -Wunused-macros -Wdouble-promotion \
-           -Walloca -Wvla -Wbad-function-cast -Wtrampolines \
-           -Warith-conversion -Wimplicit-fallthrough=5 -Wstrict-aliasing=2 \
-           -Wunused-const-variable=2 -Wcast-function-type \
-           -Wmissing-include-dirs -Wformat-signedness -Walloc-zero \
-           -Warray-bounds=2 -Wattribute-alias=2 -Wcomment -Wdate-time \
-           -Wdisabled-optimization -Winit-self -Winvalid-pch \
-           -Wmissing-field-initializers -Wshift-overflow=2 \
-           -Wstringop-overflow=4 -Wunused-parameter -Wunused-local-typedefs \
-           -Wtype-limits -Wunsafe-loop-optimizations -Wpacked \
-           -Wvector-operation-performance -Wmultistatement-macros \
-           -Wenum-conversion -Wsizeof-array-argument -Wstack-protector \
-           -fstrict-flex-arrays=3 -Wstrict-flex-arrays \
-           -Wtrivial-auto-var-init -Wfree-nonheap-object \
-           -Wuse-after-free=3 -Wdangling-pointer=2 -Wanalyzer-too-complex
+# The platform of this machine and what it needs (scripts/platform).
+PLATFORM := $(shell bash $(SRCROOT)/scripts/platform/name)
+include $(SRCROOT)/scripts/platform/$(PLATFORM).mk
+include $(SRCROOT)/scripts/platform/warnings.mk
 # The build type is also a preprocessor define that src/build_type.h turns
 # into the constants strata_debug, strata_release and strata_asan.
 ifeq ($(STRATA_BUILD_TYPE),release)
@@ -121,10 +101,11 @@ BIN     ?= $(O)/term
 DOCSRC  ?= tests/samples
 
 TERMO   ?= term
-LDLIBS  ?=
+LDLIBS  ?= $(PLATFORM_LDFLAGS)
 LIBOBJ   = $(BIN)/color.o $(BIN)/msdoc.o $(BIN)/readfile.o $(BIN)/layout.o $(BIN)/marker.o $(BIN)/diag.o \
            $(BIN)/log.o $(BIN)/vars.o $(BIN)/backup.o $(BIN)/calc.o \
-           $(BIN)/border.o $(BIN)/sysprog.o $(BIN)/texneed.o
+           $(BIN)/border.o $(BIN)/sysprog.o $(BIN)/texneed.o \
+           $(BIN)/platform.o
 EDOBJ    = $(BIN)/editor.o $(BIN)/view.o $(BIN)/move.o $(BIN)/fileops.o \
            $(BIN)/tplfind.o \
            $(BIN)/markereval.o $(BIN)/note.o $(BIN)/spell.o \
@@ -200,11 +181,11 @@ docversion:
 # when it is run directly, and uninstall runs it with the options of
 # INSTALL_ARGS.
 install:
-	$(SRCROOT)/scripts/strata-install-tarball $(abspath $(O)) \
+	bash $(SRCROOT)/scripts/strata-install-tarball $(abspath $(O)) \
 	    $(STRATA_BUILD_TYPE)
 
 uninstall:
-	$(SRCROOT)/scripts/strata-install --uninstall $(INSTALL_ARGS)
+	bash $(SRCROOT)/scripts/strata-install --uninstall $(INSTALL_ARGS)
 
 # The compiler writes the dependencies of each object (-MMD -MP): the file
 # NAME.d next to NAME.o lists the headers that the source includes, and the
@@ -219,6 +200,11 @@ $(BIN)/main.o $(BIN)/str.o $(BIN)/strprint: $(O)/version
 
 # A change of this Makefile (the flags, say) builds everything again.
 $(BIN)/%.o: $(SRC)/%.c Makefile | $(BIN)
+	$(Q)echo "  CC   $@"
+	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ $<
+
+# The one source of the platform interface (src/platform.h) of this machine.
+$(BIN)/platform.o: $(SRC)/platform_$(PLATFORM).c Makefile | $(BIN)
 	$(Q)echo "  CC   $@"
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ $<
 
@@ -273,7 +259,8 @@ $(O)/strata.hlp: $(HELPSRC)
 	$(Q)mkdir -p $(O)
 	$(Q)cat $(HELPSRC) > $@
 
-$(BIN)/helptest: tests/helptest.c $(BIN)/help.o $(BIN)/readfile.o | $(BIN)
+$(BIN)/helptest: tests/helptest.c $(BIN)/help.o $(BIN)/readfile.o \
+        $(BIN)/platform.o | $(BIN)
 	$(Q)echo "  LD   $@"
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
@@ -435,7 +422,8 @@ $(BIN)/pjtest: tests/pjtest.c $(LIBOBJ) $(BIN)/pvcore.o $(BIN)/printjob.o \
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
 # The unit tests of the search for programs: the fixed folders, no PATH.
-$(BIN)/sptest: tests/sptest.c $(BIN)/sysprog.o $(BIN)/log.o | $(BIN)
+$(BIN)/sptest: tests/sptest.c $(BIN)/sysprog.o $(BIN)/log.o \
+        $(BIN)/platform.o | $(BIN)
 	$(Q)echo "  LD   $@"
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
@@ -468,7 +456,8 @@ $(BIN)/incltest: tests/incltest.c $(LIBOBJ) $(PRINTOBJ) | $(BIN)
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
 # The unit tests of the log of a run: the socket interface and the collector.
-$(BIN)/logtest: tests/logtest.c $(BIN)/log.o $(BIN)/logrun.o | $(BIN)
+$(BIN)/logtest: tests/logtest.c $(BIN)/log.o $(BIN)/logrun.o \
+        $(BIN)/platform.o | $(BIN)
 	$(Q)echo "  LD   $@"
 	$(Q)$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d -o $@ \
 	    $(filter %.c %.o,$^) $(LDLIBS)
@@ -556,6 +545,7 @@ test: $(BIN)/roundtrip $(BIN)/tabcheck $(BIN)/edtest $(BIN)/memtest \
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/editorial.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/codestyle.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/copyright.py
+	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/platformrules.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/version.py $(O)
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/latexname.py
 	PYTHONDONTWRITEBYTECODE=1 $(PYT) tests/srcwords.py
@@ -622,9 +612,9 @@ smoke-quick: term $(BIN)/sectags
 
 # X11 frontend (needs libx11-dev): same programs, a window instead of a terminal
 # -> $(O)/x11/
-XFT_H := $(wildcard /usr/include/X11/Xft/Xft.h)
+XFT_H := $(wildcard $(X_INCLUDE)/X11/Xft/Xft.h)
 ifneq ($(XFT_H),)
-XFTFLAGS = -DHAVE_XFT -I/usr/include/freetype2
+XFTFLAGS = -DHAVE_XFT $(FREETYPE_CFLAGS)
 XFTLIBS  = -lXft -lfontconfig
 endif
 
@@ -647,16 +637,16 @@ XFT_STAMP_MADE := $(shell mkdir -p $(dir $(XFT_STAMP)); \
 $(BIN)/$(TERMO).o: $(XFT_STAMP)
 endif
 x11:
-	$(Q)test -f /usr/include/X11/Xlib.h || { \
-	    echo "x11: Xlib.h not found; install libx11-dev."; exit 1; }
+	$(Q)test -f $(X_INCLUDE)/X11/Xlib.h || { \
+	    echo "x11: Xlib.h not found; install $(PKG_X11_DEV)."; exit 1; }
 	$(Q)test -n "$(XFTFLAGS)" || echo "x11: NOTE: built without Xft (the" \
 	    "headers of Xft are not found): the text uses the fonts of the X" \
-	    "server.  Install libxft-dev, libfontconfig-dev and" \
-	    "libfreetype-dev for the anti-aliased text."
+	    "server.  Install $(PKG_XFT_DEV), $(PKG_FONTCONFIG_DEV) and" \
+	    "$(PKG_FREETYPE_DEV) for the anti-aliased text."
 	$(Q)$(MAKE) --no-print-directory $(O)/strata.hlp templates-link
 	$(Q)$(MAKE) --no-print-directory BIN=$(O)/x11 TERMO=term_x11 \
 	    CFLAGS='$(CFLAGS) $(XFTFLAGS)' \
-	LDLIBS='-lX11 $(XFTLIBS)' $(O)/x11/stred $(O)/x11/str \
+	LDLIBS='$(PLATFORM_LDFLAGS) -lX11 $(XFTLIBS)' $(O)/x11/stred $(O)/x11/str \
 	    $(O)/x11/strprint
 
 # The DVI viewer of F12, Print, Preview.  Its objects go to the build
@@ -669,15 +659,15 @@ x11:
 # the rest of Strata works without the viewer.  strata-build repeats it in
 # its closing lines.  A viewer that an earlier build made is removed then, so
 # that a stale program is not listed as the Viewer.
-DVIVIEW_HEADERS := X11/Xlib.h:libx11-dev ft2build.h:libfreetype-dev \
-                   png.h:libpng-dev
+DVIVIEW_HEADERS := X11/Xlib.h:$(PKG_X11_DEV) \
+                   ft2build.h:$(PKG_FREETYPE_DEV) png.h:$(PKG_PNG_DEV)
 dviview:
 	$(Q)missing=""; \
 	for spec in $(DVIVIEW_HEADERS); do \
 	    h=$${spec%%:*}; \
 	    p=$${spec#*:}; \
 	    if ! printf '#include <%s>\n' "$$h" | \
-	        $(CC) -I/usr/include/freetype2 -E -x c - >/dev/null 2>&1; then \
+	        $(CC) $(FREETYPE_CFLAGS) -E -x c - >/dev/null 2>&1; then \
 	        missing="$$missing $$p"; \
 	    fi; \
 	done; \

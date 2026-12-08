@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* The MyThes reader; see thesaurus.h and docs/THESAURUS.txt. */
+#include "platform.h"
 #include "util.h"
 #include "layout.h"
 #include "thesaurus.h"
@@ -29,7 +30,6 @@
 
 #define TH_KEY (3 * TH_HEAD)
 #define TH_MAXCAND 40
-#define TH_USUAL "/usr/share/mythes"
 
 /* A file that is mapped, or not. */
 typedef struct {
@@ -320,7 +320,11 @@ th_find(void)
     if (env != NULL) {
         open_path(env);
     } else {
-        open_path(TH_USUAL);
+        char dir[sizeof th.path];
+
+        if (platform_thesaurus_dir(dir, sizeof dir) == 0) {
+            open_path(dir);
+        }
     }
 }
 

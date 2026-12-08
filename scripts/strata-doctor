@@ -45,6 +45,22 @@ missing_packages=()
 intro_done="no"
 
 
+# Reads what differs between systems: the file installed next to this script
+# (bin/../share/strata/platform.sh), or the file of a source tree.
+function load_platform
+{
+    local file="${script_dir}/../share/strata/platform.sh"
+
+    if [ ! -r "${file}" ]; then
+        file="${script_dir}/platform/$("${BASH}" "${script_dir}/platform/name" \
+              2>/dev/null).sh"
+    fi
+
+    [ -r "${file}" ] || die "the file of the system, platform.sh, was not found."
+    . "${file}"
+}
+
+
 # Prints the help text.
 function usage
 {
@@ -52,7 +68,7 @@ function usage
 usage: strata-doctor [--all] [--quiet]
 
 Lists the optional programs, files and libraries that Strata can use and that
-this machine does not have.  For each one it names the Debian or Ubuntu
+this machine does not have.  For each one it names the ${platform_system}
 package and the feature that is lost without it.  Nothing is installed.
 
   --all     Also list what is present.
@@ -109,11 +125,12 @@ function make_program_dirs
     local dir
     local names
 
-    program_dirs=(/usr/bin /bin /usr/local/bin /usr/sbin)
+    program_dirs=("${platform_program_dirs[@]}")
 
     while IFS= read -r dir; do
         program_dirs+=("${dir}")
-    done < <(ls -d /usr/local/texlive/*/bin/* 2>/dev/null | sort -r || true)
+    done < <(ls -d "${platform_texlive_root}"/*/bin/* 2>/dev/null |
+             sort -r || true)
 
     if [ -n "${STRATA_PROGRAM_DIRS:-}" ]; then
         IFS=':' read -r -a names <<<"${STRATA_PROGRAM_DIRS}"
@@ -238,10 +255,7 @@ function print_intro
     fi
 
     intro_done="yes"
-    echo "Optional programs, files and libraries that Strata can use (Debian"
-    echo "and Ubuntu package names; they are the same on Ubuntu 24.04 and"
-    echo "26.04).  What is missing is listed below with the package and with"
-    echo "what is lost without it."
+    platform_doctor_intro
     echo
 }
 
@@ -309,7 +323,9 @@ function check_items
                 fi
                 ;;
             dir)
-                if [ -d "${name}" ]; then
+                # The name may be a pattern of folder names.
+                if compgen -G "${name}" >/dev/null && [ -d "$(
+                       compgen -G "${name}" | head -n 1)" ]; then
                     present="yes"
                 fi
                 ;;
@@ -327,6 +343,8 @@ function check_items
     done < "${list_file}"
 }
 
+
+load_platform
 
 while [ ${#} -gt 0 ]; do
     case "${1}" in
@@ -376,11 +394,14 @@ if [ "${quiet}" != "yes" ]; then
     echo
     echo "An administrator installs the packages with:"
     echo
-    echo "    sudo apt-get install --no-install-recommends \\"
+    echo "    ${platform_install_command} \\"
     echo "${missing_packages[*]}" | fold -s -w 66 |
         sed -e 's/ *$//' -e '$!s/$/ \\/' -e 's/^/        /'
-    echo
-    echo "If it fails with 404 Not Found, run sudo apt-get update first."
+
+    if [ -n "${platform_install_failed}" ]; then
+        echo
+        echo "${platform_install_failed}"
+    fi
 fi
 
 exit 1

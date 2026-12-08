@@ -470,6 +470,8 @@ os.makedirs(os.path.join(sp, 'scripts'))
 os.makedirs(os.path.join(sp, 'manual', 'doc'))
 for n in ('strata-install-tarball', 'strata-install', 'INSTALL-USER.txt'):
     shutil.copy2(os.path.join(scripts, n), os.path.join(sp, 'scripts', n))
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(sp, 'scripts', 'platform'))
 for n in listed_docs:
     if n != 'GettingStarted.doc':
         # A name with a folder (challenge/challenge.doc) is below manual.
@@ -519,6 +521,8 @@ check('install: a release directory made without the manuals is fatal and '
 # not hold every manual; that is fatal, and the tarball is removed.
 spoil_dir = os.path.join(tmp, 'spoiled')
 os.makedirs(spoil_dir)
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(spoil_dir, 'platform'))
 
 
 def spoiled_install(fname, old, new):
@@ -563,6 +567,8 @@ mut = os.path.join(tmp, 'mut', 'scripts')
 os.makedirs(mut)
 for n in ('strata-install-tarball', 'strata-install', 'INSTALL-USER.txt'):
     shutil.copy2(os.path.join(scripts, n), os.path.join(mut, n))
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(mut, 'platform'))
 # The spoiled tarball script uses the real install script, which needs the
 # tree of the project; the spoiled install script is only started with sh.
 menv = dict(env, STRATA_INSTALL_SCRIPT=os.path.join(scripts,
@@ -638,6 +644,8 @@ else:
 # one, which the check of the request refuses.
 mb = os.path.join(tmp, 'mut', 'strata-build')
 shutil.copy2(build_script, mb)
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(tmp, 'mut', 'platform'))
 data = open(mb).read()
 spot = '        echo "  X11:      ${build}/x11/stred and ${build}/x11/str"\n'
 if spot in data:
@@ -678,8 +686,8 @@ restore('strata-install')
 
 
 # ---- the mutations of the rule about the manuals ---------------------------
-layer1 = ('"${install_script}" --build-dir "${build_dir}" --check-manuals || '
-          'exit 1\n')
+layer1 = ('"${BASH}" "${install_script}" --build-dir "${build_dir}" '
+          '--check-manuals || exit 1\n')
 restore('strata-install-tarball')
 data = open(os.path.join(mut, 'strata-install-tarball')).read()
 start = data.find('if [ -n "${absent}" ]; then')

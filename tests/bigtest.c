@@ -30,6 +30,7 @@
  * after that part of the document.
  */
 #define _GNU_SOURCE
+#include "../src/platform.h"
 #include "../src/util.h"
 #include "../src/editor.h"
 #include "../src/fileops.h"
@@ -54,31 +55,6 @@ now(void)
 }
 
 
-/* The peak memory of the process in kilobytes. */
-static long
-peak_kb(void)
-{
-    char line[256];
-    long v = -1;
-    FILE *f = fopen("/proc/self/status", "r");
-
-    if (f == NULL) {
-        return -1;
-    }
-
-    while (fgets(line, sizeof line, f) != NULL) {
-        if (strncmp(line, "VmHWM:", 6) == 0) {
-            v = strtol(line + 6, NULL, 10);
-            break;
-        }
-    }
-
-    fclose(f);
-
-    return v;
-}
-
-
 /*
  * Print the time of a step that did count commands, and fail when one of
  * them took more than the limit on the average.
@@ -88,7 +64,7 @@ steps(const char *what, long t0, int count)
 {
     long ms = now() - t0;
 
-    printf("%-34s %6ld ms  peak %7ld KB\n", what, ms, peak_kb());
+    printf("%-34s %6ld ms  peak %7ld KB\n", what, ms, platform_peak_rss_kb());
 
     if (ms > limit_ms * count) {
         printf("FAIL %s took %ld ms, the limit is %ld ms\n", what, ms,
@@ -470,7 +446,7 @@ main(int argc, char **argv)
     remove(out1);
     remove(out2);
     doc_free(d);
-    printf("peak memory %ld KB\n", peak_kb());
+    printf("peak memory %ld KB\n", platform_peak_rss_kb());
 
     if (fails != 0) {
         printf("bigtest: %d FAILED\n", fails);

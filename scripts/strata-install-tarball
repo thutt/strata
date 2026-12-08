@@ -46,6 +46,7 @@ export STRATA_MANUALS_HINT="scripts/strata-build manual"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project_dir="$(dirname "${script_dir}")"
 install_script="${STRATA_INSTALL_SCRIPT:-${script_dir}/strata-install}"
+. "${script_dir}/platform/$("${BASH}" "${script_dir}/platform/name").sh"
 
 # Stops with a message on the error output.
 function die
@@ -111,7 +112,7 @@ esac
 
 # Every manual and the PDF file of every manual must be there: this is checked
 # before anything is made, and a missing one is a fatal error that names it.
-"${install_script}" --build-dir "${build_dir}" --check-manuals || exit 1
+"${BASH}" "${install_script}" --build-dir "${build_dir}" --check-manuals || exit 1
 
 # The name: letters, digits, dot, underscore and hyphen; any run of other
 # characters (a space, a slash) becomes one hyphen.
@@ -145,7 +146,7 @@ fi
 mkdir -p -- "${release_root}"
 made_stage="${stage}"
 
-"${install_script}" --build-dir "${build_dir}" \
+"${BASH}" "${install_script}" --build-dir "${build_dir}" \
     --make-release "${stage}" --quiet
 sed -e "s/@NAME@/${safe}/g" "${script_dir}/INSTALL-USER.txt" \
     > "${stage}/INSTALL.txt"
@@ -157,13 +158,13 @@ chmod 755 -- "${stage}"
 
 rm -f -- "${tarball}" "${tarball}.sha256"
 made_tarball="${tarball}"
-tar --sort=name --owner=0 --group=0 --numeric-owner "--mtime=@${epoch}" \
+"${platform_tar}" --sort=name --owner=0 --group=0 --numeric-owner "--mtime=@${epoch}" \
     -C "${release_root}" -cf - "${name}" | xz -9e > "${tarball}"
 
 # The second check, on the tarball itself: its payload holds every manual
 # document and every PDF file of a manual.
 made_list="$(mktemp "${TMPDIR:-/tmp}/strata-tarball-list.XXXXXX")"
-tar -tJf "${tarball}" > "${made_list}"
+"${platform_tar}" -tJf "${tarball}" > "${made_list}"
 absent=""
 
 while read -r kind file; do
@@ -176,7 +177,7 @@ while read -r kind file; do
     if ! grep -qxF -- "${path}" "${made_list}"; then
         absent="${absent}  missing from the tarball: ${path}"$'\n'
     fi
-done < <("${install_script}" --list-manuals)
+done < <("${BASH}" "${install_script}" --list-manuals)
 
 if [ -n "${absent}" ]; then
     {
@@ -187,7 +188,7 @@ if [ -n "${absent}" ]; then
     exit 1
 fi
 
-(cd "${build_dir}" && sha256sum "${name}.tar.xz" > "${name}.tar.xz.sha256")
+(cd "${build_dir}" && platform_sha256sum "${name}.tar.xz" > "${name}.tar.xz.sha256")
 finished="yes"
 
 echo "strata-install-tarball: made ${tarball}"

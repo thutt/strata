@@ -37,29 +37,11 @@ BUILD   ?= $(OUT)/dviview-obj
 PROG    ?= $(OUT)/term/dviview
 RESULTS ?= $(OUT)/dviview-results
 
-WARN     = -std=c11 -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=700 -Werror \
-           -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion \
-           -Wcast-qual -Wcast-align=strict -Wpointer-arith \
-           -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations \
-           -Wold-style-definition -Wredundant-decls -Wnested-externs \
-           -Wformat=2 -Wformat-overflow=2 -Wformat-truncation=2 -Wundef \
-           -Wwrite-strings -Wfloat-equal -Wlogical-op -Wduplicated-cond \
-           -Wduplicated-branches -Wnull-dereference -Wjump-misses-init \
-           -Wswitch-default -Wswitch-enum -Wunused-macros -Wdouble-promotion \
-           -Walloca -Wvla -Wbad-function-cast -Wtrampolines \
-           -Warith-conversion -Wimplicit-fallthrough=5 -Wstrict-aliasing=2 \
-           -Wunused-const-variable=2 -Wcast-function-type \
-           -Wmissing-include-dirs -Wformat-signedness -Walloc-zero \
-           -Warray-bounds=2 -Wattribute-alias=2 -Wcomment -Wdate-time \
-           -Wdisabled-optimization -Winit-self -Winvalid-pch \
-           -Wmissing-field-initializers -Wshift-overflow=2 \
-           -Wstringop-overflow=4 -Wunused-parameter -Wunused-local-typedefs \
-           -Wtype-limits -Wunsafe-loop-optimizations -Wpacked \
-           -Wvector-operation-performance -Wmultistatement-macros \
-           -Wenum-conversion -Wsizeof-array-argument -Wstack-protector \
-           -fstrict-flex-arrays=3 -Wstrict-flex-arrays \
-           -Wtrivial-auto-var-init -Wfree-nonheap-object \
-           -Wuse-after-free=3 -Wdangling-pointer=2 -Wanalyzer-too-complex
+# The platform of this machine and the compiler options (scripts/platform).
+PLATFORMDIR := ../../scripts/platform
+PLATFORM := $(shell bash $(PLATFORMDIR)/name)
+include $(PLATFORMDIR)/$(PLATFORM).mk
+include $(PLATFORMDIR)/warnings.mk
 
 # The build type is also a define that ../../src/build_type.h turns into
 # constants.  A standalone build is a debug build.
@@ -92,14 +74,14 @@ VERSION_MADE := $(shell mkdir -p $(BUILD); \
 $(BUILD)/main.o: $(VERSION_STAMP)
 endif
 
-CFLAGS  = -O2 $(WARN) $(TYPEDEF) -I/usr/include/freetype2 -iquote ../../src
-LDLIBS  = -lfreetype -lX11 -lpng -lm
+CFLAGS  = -O2 $(WARN) $(TYPEDEF) $(FREETYPE_CFLAGS) -iquote ../../src
+LDLIBS  = $(PLATFORM_LDFLAGS) -lfreetype -lX11 -lpng -lm
 OBJS    = $(BUILD)/main.o $(BUILD)/dvi.o $(BUILD)/font.o $(BUILD)/tfm.o \
           $(BUILD)/pk.o $(BUILD)/fontmap.o $(BUILD)/util.o \
           $(BUILD)/gfx.o $(BUILD)/gstate.o $(BUILD)/psi.o \
           $(BUILD)/jpeg.o $(BUILD)/image.o $(BUILD)/special.o \
           $(BUILD)/render.o $(BUILD)/log.o $(BUILD)/control.o \
-          $(BUILD)/mkfont.o $(BUILD)/sysprog.o
+          $(BUILD)/mkfont.o $(BUILD)/sysprog.o $(BUILD)/platform.o
 
 .PHONY: all test clean help
 
@@ -131,6 +113,10 @@ $(BUILD)/log.o: ../../src/log.c Makefile
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ $<
 
 $(BUILD)/sysprog.o: ../../src/sysprog.c Makefile
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ $<
+
+$(BUILD)/platform.o: ../../src/platform_$(PLATFORM).c Makefile
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ $<
 

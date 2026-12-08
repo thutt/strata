@@ -121,6 +121,13 @@ if have_all:
 # list of check-tools, so that the tool names the same packages.
 with open(os.path.join(root, 'Makefile')) as f:
     makefile = f.read()
+# The names of the packages are variables of the file of the system.
+with open(os.path.join(root, 'scripts', 'platform', 'linux.mk')) as f:
+    for line in f:
+        if line.startswith('PKG_'):
+            variable, value = line.split('=', 1)
+            makefile = makefile.replace('$(%s)' % variable.strip(),
+                                        value.strip())
 with open(os.path.join(root, 'scripts', 'check-tools')) as f:
     tools = f.read()
 for header, package in (('X11/Xlib.h', 'libx11-dev'),

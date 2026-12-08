@@ -69,6 +69,8 @@ def main():
     os.makedirs(tree); os.makedirs(out)
     shutil.copytree(os.path.join(root, 'src'), os.path.join(tree, 'src'))
     shutil.copy(os.path.join(root, 'Makefile'), tree)
+    shutil.copytree(os.path.join(root, 'scripts', 'platform'),
+        os.path.join(tree, 'scripts', 'platform'))
     os.makedirs(os.path.join(tree, 'tests'))
     for f in os.listdir(os.path.join(root, 'tests')):
         if f.endswith('.c') or f.endswith('.expect'):

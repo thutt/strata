@@ -28,6 +28,7 @@
  * cancels, F1 is help, and Keypad + (the '+' key) at the Document Name prompt
  * lists the available files.
  */
+#include "platform.h"
 #include "util.h"
 #include "comparemenu.h"
 #include "restoremenu.h"
@@ -240,10 +241,9 @@ default_msed(char *out, size_t cap)
         return;
     }
 
-    n = readlink("/proc/self/exe", self, sizeof self - 1);
+    n = platform_self_path(self, sizeof self);
 
     if (n > 0) {
-        self[n] = 0;
         char *sl = strrchr(self, '/');
 
         if (sl != NULL) {
@@ -2014,9 +2014,9 @@ setup_note(Field *f, int n, int idx)
         } else if (pj_viewer_default(found, sizeof found) != 0) {
             snprintf(f[nt].val, sizeof f[nt].val, "Found: %.1000s", found);
         } else {
-            str_copy(f[nt].val, sizeof f[nt].val,
-                     "No PDF viewer found in /usr/bin, /usr/local/bin or "
-                     "/bin: give one with its full path");
+            snprintf(f[nt].val, sizeof f[nt].val,
+                     "No PDF viewer found in %s: give one with its full path",
+                     platform_viewer_dirs_text);
         }
 
         return;
@@ -2028,8 +2028,9 @@ setup_note(Field *f, int n, int idx)
         break;
 
     case PJ_VIEWER_BAD_FORM:
-        str_copy(f[nt].val, sizeof f[nt].val, "The full path of the program, "
-                                              "such as /usr/bin/evince");
+        snprintf(f[nt].val, sizeof f[nt].val,
+                 "The full path of the program, such as %s",
+                 platform_example_viewer);
         break;
 
     case PJ_VIEWER_PROCESSOR:
@@ -2698,8 +2699,8 @@ setup_check(const Field *f, int idx, char *why, size_t cap)
                                     sizeof reason);
 
         if (r == PJ_VIEWER_BAD_FORM) {
-            str_copy(why, cap, "The PDF viewer needs its full path, such as "
-                               "/usr/bin/evince");
+            snprintf(why, cap, "The PDF viewer needs its full path, such "
+                               "as %s", platform_example_viewer);
 
             return 1;
         }
@@ -2854,7 +2855,11 @@ do_setup(void)
     field_init(&f[SU_PDF_DIR], "PDF Directory:", pdf_dir_val, 0, NULL);
     field_hint(&f[SU_PDF_DIR], NULL, "", "next to the document");
     field_init(&f[SU_VIEWER], "PDF Viewer:", pdf_viewer, 0, NULL);
-    field_hint(&f[SU_VIEWER], NULL, "", "a viewer in /usr/bin");
+    static char viewer_hint[64];
+
+    snprintf(viewer_hint, sizeof viewer_hint, "a viewer in %s",
+             platform_viewer_dirs[0]);
+    field_hint(&f[SU_VIEWER], NULL, "", viewer_hint);
     field_init(&f[SU_AUTOPREVIEW], "Automatic Preview:",
                autopreview_yes != 0 ? "Yes" : "No", 0, NULL);
     f[SU_AUTOPREVIEW].choices = yes_no;
@@ -3282,6 +3287,8 @@ main(int argc, char **argv)
                                   "Quit"};
     const char *hint = NULL;
     const char *file = NULL;
+
+    platform_init(argv[0]);
 
     conf_load();
     start_run_log();

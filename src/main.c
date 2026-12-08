@@ -16,6 +16,7 @@
 
 /* main.c - stred: the Strata document editor (reads and writes the .DOC
    files of the format of docs/DOC-FORMAT.txt). */
+#include "platform.h"
 #include "util.h"
 #include "ui.h"
 #include "spellui.h"
@@ -66,6 +67,8 @@ int
 main(int argc, char **argv)
 {
     App app;
+
+    platform_init(argv[0]);
 
     log_open("stred");
     log_note("stred: starts, build type %s, %d arguments",
