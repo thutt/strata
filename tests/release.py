@@ -193,6 +193,8 @@ class Repo:
         for n in ('strata-version', 'setup'):
             shutil.copy(os.path.join(scripts, n), os.path.join(r, 'scripts'))
         os.chmod(os.path.join(r, 'scripts', 'strata-version'), 0o755)
+        shutil.copytree(os.path.join(scripts, 'platform'),
+                        os.path.join(r, 'scripts', 'platform'))
         write(os.path.join(r, 'scripts', 'strata-release'), tool_text, 0o755)
         write(os.path.join(r, 'scripts', 'strata-install-tarball'),
               STUB_TARBALL, 0o755)

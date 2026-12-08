@@ -594,13 +594,16 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
             settle(limit=20.0)
         else:
             for k in line.split():
-                if k in KEYS: os.write(fd, KEYS[k].encode())
-                elif re.fullmatch(r'C-[a-z]', k): os.write(fd,
-                    bytes([ord(k[2]) - 96]))
-                elif k == 'C-^': os.write(fd, b'\x1e')
-                elif re.fullmatch(r'A-.', k): os.write(fd, b'\x1b'
-                    + k[2].encode())
+                if k in KEYS: keys = KEYS[k].encode()
+                elif re.fullmatch(r'C-[a-z]', k):
+                    keys = bytes([ord(k[2]) - 96])
+                elif k == 'C-^': keys = b'\x1e'
+                elif re.fullmatch(r'A-.', k): keys = b'\x1b' + k[2].encode()
                 else: raise ValueError('unknown key ' + k)
+                # A BSD system gives an error for a key sent to a program
+                # that has ended.
+                try: os.write(fd, keys)
+                except OSError: pass
                 pump(delay)
     pump(0.3)
     st = gone
@@ -612,7 +615,17 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
     if st is None:
         try: os.kill(pid, 15)
         except Exception: pass
+        # On a BSD system a process cannot end while output waits on its
+        # terminal, so the output is read while the end is waited for.
+        end = time.time() + 5
+        while time.time() < end and pump(0.05):
+            try:
+                if os.waitpid(pid, os.WNOHANG)[0] != 0: break
+            except OSError: break
+        os.close(fd)
         reap(pid, 5)
+    else:
+        os.close(fd)
     return (dumps, st) if status else dumps
 
 def main():

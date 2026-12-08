@@ -275,9 +275,9 @@ OPTIONAL = ('pdflatex latex dvipdfmx dvipng pdftoppm pdfinfo gs kpsewhich '
 # the one of this system, so its package names and sentences are expected.
 LINUX = hostsys.NAME == 'linux'
 FIRST = ('Optional programs, files and libraries that Strata can use '
-         '(%s' % ('Debian' if LINUX else 'FreeBSD'))
+         '(%s' % ('Debian' if LINUX else hostsys.value('platform_system')))
 INSTALL = ('sudo apt-get install --no-install-recommends' if LINUX else
-           'sudo pkg install')
+           hostsys.value('platform_install_command'))
 MYTHES = hostsys.value('platform_thesaurus_dir')
 mythes = os.path.isdir(MYTHES)
 PACKAGES = {}
@@ -342,10 +342,13 @@ def machine(present, tex_missing=(), libs_missing=False):
     if libs_missing:
         path = os.path.join(bindir, 'ldd')
         os.unlink(path)
+        # The ldd of NetBSD names a library that is not found in its own way.
+        names = (('-lXft.2', '-lfontconfig.1') if hostsys.NAME == 'netbsd'
+                 else ('libXft.so.2', 'libfontconfig.so.1'))
         with open(path, 'w') as f:
             f.write('#!/bin/sh\ncase "$1" in\n*-x11)\n'
-                    'echo "\tlibXft.so.2 => not found"\n'
-                    'echo "\tlibfontconfig.so.1 => not found" ;;\n'
+                    'echo "\t%s => not found"\n'
+                    'echo "\t%s => not found" ;;\n' % names +
                     '*) echo "\tlibc.so.6 => /lib/libc.so.6" ;;\nesac\n')
         os.chmod(path, 0o755)
     # The doctor looks for the programs in the fixed folders of Strata and
@@ -375,7 +378,10 @@ def only_block_lines(block):
              'If it fails with 404 Not Found, run sudo apt-get update first.',
              'package names).  What is missing is listed below with the '
              'package and', 'with what is lost without it.',
-             'If a package is not found, run sudo pkg update first.')
+             'If a package is not found, run sudo pkg update first.',
+             'If a package is not found, run sudo pkgin update first.',
+             'The names after "set:" are sets of the NetBSD installation,',
+             'not packages: add them with sysinst.')
     return all(ln == '' or ln.startswith(' ') or ln in fixed or
                re.match(r'^\d+ item\(s\) are missing\.  Strata runs '
                         r'without them; each feature that$', ln)

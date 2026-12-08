@@ -272,7 +272,7 @@ open_path(const char *path)
             if (ends_with(de->d_name, ".dat") != 0 &&
                 strlen(de->d_name) < sizeof best &&
                 (best[0] == '\0' || strcmp(de->d_name, best) < 0)) {
-                snprintf(best, sizeof best, "%s", de->d_name);
+                str_copy(best, sizeof best, de->d_name);
             }
         }
 

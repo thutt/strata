@@ -313,7 +313,7 @@ load_file(const Buf *b, uint8_t **rgb, int *w, int *h)
 
     made++;
     snprintf(name, sizeof name, "h%lu.png", made);
-    snprintf(path, sizeof path, "%.4000s/%s", dir, name);
+    path_join(path, sizeof path, dir, name);
 
     FILE *fp = fopen(path, "wb");
 
@@ -835,7 +835,7 @@ test_big_file(void)
     int w;
     int h;
 
-    snprintf(path, sizeof path, "%.4000s/big.png", dir);
+    path_join(path, sizeof path, dir, "big.png");
 
     FILE *fp = fopen(path, "wb");
 
@@ -948,7 +948,7 @@ test_regression(const char *datadir)
     int h;
     uint32_t sum = 2166136261u;
 
-    snprintf(path, sizeof path, "%s/picture.png", datadir);
+    path_join(path, sizeof path, datadir, "picture.png");
     int ok = png_load(path, 0xFFFFFF, &w, &h, &rgb);
 
     check("picture.png loads", ok != 0);

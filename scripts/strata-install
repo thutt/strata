@@ -528,7 +528,12 @@ function check_libraries
                 fi
                 ;;
         esac
-    done < <(ldd "${program}" 2>/dev/null || true)
+    done < <(if declare -F platform_missing_libraries >/dev/null; then
+                 platform_missing_libraries "${program}" |
+                     sed 's/$/ => not found/'
+             else
+                 ldd "${program}" 2>/dev/null || true
+             fi)
 }
 
 
@@ -930,7 +935,7 @@ function manual_problems
             echo "missing: ${file}"
         elif [ ! -s "${file}" ]; then
             echo "empty: ${file}"
-        elif [ "$(head -c 4 -- "${file}")" != "%PDF" ]; then
+        elif [ "$(dd if="${file}" bs=4 count=1 2>/dev/null)" != "%PDF" ]; then
             echo "not a PDF file: ${file}"
         fi
     done
@@ -1219,7 +1224,11 @@ function install_from_payload
         fi
 
         put_file "${bits}" "${file}" "${prefix}/${rel}"
-    done < <(find "${payload_dir}" -type f -print0 | sort -z)
+    done < <(if declare -F platform_sorted_files >/dev/null; then
+                 platform_sorted_files "${payload_dir}"
+             else
+                 find "${payload_dir}" -type f -print0 | sort -z
+             fi)
 
     put_file 755 "$(with_system_bash "$(make_launcher)")" \
              "${prefix}/bin/strata-run"
@@ -1394,9 +1403,10 @@ function show_installed
         names=""
         count=0
 
+        # No program is run for a file: some systems are slow to start one.
         for path in "${installed_files[@]+"${installed_files[@]}"}"; do
-            if [ "$(dirname "${path}")" = "${dir}" ]; then
-                names="${names} $(basename "${path}")"
+            if [ "${path%/*}" = "${dir}" ]; then
+                names="${names} ${path##*/}"
                 count=$((count + 1))
             fi
         done
@@ -2431,8 +2441,8 @@ function do_make_release
     stage="${scratch}/stage"
     mkdir -p -- "${stage}"
 
-    "${BASH_SOURCE[0]}" --build-dir "${build_dir}" --destdir "${stage}" \
-        --prefix /release --no-prereqs --quiet --require-manuals
+    "${BASH}" "${BASH_SOURCE[0]}" --build-dir "${build_dir}" \
+        --destdir "${stage}" --prefix /release --no-prereqs --quiet --require-manuals
 
     rm -f -- "${stage}/release/share/strata/manifest" \
         "${stage}/release/bin/strata-run"

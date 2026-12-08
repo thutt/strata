@@ -49,7 +49,11 @@ commit="HEAD";
 commit_given="no";
 rebuild="no";
 build_root="${STRATA_BUILD_ROOT:-}";
-jobs="$(nproc 2>/dev/null || echo 2)";
+
+# What differs between systems is in scripts/platform/NAME.sh.
+. "${script_dir}/platform/$("${BASH}" "${script_dir}/platform/name").sh";
+
+jobs="$(platform_jobs)";
 dry_run="no";
 
 # These record what the tool has made, so that a failure removes only that.
@@ -240,7 +244,7 @@ if [ -z "${build_root}" ]; then
         "changed.";
 fi
 
-for tool in git tar xz sha256sum; do
+for tool in git "${platform_tar}" xz; do
     command -v "${tool}" >/dev/null 2>&1 || die "${tool} is not installed.";
 done
 
@@ -339,7 +343,7 @@ worktree="${project_dir}/.claude/worktrees/release-${version}";
 [ ! -e "${worktree}" ] ||
     die "the scratch worktree ${worktree} exists: remove it first.";
 
-build_root="$(realpath -m -- "${build_root}")";
+build_root="$(platform_realpath "${build_root}")";
 
 case "${build_root}/" in
     "${project_dir}"/*)
@@ -433,14 +437,15 @@ fi
 [ -f "${tarball}" ] || die "the tarball ${tarball} was not made.";
 [ -f "${sumfile}" ] || die "the checksum file ${sumfile} was not made.";
 
-( cd "${built}" && sha256sum -c --status "${name}.tar.xz.sha256" ) ||
+[ "$(cd "${built}" && platform_sha256sum "${name}.tar.xz")" = \
+  "$(cat "${sumfile}")" ] ||
     die "the checksum of ${tarball} does not match its file.";
 
-tops="$(tar -tJf "${tarball}" | awk -F/ '{ print $1 }' | sort -u)";
+tops="$("${platform_tar}" -tJf "${tarball}" | awk -F/ '{ print $1 }' | sort -u)";
 [ "${tops}" = "${name}" ] ||
     die "the tarball must hold the one directory ${name}, not: ${tops}.";
 
-pdf_list="$(tar -tJf "${tarball}" |
+pdf_list="$("${platform_tar}" -tJf "${tarball}" |
             grep -E "^${name}/payload/share/strata/pdf/.+\.pdf$" |
             sed -e 's#.*/##')" || pdf_list="";
 [ -n "${pdf_list}" ] ||

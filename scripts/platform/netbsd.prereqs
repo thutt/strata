@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+#
+#
+# The list of what Strata can use on NetBSD, in the form of
+# scripts/prereqs.list, with the names of the packages of pkgin.  A name that
+# starts with "set:" is a set of the NetBSD installation.
+prog|pdflatex|tex-latex-bin|printing to a PDF file or to a printer
+prog|latex|tex-latex-bin|Preview, and equations and LaTeX markers as images
+prog|dvipdfmx|dvipdfmx tex-dvipdfmx|printing to a PDF file or to a printer
+prog|dvipng|dvipng|equations as images in the window version
+prog|pdftoppm|poppler-utils|pictures, LaTeX markers and styled keycaps (window)
+prog|pdfinfo|poppler-utils|the size of the pictures of LaTeX markers (window)
+prog|gs|ghostscript-agpl|pictures from PDF and EPS files
+prog|kpsewhich|kpathsea|finding the LaTeX fonts
+oneof|aspell/hunspell|hunspell hunspell-en_US|the spell check
+prog|lp|cups-base|printing on a printer
+prog|lpstat|cups-base|the list of printer queues in Setup
+prog|curl|curl|installing a font (Install Now)
+prog|unzip|unzip|installing a font (Install Now)
+tex|lmodern.sty|tex-lm|the default LaTeX fonts
+tex|ecrm1095.tfm|tex-ec|the text of a print
+tex|type1ec.sty|tex-cm-super|large sizes of the text of a print
+tex|fancyhdr.sty|tex-fancyhdr|headers, footers and the table of contents
+tex|adjustbox.sty|tex-adjustbox|tables of the Printer
+tex|standalone.cls|tex-standalone|equations and LaTeX markers as images
+tex|needspace.sty|tex-needspace|printing to a PDF file
+tex|extarticle.cls|tex-extsizes|printing to a PDF file
+tex|pmboxdraw.sty|tex-pmboxdraw|printing to a PDF file
+tex|tikz.sty|tex-pgf|borders and pictures
+tex|ulem.sty|tex-ulem|underlined text in a print
+tex|xcolor.sty|tex-xcolor|colours in a print
+tex|setspace.sty|tex-setspace|the line spacing of a print
+tex|pdflscape.sty|tex-pdflscape|pages printed sideways
+tex|array.sty|tex-tools|tables, columns and long tables of a print
+tex|graphicx.sty|tex-graphics|pictures in a print
+tex|geometry.sty|tex-geometry|the page layout of a print
+tex|lineno.sty|tex-lineno|line numbers in a print
+tex|amsmath.sty|tex-amsmath|equations
+tex|amssymb.sty|tex-amsfonts|the symbols of equations
+tex|ptmr8t.tfm|tex-times|the font Times of a print
+tex|phvb8t.tfm|tex-helvetic|the font Helvetica of a print
+tex|pplr8t.tfm|tex-palatino|the font Palatino of a print
+tex|psyr.tfm|tex-symbol|the font Symbol of a print
+tex|pcrr8t.tfm|tex-courier|the font Courier of a print
+tex|pbkl8t.tfm|tex-bookman|the font Bookman of a print
+tex|bchr8t.tfm|tex-charter|the font Charter of a print
+tex|pagk8t.tfm|tex-avantgar|the font Avant Garde of a print
+tex|pncr8t.tfm|tex-ncntrsbk|the font New Century Schoolbook of a print
+tex|pzcmi8t.tfm|tex-zapfchan|the font Zapf Chancery of a print
+tex|putr8t.tfm|tex-utopia|the font Utopia of a print
+tex|tgtermes.sty|tex-tex-gyre|the TeX Gyre fonts of the font list
+dir|/usr/pkg/libreoffice*/lib/libreoffice/share/extensions/dict-en|libreoffice|the thesaurus (Tools, Thesaurus)
+library|libX11.so|set:xbase|the X11 version of the Editor
+library|libXft.so|set:xbase|the X11 version of the Editor
+library|libfreetype.so|set:xbase|the X11 version of the Editor
+library|libfontconfig.so|set:xbase|the X11 version of the Editor
+library|libpng16.so|png|the X11 version of the Editor

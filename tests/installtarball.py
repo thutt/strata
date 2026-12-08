@@ -41,6 +41,7 @@ script scripts/strata-install-tarball and checks that:
 The checks are made again on copies of the scripts that have been spoiled,
 one rule at a time, and every copy has to fail a check."""
 import sys as _s; _s.dont_write_bytecode = True
+import hashlib
 import os
 import re
 import shutil
@@ -82,8 +83,23 @@ def run(cmd, env, cwd, timeout=600):
 
 
 def sha_of(path):
-    st, out = run(['sha256sum', path], os.environ, '/')
-    return out.split()[0] if st == 0 else ''
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def sums_pass(sumfile, folder):
+    """Whether the checksum file is right for the files in the folder, as
+    sha256sum -c finds it; a system without that program is checked here."""
+    if shutil.which('sha256sum') is not None:
+        return run(['sha256sum', '-c', os.path.basename(sumfile)], os.environ,
+                   folder)[0] == 0
+
+    with open(sumfile) as f:
+        lines = [line.split() for line in f]
+
+    return len(lines) > 0 and all(
+        sha_of(os.path.join(folder, name)) == digest
+        for digest, name in lines)
 
 
 if os.getuid() == 0:
@@ -166,8 +182,7 @@ check('make: the tarball is made in the build directory (%s)' %
       os.path.basename(tarball), st == 0 and os.path.isfile(tarball), out)
 check('make: the checksum file is made next to it and sha256sum -c passes '
       'with the file names relative to the build directory',
-      os.path.isfile(sumfile) and
-      run(['sha256sum', '-c', os.path.basename(sumfile)], env, build)[0] == 0,
+      os.path.isfile(sumfile) and sums_pass(sumfile, build),
       open(sumfile).read() if os.path.exists(sumfile) else out)
 check('make: no signature file is made by the build',
       not os.path.exists(tarball + '.asc'))

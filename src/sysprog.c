@@ -242,7 +242,7 @@ find_texlive(const char *name, char *out, size_t cap, int *unsafe)
                 continue;
             }
 
-            snprintf(arch, sizeof arch, "%s/%s", bin, e->d_name);
+            path_join(arch, sizeof arch, bin, e->d_name);
             found = try_dir(arch, name, out, cap, unsafe);
         }
 

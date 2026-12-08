@@ -2123,7 +2123,7 @@ hook_files(Field *f, int idx, int key)
         str_copy(wd->val, sizeof wd->val, dir);
         str_copy(f[idx].val, sizeof f[idx].val, name);
     } else {
-        snprintf(f[idx].val, sizeof f[idx].val, "%.2000s/%.2000s", dir, name);
+        path_join(f[idx].val, sizeof f[idx].val, dir, name);
     }
 
     return 1;

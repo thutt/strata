@@ -127,7 +127,12 @@ function line
             ;;
         MISSING)
             missing_count=$((missing_count + 1))
-            remember_package "${package}"
+
+            case "${package}" in
+                set:*) ;;
+                *)     remember_package "${package}" ;;
+            esac
+
             printf '  %-9s %s (package %s): %s\n' "MISSING" "${name}" \
                    "${package}" "${what}"
             ;;
@@ -256,7 +261,8 @@ function check_build
 {
     say
     say "To BUILD Strata and the manual:"
-    need_one_program required cc gcc build-essential "the C compiler"
+    need_one_program required "${platform_cc:-cc}" "${platform_cc:-gcc}" \
+        build-essential "the C compiler"
     need_program required "${platform_make}" make "builds everything"
     need_program required python3 python3 \
         "the tests, the manual generator and the build checks"

@@ -249,15 +249,28 @@ CODES['F12'] = 96
 _xlib = None
 
 
+def library(ctypes, name):
+    """The library lib<name> of X11.  A system whose loader does not search
+    the folder of X11 for a bare name is given the full path."""
+    import glob
+    try:
+        return ctypes.CDLL('lib%s.so.6' % name)
+    except OSError:
+        found = glob.glob('/usr/X11R7/lib/lib%s.so' % name)
+        if not found:
+            raise
+        return ctypes.CDLL(found[0])
+
+
 def fakekey(spec):
     """Press and release a key such as ctrl+shift+F5 with XTEST."""
     global _xlib, _dpy
     import ctypes
     if _xlib is None:
-        _xlib = ctypes.CDLL('libX11.so.6')
+        _xlib = library(ctypes, 'X11')
         _xlib.XOpenDisplay.restype = ctypes.c_void_p
         _dpy = ctypes.c_void_p(_xlib.XOpenDisplay(None))
-        _xlib.xtst = ctypes.CDLL('libXtst.so.6')
+        _xlib.xtst = library(ctypes, 'Xtst')
     parts = spec.split('+')
     codes = [CODES[p] for p in parts]
     for c in codes:

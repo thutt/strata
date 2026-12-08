@@ -75,7 +75,9 @@ $(BUILD)/main.o: $(VERSION_STAMP)
 endif
 
 CFLAGS  = -O2 $(WARN) $(TYPEDEF) $(FREETYPE_CFLAGS) -iquote ../../src
-LDLIBS  = $(PLATFORM_LDFLAGS) -lfreetype -lX11 -lpng -lm
+# A system whose package has the library only with its version names it.
+PNG_LIBS ?= -lpng
+LDLIBS  = $(PLATFORM_LDFLAGS) -lfreetype -lX11 $(PNG_LIBS) -lm
 OBJS    = $(BUILD)/main.o $(BUILD)/dvi.o $(BUILD)/font.o $(BUILD)/tfm.o \
           $(BUILD)/pk.o $(BUILD)/fontmap.o $(BUILD)/util.o \
           $(BUILD)/gfx.o $(BUILD)/gstate.o $(BUILD)/psi.o \
