@@ -1168,7 +1168,7 @@ try:
               'STRATA_TEMPLATES', 'STRATA_HOME', 'STRATA_BUILD_DIR',
               'STRATA_DIR', 'STRATA_ROOT'):
         clean.pop(v, None)
-    clean['PATH'] = '/usr/bin:/bin'
+    clean['PATH'] = ':'.join(hostsys.SYSTEM_DIRS)
     clean['HOME'] = home
 
     st, out = run(view + [where + '/bin/stred', '--version'], env=clean)
