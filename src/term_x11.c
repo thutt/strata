@@ -2285,6 +2285,12 @@ term_on_fatal(void (*hook)(void))
 
 
 void
+term_stop_blocking(void)
+{
+}
+
+
+void
 term_idle(void)
 {
     if (dpy == NULL) {

@@ -410,4 +410,15 @@ term_on_hangup(void (*hook)(void));
  */
 void
 term_on_fatal(void (*hook)(void));
+
+
+/*
+ * From now on no write to the terminal waits: one that the terminal does not
+ * take fails.  It is for a signal that ends the program and that the program
+ * notes first and acts on later; it is safe in a signal handler.  The end of
+ * the program by that signal gives the terminal its blocking writes again.
+ * The window version has nothing to do here.
+ */
+void
+term_stop_blocking(void);
 #endif

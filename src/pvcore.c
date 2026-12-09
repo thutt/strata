@@ -557,10 +557,25 @@ static volatile pid_t sig_job;
 static volatile pid_t sig_viewer;
 
 
+/* What the program does at once when such a signal comes, or NULL. */
+static void (*sig_first)(void);
+
+
+void
+pv_sig_on_signal(void (*first)(void))
+{
+    sig_first = first;
+}
+
+
 static void
 on_signal(int s)
 {
     sig_caught = s;
+
+    if (sig_first != NULL) {
+        sig_first();
+    }
 
     if (sig_job > 0) {
         kill(-sig_job, SIGKILL);

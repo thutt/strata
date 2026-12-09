@@ -168,8 +168,26 @@ check('picmissing: no message when the cursor is on a good picture',
 absname = os.path.join(tmp, 'nowhere', 'nope.png')
 d_abs = doc('abs.doc', [absname])
 dumps = edit(d_abs, ['waitfor:After.', 'show'])
+def wrapped(screen):
+    """The screen as words and as one run of text: a long marker wraps, at a
+    space or inside a name, by the length of the temporary directory."""
+    text = screen.replace('\u00ab', '')
+
+    return ' '.join(text.split()), text.replace('\n', '')
+
+
+words, run = wrapped(dumps[0])
 check('picmissing: a missing file with a full path is an error too',
-      'file not found]' in dumps[0] and 'nope.png' in dumps[0], dumps[0])
+      'file not found]' in words and 'nope.png' in run, dumps[0])
+
+# A name longer than the label: the reason and the end of the name stay.
+longname = os.path.join(tmp, 'nowhere', 'a' * 60, 'b' * 60, 'far.png')
+d_long = doc('long.doc', [longname])
+dumps = edit(d_long, ['waitfor:After.', 'show'])
+words, run = wrapped(dumps[0])
+check('picmissing: a name too long for the label keeps its end and the reason',
+      'file not found]' in words and 'far.png' in run and '...' in run,
+      dumps[0])
 
 d_bad = doc('notpic.doc', ['bad.png'])
 dumps = edit(d_bad, ['waitfor:After.', 'show'])

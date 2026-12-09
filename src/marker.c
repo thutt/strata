@@ -1494,6 +1494,36 @@ latex_plain_word(const char *tex, char *out, size_t cap)
 }
 
 
+/*
+ * The label of a Picture marker whose file cannot be used.  The words that
+ * say what is wrong must always be there: a name that is too long for the
+ * label loses its beginning, and the end, which names the file, is kept.
+ */
+static void
+missing_label(char *buf, size_t cap, int mode, const char *name,
+              const char *why)
+{
+    const char *head = mode == MM_LONG ? "PICTURE \"" : "PIC ";
+    const char *quote = mode == MM_LONG ? "\"" : "";
+    const char *dots = "";
+    size_t fixed = strlen(head) + strlen(quote) + strlen(": ") + strlen(why);
+    size_t room = cap > fixed + 1 ? cap - fixed - 1 : 0;
+    size_t n = strlen(name);
+
+    if (n > room) {
+        dots = "...";
+        name += n - (room > strlen(dots) ? room - strlen(dots) : 0);
+
+        /* Do not begin inside a character of more than one byte. */
+        while ((*name & 0xc0) == 0x80) {
+            name++;
+        }
+    }
+
+    snprintf(buf, cap, "%s%s%s%s: %s", head, dots, name, quote, why);
+}
+
+
 /* Change the label the way the display mode of the marker's type says. */
 static MRender
 apply_mode(const Tok *k, MRender r, const MPayload *p, char *buf, size_t cap)
@@ -1532,11 +1562,7 @@ apply_mode(const Tok *k, MRender r, const MPayload *p, char *buf, size_t cap)
 
         if (name[0] != '\0' &&
             marker_picture_fn(file_path(), name, why, sizeof why) != 0) {
-            if (mode == MM_LONG) {
-                snprintf(buf, cap, "PICTURE \"%s\": %s", name, why);
-            } else {
-                snprintf(buf, cap, "PIC %s: %s", name, why);
-            }
+            missing_label(buf, cap, mode, name, why);
 
             return MR_MISSING;
         }

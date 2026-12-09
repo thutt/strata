@@ -191,6 +191,16 @@ void
 pv_sig_hook(void);
 
 
+/*
+ * Name a function that the handler of pv_sig_hook calls as soon as a signal
+ * comes.  It must be safe in a signal handler.  The Editor names
+ * term_stop_blocking, so that the way to pv_sig_release never waits for a
+ * terminal that does not read.
+ */
+void
+pv_sig_on_signal(void (*first)(void));
+
+
 void
 pv_sig_set(pid_t job, pid_t viewer);
 

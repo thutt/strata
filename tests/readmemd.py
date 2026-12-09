@@ -22,7 +22,7 @@ import sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 fails = 0
 
-SECTIONS = ['What is in it', 'What it does', 'Install',
+SECTIONS = ['What is in it', 'What it does', 'Screenshots', 'Install',
             'Build from the source', 'Documentation', 'Known issues',
             'Repository']
 # The README says nothing about a release (the build type in the command
@@ -77,7 +77,8 @@ def problems(text, files, tags):
     lines = text.split('\n')
 
     for n, line in enumerate(lines, 1):
-        if len(line) > 80:
+        # The line of a screenshot holds one link and cannot be broken.
+        if len(line) > 80 and not line.startswith('!['):
             found.append('line %d is over 80 columns' % n)
 
         for ch in line:
@@ -122,8 +123,12 @@ def problems(text, files, tags):
         if m.group(1) != 'X.Y.0':
             found.append('the tarball is named strata-' + m.group(1))
 
-    if re.search(r'!\[|<img|badge|shields\.io', text) is not None:
-        found.append('the text has an image or a badge')
+    if re.search(r'<img|badge|shields\.io', text) is not None:
+        found.append('the text has an HTML image or a badge')
+
+    for m in re.finditer(r'!\[[^\]]*\]\(([^)]*)\)', text):
+        if not m.group(1).startswith('docs/images/'):
+            found.append('the picture %s is not a screenshot' % m.group(1))
 
     for label, needle in REQUIRED:
         if needle not in text:
@@ -240,7 +245,8 @@ def main():
         ('a dead link', text + '[x](nothing/here.txt)\n'),
         ('an outside link', text + '<https://example.org/>\n'),
         ('a version', text + 'Version 1.0.0 is out.\n'),
-        ('a badge', text + '![x](a.png)\n'),
+        ('a badge', text + '![x](https://img.shields.io/x.png)\n'),
+        ('a picture from elsewhere', text + '![x](a.png)\n'),
         ('a hype word', text + 'A powerful editor.\n'),
         ('a status line', text + 'Status: in preparation.\n'),
         ('a branch', text + 'The branch development-1 holds the work.\n'),

@@ -76,6 +76,13 @@ def array(name, path):
     lines = open(path).read().split('\n')
     if lines and lines[-1] == '':
         lines.pop()
+
+    # The notice of the copyright of the definitions is not part of them:
+    # the C file carries its own.
+    if '' in lines and any('Copyright' in x for x in
+                           lines[:lines.index('')]):
+        del lines[:lines.index('') + 1]
+
     out = ['', 'const char *const %s[] = {' % name]
     for line in lines:
         ps = literal(line)

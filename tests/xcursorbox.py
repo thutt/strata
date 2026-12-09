@@ -143,7 +143,7 @@ def keys(w, env, *names):
         if re.match(r'^((shift|ctrl|alt)\+)*F\d+$', n):
             subprocess.run(['xdotool', 'windowfocus', w], env=env,
                 timeout=600)
-            subprocess.run([sys.executable, '-I',
+            subprocess.run([sys.executable, '-I', '-B',
                 os.path.join(root, 'manual', 'xk.py')] +
                 n.replace('F', 'F').split('+'), env=env, timeout=600)
         else:

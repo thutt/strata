@@ -515,6 +515,25 @@ def used_alt_printable(alt_chars, alt_digits):
     return used
 
 
+# The notice of the copyright, which every text file carries.
+NOTICE = (
+    'Strata is free software: you can redistribute it and/or modify it under',
+    'the terms of the GNU General Public License as published by the Free',
+    'Software Foundation, either version 3 of the License, or (at your option)',
+    'any later version.',
+    '',
+    'Strata is distributed in the hope that it will be useful, but WITHOUT ANY',
+    'WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS',
+    'FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more',
+    'details.',
+    '',
+    'You should have received a copy of the GNU General Public License along',
+    'with Strata.  If not, see <https://www.gnu.org/licenses/>.',
+    '',
+    'Copyright (c) 2026 Logic Magicians Software',
+)
+
+
 def build(stred):
     ui = read_source('ui.c')
     fk = parse_fkeys(ui)
@@ -532,6 +551,11 @@ def build(stred):
         p(t)
         p(ch * len(t))
 
+    for line in NOTICE:
+        p(line)
+
+    p()
+    p()
     p('KEY MAP OF THE PROGRAMS, AND THE F12 MENU ROUTES')
     p('=' * 47)
     p()

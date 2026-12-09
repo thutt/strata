@@ -10,8 +10,9 @@
     python3 -I -B tests/mklabelsman.py manual/src/labels-table.src
 
 The file is read by manual/src/file3.src (.include), so that the manual cannot
-disagree with the templates.  It has no comment line: the check of the manual
-sources for implementation details would read the names of the files in it.  tests/labels.py compares the file with the text
+disagree with the templates.  Its only comment lines are the notice of the copyright:
+the check of the manual sources for implementation details would read the
+names of files in a comment.  tests/labels.py compares the file with the text
 that this program makes.
 """
 
@@ -22,6 +23,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import labeldata as D
 import mklabels as L
 
+# The notice of the copyright, which every text file carries.
+NOTICE = (
+    '# Strata is free software: you can redistribute it and/or modify it under',
+    '# the terms of the GNU General Public License as published by the Free',
+    '# Software Foundation, either version 3 of the License, or (at your option)',
+    '# any later version.',
+    '#',
+    '# Strata is distributed in the hope that it will be useful, but WITHOUT ANY',
+    '# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS',
+    '# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more',
+    '# details.',
+    '#',
+    '# You should have received a copy of the GNU General Public License along',
+    '# with Strata.  If not, see <https://www.gnu.org/licenses/>.',
+    '# Copyright (c) 2026 Logic Magicians Software',
+    '',
+)
 WIDTHS = (16, 10, 6, 8, 11, 4)
 HEAD = ("Numbers", "Kind", "Paper", "Stickers", "Size in mm", "Lines")
 KIND = {"address": "Address", "shipping": "Shipping",
@@ -76,8 +94,8 @@ def rows():
 
 
 def text():
-    lines = [".table " + " ".join(str(w) for w in WIDTHS),
-             " | ".join(HEAD)]
+    lines = list(NOTICE) + [".table " + " ".join(str(w) for w in WIDTHS),
+                            " | ".join(HEAD)]
 
     for cells in rows():
         # The Printer wraps the cells itself, to the widths of the table.

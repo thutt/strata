@@ -174,6 +174,8 @@ def stub_build(failing=False, version_line='', manual_failing=False):
 
 
 STUB_CHECK_TOOLS = '#!/bin/bash\nexit 0\n'
+# The stand-in for the check of the notices of the copyright.
+STUB_COPYRIGHT = 'raise SystemExit(0)\n'
 
 
 class Repo:
@@ -196,6 +198,8 @@ class Repo:
         write(os.path.join(r, 'scripts', 'strata-release'), tool_text, 0o755)
         write(os.path.join(r, 'scripts', 'strata-install-tarball'),
               STUB_TARBALL, 0o755)
+        os.makedirs(os.path.join(r, 'tests'))
+        write(os.path.join(r, 'tests', 'copyright.py'), STUB_COPYRIGHT)
         write(os.path.join(r, 'scripts', 'check-tools'), STUB_CHECK_TOOLS,
               0o755)
         git(r, 'init', '-q', '-b', 'dev')
