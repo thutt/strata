@@ -17,6 +17,7 @@
 /* term.c - termios/ANSI terminal backend. */
 #include "util.h"
 #include "term.h"
+#include "platform.h"
 #include "layout.h" /* cp437_uni */
 #include "config.h"
 #include "color.h"
@@ -588,6 +589,10 @@ static void
 leave_no_output(void)
 {
     int queued = 0;
+
+    if (platform_output_holds_exit() == 0) {
+        return;
+    }
 
     for (int i = 0; i < 20; i++) {
         if (ioctl(1, TIOCOUTQ, &queued) != 0 || queued == 0) {

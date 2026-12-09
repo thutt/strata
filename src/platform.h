@@ -95,6 +95,16 @@ int platform_abstract_sockets(void);
 
 
 /*
+ * Whether the system keeps a process that has ended until its terminal has
+ * taken all the output.  A terminal that has stopped reading would keep it
+ * for ever, so the output that is left is discarded first (term.c).  Not 0
+ * only where that is so: a pseudo terminal of Linux discards the output
+ * that the other end has not read yet, which must not be done.
+ */
+int platform_output_holds_exit(void);
+
+
+/*
  * Sends one message on a connected datagram socket without a signal; a
  * message that cannot be sent is dropped.
  */

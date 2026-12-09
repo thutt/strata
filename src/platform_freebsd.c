@@ -127,6 +127,13 @@ platform_abstract_sockets(void)
 }
 
 
+int
+platform_output_holds_exit(void)
+{
+    return 1;
+}
+
+
 /* FreeBSD can lose the messages of a connected datagram socket that are not
    read yet when the sender ends, so each message is sent by a socket of its
    own to the address of the log. */

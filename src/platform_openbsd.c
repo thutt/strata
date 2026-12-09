@@ -195,6 +195,13 @@ platform_abstract_sockets(void)
 }
 
 
+int
+platform_output_holds_exit(void)
+{
+    return 1;
+}
+
+
 /*
  * A datagram socket of OpenBSD does not make the sender wait when the
  * receiver is full: send fails with ENOBUFS, and the message is offered

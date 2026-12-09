@@ -167,6 +167,13 @@ platform_abstract_sockets(void)
 }
 
 
+int
+platform_output_holds_exit(void)
+{
+    return 0;
+}
+
+
 void
 platform_send_datagram(int fd, const void *buf, size_t n)
 {
