@@ -55,6 +55,7 @@ The checks are made again on copies of the tool that have been spoiled, one
 rule at a time, and every copy has to fail a check.
 """
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -181,6 +182,20 @@ echo "how to install" > "${build}/INSTALL-SYSTEM.txt"
 '''
 
 STUB_TARBALL = STUB_TARBALL.replace('SYSTEM', hostsys.NAME)
+
+
+def sums_ok(folder, sumfile):
+    """What sha256sum -c does, which not every system has: the status and
+    a text."""
+    with open(os.path.join(folder, sumfile)) as f:
+        lines = [line.split() for line in f]
+
+    for digest, name in lines:
+        with open(os.path.join(folder, name), 'rb') as f:
+            if hashlib.sha256(f.read()).hexdigest() != digest:
+                return 1, name + ': FAILED'
+
+    return (0, 'OK') if lines else (1, 'no checksum')
 
 
 def tarname(version):
@@ -361,7 +376,7 @@ def scenarios(tool_text, label):
     check('%s: the files are exactly strata-2.0.0.tar.xz and its .sha256' %
           label, names == [tarname('2.0.0'),
                            tarname('2.0.0') + '.sha256'], names)
-    st2, out2 = run(['sha256sum', '-c', tarname('2.0.0') + '.sha256'], built)
+    st2, out2 = sums_ok(built, tarname('2.0.0') + '.sha256')
     check('%s: sha256sum -c passes' % label, st2 == 0, out2)
     check('%s: the output names the tarball, the checksum and the commit' %
           label, os.path.join(built, tarname('2.0.0')) in out and
@@ -510,7 +525,7 @@ def scenarios(tool_text, label):
           'directory release of the build root' % label,
           names == [tarname('2.0.0'), tarname('2.0.0') + '.sha256'],
           names)
-    st2, out2 = run(['sha256sum', '-c', tarname('2.0.0') + '.sha256'], rb) \
+    st2, out2 = sums_ok(rb, tarname('2.0.0') + '.sha256') \
         if names else (1, 'no files')
     check('%s: --rebuild: sha256sum -c passes' % label, st2 == 0, out2)
     check('%s: --rebuild leaves the tag the same object, makes no other tag '
