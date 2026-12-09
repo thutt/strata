@@ -164,8 +164,19 @@ mkdir -p "${build}/stage/${name}/payload/share/strata/pdf"
 echo "payload" > "${build}/stage/${name}/payload/file"
 cp "${build}"/manual/pdf/*.pdf \\
     "${build}/stage/${name}/payload/share/strata/pdf/" 2>/dev/null || true
-tar -C "${build}/stage" -cJf "${build}/${name}.tar.xz" "${name}"
-(cd "${build}" && sha256sum "${name}.tar.xz" > "${name}.tar.xz.sha256")
+# Python makes the tarball and the checksum: the tar and the sha256sum of
+# a system may not have the options, or may not be there.
+python3 -I -B - "${build}" "${name}" <<'PY'
+import hashlib, os, sys, tarfile
+build, name = sys.argv[1:3]
+tar = os.path.join(build, name + '.tar.xz')
+with tarfile.open(tar, 'w:xz') as tf:
+    tf.add(os.path.join(build, 'stage', name), arcname=name)
+with open(tar, 'rb') as f:
+    digest = hashlib.sha256(f.read()).hexdigest()
+with open(tar + '.sha256', 'w') as f:
+    f.write('%s  %s\\n' % (digest, name + '.tar.xz'))
+PY
 echo "how to install" > "${build}/INSTALL-SYSTEM.txt"
 '''
 
