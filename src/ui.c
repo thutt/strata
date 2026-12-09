@@ -38,6 +38,7 @@
 #include "spellui.h"
 #include "thesmenu.h"
 #include "preview.h"
+#include "pvcore.h"
 #include "errlist.h"
 #include "perr.h"
 #include "undo.h"
@@ -7291,6 +7292,7 @@ app_run(App *a, const char *initial)
     }
 
     term_on_hangup(hangup_save);
+    pv_sig_on_signal(term_stop_blocking);
     term_on_fatal(preview_signal_end);
     redraw();
 

@@ -30,6 +30,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <termios.h>
 #include <time.h>
 #include <limits.h>
@@ -521,6 +522,87 @@ restore_terminal(void)
 }
 
 
+/*
+ * The flags of the output before term_stop_blocking changed them, or -1 while
+ * they are unchanged.
+ */
+static volatile sig_atomic_t output_flags = -1;
+
+
+void
+term_stop_blocking(void)
+{
+    int saved = errno;
+    int flags;
+
+    if (output_flags < 0) {
+        flags = fcntl(1, F_GETFL);
+
+        if (flags >= 0 && fcntl(1, F_SETFL, flags | O_NONBLOCK) == 0) {
+            output_flags = flags;
+        }
+    }
+
+    errno = saved;
+}
+
+
+/*
+ * Give the output its own flags again.  They belong to the open file, which
+ * the shell shares: it must not be left non-blocking.
+ */
+static void
+output_may_block(void)
+{
+    if (output_flags >= 0 && fcntl(1, F_SETFL, (int) output_flags) == 0) {
+        output_flags = -1;
+    }
+}
+
+
+/*
+ * Write one of the sequences that restore the terminal.  When the terminal
+ * does not take it, the output that waits is discarded and the sequence is
+ * written once more.
+ */
+static void
+write_or_discard(const char *s, size_t n)
+{
+    if (write(1, s, n) == (ssize_t) n) {
+        return;
+    }
+
+    tcflush(1, TCOFLUSH);
+
+    if (write(1, s, n) < 0) {
+        return;
+    }
+}
+
+
+/*
+ * restore_terminal for a program that a signal ends.  Nothing here waits for
+ * the terminal: one that has stopped reading must not keep the program alive.
+ */
+static void
+restore_at_signal(void)
+{
+    term_stop_blocking();
+
+    if (cursor_colored != 0) {
+        write_or_discard(cursor_reset_seq, sizeof cursor_reset_seq - 1);
+    }
+
+    write_or_discard(reset_seq, sizeof reset_seq - 1);
+
+    if (have_orig_tio != 0) {
+        tcsetattr(0, TCSANOW, &orig_tio);
+    }
+
+    output_may_block();
+}
+
+
 /* A fatal signal: restore the terminal, then die of the same signal. */
 static void
 on_fatal(int s)
@@ -530,7 +612,7 @@ on_fatal(int s)
     }
 
     if (is_open != 0) {
-        restore_terminal();
+        restore_at_signal();
     }
 
     signal(s, SIG_DFL);
