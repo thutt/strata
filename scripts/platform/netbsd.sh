@@ -77,7 +77,6 @@ function platform_check_failed
 {
     echo "If a package is not found, run sudo pkgin update and repeat the"
     echo "command."
-    echo "${platform_set_note}"
 }
 
 

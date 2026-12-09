@@ -46,6 +46,7 @@ want_tests="no"
 want_run="no"
 quiet="no"
 missing_count=0
+set_missing="no"
 optional_count=0
 setting_count=0
 missing_packages=()
@@ -129,7 +130,7 @@ function line
             missing_count=$((missing_count + 1))
 
             case "${package}" in
-                set:*) ;;
+                set:*) set_missing="yes" ;;
                 *)     remember_package "${package}" ;;
             esac
 
@@ -442,13 +443,22 @@ fi
 
 if [ "${missing_count}" -gt 0 ]; then
     echo "${missing_count} required item(s) missing."
-    echo "To install them on ${platform_system}, as an administrator:"
-    echo
-    echo "    ${platform_install_command} ${missing_packages[*]}"
-    echo
 
-    platform_check_failed
-    echo
+    # A set of the installation is not a package, so there may be no command.
+    if [ "${#missing_packages[@]}" -gt 0 ]; then
+        echo "To install them on ${platform_system}, as an administrator:"
+        echo
+        echo "    ${platform_install_command} ${missing_packages[*]}"
+        echo
+
+        platform_check_failed
+        echo
+    fi
+
+    if [ "${set_missing}" = "yes" ]; then
+        echo "${platform_set_note}"
+        echo
+    fi
 fi
 
 if [ "${setting_count}" -gt 0 ]; then
