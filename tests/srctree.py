@@ -148,7 +148,8 @@ check('the sample documents are in the products folder',
 # bytecode folder in the tree (that happened with the tests of the cards).
 import re
 missing = []
-patterns = [(re.compile(r"""['"]-I['"](?!\s*,\s*['"]-B['"])"""),
+# A '-I' that a folder is added to is the option of the C compiler.
+patterns = [(re.compile(r"""['"]-I['"](?!\s*,\s*['"]-B['"])(?!\s*\+)"""),
              os.path.join(root, 'tests'), '.py'),
             (re.compile(r"python3 -I (?!-B)"), manual, '.sh'),
             (re.compile(r"python3 -I (?!-B)"), root, 'Makefile')]
