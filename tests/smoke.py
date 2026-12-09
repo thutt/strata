@@ -2615,11 +2615,11 @@ check('spell: a word of more than 65 letters is refused',
 os.environ['STRATA_SPELL'] = '/nonexistent/no-spell-checker'
 d = session(sbase, SPELL + ['text:d', 'wait', 'show'])
 check('spell: without a checker a message shows what to install',
-    'aspell' in d[0] and 'hunspell' in d[0] and 'No spelling checker'
+    all(x in d[0] for x in hostsys.SPELL_NAMES) and 'No spelling checker'
     in d[0], d[0])
 d = session(sbase, ['C-c', 'wait', 'show', 'ESC', 'text:typed', 'show'])
 check('spell: Ctrl-C without a checker shows the same, and the editor works',
-    'aspell' in d[0] and 'typed' in d[1], d[0] + d[1])
+    hostsys.SPELL_NAMES[0] in d[0] and 'typed' in d[1], d[0] + d[1])
 # The message names the packages to install, the install script that does it,
 # and is not cut off by the screen (it wraps).
 d = session(sbase, SPELL + ['text:d', 'wait', 'show'])
@@ -2892,6 +2892,10 @@ check('str: the Dictionary Language is kept in the settings of the user',
     b'spell_language=de_DE' in read(os.path.join(sh, 'config')),
     repr(read(os.path.join(sh, 'config'))))
 home_override[0] = None
+# The directory that is removed is not to be left as the current one: a
+# BSD system does not find "." in it, and the later checks of Setup see
+# a working directory that does not exist.
+os.chdir(os.path.dirname(here))
 shutil.rmtree(cfg); shutil.rmtree(wd)
 
 # The rows of the terminal are kept in the settings (key terminal_rows):

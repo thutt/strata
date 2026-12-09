@@ -140,6 +140,9 @@ SPELL_PACKAGES = (('packages hunspell and hunspell-en-us', 'aspell and '
                   ('packages hunspell and en-hunspell', 'aspell and '
                    'en-aspell'))
 
+# The programs that the message about a missing checker names.
+SPELL_NAMES = ('hunspell',) if NAME == 'openbsd' else ('aspell', 'hunspell')
+
 
 def dictionary_package(program, linux_name, language):
     """The package of the dictionary of a language such as de_DE for
@@ -148,6 +151,10 @@ def dictionary_package(program, linux_name, language):
         return linux_name
 
     if NAME == 'openbsd':
+        # English for hunspell is part of the package hunspell.
+        if program == 'hunspell' and language.startswith('en'):
+            return 'hunspell'
+
         kind = 'aspell' if program == 'aspell' else 'mozilla-dicts'
 
         return '%s-%s' % (kind, language.split('_')[0])
