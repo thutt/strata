@@ -40,7 +40,7 @@ typeset by LaTeX, and Preview shows the pages that result.
 
 An unstructured document is a plain run of blocks of text, with no sections.
 
-![An unstructured document in str](docs/images/readme-unstructured.png)
+![An unstructured document in the Editor](docs/images/readme-unstructured.png)
 
 *A letter home from summer camp in an unstructured document: each block is a
 paragraph, and the cursor is on the first character. The window is 50 rows
@@ -55,13 +55,13 @@ stand in the text where they are used.
 inside the lines of text, and the keys Ctrl-S, F12 and Alt-2 as keycaps.*
 
 Preview typesets the document through LaTeX and shows the pages in a window of
-its own. The document stays at the same place.
+its own. The Editor stays at the same place in the document.
 
-![A document and its Preview side by side](docs/images/readme-preview.png)
+![The Editor and its Preview side by side](docs/images/readme-preview.png)
 
-*The same document in two windows: str on the left and the window of the
-Preview on the right, at the same place in the document. The Preview shows
-the page as it will print.*
+*The same document in two windows: the Editor on the left and the Viewer of the
+Preview on the right, at the same place in the document. The Viewer shows the
+page as it will print.*
 
 In a long document the outline view shows the shape of the whole. Alt-1 to
 Alt-9 show the headlines down to that level.

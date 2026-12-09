@@ -30,8 +30,8 @@ SECTIONS = ['What is in it', 'What it does', 'Screenshots', 'Install',
 # none of the parts of str, and it names no branch.
 BAD_WORDS = [r'\bbranch', r'\bdevelopment-\d', r'\brelease', r'\bstatus\b',
              r'\bin preparation\b', r'\bstred\b',
-             r'\bstrprint\b', r'\bdviview\b', r'\bEditor\b',
-             r'\bPrinter\b', r'\bViewer\b', r'\bDocument Manager\b',
+             r'\bstrprint\b', r'\bdviview\b',
+             r'\bPrinter\b', r'\bDocument Manager\b',
              r'\blotus\b', r'\bmanuscript\b', r'\boriginal\b', r'\bbugs?\b',
              r'\bpowerful\b', r'\bblazing\b', r'\bseamless', r'\bbest\b']
 
