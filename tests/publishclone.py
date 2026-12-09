@@ -36,6 +36,12 @@ import tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 project = os.path.dirname(here)
 script = os.path.join(project, 'scripts', 'strata-publish-clone')
+# The tool is the maintainers' own and needs sha1sum, which some systems of
+# the ports do not have.
+if shutil.which('sha1sum') is None:
+    print('SKIP: strata-publish-clone needs sha1sum, which this system lacks')
+    sys.exit(0)
+
 fails = 0
 OWNER = ('Owner Name', 'owner@example.org')
 TOOL = ('Claude Sonnet 5.5', 'noreply@' + 'anthropic' + '.com')
