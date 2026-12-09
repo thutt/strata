@@ -144,6 +144,17 @@ class Editor:
             resize(self.master, 24 - i % 2, 79 - i)
             time.sleep(0.3)
 
+    def line_mode(self):
+        """True when the terminal is in line mode, None when no setting can
+        be read: a system hangs the terminal up when its leader ends."""
+        for fd in (self.slave, self.master):
+            try:
+                return termios.tcgetattr(fd)[3] & termios.ICANON != 0
+            except termios.error:
+                continue
+
+        return None
+
     def ended(self, seconds):
         """True when the Editor has ended.  Nothing is read meanwhile."""
         end = time.time() + seconds
@@ -190,8 +201,13 @@ def one(number, name, preview):
               os.WTERMSIG(ed.status) == getattr(signal, name), ed.status)
         check('%s: the writes of the terminal block again' % what,
               fcntl.fcntl(ed.slave, fcntl.F_GETFL) & os.O_NONBLOCK == 0)
-        check('%s: the terminal has its line mode again' % what,
-              termios.tcgetattr(ed.slave)[3] & termios.ICANON != 0)
+        mode = ed.line_mode()
+
+        if mode is None:
+            print('skip %s: the system gives no settings of a terminal '
+                  'that has been hung up' % what)
+        else:
+            check('%s: the terminal has its line mode again' % what, mode)
 
     ed.close()
 

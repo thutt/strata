@@ -320,6 +320,10 @@ def field_labels():
     for name in sorted(os.listdir(SRC)):
         if not name.endswith(".c"):
             continue
+        # The files of a system hold names of that system, such as the
+        # keys of /proc, and no label of a panel.
+        if name.startswith("platform_"):
+            continue
         text = read(os.path.join(SRC, name))
         for rx in (FIELD, LABEL):
             for m in rx.finditer(text):

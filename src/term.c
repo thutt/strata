@@ -579,6 +579,29 @@ write_or_discard(const char *s, size_t n)
 
 
 /*
+ * Give the terminal a short time to take what was written, then discard what
+ * it did not take.  Some systems keep a process that has ended until its
+ * terminal has taken all the output; a terminal that has stopped reading
+ * would keep it for ever.
+ */
+static void
+leave_no_output(void)
+{
+    int queued = 0;
+
+    for (int i = 0; i < 20; i++) {
+        if (ioctl(1, TIOCOUTQ, &queued) != 0 || queued == 0) {
+            break;
+        }
+
+        poll(NULL, 0, 5);
+    }
+
+    tcflush(1, TCOFLUSH);
+}
+
+
+/*
  * restore_terminal for a program that a signal ends.  Nothing here waits for
  * the terminal: one that has stopped reading must not keep the program alive.
  */
@@ -597,6 +620,7 @@ restore_at_signal(void)
         tcsetattr(0, TCSANOW, &orig_tio);
     }
 
+    leave_no_output();
     output_may_block();
 }
 
