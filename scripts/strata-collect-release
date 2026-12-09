@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+# Copyright (c) 2026 Logic Magicians Software
+
+"""Collect the release files of every supported system into one folder.
+
+    scripts/strata-collect-release VERSION OUTDIR DIR [DIR ...]
+        [--allow-missing SYSTEM] ...
+
+A tarball of Strata holds programs that were compiled for one system, so a
+release is made on each system (scripts/strata-release VERSION on Linux, and
+scripts/strata-release VERSION --rebuild in a clone of the tag on a BSD
+system).  Each run leaves three files in the folder release of its build
+root:
+
+    strata-VERSION-SYSTEM.tar.xz
+    strata-VERSION-SYSTEM.tar.xz.sha256
+    INSTALL-SYSTEM.txt
+
+SYSTEM is linux, freebsd, netbsd or openbsd.  This tool looks for those
+files of every system in the folders DIR, checks them, and copies them into
+the new folder OUTDIR, with a file SHA256SUMS for all the tarballs and a
+file RELEASE-INDEX.txt.  Nothing is pushed or signed.  The checks:
+
+  - every system has its three files (a system named with --allow-missing
+    may lack them);
+  - the checksum file names the tarball and its SHA-256 is right;
+  - the tarball holds the one directory strata-VERSION-SYSTEM, the file
+    INSTALL-SYSTEM.txt of the same text as the file beside it, the payload
+    with the manuals and the PDF files of the manuals;
+  - no file is found twice with different contents.
+
+OUTDIR must not exist, or must be empty.  The exit status is 0 when all is
+well, 1 for a problem (nothing is left in OUTDIR then), 2 for a wrong use.
+"""
+import hashlib
+import os
+import shutil
+import sys
+import tarfile
+
+SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
+SYSTEM_NAMES = {'linux': 'Linux (Ubuntu 24.04 and 26.04)',
+                'freebsd': 'FreeBSD 15', 'netbsd': 'NetBSD 11',
+                'openbsd': 'OpenBSD 8.0'}
+CHECKS = {'linux': 'sha256sum -c', 'freebsd': 'sha256sum -c',
+          'netbsd': 'cksum -a sha256 -c', 'openbsd': 'sha256 -c'}
+
+
+def sha256_of(path):
+    """The SHA-256 of a file, as hexadecimal digits."""
+    h = hashlib.sha256()
+
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+
+    return h.hexdigest()
+
+
+def find(dirs, name, problems):
+    """The path of the file name in the folders, or None.  A file that is in
+    two folders with different contents is a problem."""
+    found = [os.path.join(d, name) for d in dirs
+             if os.path.isfile(os.path.join(d, name))]
+
+    if len(found) > 1 and len({sha256_of(p) for p in found}) > 1:
+        problems.append('%s is in more than one folder, with different '
+                        'contents' % name)
+
+    return found[0] if found else None
+
+
+def check_system(version, system, paths, problems):
+    """Check the three files of one system; paths is (tarball, sums,
+    instructions).  Returns the size and the SHA-256 of the tarball."""
+    tarball, sums, text = paths
+    name = 'strata-%s-%s' % (version, system)
+    digest = sha256_of(tarball)
+
+    with open(sums) as f:
+        words = f.read().split()
+
+    if words != [digest, name + '.tar.xz']:
+        problems.append('%s: the checksum file does not say "%s  %s.tar.xz"'
+                        % (system, digest, name))
+
+    try:
+        with tarfile.open(tarball, 'r:xz') as tf:
+            members = tf.getnames()
+            tops = {m.split('/')[0] for m in members}
+            inside = tf.extractfile(name + '/INSTALL-%s.txt' % system) \
+                if (name + '/INSTALL-%s.txt' % system) in members else None
+            inner = inside.read() if inside is not None else None
+    except (tarfile.TarError, OSError, EOFError) as e:
+        problems.append('%s: the tarball cannot be read: %s' % (system, e))
+        return os.path.getsize(tarball), digest
+
+    if tops != {name}:
+        problems.append('%s: the tarball must hold the one directory %s, '
+                        'not %s' % (system, name, sorted(tops)))
+
+    with open(text, 'rb') as f:
+        beside = f.read()
+
+    if inner is None:
+        problems.append('%s: the tarball lacks INSTALL-%s.txt' %
+                        (system, system))
+    elif inner != beside:
+        problems.append('%s: INSTALL-%s.txt beside the tarball is not the '
+                        'one inside it' % (system, system))
+
+    if (name + '.tar.xz') not in beside.decode('latin-1'):
+        problems.append('%s: INSTALL-%s.txt does not name %s.tar.xz' %
+                        (system, system, name))
+
+    docs = [m for m in members if '/payload/share/strata/doc/' in m]
+    pdfs = [m for m in members if m.endswith('.pdf') and
+            '/payload/share/strata/pdf/' in m]
+
+    if not docs or not pdfs:
+        problems.append('%s: the tarball lacks the manuals or their PDF '
+                        'files' % system)
+
+    return os.path.getsize(tarball), digest
+
+
+def index_text(version, rows):
+    """The text of RELEASE-INDEX.txt: ASCII, lines of 80 columns at most."""
+    out = ['STRATA %s: THE FILES OF THIS RELEASE' % version, '',
+           'Take the files of your system.  A tarball is for one system only:',
+           'its programs were compiled for it.  Put the tarball, its .sha256',
+           'file and INSTALL-SYSTEM.txt in one folder and follow the text of',
+           'INSTALL-SYSTEM.txt.  SHA256SUMS holds the SHA-256 of every',
+           'tarball.', '']
+
+    for system, size, digest in rows:
+        name = 'strata-%s-%s' % (version, system)
+        out += ['%s' % SYSTEM_NAMES[system],
+                '  tarball:       %s.tar.xz (%d bytes)' % (name, size),
+                '  checksum file: %s.tar.xz.sha256' % name,
+                '  instructions:  INSTALL-%s.txt' % system,
+                '  SHA-256:', '    %s' % digest,
+                '  check with:    %s %s.tar.xz.sha256' % (CHECKS[system],
+                                                          name), '']
+
+    return '\n'.join(out)
+
+
+def main(argv):
+    args = argv[1:]
+    allow = []
+
+    while '--allow-missing' in args:
+        i = args.index('--allow-missing')
+
+        if i + 1 >= len(args) or args[i + 1] not in SYSTEMS:
+            sys.stderr.write('--allow-missing needs one of: %s\n' %
+                             ' '.join(SYSTEMS))
+            return 2
+
+        allow.append(args[i + 1])
+        del args[i:i + 2]
+
+    if len(args) < 3 or args[0].startswith('-'):
+        sys.stderr.write('usage: strata-collect-release VERSION OUTDIR DIR '
+                         '[DIR ...] [--allow-missing SYSTEM]\n')
+        return 2
+
+    version, outdir, dirs = args[0], args[1], args[2:]
+
+    for d in dirs:
+        if not os.path.isdir(d):
+            sys.stderr.write('strata-collect-release: no such folder: %s\n'
+                             % d)
+            return 2
+
+    if os.path.exists(outdir) and (not os.path.isdir(outdir) or
+                                   os.listdir(outdir)):
+        sys.stderr.write('strata-collect-release: %s exists and is not an '
+                         'empty folder\n' % outdir)
+        return 1
+
+    problems = []
+    rows = []
+    copies = []
+
+    for system in SYSTEMS:
+        name = 'strata-%s-%s' % (version, system)
+        want = (name + '.tar.xz', name + '.tar.xz.sha256',
+                'INSTALL-%s.txt' % system)
+        paths = [find(dirs, w, problems) for w in want]
+
+        if all(p is None for p in paths) and system in allow:
+            continue
+
+        for w, p in zip(want, paths):
+            if p is None:
+                problems.append('%s: the file %s was not found' % (system, w))
+
+        if None in paths:
+            continue
+
+        size, digest = check_system(version, system, paths, problems)
+        rows.append((system, size, digest))
+        copies += paths
+
+    if problems:
+        for p in problems:
+            sys.stderr.write('strata-collect-release: %s\n' % p)
+
+        sys.stderr.write('strata-collect-release: failed: nothing was '
+                         'collected.\n')
+        return 1
+
+    os.makedirs(outdir, exist_ok=True)
+
+    for p in copies:
+        shutil.copy2(p, os.path.join(outdir, os.path.basename(p)))
+
+    with open(os.path.join(outdir, 'SHA256SUMS'), 'w') as f:
+        for system, size, digest in rows:
+            f.write('%s  strata-%s-%s.tar.xz\n' % (digest, version, system))
+
+    with open(os.path.join(outdir, 'RELEASE-INDEX.txt'), 'w') as f:
+        f.write(index_text(version, rows))
+
+    print('strata-collect-release: %d systems in %s:' % (len(rows), outdir))
+
+    for system, size, digest in rows:
+        print('  %-8s %s' % (system, digest))
+
+    print('Next, by hand (the tool pushes nothing): attach every file of')
+    print('%s to the release page of the tag v%s.' % (outdir, version))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

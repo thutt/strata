@@ -485,6 +485,11 @@ if [ "${rebuild}" = "yes" ]; then
 else
     echo "Next, by hand (the tool pushes nothing):";
     echo "  git push github v${version}";
-    echo "  then make a release on the page of the repository on GitHub from";
-    echo "  the tag v${version}, with the three files above attached.";
+    echo "  For each other system (freebsd, netbsd, openbsd), in a clone of";
+    echo "  the tag on that system:";
+    echo "    scripts/strata-release ${version} --rebuild";
+    echo "  Then collect the files of all systems into one folder:";
+    echo "    scripts/strata-collect-release ${version} OUTDIR DIR [DIR ...]";
+    echo "  Then make a release on the page of the repository on GitHub";
+    echo "  from the tag v${version}, with the files of OUTDIR attached.";
 fi

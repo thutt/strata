@@ -434,3 +434,38 @@ version, with a push, without the check of the existing tag, without the
 refusal of --commit with --rebuild, without the check that the tag is
 annotated, that makes the tag in a rebuild or that rolls the tag back in a
 rebuild each fails a check.
+
+
+A RELEASE FOR SEVERAL SYSTEMS
+
+Strata is released for Linux, FreeBSD, NetBSD and OpenBSD.  An install image
+is the tarball of a system: it holds programs that were compiled for that
+system, so it is made on that system (the tarball of an OpenBSD release
+serves that release only).  There is no image that is a disk or a virtual
+machine: the reader installs a system first, then Strata, with the file
+INSTALL-SYSTEM.txt of that system (scripts/INSTALL-USER-SYSTEM.txt).
+
+  1. On Linux, scripts/strata-release X.Y.0 makes the tag and the files
+     strata-X.Y.0-linux.tar.xz, its .sha256 file and INSTALL-linux.txt.
+  2. On each BSD system, in a clone that has the tag, scripts/strata-release
+     X.Y.0 --rebuild makes the three files of that system.  The build needs
+     the packages of scripts/platform/SYSTEM.prereqs and LaTeX, because
+     every manual and its PDF file must be in the tarball.
+  3. The files are copied to one machine, and
+     scripts/strata-collect-release X.Y.0 OUTDIR DIR [DIR ...] collects them.
+     It checks, for every system, that the three files are there, that the
+     checksum file is right, that the tarball holds the one directory
+     strata-X.Y.0-SYSTEM with the instructions of the same text as the file
+     beside it, the manuals and their PDF files, and that a file that is in
+     two folders is the same file.  It refuses an incomplete set; a system
+     may be left out on purpose with --allow-missing SYSTEM.  It writes
+     SHA256SUMS (one line for each tarball) and RELEASE-INDEX.txt (what each
+     file is and the command that checks it on that system) into OUTDIR,
+     and nothing is pushed or signed.
+  4. By hand, the files of OUTDIR are attached to the release of the tag.
+
+The test tests/collectrelease.py (in the smoke list) checks the tool with
+small stand-ins: a complete set, a missing system, a wrong checksum, a wrong
+top directory, instructions that differ, a file with two contents and an
+output folder that is not empty.
+

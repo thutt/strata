@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+# Copyright (c) 2026 Logic Magicians Software
+
+"""Test of scripts/strata-collect-release.
+
+    python3 -I -B tests/collectrelease.py
+
+The test makes the three files of each system (a tarball with a payload,
+its checksum file and the instructions) in folders of its own, and checks
+that the tool collects them into one folder with SHA256SUMS and
+RELEASE-INDEX.txt, and refuses: a missing system, a wrong checksum, a wrong
+top directory, instructions that differ from those in the tarball, a file
+that is in two folders with different contents, and an output folder that is
+not empty.
+"""
+import sys as _s; _s.dont_write_bytecode = True
+import hashlib
+import io
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+here = os.path.dirname(os.path.abspath(__file__))
+tool = os.path.join(os.path.dirname(here), 'scripts', 'strata-collect-release')
+SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
+VERSION = '2.5.0'
+fails = 0
+tmp = tempfile.mkdtemp(prefix='collect')
+
+
+def check(name, cond, extra=''):
+    global fails
+    print(('ok   ' if cond else 'FAIL ') + name +
+          ('' if cond else '\n' + str(extra)))
+    fails += 0 if cond else 1
+
+
+def make(folder, system, top=None, text=None, inside=None, sums=None):
+    """The three files of one system in folder."""
+    os.makedirs(folder, exist_ok=True)
+    name = 'strata-%s-%s' % (VERSION, system)
+    top = top or name
+    text = text if text is not None else (
+        'Install %s.tar.xz on %s.\n' % (name, system)).encode()
+    inside = inside if inside is not None else text
+    path = os.path.join(folder, name + '.tar.xz')
+
+    with tarfile.open(path, 'w:xz') as tf:
+        for rel, data in (('INSTALL-%s.txt' % system, inside),
+                          ('payload/share/strata/doc/a.doc', b'doc'),
+                          ('payload/share/strata/pdf/a.pdf', b'pdf')):
+            info = tarfile.TarInfo(top + '/' + rel)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+
+    with open(path, 'rb') as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+
+    with open(path + '.sha256', 'w') as f:
+        f.write(sums if sums is not None else
+                '%s  %s.tar.xz\n' % (digest, name))
+
+    with open(os.path.join(folder, 'INSTALL-%s.txt' % system), 'wb') as f:
+        f.write(text)
+
+
+def run(out, *dirs, extra=()):
+    r = subprocess.run([sys.executable, '-I', '-B', tool, VERSION, out] +
+                       list(dirs) + list(extra), capture_output=True,
+                      text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def fresh(name):
+    d = os.path.join(tmp, name)
+    shutil.rmtree(d, ignore_errors=True)
+    return d
+
+
+try:
+    # All four systems, in two folders as they would come from two machines.
+    a, b, out = fresh('a'), fresh('b'), fresh('out')
+
+    for s in SYSTEMS[:2]:
+        make(a, s)
+
+    for s in SYSTEMS[2:]:
+        make(b, s)
+
+    st, text = run(out, a, b)
+    names = sorted(os.listdir(out)) if os.path.isdir(out) else []
+    check('all four systems are collected', st == 0, text)
+    check('the folder holds the 12 files, SHA256SUMS and RELEASE-INDEX.txt',
+          len(names) == 14 and 'SHA256SUMS' in names and
+          'RELEASE-INDEX.txt' in names, names)
+    sums = open(os.path.join(out, 'SHA256SUMS')).read().split('\n') \
+        if 'SHA256SUMS' in names else []
+    check('SHA256SUMS has a line for each tarball, as sha256sum -c reads it',
+          len([x for x in sums if x]) == 4 and all(
+              len(x.split('  ')) == 2 and x.endswith('.tar.xz')
+              for x in sums if x), sums)
+    index = open(os.path.join(out, 'RELEASE-INDEX.txt')).read() \
+        if 'RELEASE-INDEX.txt' in names else ''
+    check('the index names each system, its file and its check',
+          all(('strata-%s-%s.tar.xz' % (VERSION, s)) in index and
+              ('INSTALL-%s.txt' % s) in index for s in SYSTEMS) and
+          'sha256 -c' in index and 'cksum -a sha256 -c' in index, index)
+    check('the index is ASCII and has no line over 80 columns',
+          index.isascii() and all(len(x) <= 80 for x in index.split('\n')))
+
+    # A system that is missing.
+    out = fresh('out2')
+    c = fresh('c')
+
+    for s in SYSTEMS[:3]:
+        make(c, s)
+
+    st, text = run(out, c)
+    check('a missing system is refused and nothing is collected',
+          st == 1 and 'openbsd' in text and not os.path.exists(out), text)
+    st, text = run(out, c, extra=('--allow-missing', 'openbsd'))
+    check('--allow-missing lets one system be left out',
+          st == 0 and len(os.listdir(out)) == 11, text)
+
+    # A wrong checksum.
+    out, d = fresh('out3'), fresh('d')
+
+    for s in SYSTEMS:
+        make(d, s, sums=('0' * 64 + '  strata-%s-%s.tar.xz\n' %
+                         (VERSION, s)) if s == 'netbsd' else None)
+
+    st, text = run(out, d)
+    check('a wrong checksum is refused and names the system',
+          st == 1 and 'netbsd' in text and 'checksum' in text and
+          not os.path.exists(out), text)
+
+    # A wrong top directory.
+    out, e = fresh('out4'), fresh('e')
+
+    for s in SYSTEMS:
+        make(e, s, top='strata-%s' % VERSION if s == 'freebsd' else None)
+
+    st, text = run(out, e)
+    check('a wrong top directory is refused',
+          st == 1 and 'freebsd' in text and 'directory' in text, text)
+
+    # Instructions that differ from the ones inside the tarball.
+    out, g = fresh('out5'), fresh('g')
+
+    for s in SYSTEMS:
+        make(g, s, inside=b'other text\n' if s == 'linux' else None)
+
+    st, text = run(out, g)
+    check('instructions that differ from those in the tarball are refused',
+          st == 1 and 'linux' in text and 'not the one inside' in text, text)
+
+    # The same file twice with different contents.
+    out, h1, h2 = fresh('out6'), fresh('h1'), fresh('h2')
+
+    for s in SYSTEMS:
+        make(h1, s)
+
+    make(h2, 'linux', text=b'different, but the tarball names it\n')
+    st, text = run(out, h1, h2)
+    check('a file in two folders with different contents is refused',
+          st == 1 and 'more than one folder' in text, text)
+
+    # An output folder that is not empty, a wrong use.
+    out = fresh('out7')
+    os.makedirs(out)
+    open(os.path.join(out, 'old'), 'w').close()
+    st, text = run(out, a, b)
+    check('an output folder that is not empty is refused', st == 1, text)
+    st, text = run(fresh('out8'))
+    check('a call without folders is a wrong use (status 2)', st == 2, text)
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+print('collectrelease: %s' % ('all passed' if fails == 0 else
+                              '%d FAILURES' % fails))
+sys.exit(1 if fails else 0)
