@@ -133,13 +133,17 @@ PRINT_ADMIN_DIR = {'linux': '/usr/sbin', 'netbsd': '/usr/pkg/sbin'}.get(
 VIEWER_DIR = {'linux': '/usr/bin', 'netbsd': '/usr/pkg/bin'}.get(
     NAME, '/usr/local/bin')
 EXAMPLE_VIEWER = VIEWER_DIR + '/evince'
-THESAURUS_PACKAGE = {'linux': 'mythes-en-us', 'netbsd': 'libreoffice'}.get(
-    NAME, 'en-mythes')
+THESAURUS_PACKAGE = {'linux': 'mythes-en-us', 'netbsd': 'libreoffice',
+                     'openbsd': 'libreoffice'}.get(NAME, 'en-mythes')
 SPELL_PACKAGES = {
     'linux': ('packages hunspell and hunspell-en-us', 'aspell and aspell-en'),
     'netbsd': ('packages hunspell and hunspell-en_US',
                'aspell and aspell-en'),
+    'openbsd': ('package hunspell', 'package hunspell'),
 }.get(NAME, ('packages hunspell and en-hunspell', 'aspell and en-aspell'))
+
+# The programs that the message about a missing checker names.
+SPELL_NAMES = ('hunspell',) if NAME == 'openbsd' else ('aspell', 'hunspell')
 
 
 def dictionary_package(program, linux_name, language):
@@ -159,6 +163,15 @@ def dictionary_package(program, linux_name, language):
             return '%s-%s' % (program, language)
 
         return '%s-%s' % (program, short)
+
+    if NAME == 'openbsd':
+        # English for hunspell is part of the package hunspell.
+        if program == 'hunspell' and language.startswith('en'):
+            return 'hunspell'
+
+        kind = 'aspell' if program == 'aspell' else 'mozilla-dicts'
+
+        return '%s-%s' % (kind, language.split('_')[0])
 
     return '%s-%s' % (language.split('_')[0], program)
 

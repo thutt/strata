@@ -83,13 +83,19 @@ def run(cmd, env, cwd, timeout=600):
 
 
 def sha_of(path):
-    with open(path, 'rb') as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    try:
+        with open(path, 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return ''
 
 
 def sums_pass(sumfile, folder):
     """Whether the checksum file is right for the files in the folder, as
     sha256sum -c finds it; a system without that program is checked here."""
+    if not os.path.isfile(sumfile):
+        return False
+
     if shutil.which('sha256sum') is not None:
         return run(['sha256sum', '-c', os.path.basename(sumfile)], os.environ,
                    folder)[0] == 0
@@ -98,8 +104,9 @@ def sums_pass(sumfile, folder):
         lines = [line.split() for line in f]
 
     return len(lines) > 0 and all(
-        sha_of(os.path.join(folder, name)) == digest
-        for digest, name in lines)
+        len(line) == 2 and
+        sha_of(os.path.join(folder, line[1])) == line[0]
+        for line in lines)
 
 
 if os.getuid() == 0:
@@ -182,7 +189,7 @@ check('make: the tarball is made in the build directory (%s)' %
       os.path.basename(tarball), st == 0 and os.path.isfile(tarball), out)
 check('make: the checksum file is made next to it and sha256sum -c passes '
       'with the file names relative to the build directory',
-      os.path.isfile(sumfile) and sums_pass(sumfile, build),
+      sums_pass(sumfile, build),
       open(sumfile).read() if os.path.exists(sumfile) else out)
 check('make: no signature file is made by the build',
       not os.path.exists(tarball + '.asc'))
@@ -356,8 +363,14 @@ check('install text: only ASCII characters, and no line over 80 columns '
 # ---- unpack and install as an ordinary user --------------------------------
 unpack = os.path.join(tmp, 'unpack')
 os.makedirs(unpack)
-st, out = run(['tar', '-xJf', tarball, '-C', unpack], env, work)
-check('install: the tarball unpacks with tar -xJf', st == 0, out)
+if sys.platform.startswith('openbsd'):
+    # The tar of OpenBSD has no option for xz.
+    unpacker = ['sh', '-c', 'xz -dc "$1" | tar -xf - -C "$2"', 'sh',
+                tarball, unpack]
+else:
+    unpacker = ['tar', '-xJf', tarball, '-C', unpack]
+st, out = run(unpacker, env, work)
+check('install: the tarball unpacks', st == 0, out)
 image = os.path.join(unpack, name)
 prefix = os.path.join(home, 'usr')
 st, out = run(['bash', os.path.join(image, 'strata-install'),

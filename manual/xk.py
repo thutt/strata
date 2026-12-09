@@ -14,6 +14,7 @@
 # modifier keys go five seconds later.
 
 import ctypes
+import ctypes.util
 import glob
 import os
 import sys
@@ -31,10 +32,14 @@ def library(name):
     try:
         return ctypes.CDLL("lib%s.so.6" % name)
     except OSError:
-        found = glob.glob("/usr/X11R7/lib/lib%s.so" % name)
+        # The number of a library is not the same on every system.
+        found = ctypes.util.find_library(name)
         if not found:
-            raise
-        return ctypes.CDLL(found[0])
+            files = glob.glob("/usr/X11R7/lib/lib%s.so" % name)
+            if not files:
+                raise
+            found = files[0]
+        return ctypes.CDLL(found)
 
 
 def main(args):

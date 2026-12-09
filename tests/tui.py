@@ -31,7 +31,7 @@ import sys as _s; _s.dont_write_bytecode = True
 # path shortened from the front (fit_message in src/util.h), so a check looks
 # for the end of the path or for the words around it.  The targets smoke-long
 # and xtest-long of the Makefile run the tests with a TMPDIR of 140 characters.
-import os, pty, sys, time, select, struct, fcntl, termios, re, signal
+import errno, os, pty, sys, time, select, struct, fcntl, termios, re, signal
 
 # A guard for every test that uses this module: the directory shadowbin is
 # the first in PATH, and it has xdg-open, gio and open as scripts that never
@@ -334,18 +334,27 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
         os.execv(prog[0], prog)
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
     scr = Screen(rows, cols); dumps = []; rawlog = bytearray()
+    def send(data):
+        """Types data.  Linux accepts a write to a program that has ended;
+        a BSD system gives an input/output error, which is passed over so
+        that both behave alike."""
+        try:
+            os.write(fd, data)
+        except OSError as e:
+            if e.errno != errno.EIO:
+                raise
     def reply(d):
         if da is not None:
-            for _ in range(d.count(b'\x1b[c')): os.write(fd, da)
+            for _ in range(d.count(b'\x1b[c')): send(da)
         if answer is None: return
         for m in re.finditer(rb'\x1b\[(\d+);(\d+)H([^\x1b]*)\x1b\[6n', d):
             body = m.group(3)
             n = len(body.decode('utf-8', 'replace')) if answer == 'utf8' \
                 else len(body)
-            os.write(fd, b'\x1b[%d;%dR' % (int(m.group(1)),
+            send(b'\x1b[%d;%dR' % (int(m.group(1)),
                 int(m.group(2)) + n))
         if answer == 'latin1':
-            for _ in range(d.count(b'\x9a')): os.write(fd, DECID)
+            for _ in range(d.count(b'\x9a')): send(DECID)
     def pump(t=0.25):
         end = time.time() + t
         while time.time() < end:
@@ -448,12 +457,12 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
                 line.startswith('waitfor:')):
             on_event = False
         if line.startswith('text:'):
-            os.write(fd, line[5:].encode('utf-8')); pump(0.15)
+            send(line[5:].encode('utf-8')); pump(0.15)
         elif line == 'show': settle_read(); dumps.append(scr.dump())
         elif line == 'rev': settle_read(); dumps.append(scr.dump_rev())
         elif line.startswith('bytes:'):
             # Bytes that a terminal sends by itself, in hex: an answer.
-            os.write(fd, bytes.fromhex(line[6:])); pump(0.3)
+            send(bytes.fromhex(line[6:])); pump(0.3)
         elif line == 'gfx': settle_read(); dumps.append(scr.dump_gfx())
         elif line.startswith('signal:'):
             os.kill(pid, getattr(signal, 'SIG' + line[7:])); pump(0.5)
@@ -615,17 +624,21 @@ def session(prog, steps, rows=25, cols=80, delay=0.12, status=False,
     if st is None:
         try: os.kill(pid, 15)
         except Exception: pass
-        # On a BSD system a process cannot end while output waits on its
-        # terminal, so the output is read while the end is waited for.
+        # A BSD system holds a process that ends until its terminal output
+        # has been read, so the output is read while the end is waited for.
         end = time.time() + 5
-        while time.time() < end and pump(0.05):
+        ended = False
+        while not ended and time.time() < end:
             try:
-                if os.waitpid(pid, os.WNOHANG)[0] != 0: break
-            except OSError: break
-        os.close(fd)
-        reap(pid, 5)
-    else:
-        os.close(fd)
+                pump(0.05)
+                ended = os.waitpid(pid, os.WNOHANG)[0] != 0
+            except OSError:
+                break
+        if not ended:
+            reap(pid, 5)
+    # A system with few pseudo terminals runs out when they are kept open.
+    try: os.close(fd)
+    except OSError: pass
     return (dumps, st) if status else dumps
 
 def main():

@@ -2615,11 +2615,11 @@ check('spell: a word of more than 65 letters is refused',
 os.environ['STRATA_SPELL'] = '/nonexistent/no-spell-checker'
 d = session(sbase, SPELL + ['text:d', 'wait', 'show'])
 check('spell: without a checker a message shows what to install',
-    'aspell' in d[0] and 'hunspell' in d[0] and 'No spelling checker'
+    all(x in d[0] for x in hostsys.SPELL_NAMES) and 'No spelling checker'
     in d[0], d[0])
 d = session(sbase, ['C-c', 'wait', 'show', 'ESC', 'text:typed', 'show'])
 check('spell: Ctrl-C without a checker shows the same, and the editor works',
-    'aspell' in d[0] and 'typed' in d[1], d[0] + d[1])
+    hostsys.SPELL_NAMES[0] in d[0] and 'typed' in d[1], d[0] + d[1])
 # The message names the packages to install, the install script that does it,
 # and is not cut off by the screen (it wraps).
 d = session(sbase, SPELL + ['text:d', 'wait', 'show'])

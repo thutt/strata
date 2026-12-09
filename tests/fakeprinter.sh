@@ -42,10 +42,10 @@ while [ "${#}" -gt 0 ]; do
     shift
 done
 
-sum="$(sha256sum "${doc}" | cut -d' ' -f1)"
+sum="$(cksum < "${doc}" | tr ' ' '-')"
 echo "run ${sum}" >> "${PVLOG}"
 printf '\367\002' > "${out}"
-head -c "${PVDVI_BYTES:-200}" /dev/zero >> "${out}"
+dd if=/dev/zero bs="${PVDVI_BYTES:-200}" count=1 2>/dev/null >> "${out}"
 status="${PVPR_STATUS:-0}"
 
 if [ -n "${errs}" ]; then

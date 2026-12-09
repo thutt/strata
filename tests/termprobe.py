@@ -252,20 +252,24 @@ _xlib = None
 def library(ctypes, name):
     """The library lib<name> of X11.  A system whose loader does not search
     the folder of X11 for a bare name is given the full path."""
-    import glob
+    import ctypes.util, glob
     try:
         return ctypes.CDLL('lib%s.so.6' % name)
     except OSError:
-        found = glob.glob('/usr/X11R7/lib/lib%s.so' % name)
+        # The number of a library is not the same on every system.
+        found = ctypes.util.find_library(name)
         if not found:
-            raise
-        return ctypes.CDLL(found[0])
+            files = glob.glob('/usr/X11R7/lib/lib%s.so' % name)
+            if not files:
+                raise
+            found = files[0]
+        return ctypes.CDLL(found)
 
 
 def fakekey(spec):
     """Press and release a key such as ctrl+shift+F5 with XTEST."""
     global _xlib, _dpy
-    import ctypes
+    import ctypes, ctypes.util
     if _xlib is None:
         _xlib = library(ctypes, 'X11')
         _xlib.XOpenDisplay.restype = ctypes.c_void_p
