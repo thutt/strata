@@ -14,6 +14,7 @@
 # modifier keys go five seconds later.
 
 import ctypes
+import ctypes.util
 import os
 import sys
 import time
@@ -26,8 +27,9 @@ MODS = {"shift": 50, "ctrl": 37, "alt": 64}
 
 def main(args):
     """Send the key; the last argument is the key, the others modifiers."""
-    xlib = ctypes.CDLL("libX11.so.6")
-    xtst = ctypes.CDLL("libXtst.so.6")
+    # The number of a library is not the same on every system.
+    xlib = ctypes.CDLL(ctypes.util.find_library("X11"))
+    xtst = ctypes.CDLL(ctypes.util.find_library("Xtst"))
     xlib.XOpenDisplay.restype = ctypes.c_void_p
     xlib.XOpenDisplay.argtypes = [ctypes.c_char_p]
     disp = ctypes.c_void_p(xlib.XOpenDisplay(os.environ["DISPLAY"].encode()))

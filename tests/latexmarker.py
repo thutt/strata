@@ -392,8 +392,9 @@ for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
         import time
         # Xvfb chooses a free display number itself and says which: two runs
         # at the same time cannot take the same one.
+        # The option -br makes the root window black on every system.
         dfd_r, dfd_w = os.pipe()
-        xv = subprocess.Popen(['Xvfb', '-displayfd', str(dfd_w), '-screen',
+        xv = subprocess.Popen(['Xvfb', '-br', '-displayfd', str(dfd_w), '-screen',
             '0', '800x600x24'], stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, pass_fds=(dfd_w,))
         os.close(dfd_w)

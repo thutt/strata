@@ -252,12 +252,13 @@ _xlib = None
 def fakekey(spec):
     """Press and release a key such as ctrl+shift+F5 with XTEST."""
     global _xlib, _dpy
-    import ctypes
+    import ctypes, ctypes.util
     if _xlib is None:
-        _xlib = ctypes.CDLL('libX11.so.6')
+        # The number of a library is not the same on every system.
+        _xlib = ctypes.CDLL(ctypes.util.find_library('X11'))
         _xlib.XOpenDisplay.restype = ctypes.c_void_p
         _dpy = ctypes.c_void_p(_xlib.XOpenDisplay(None))
-        _xlib.xtst = ctypes.CDLL('libXtst.so.6')
+        _xlib.xtst = ctypes.CDLL(ctypes.util.find_library('Xtst'))
     parts = spec.split('+')
     codes = [CODES[p] for p in parts]
     for c in codes:
