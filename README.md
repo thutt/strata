@@ -86,6 +86,12 @@ For a person who has the tarball `strata-X.Y.0.tar.xz` and its file
     cd strata-X.Y.0
     bash strata-install
 
+These are the commands of Ubuntu.  On FreeBSD and NetBSD install `bash`
+first, and on OpenBSD `bash` and `xz`.  The check of the download is
+`cksum -a sha256 -c` on NetBSD (no output means that it passed) and
+`sha256 -c` on OpenBSD, where the tarball is unpacked with
+`xz -dc strata-X.Y.0.tar.xz | tar -xf -`.
+
 Run the script with `bash`, not with `sh`. An ordinary user installs in the
 directory `usr` of the home directory. An administrator installs in `/usr`
 and is asked before any missing package is installed. The option `--dry-run`

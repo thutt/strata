@@ -148,7 +148,9 @@ made_stage="${stage}"
 
 "${BASH}" "${install_script}" --build-dir "${build_dir}" \
     --make-release "${stage}" --quiet
-sed -e "s/@NAME@/${safe}/g" "${script_dir}/INSTALL-USER.txt" \
+# Each supported system has its own instructions for the reader.
+sed -e "s/@NAME@/${safe}/g" \
+    "${script_dir}/INSTALL-USER-${platform_name}.txt" \
     > "${stage}/INSTALL.txt"
 chmod -- 644 "${stage}/INSTALL.txt"
 

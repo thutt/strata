@@ -1,0 +1,233 @@
+HOW TO INSTALL STRATA
+
+This file tells you how to install Strata from the tarball
+strata-@NAME@.tar.xz.
+Lines that start with a few spaces are commands.  To execute a command,
+type it exactly as shown, in a terminal, and press Enter.
+
+
+WHAT YOU NEED
+
+  - A 64-bit PC (x86-64) with FreeBSD 15.
+  - The tarball strata-@NAME@.tar.xz and its checksum file
+    strata-@NAME@.tar.xz.sha256, both in the same directory.
+  - A terminal.  The graphical version of Strata also needs a graphical
+    desktop.
+
+
+BEFORE YOU START
+
+   The install needs the program bash, which is not part of FreeBSD.  As
+   root, execute:
+
+       pkg install bash
+
+
+1. CHECK THE DOWNLOAD
+
+   In the directory that holds the two files, execute:
+
+       sha256sum -c strata-@NAME@.tar.xz.sha256
+
+   If the output is
+
+       strata-@NAME@.tar.xz: OK
+
+   the file is complete and is the published file.  Go on to step 2.
+
+   If the output ends with FAILED, or is a message that a file was not
+   found, do not go on.  Delete both files, download them again, and
+   repeat step 1.  If the check fails a second time, do not install.
+   The file is damaged or is not the published one.  Report the
+   problem on the Strata project page on GitHub:
+
+       https://github.com/thutt/strata
+
+   Give the name of the file, the output of the check, and where you
+   downloaded the file from.
+
+
+2. UNPACK THE TARBALL
+
+   Execute:
+
+       tar -xJf strata-@NAME@.tar.xz
+
+   This makes the directory strata-@NAME@ here.
+
+
+3. CHANGE TO THE NEW DIRECTORY
+
+   Execute:
+
+       cd strata-@NAME@
+
+
+4. RUN THE INSTALL
+
+   Do a or b.
+
+   a. INSTALLING STRATA WITHOUT ROOT PRIVILEGES
+
+      Strata is installed in the directory ~/usr, and the programs are in
+      ~/usr/bin.
+
+          bash strata-install
+
+      To see the steps of the install without changing any file,
+      execute:
+
+          bash strata-install --dry-run
+
+      If the install ends with the message "install stops: a required
+      program is missing", install the program that the message names.
+      Execute the same install command again.
+
+   b. INSTALLING STRATA WITH ROOT PRIVILEGES
+
+      Strata is installed in /usr/local, and the programs are in
+      /usr/local/bin.
+
+      The commands below use sudo (pkg install sudo).  Without it,
+      become root with su and leave out the word sudo.
+
+          sudo bash strata-install
+
+      To see the steps of the install without changing any file,
+      execute:
+
+          sudo bash strata-install --dry-run
+
+      If the install ends with the message "install stops: a required
+      program is missing", install the program that the message names.
+      Execute the same install command again.
+
+      Before any package is installed, the missing packages are
+      shown, followed by the question:
+
+          Install these packages? [y/N]
+
+      Type 'y' or 'Y' and press Enter to install the packages with pkg.
+      Any other answer installs nothing: Strata is not installed either,
+      and the install ends with the exit status 3.  To install Strata
+      without the packages, execute:
+
+          sudo bash strata-install --no-prereqs
+
+
+5. READ THE REPORT
+
+   The last output of the install is the report of the program
+   strata-doctor.  The report contains:
+
+   - the programs, files and libraries that Strata can use and that are
+     not installed on this machine;
+   - for each one, its package and the feature that is lost without it;
+   - one command that installs all of them.
+
+   If nothing is missing, the report is one line that says so.
+
+
+6. INSTALL THE MISSING PACKAGES
+
+   If the report lists missing items, execute the command that ends the
+   report.  The command needs root privileges.
+
+   The graphical version (str-x11) needs the packages libX11, libXft,
+   freetype2, fontconfig and png, and starts when they are installed.
+
+   To see the report again, execute:
+
+     User installed:
+
+       ~/usr/bin/strata-doctor
+
+     root installed:
+
+       /usr/local/bin/strata-doctor
+
+
+7. START STRATA
+
+   Strata has two versions: the character based version, the program
+   str, and the graphical version, the program str-x11.
+
+   To start the character based version, execute:
+
+     User installed:
+
+       ~/usr/bin/str
+
+     root installed:
+
+       /usr/local/bin/str
+
+   To start the graphical version, execute in a terminal of the graphical
+   desktop:
+
+     User installed:
+
+       ~/usr/bin/str-x11
+
+     root installed:
+
+       /usr/local/bin/str-x11
+
+
+8. UPDATE THE PATH (OPTIONAL)
+
+   With the directory of the programs in the PATH, the commands str and
+   str-x11 are executed without the directory name.  The directory to add
+   is:
+
+     User installed:  ~/usr/bin
+
+     root installed:  /usr/local/bin
+
+   For a user installed Strata, execute:
+
+       echo 'export PATH="${HOME}/usr/bin:${PATH}"' >> ~/.profile
+
+   Log out and log in again.  Check the change:
+
+       str --version
+
+   The output is the version of Strata, for example "str (Strata) 2.0.0"
+   followed by the line "file format 3".
+
+
+DOCUMENTATION
+
+The documentation is provided as Strata documents and as PDF files.  Start
+with GettingStarted.doc, or with GettingStarted.pdf.
+
+The Strata documents are in:
+
+  User installed:  ~/usr/share/strata/doc
+
+  root installed:  /usr/local/share/strata/doc
+
+The PDF files are in:
+
+  User installed:  ~/usr/share/strata/pdf
+
+  root installed:  /usr/local/share/strata/pdf
+
+
+TO REMOVE STRATA
+
+In the directory strata-@NAME@,
+execute the command below.  It removes the files that the install put in
+~/usr and the logs and caches in ~/.strata and ~/.cache/strata.  Then it
+warns that your settings and your personal dictionary in ~/.strata cannot be
+recovered, and asks whether to delete them.  Type 'y' and press Enter to delete
+them; any other answer keeps them:
+
+    bash strata-install --uninstall
+
+For an installation in /usr/local, execute:
+
+    sudo bash strata-install --uninstall
+
+Strata is free software, licensed under the GNU General Public
+License, version 3 or later.  Copyright (c) 2026 Logic Magicians Software.

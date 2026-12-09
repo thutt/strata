@@ -54,6 +54,9 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hostsys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 tree = os.path.dirname(here)
 project = tree
@@ -62,6 +65,10 @@ build = os.environ.get('STRATA_BUILD_DIR', '')
 btype = os.environ.get('STRATA_BUILD_TYPE', 'debug')
 
 fails = 0
+
+
+# The instructions for the reader of the system that this runs on.
+USER_TEXT = 'INSTALL-USER-%s.txt' % hostsys.NAME
 
 
 def check(name, ok, detail=''):
@@ -352,13 +359,29 @@ check('install text: the names of the tarball and of its checksum file are in '
 check('install text: the step to run is bash strata-install, and sh '
       'strata-install is never named', 'bash strata-install' in text and
       re.search(r'(?<![a-z])sh strata-install', text) is None)
-template = open(os.path.join(scripts, 'INSTALL-USER.txt')).read()
+template = open(os.path.join(scripts, USER_TEXT)).read()
 shown = template.replace('@NAME@', 'development-1-230cb783')
 check('install text: only ASCII characters, and no line over 80 columns '
       'with the name of a release such as development-1-230cb783',
       all(b < 128 for b in install_txt) and
       all(len(ln) <= 80 for ln in shown.split('\n')),
       [ln for ln in shown.split('\n') if len(ln) > 80][:2])
+
+# Each supported system has a file of its own, with its own commands.
+COMMANDS = {
+    'linux': ('sha256sum -c ', 'tar -xJf ', 'sudo bash strata-install'),
+    'freebsd': ('sha256sum -c ', 'tar -xJf ', 'pkg install bash'),
+    'netbsd': ('cksum -a sha256 -c ', 'tar -xJf ', 'pkgin install bash'),
+    'openbsd': ('sha256 -c ', 'xz -dc ', 'doas bash strata-install')}
+
+for system, commands in sorted(COMMANDS.items()):
+    path = os.path.join(scripts, 'INSTALL-USER-%s.txt' % system)
+    text = open(path).read() if os.path.isfile(path) else ''
+    shown = text.replace('@NAME@', 'development-1-230cb783')
+    check('install text of %s: its commands, only ASCII and no line over 80 '
+          'columns' % system, all(c in text for c in commands) and
+          text.isascii() and all(len(x) <= 80 for x in shown.split('\n')),
+          [c for c in commands if c not in text])
 
 # ---- unpack and install as an ordinary user --------------------------------
 unpack = os.path.join(tmp, 'unpack')
@@ -499,7 +522,7 @@ check('fatal: the manual is not built at all: refused, every PDF file is '
 sp = os.path.join(tmp, 'sp')
 os.makedirs(os.path.join(sp, 'scripts'))
 os.makedirs(os.path.join(sp, 'manual', 'doc'))
-for n in ('strata-install-tarball', 'strata-install', 'INSTALL-USER.txt'):
+for n in ('strata-install-tarball', 'strata-install', USER_TEXT):
     shutil.copy2(os.path.join(scripts, n), os.path.join(sp, 'scripts', n))
 shutil.copytree(os.path.join(scripts, 'platform'),
                 os.path.join(sp, 'scripts', 'platform'))
@@ -596,7 +619,7 @@ check('result: a tarball that lacks a manual is fatal and is removed',
 # ---- the mutations ---------------------------------------------------------
 mut = os.path.join(tmp, 'mut', 'scripts')
 os.makedirs(mut)
-for n in ('strata-install-tarball', 'strata-install', 'INSTALL-USER.txt'):
+for n in ('strata-install-tarball', 'strata-install', USER_TEXT):
     shutil.copy2(os.path.join(scripts, n), os.path.join(mut, n))
 shutil.copytree(os.path.join(scripts, 'platform'),
                 os.path.join(mut, 'platform'))
@@ -648,7 +671,7 @@ else:
 restore('strata-install-tarball')
 
 # INSTALL.txt tells the reader to use sh.
-if spoil('INSTALL-USER.txt', 'bash strata-install', 'sh strata-install'):
+if spoil(USER_TEXT, 'bash strata-install', 'sh strata-install'):
     make(mut, menv)
     with tarfile.open(tarball, 'r:xz') as tf:
         f = tf.extractfile(name + '/INSTALL.txt')
@@ -659,7 +682,7 @@ if spoil('INSTALL-USER.txt', 'bash strata-install', 'sh strata-install'):
 else:
     check('mutation: the text of the instruction is in INSTALL-USER.txt',
           False)
-restore('INSTALL-USER.txt')
+restore(USER_TEXT)
 
 # The check for bash is taken out of the install script.
 if spoil('strata-install', 'if [ -z "${BASH_VERSION:-}" ]; then',
@@ -733,8 +756,8 @@ def copy_tarball_script(text, fname):
     path = os.path.join(spoil_dir, fname)
     open(path, 'w').write(text)
     os.chmod(path, 0o755)
-    shutil.copy2(os.path.join(scripts, 'INSTALL-USER.txt'),
-                 os.path.join(spoil_dir, 'INSTALL-USER.txt'))
+    shutil.copy2(os.path.join(scripts, USER_TEXT),
+                 os.path.join(spoil_dir, USER_TEXT))
 
     return path
 

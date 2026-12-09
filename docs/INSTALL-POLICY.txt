@@ -185,7 +185,8 @@ lists the target.  The script is scripts/strata-install-tarball:
 
   1. The release directory is made in BUILD_DIR/image/strata-NAME with the
      install script and the payload that 'strata-build release DIR' makes,
-     and INSTALL.txt, made from the template scripts/INSTALL-USER.txt.
+     and INSTALL.txt, made from the template of the system,
+     scripts/INSTALL-USER-SYSTEM.txt.
   2. The tarball BUILD_DIR/strata-NAME.tar.xz holds that directory as its
      only top-level entry.
   3. The file BUILD_DIR/strata-NAME.tar.xz.sha256 holds the checksum, written
@@ -265,7 +266,8 @@ SHA-256 value in the file strata-NAME.tar.xz.sha256 is the integrity check of
 a release: it shows that the file that was downloaded is the file that was
 published and that it is not damaged.  A reader who does not want to trust
 a binary builds Strata from the source.  Nothing in the build generates a
-key or signs, and the file INSTALL-USER.txt says nothing about a signature.
+key or signs, and the files INSTALL-USER-SYSTEM.txt say nothing about a
+signature.
 A signature can be added later, as a file strata-NAME.tar.xz.asc next to the
 tarball, without a change of the tarball.
 
