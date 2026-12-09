@@ -82,7 +82,7 @@ def make(folder, system, top=None, text=None, inside=None, sums=None):
 def run(out, *dirs, extra=()):
     r = subprocess.run([sys.executable, '-I', '-B', tool, VERSION, out] +
                        list(dirs) + list(extra), capture_output=True,
-                      text=True)
+                      text=True, timeout=120)
     return r.returncode, r.stdout + r.stderr
 
 
