@@ -127,33 +127,52 @@ def package(linux_name):
 
 NAME = value('platform_name')
 # The folder of the printer administration programs, as src/platform_*.c has.
-PRINT_ADMIN_DIR = '/usr/sbin' if NAME == 'linux' else '/usr/local/sbin'
+PRINT_ADMIN_DIR = {'linux': '/usr/sbin', 'netbsd': '/usr/pkg/sbin'}.get(
+    NAME, '/usr/local/sbin')
 # The words of the Editor that differ, as src/platform_*.c has them.
-VIEWER_DIR = '/usr/bin' if NAME == 'linux' else '/usr/local/bin'
+VIEWER_DIR = {'linux': '/usr/bin', 'netbsd': '/usr/pkg/bin'}.get(
+    NAME, '/usr/local/bin')
 EXAMPLE_VIEWER = VIEWER_DIR + '/evince'
-THESAURUS_PACKAGE = 'mythes-en-us' if NAME == 'linux' else 'en-mythes'
-SPELL_PACKAGES = (('packages hunspell and hunspell-en-us', 'aspell and '
-                   'aspell-en') if NAME == 'linux' else
-                  ('packages hunspell and en-hunspell', 'aspell and '
-                   'en-aspell'))
+THESAURUS_PACKAGE = {'linux': 'mythes-en-us', 'netbsd': 'libreoffice'}.get(
+    NAME, 'en-mythes')
+SPELL_PACKAGES = {
+    'linux': ('packages hunspell and hunspell-en-us', 'aspell and aspell-en'),
+    'netbsd': ('packages hunspell and hunspell-en_US',
+               'aspell and aspell-en'),
+}.get(NAME, ('packages hunspell and en-hunspell', 'aspell and en-aspell'))
 
 
 def dictionary_package(program, linux_name, language):
     """The package of the dictionary of a language such as de_DE for
-    hunspell or aspell; linux_name is the name that Debian has."""
+    hunspell or aspell, or None when the system has no such package;
+    linux_name is the name that Debian has."""
     if NAME == 'linux':
         return linux_name
+
+    if NAME == 'netbsd':
+        short = language.split('_')[0]
+
+        if program == 'hunspell' and short == 'pt':
+            return None
+
+        if short == 'pt' or (program == 'hunspell' and short != 'de'):
+            return '%s-%s' % (program, language)
+
+        return '%s-%s' % (program, short)
 
     return '%s-%s' % (language.split('_')[0], program)
 
 
 # The folders of the system programs, for a test that gives a list of its own.
-SYSTEM_DIRS = ['/usr/bin', '/bin'] if NAME == 'linux' else [
-    '/usr/local/bin', '/usr/bin', '/bin']
+SYSTEM_DIRS = {'linux': ['/usr/bin', '/bin'],
+               'netbsd': ['/usr/pkg/bin', '/usr/bin', '/bin']}.get(
+    NAME, ['/usr/local/bin', '/usr/bin', '/bin'])
 # The options that a test needs to compile a program of its own with X11.
 X_FLAGS = [] if NAME == 'linux' else [
     '-I' + value('platform_include_dirs[-1]'),
     '-L' + os.path.join(os.path.dirname(
+        value('platform_include_dirs[-1]')), 'lib'),
+    '-Wl,-rpath,' + os.path.join(os.path.dirname(
         value('platform_include_dirs[-1]')), 'lib')]
 MAKE = value('platform_make')
 PREREQS = os.path.join(_project, 'scripts', value('platform_prereqs'))

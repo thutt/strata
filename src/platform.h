@@ -84,7 +84,7 @@ const char *platform_dictionary(const char *lang);
 /*
  * Puts into out the name of the package that holds the dictionary of a
  * language for aspell (is_aspell not 0) or hunspell.  The region may be an
- * empty text.  Returns 1.
+ * empty text.  Returns 1, or 0 when the system has no such package.
  */
 int platform_dictionary_package(int is_aspell, const char *language,
                                 const char *region, char *out, size_t cap);
@@ -108,5 +108,9 @@ long platform_peak_rss_kb(void);
 
 /* The bytes of the heap that are in use, or 0 when this is not known. */
 size_t platform_heap_in_use(void);
+
+
+/* The size of the block that malloc gave at p, or 0 when this is not known. */
+size_t platform_usable_size(void *p);
 
 #endif

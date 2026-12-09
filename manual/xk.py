@@ -14,6 +14,7 @@
 # modifier keys go five seconds later.
 
 import ctypes
+import glob
 import os
 import sys
 import time
@@ -24,10 +25,22 @@ CODES["F12"] = 96
 MODS = {"shift": 50, "ctrl": 37, "alt": 64}
 
 
+def library(name):
+    """The library lib<name> of X11.  A system whose loader does not search
+    the folder of X11 for a bare name is given the full path."""
+    try:
+        return ctypes.CDLL("lib%s.so.6" % name)
+    except OSError:
+        found = glob.glob("/usr/X11R7/lib/lib%s.so" % name)
+        if not found:
+            raise
+        return ctypes.CDLL(found[0])
+
+
 def main(args):
     """Send the key; the last argument is the key, the others modifiers."""
-    xlib = ctypes.CDLL("libX11.so.6")
-    xtst = ctypes.CDLL("libXtst.so.6")
+    xlib = library("X11")
+    xtst = library("Xtst")
     xlib.XOpenDisplay.restype = ctypes.c_void_p
     xlib.XOpenDisplay.argtypes = [ctypes.c_char_p]
     disp = ctypes.c_void_p(xlib.XOpenDisplay(os.environ["DISPLAY"].encode()))

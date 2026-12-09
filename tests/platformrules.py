@@ -99,7 +99,8 @@ lacking = ['%s.sh lacks %s' % (name, item)
 check('every file NAME.sh defines what linux.sh defines', lacking)
 
 
-# The list of every system names the programs and TeX files of the Linux list.
+# The list of every system names the programs and TeX files of the Linux
+# list; a system with TeX in smaller packages may name more files.
 def listed(path):
     with open(os.path.join(project, 'scripts', path), encoding='utf-8') as f:
         return set((r[0], r[1]) for r in
@@ -114,9 +115,9 @@ for name in names:
         continue
     if not os.path.isfile(os.path.join(project, 'scripts', path)):
         differ.append('scripts/%s is missing' % path)
-    elif listed(path) != listed('prereqs.list'):
+    elif not listed('prereqs.list') <= listed(path):
         differ.append('scripts/%s: %s' % (path, sorted(
-            listed(path) ^ listed('prereqs.list'))[:4]))
+            listed('prereqs.list') - listed(path))[:4]))
 check('the list of every system has the items of prereqs.list', differ)
 
 sys.exit(1 if fails else 0)

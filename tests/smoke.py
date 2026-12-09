@@ -2660,11 +2660,15 @@ for lang, want in (('en_US', {'hunspell': 'hunspell-en-us',
         d = session(sbase, SPELL + ['text:d', 'wait', 'INS', 'wait', 'show'])
         f = flat(d[0])
         package = hostsys.dictionary_package(prog, want[prog], lang)
-        check('spell: %s that does not start for %s says to install the '
-            'package %s' % (prog, lang, package),
+        # A system without a package for the language names none.
+        advice = ('Install the package %s, or change' % package
+                  if package is not None else
+                  'Install the dictionary of that language for %s' % prog)
+        check('spell: %s that does not start for %s says to install %s'
+            % (prog, lang, 'the package %s' % package if package is not None
+               else 'the dictionary'),
             ('The spelling checker %s did not start for the language %s'
-             % (prog, lang)) in f and
-            ('Install the package %s, or change' % package) in f, d[0])
+             % (prog, lang)) in f and advice in f, d[0])
 spell_fresh()
 open(os.path.join(spell_home, 'config'), 'w').write('spell_language=9x\n')
 os.environ['STRATA_SPELL'] = os.path.join(deadspell, 'hunspell')
@@ -2892,6 +2896,9 @@ check('str: the Dictionary Language is kept in the settings of the user',
     b'spell_language=de_DE' in read(os.path.join(sh, 'config')),
     repr(read(os.path.join(sh, 'config'))))
 home_override[0] = None
+# The directory that was current is left first: on a BSD system the name "."
+# of a directory that has been removed is not valid.
+os.chdir(tmp)
 shutil.rmtree(cfg); shutil.rmtree(wd)
 
 # The rows of the terminal are kept in the settings (key terminal_rows):

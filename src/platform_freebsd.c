@@ -216,3 +216,10 @@ platform_heap_in_use(void)
 
     return used;
 }
+
+
+size_t
+platform_usable_size(void *p)
+{
+    return malloc_usable_size(p);
+}

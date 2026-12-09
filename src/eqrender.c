@@ -93,7 +93,7 @@ eqr_job_dir_drop(long pid)
             continue;
         }
 
-        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
+        path_join(path, sizeof path, dir, e->d_name);
         unlink(path);
     }
 

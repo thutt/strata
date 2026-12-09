@@ -46,6 +46,7 @@ want_tests="no"
 want_run="no"
 quiet="no"
 missing_count=0
+set_missing="no"
 optional_count=0
 setting_count=0
 missing_packages=()
@@ -127,7 +128,12 @@ function line
             ;;
         MISSING)
             missing_count=$((missing_count + 1))
-            remember_package "${package}"
+
+            case "${package}" in
+                set:*) set_missing="yes" ;;
+                *)     remember_package "${package}" ;;
+            esac
+
             printf '  %-9s %s (package %s): %s\n' "MISSING" "${name}" \
                    "${package}" "${what}"
             ;;
@@ -256,7 +262,8 @@ function check_build
 {
     say
     say "To BUILD Strata and the manual:"
-    need_one_program required cc gcc build-essential "the C compiler"
+    need_one_program required "${platform_cc:-cc}" "${platform_cc:-gcc}" \
+        build-essential "the C compiler"
     need_program required "${platform_make}" make "builds everything"
     need_program required python3 python3 \
         "the tests, the manual generator and the build checks"
@@ -436,13 +443,22 @@ fi
 
 if [ "${missing_count}" -gt 0 ]; then
     echo "${missing_count} required item(s) missing."
-    echo "To install them on ${platform_system}, as an administrator:"
-    echo
-    echo "    ${platform_install_command} ${missing_packages[*]}"
-    echo
 
-    platform_check_failed
-    echo
+    # A set of the installation is not a package, so there may be no command.
+    if [ "${#missing_packages[@]}" -gt 0 ]; then
+        echo "To install them on ${platform_system}, as an administrator:"
+        echo
+        echo "    ${platform_install_command} ${missing_packages[*]}"
+        echo
+
+        platform_check_failed
+        echo
+    fi
+
+    if [ "${set_missing}" = "yes" ]; then
+        echo "${platform_set_note}"
+        echo
+    fi
 fi
 
 if [ "${setting_count}" -gt 0 ]; then

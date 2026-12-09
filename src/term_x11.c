@@ -2193,7 +2193,8 @@ term_getkey_raw(int timeout_ms)
 
             if (timeout_ms < 0 || timeout_ms > left) {
                 tv.tv_sec = left / 1000;
-                tv.tv_usec = (left % 1000) * 1000;
+                /* The field is an int on some systems and a long on others. */
+                tv.tv_usec = (suseconds_t) ((left % 1000) * 1000);
                 tp = &tv;
                 early = 1;
             }
