@@ -395,22 +395,21 @@ tree.
 
 The install tarball is a build artifact that is made only on request:
 strata-build install-tarball (after the programs are built, and after the
-manuals are built with strata-build manual) makes
-strata-NAME.tar.xz and its checksum file strata-NAME.tar.xz.sha256 in the
-build directory, where NAME is the version of the build (for example
-strata-development-1-230cb783.tar.xz; a build type other than release is
-added to the name, and a build with no supported version makes no tarball).
-The default build, strata-build with no argument, does not make it.  The
-tarball holds one directory with the install script, the payload and
-INSTALL.txt, and two runs from the same commit give the same file.  A reader
-checks the download with sha256sum -c, unpacks it with tar -xJf and runs
-bash strata-install; INSTALL.txt says so.  It is a fatal error to make the
-tarball without every manual and the PDF file of every manual: the message
-names what is missing and the command, and no tarball is left.
-'strata-build manual' makes
-the manuals and their PDF files in the build directory (it needs LaTeX) and
-writes nothing into the source tree.  No PDF file is committed (.gitignore and
-tests/pdfguard.py).  A release has no
+manuals are built with strata-build manual) makes strata-NAME-SYSTEM.tar.xz
+and its checksum file strata-NAME-SYSTEM.tar.xz.sha256 in the build directory,
+where NAME is the version of the build and SYSTEM is linux, freebsd, netbsd or
+openbsd (for example strata-development-1-230cb783-linux.tar.xz; a build type
+other than release is added to the name, and a build with no supported version
+makes no tarball). The default build, strata-build with no argument, does not
+make it.  The tarball holds one directory with the install script, the payload
+and INSTALL-SYSTEM.txt, and two runs from the same commit give the same file.
+A reader checks the download with sha256sum -c, unpacks it with tar -xJf and
+runs bash strata-install; INSTALL-SYSTEM.txt says so.  It is a fatal error to
+make the tarball without every manual and the PDF file of every manual: the
+message names what is missing and the command, and no tarball is left.
+'strata-build manual' makes the manuals and their PDF files in the build
+directory (it needs LaTeX) and writes nothing into the source tree.  No PDF
+file is committed (.gitignore and tests/pdfguard.py).  A release has no
 signature: the SHA-256 value is its integrity check, and a reader who wants
 more builds from the source.  docs/INSTALL-POLICY.txt has the rules.
 
@@ -420,15 +419,16 @@ checks everything and changes nothing, and 'scripts/strata-release 1.0.0'
 makes the annotated tag v1.0.0 on HEAD (or on the commit of --commit), builds
 that tag in a scratch worktree, makes the manuals and their PDF files (it
 needs LaTeX, which it checks before it makes the tag) and leaves
-strata-1.0.0.tar.xz and its .sha256 file in the directory release of the build
-root of the environment (STRATA_BUILD_ROOT, set by sourcing scripts/setup:
-'source scripts/setup -b release /tmp/strata' first; the tool has no option to
-put the files anywhere else).  An existing tag is refused and never changed, a
-failure removes the tag that the tool made, and nothing is pushed or signed.
-'scripts/strata-release 1.0.0 --rebuild' makes the tarball again from the tag
-that exists (for example in a clone on another machine) and changes no tag; its
-bytes differ from a release made elsewhere, so the checksum that counts is the
-one of the published file.  The tool is never shipped.
+strata-1.0.0-SYSTEM.tar.xz, its .sha256 file and INSTALL-SYSTEM.txt in the
+directory release of the build root of the environment (STRATA_BUILD_ROOT, set
+by sourcing scripts/setup: 'source scripts/setup -b release /tmp/strata'
+first; the tool has no option to put the files anywhere else).  An existing
+tag is refused and never changed, a failure removes the tag that the tool
+made, and nothing is pushed or signed. 'scripts/strata-release 1.0.0
+--rebuild' makes the tarball again from the tag that exists (for example in a
+clone on another machine) and changes no tag; its bytes differ from a release
+made elsewhere, so the checksum that counts is the one of the published file.
+The tool is never shipped.
 
 Sourcing setup also sets STRATA_HELP (the help file that the build makes) and
 STRATA_TEMPLATES (the templates folder of the source tree), so that a program

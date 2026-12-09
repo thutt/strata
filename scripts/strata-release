@@ -73,9 +73,9 @@ usage: strata-release VERSION [OPTIONS]
 
 Makes the annotated tag vVERSION on a commit, builds that tag in a scratch
 worktree, makes the manuals and their PDF files (it needs LaTeX), and makes
-the install tarball strata-VERSION.tar.xz with its checksum file
-strata-VERSION.tar.xz.sha256.  A tarball without the manuals is a fatal
-error.
+the install tarball strata-VERSION-SYSTEM.tar.xz with its checksum file
+strata-VERSION-SYSTEM.tar.xz.sha256 and INSTALL-SYSTEM.txt.  A tarball
+without the manuals is a fatal error.
 
   VERSION             the release number X.Y.0, for example 1.0.0 or 1.1.0.
   --commit REV        the commit to tag (default HEAD).
@@ -133,8 +133,9 @@ function cleanup
     fi
 
     if [ "${results_started}" = "yes" ]; then
-        rm -f -- "${build_root}/release/strata-${version}.tar.xz" \
-              "${build_root}/release/strata-${version}.tar.xz.sha256";
+        made="${build_root}/release/strata-${version}-${platform_name}.tar.xz";
+        rm -f -- "${made}" "${made}.sha256" \
+              "${build_root}/release/INSTALL-${platform_name}.txt";
     fi
 
     if [ "${build_made}" = "yes" ]; then
@@ -358,8 +359,8 @@ case "${project_dir}/" in
 esac
 
 # The tarball of this release is not made over another one.
-for existing in "${build_root}/release/strata-${version}.tar.xz" \
-                "${build_root}/release/strata-${version}.tar.xz.sha256"; do
+wanted="${build_root}/release/strata-${version}-${platform_name}.tar.xz";
+for existing in "${wanted}" "${wanted}.sha256"; do
     [ ! -e "${existing}" ] ||
         die "${existing} exists already: remove it first (nothing was" \
             "changed).";
@@ -418,7 +419,7 @@ if ! ( cd "${worktree}" &&
 fi
 
 built="${build_root}/release";
-name="strata-${version}";
+name="strata-${version}-${platform_name}";
 tarball="${built}/${name}.tar.xz";
 sumfile="${tarball}.sha256";
 
@@ -436,6 +437,10 @@ fi
 
 [ -f "${tarball}" ] || die "the tarball ${tarball} was not made.";
 [ -f "${sumfile}" ] || die "the checksum file ${sumfile} was not made.";
+
+instructions="${built}/INSTALL-${platform_name}.txt";
+[ -f "${instructions}" ] ||
+    die "the instructions ${instructions} were not made.";
 
 [ "$(cd "${built}" && platform_sha256sum "${name}.tar.xz")" = \
   "$(cat "${sumfile}")" ] ||
@@ -468,6 +473,7 @@ echo "tag:      v${version}";
 echo "commit:   ${rev}";
 echo "tarball:  ${tarball}";
 echo "checksum: ${sumfile}";
+echo "install:  ${instructions}";
 echo "SHA-256:  $(cut -d' ' -f1 "${sumfile}")";
 echo "manual PDF files in the tarball:";
 echo "${pdf_list}" | sed -e 's/^/  /';
@@ -480,5 +486,5 @@ else
     echo "Next, by hand (the tool pushes nothing):";
     echo "  git push github v${version}";
     echo "  then make a release on the page of the repository on GitHub from";
-    echo "  the tag v${version}, with the two files above attached.";
+    echo "  the tag v${version}, with the three files above attached.";
 fi

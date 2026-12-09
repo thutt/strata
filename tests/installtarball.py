@@ -172,6 +172,7 @@ build = fake_build(os.path.join(fbroot, btype))
 
 version = open(os.path.join(build, 'version')).readline().strip()
 safe = re.sub(r'[^A-Za-z0-9._-]+', '-', version)
+safe += '-' + hostsys.NAME
 if btype != 'release':
     safe += '-' + btype
 name = 'strata-' + safe
@@ -229,6 +230,7 @@ check('request: a plain strata-build (the target all) leaves no tarball in '
 # the programs were built; the name of the tarball follows the file.
 version = open(os.path.join(realbuild, 'version')).readline().strip()
 safe = re.sub(r'[^A-Za-z0-9._-]+', '-', version)
+safe += '-' + hostsys.NAME
 if btype != 'release':
     safe += '-' + btype
 name = 'strata-' + safe
@@ -320,7 +322,8 @@ check('content: every picture of the manuals is in the folder doc/pictures '
 check('content: the install script, the payload and INSTALL.txt are in it',
       all((name + '/' + n) in names for n in
           ('strata-install', 'payload/bin/stred', 'payload/bin/str',
-           'payload/share/strata/strata.hlp', 'INSTALL.txt')), names[:8])
+           'payload/share/strata/strata.hlp',
+           'INSTALL-%s.txt' % hostsys.NAME)), names[:8])
 bad = [n for n in names if re.search(
     r'(/manifest$|strata-file-format|\.c$|\.h$|Makefile|/\.git|'
     r'strata-build|strata-release|strata-version|/setup$)', n)]
@@ -350,7 +353,7 @@ check('same: a run under umask 077, in the time zone Asia/Tokyo and the '
 
 # ---- INSTALL.txt -----------------------------------------------------------
 with tarfile.open(tarball, 'r:xz') as tf:
-    f = tf.extractfile(name + '/INSTALL.txt')
+    f = tf.extractfile(name + '/INSTALL-%s.txt' % hostsys.NAME)
     install_txt = f.read() if f is not None else b''
 text = install_txt.decode('latin-1')
 check('install text: the names of the tarball and of its checksum file are in '
@@ -366,6 +369,11 @@ check('install text: only ASCII characters, and no line over 80 columns '
       all(b < 128 for b in install_txt) and
       all(len(ln) <= 80 for ln in shown.split('\n')),
       [ln for ln in shown.split('\n') if len(ln) > 80][:2])
+
+beside = os.path.join(build, 'INSTALL-%s.txt' % hostsys.NAME)
+check('install text: a copy is beside the tarball, for the reader who has not '
+      'unpacked it', os.path.isfile(beside) and
+      open(beside, 'rb').read() == install_txt)
 
 # Each supported system has a file of its own, with its own commands.
 COMMANDS = {
@@ -674,7 +682,7 @@ restore('strata-install-tarball')
 if spoil(USER_TEXT, 'bash strata-install', 'sh strata-install'):
     make(mut, menv)
     with tarfile.open(tarball, 'r:xz') as tf:
-        f = tf.extractfile(name + '/INSTALL.txt')
+        f = tf.extractfile(name + '/INSTALL-%s.txt' % hostsys.NAME)
         text2 = f.read().decode('latin-1') if f is not None else ''
     check('mutation: an INSTALL.txt that says sh strata-install fails the '
           'check of the text', re.search(r'(?<![a-z])sh strata-install',

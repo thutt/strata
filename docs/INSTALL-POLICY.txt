@@ -183,22 +183,23 @@ with no argument, and every other target leave no tarball, and 'strata-build
 tarball' is not a target (owner decision, 2026-11-24).  'strata-build help'
 lists the target.  The script is scripts/strata-install-tarball:
 
-  1. The release directory is made in BUILD_DIR/image/strata-NAME with the
-     install script and the payload that 'strata-build release DIR' makes,
-     and INSTALL.txt, made from the template of the system,
-     scripts/INSTALL-USER-SYSTEM.txt.
-  2. The tarball BUILD_DIR/strata-NAME.tar.xz holds that directory as its
+  1. The release directory is made in BUILD_DIR/image/strata-NAME-SYSTEM with
+     the install script and the payload that 'strata-build release DIR' makes,
+     and INSTALL-SYSTEM.txt, made from the template of the system,
+     scripts/INSTALL-USER-SYSTEM.txt; a copy is left beside the tarball.
+     SYSTEM is linux, freebsd, netbsd or openbsd.
+  2. The tarball BUILD_DIR/strata-NAME-SYSTEM.tar.xz holds that directory as its
      only top-level entry.
-  3. The file BUILD_DIR/strata-NAME.tar.xz.sha256 holds the checksum, written
-     from inside the build directory so that the file name is relative; the
-     user checks the download with 'sha256sum -c'.
+  3. The file BUILD_DIR/strata-NAME-SYSTEM.tar.xz.sha256 holds the checksum,
+     written from inside the build directory so that the file name is
+     relative; the user checks the download with 'sha256sum -c'.
 
 NAME is the version of the build (the first line of the file version in the
 build directory) in which every run of characters other than letters, digits,
 dot, underscore and hyphen is one hyphen: the version "development-1
 230cb783" gives strata-development-1-230cb783.  The build type is part of
 the name only when it is not release: a debug build makes
-strata-development-1-230cb783-debug.tar.xz, which is for tests only.  A
+strata-development-1-230cb783-linux-debug.tar.xz, which is for tests only.  A
 build whose version is UNSUPPORTED BUILD CONFIGURATION makes no tarball; the
 build prints one line that says so and is no failure.
 
@@ -262,51 +263,52 @@ the time of the commit of the source, else the time of the run.  The
 compression is xz -9e.  Two runs from the same commit give the same file.
 
 There is no signature at this time (decision of the owner, 2026-11-24).  The
-SHA-256 value in the file strata-NAME.tar.xz.sha256 is the integrity check of
-a release: it shows that the file that was downloaded is the file that was
-published and that it is not damaged.  A reader who does not want to trust
-a binary builds Strata from the source.  Nothing in the build generates a
-key or signs, and the files INSTALL-USER-SYSTEM.txt say nothing about a
-signature.
-A signature can be added later, as a file strata-NAME.tar.xz.asc next to the
-tarball, without a change of the tarball.
+SHA-256 value in the file strata-NAME-SYSTEM.tar.xz.sha256 is the integrity
+check of a release: it shows that the file that was downloaded is the file
+that was published and that it is not damaged.  A reader who does not want to
+trust a binary builds Strata from the source.  Nothing in the build generates
+a key or signs, and the files INSTALL-USER-SYSTEM.txt say nothing about a
+signature. A signature can be added later, as a file
+strata-NAME-SYSTEM.tar.xz.asc next to the tarball, without a change of the
+tarball.
 
-The instructions for the reader are INSTALL.txt: check the checksum, unpack
-with tar -xJf, run 'bash strata-install'.  The install script is written
-for bash, and a shell that is not bash stops at the first line that needs
-bash, with a confusing message.  The script therefore starts with a test in
-plain shell syntax, placed BEFORE its three set lines, because a shell that is
-not bash can stop at the line with set -o pipefail (an older dash does not
+The instructions for the reader are INSTALL-SYSTEM.txt: check the checksum,
+unpack with tar -xJf, run 'bash strata-install'.  The install script is
+written for bash, and a shell that is not bash stops at the first line that
+needs bash, with a confusing message.  The script therefore starts with a test
+in plain shell syntax, placed BEFORE its three set lines, because a shell that
+is not bash can stop at the line with set -o pipefail (an older dash does not
 know the option).  This is the one place where the script does not follow the
 rule of the owner that the three set lines come right after the copyright
 block; a comment in the script gives the reason.  A start with sh prints
-"strata-install: run this script with bash: bash strata-install" on the
-error output and ends with the status 1.
+"strata-install: run this script with bash: bash strata-install" on the error
+output and ends with the status 1.
 
 Delivery (decision of the owner, 2026-11-24).  A user downloads the tarball
 from GitHub.  The files that a release publishes there are the tarball
-strata-NAME.tar.xz and its checksum file strata-NAME.tar.xz.sha256, as the
-files of one release of the repository.  The address of the repository and
-the steps of the publication are not part of this policy: the build only
-makes the two files in the build directory, and a person publishes them.
-Nothing in the build or in the install script uses the network.
+strata-NAME-SYSTEM.tar.xz and its checksum file
+strata-NAME-SYSTEM.tar.xz.sha256, as the files of one release of the
+repository.  The address of the repository and the steps of the publication
+are not part of this policy: the build only makes the two files in the build
+directory, and a person publishes them. Nothing in the build or in the install
+script uses the network.
 
-The test tests/installtarball.py (in the smoke list) makes the tarball from the
-build directory and checks the name, the checksum file, the content, the
+The test tests/installtarball.py (in the smoke list) makes the tarball from
+the build directory and checks the name, the checksum file, the content, the
 bytes of a second run, the install and the uninstall as an ordinary user from
-the unpacked tarball, the start with sh, the text of INSTALL.txt and the
-build with no supported version.  It checks that a plain 'strata-build'
-leaves no tarball in the build directory and that 'strata-build install-tarball'
-makes it, that every manual and PDF file is in the tarball, and that a missing,
-empty or damaged PDF file, a missing document, and a build with no manual
-built are each a fatal error that names the file and gives the command and
-leaves nothing, with a copy of the scripts without each check failing a
-check.  The tarball is made from a build directory of stand-ins (links to the
-real programs and PDF files of a few bytes), so the test needs no LaTeX and
-leaves the manuals of a developer alone.  It also checks that a tarball
-made without the fixed time, an
-INSTALL.txt that says sh, an install script without the test for bash and a
-build script that makes the tarball in the default build each fail a check.
+the unpacked tarball, the start with sh, the text of INSTALL-SYSTEM.txt and
+the build with no supported version.  It checks that a plain 'strata-build'
+leaves no tarball in the build directory and that 'strata-build
+install-tarball' makes it, that every manual and PDF file is in the tarball,
+and that a missing, empty or damaged PDF file, a missing document, and a build
+with no manual built are each a fatal error that names the file and gives the
+command and leaves nothing, with a copy of the scripts without each check
+failing a check.  The tarball is made from a build directory of stand-ins
+(links to the real programs and PDF files of a few bytes), so the test needs
+no LaTeX and leaves the manuals of a developer alone.  It also checks that a
+tarball made without the fixed time, an INSTALL-SYSTEM.txt that says sh, an
+install script without the test for bash and a build script that makes the
+tarball in the default build each fail a check.
 
 
 Making a release
@@ -366,10 +368,11 @@ The tool makes these steps, in this order.
    release build, and runs strata-build, then strata-build manual (the
    manuals and their PDF files, with LaTeX), and then strata-build install.
 4. It checks the result: the version of the checkout is VERSION (so that the
-   file is called strata-VERSION.tar.xz and not after a branch), the files
-   strata-VERSION.tar.xz and strata-VERSION.tar.xz.sha256 exist, sha256sum -c
-   passes, the tarball holds the one directory strata-VERSION and holds PDF
-   files of the manuals (the tarball script has checked every one).
+   file is called strata-VERSION-SYSTEM.tar.xz and not after a branch), the
+   files strata-VERSION-SYSTEM.tar.xz and strata-VERSION-SYSTEM.tar.xz.sha256
+   exist, sha256sum -c passes, the tarball holds the one directory
+   strata-VERSION and holds PDF files of the manuals (the tarball script has
+   checked every one).
 5. It removes the scratch worktree and prints the tag, the commit, the
    paths, the SHA-256 value, the names of the manual PDF files in the tarball
    and, as text only, the next steps.

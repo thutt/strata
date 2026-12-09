@@ -61,6 +61,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 tree = os.path.dirname(here)
 project = tree
@@ -156,14 +159,21 @@ STUB_TARBALL = '''#!/bin/bash
 set -e
 build="${1}"
 version="$(head -n 1 "${build}/version")"
-name="strata-${version}"
+name="strata-${version}-SYSTEM"
 mkdir -p "${build}/stage/${name}/payload/share/strata/pdf"
 echo "payload" > "${build}/stage/${name}/payload/file"
 cp "${build}"/manual/pdf/*.pdf \\
     "${build}/stage/${name}/payload/share/strata/pdf/" 2>/dev/null || true
 tar -C "${build}/stage" -cJf "${build}/${name}.tar.xz" "${name}"
 (cd "${build}" && sha256sum "${name}.tar.xz" > "${name}.tar.xz.sha256")
+echo "how to install" > "${build}/INSTALL-SYSTEM.txt"
 '''
+
+STUB_TARBALL = STUB_TARBALL.replace('SYSTEM', hostsys.NAME)
+
+
+def tarname(version):
+    return 'strata-%s-%s.tar.xz' % (version, hostsys.NAME)
 
 
 def stub_build(failing=False, version_line='', manual_failing=False):
@@ -247,7 +257,8 @@ class Repo:
     def build_dir(self, version):
         """The tarball of the version in the build root of the environment."""
         return os.path.join(self.root, 'release',
-                            'strata-' + version + '.tar.xz')
+                            'strata-%s-%s.tar.xz' % (version,
+                                                     hostsys.NAME))
 
     def wt_dir(self, version):
         return os.path.join(self.dir, '.claude', 'worktrees',
@@ -337,12 +348,12 @@ def scenarios(tool_text, label):
     names = sorted(n for n in os.listdir(built) if n.startswith('strata-')
                    and (n.endswith('.xz') or n.endswith('.sha256')))
     check('%s: the files are exactly strata-2.0.0.tar.xz and its .sha256' %
-          label, names == ['strata-2.0.0.tar.xz',
-                           'strata-2.0.0.tar.xz.sha256'], names)
-    st2, out2 = run(['sha256sum', '-c', 'strata-2.0.0.tar.xz.sha256'], built)
+          label, names == [tarname('2.0.0'),
+                           tarname('2.0.0') + '.sha256'], names)
+    st2, out2 = run(['sha256sum', '-c', tarname('2.0.0') + '.sha256'], built)
     check('%s: sha256sum -c passes' % label, st2 == 0, out2)
     check('%s: the output names the tarball, the checksum and the commit' %
-          label, os.path.join(built, 'strata-2.0.0.tar.xz') in out and
+          label, os.path.join(built, tarname('2.0.0')) in out and
           'SHA-256:' in out and r.good in out and 'pushes nothing' in out,
           out)
     order = read(os.path.join(built, 'order.log')).split()
@@ -372,9 +383,9 @@ def scenarios(tool_text, label):
     st, out = r.release('2.1.0', '--commit', r.good2)
     check('%s: a second release is made in the same build directory of the '
           'environment, and both are there' % label, st == 0 and
-          os.path.isfile(os.path.join(built, 'strata-2.1.0.tar.xz')) and
-          os.path.isfile(os.path.join(built, 'strata-2.1.0.tar.xz.sha256'))
-          and os.path.isfile(os.path.join(built, 'strata-2.0.0.tar.xz')),
+          os.path.isfile(os.path.join(built, tarname('2.1.0'))) and
+          os.path.isfile(os.path.join(built, tarname('2.1.0') + '.sha256'))
+          and os.path.isfile(os.path.join(built, tarname('2.0.0'))),
           (st, out, os.listdir(built)))
     for opt in ('--output', '--build-dir'):
         st, out = r.release('2.3.0', opt, os.path.join(r.tmpdir, 'elsewhere'))
@@ -388,7 +399,7 @@ def scenarios(tool_text, label):
     check('%s: without STRATA_BUILD_ROOT the tool refuses and changes nothing'
           % label, st == 1 and 'STRATA_BUILD_ROOT is not set' in out and
           'v2.3.0' not in r.tags() and r.worktrees() == 1, (st, out))
-    old = os.path.join(built, 'strata-2.3.0.tar.xz')
+    old = os.path.join(built, tarname('2.3.0'))
     write(old, 'older\n')
     st, out = r.release('2.3.0', '--commit', r.race)
     check('%s: a tarball of that version that exists is not made over: the '
@@ -406,8 +417,8 @@ def scenarios(tool_text, label):
           and 'removed the tag v3.0.0' in out, (st, out, r.tags()))
     check('%s: the rollback left the tarballs that were in the build '
           'directory before' % label,
-          os.path.isfile(os.path.join(built, 'strata-2.0.0.tar.xz')) and
-          os.path.isfile(os.path.join(built, 'strata-2.1.0.tar.xz')))
+          os.path.isfile(os.path.join(built, tarname('2.0.0'))) and
+          os.path.isfile(os.path.join(built, tarname('2.1.0'))))
     check('%s: the rollback left the tags that existed before' % label,
           'v5.0.0' in r.tags() and 'v2.0.0' in r.tags())
 
@@ -486,9 +497,9 @@ def scenarios(tool_text, label):
         if os.path.isdir(rb) else []
     check('%s: --rebuild makes strata-2.0.0.tar.xz and its .sha256 in the '
           'directory release of the build root' % label,
-          names == ['strata-2.0.0.tar.xz', 'strata-2.0.0.tar.xz.sha256'],
+          names == [tarname('2.0.0'), tarname('2.0.0') + '.sha256'],
           names)
-    st2, out2 = run(['sha256sum', '-c', 'strata-2.0.0.tar.xz.sha256'], rb) \
+    st2, out2 = run(['sha256sum', '-c', tarname('2.0.0') + '.sha256'], rb) \
         if names else (1, 'no files')
     check('%s: --rebuild: sha256sum -c passes' % label, st2 == 0, out2)
     check('%s: --rebuild leaves the tag the same object, makes no other tag '

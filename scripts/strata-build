@@ -55,8 +55,8 @@
 #                            The same as 'strata-build install': make the
 #                            install tarball in the build directory
 #                            (a build artifact, never in the source tree),
-#                            only when asked: strata-NAME.tar.xz and
-#                            strata-NAME.tar.xz.sha256, where NAME is the
+#                            only when asked: strata-NAME-SYSTEM.tar.xz and
+#                            strata-NAME-SYSTEM.tar.xz.sha256, where NAME is the
 #                            version of the build (and the build type when
 #                            it is not release).  The programs must be built
 #                            first; no other target makes the tarball.  It is a

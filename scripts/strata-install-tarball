@@ -16,7 +16,8 @@
 #
 # Makes the install tarball of a build: a build artifact that is written into
 # the build directory and never into the source tree.  The release directory
-# strata-NAME (the install script, the directory payload and INSTALL.txt) is
+# strata-NAME (the install script, the directory payload and the file
+# INSTALL-SYSTEM.txt) is
 # made in BUILD_DIR/image, the tarball BUILD_DIR/strata-NAME.tar.xz holds
 # that directory as its only top-level entry, and the file with the suffix
 # .sha256 next to it holds its checksum.  NAME is the version of the build
@@ -118,10 +119,15 @@ esac
 # characters (a space, a slash) becomes one hyphen.
 safe="$(printf '%s' "${version}" |
         sed -e 's/[^A-Za-z0-9._-][^A-Za-z0-9._-]*/-/g')"
+# A tarball serves one system, which its name says.
+safe="${safe}-${platform_name}"
 if [ "${build_type}" != "release" ]; then
     safe="${safe}-${build_type}"
 fi
 name="strata-${safe}"
+
+# The instructions for the reader are named after the system too.
+instructions="INSTALL-${platform_name}.txt"
 
 # The time of every entry in the tarball: SOURCE_DATE_EPOCH if it is set, else
 # the time of the commit of the source, else the time of this run.
@@ -151,8 +157,8 @@ made_stage="${stage}"
 # Each supported system has its own instructions for the reader.
 sed -e "s/@NAME@/${safe}/g" \
     "${script_dir}/INSTALL-USER-${platform_name}.txt" \
-    > "${stage}/INSTALL.txt"
-chmod -- 644 "${stage}/INSTALL.txt"
+    > "${stage}/${instructions}"
+chmod -- 644 "${stage}/${instructions}"
 
 # The mode of the top directory comes from the umask of the maker, which
 # would change the bytes of the tarball: it is fixed.
@@ -191,7 +197,11 @@ if [ -n "${absent}" ]; then
 fi
 
 (cd "${build_dir}" && platform_sha256sum "${name}.tar.xz" > "${name}.tar.xz.sha256")
+# The reader needs the instructions before the tarball is unpacked, so a
+# copy is left beside it.
+cp -- "${stage}/${instructions}" "${build_dir}/${instructions}"
 finished="yes"
 
 echo "strata-install-tarball: made ${tarball}"
+echo "strata-install-tarball: made ${build_dir}/${instructions}"
 echo "strata-install-tarball: made ${tarball}.sha256"
