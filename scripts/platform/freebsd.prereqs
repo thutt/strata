@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Logic Magicians Software
+#
+# The list of the optional programs, files and libraries that Strata can use,
+# for FreeBSD, with the names of its packages (see scripts/prereqs.list for
+# the format; the items are the same).  It is installed as
+# share/strata/prereqs.list on FreeBSD.
+#
+prog|pdflatex|tex-basic-engines tex-formats|printing to a PDF file or to a printer
+prog|latex|tex-basic-engines tex-formats|Preview, and equations and LaTeX markers as images
+prog|dvipdfmx|tex-dvipdfmx|printing to a PDF file or to a printer
+prog|dvipng|texlive-base|equations as images in the window version
+prog|pdftoppm|poppler-utils|pictures, LaTeX markers and styled keycaps (window)
+prog|pdfinfo|poppler-utils|the size of the pictures of LaTeX markers (window)
+prog|gs|ghostscript10|pictures from PDF and EPS files
+prog|kpsewhich|tex-kpathsea|finding the LaTeX fonts
+oneof|aspell/hunspell|hunspell en-hunspell|the spell check
+prog|lp|cups|printing on a printer
+prog|lpstat|cups|the list of printer queues in Setup
+prog|curl|curl|installing a font (Install Now)
+prog|unzip|unzip|installing a font (Install Now)
+tex|lmodern.sty|texlive-texmf|the default LaTeX fonts
+tex|fancyhdr.sty|texlive-texmf|headers, footers and the table of contents
+tex|adjustbox.sty|texlive-texmf|tables of the Printer
+tex|standalone.cls|texlive-texmf|equations and LaTeX markers as images
+tex|needspace.sty|texlive-texmf|printing to a PDF file
+tex|extarticle.cls|texlive-texmf|printing to a PDF file
+tex|pmboxdraw.sty|texlive-texmf|printing to a PDF file
+tex|tikz.sty|texlive-texmf|borders and pictures
+tex|ulem.sty|texlive-texmf|underlined text in a print
+tex|xcolor.sty|texlive-texmf|colours in a print
+tex|setspace.sty|texlive-texmf|the line spacing of a print
+tex|pdflscape.sty|texlive-texmf|pages printed sideways
+tex|ptmr8t.tfm|texlive-texmf|the font Times of a print
+tex|phvb8t.tfm|texlive-texmf|the font Helvetica of a print
+tex|pplr8t.tfm|texlive-texmf|the font Palatino of a print
+tex|tgtermes.sty|texlive-texmf|the TeX Gyre fonts of the font list
+dir|/usr/local/share/mythes|en-mythes|the thesaurus (Tools, Thesaurus)
+library|libX11.so|libX11|the X11 version of the Editor
+library|libXft.so|libXft|the X11 version of the Editor
+library|libfreetype.so|freetype2|the X11 version of the Editor
+library|libfontconfig.so|fontconfig|the X11 version of the Editor
+library|libpng16.so|png|the X11 version of the Editor

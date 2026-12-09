@@ -27,6 +27,9 @@ change must do nothing.  The Viewer of tools/dviview is checked the same way.
 import sys as _s; _s.dont_write_bytecode = True
 import os, shutil, subprocess, sys, time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 fails = 0
@@ -69,6 +72,8 @@ def main():
     os.makedirs(tree); os.makedirs(out)
     shutil.copytree(os.path.join(root, 'src'), os.path.join(tree, 'src'))
     shutil.copy(os.path.join(root, 'Makefile'), tree)
+    shutil.copytree(os.path.join(root, 'scripts', 'platform'),
+        os.path.join(tree, 'scripts', 'platform'))
     os.makedirs(os.path.join(tree, 'tests'))
     for f in os.listdir(os.path.join(root, 'tests')):
         if f.endswith('.c') or f.endswith('.expect'):
@@ -79,7 +84,7 @@ def main():
     progs = [os.path.join(term, 'strprint'), os.path.join(term, 'lxtest')]
 
     def make(*targets, dry=False):
-        cmd = ['make', '-C', tree, '--no-print-directory'] + \
+        cmd = [hostsys.MAKE, '-C', tree, '--no-print-directory'] + \
             (['-n'] if dry else []) + list(targets)
         return subprocess.run(cmd, env=env, capture_output=True, text=True,
             timeout=600)
@@ -121,8 +126,12 @@ def main():
             changed & set(progs) == wantp, sorted(wantp ^ (changed &
             set(progs))))
     # The Viewer of tools/dviview.
-    if os.path.isfile('/usr/include/X11/Xlib.h') and \
-            os.path.isdir('/usr/include/freetype2'):
+    include = hostsys.value('platform_include_dirs[-1]') \
+        if hostsys.NAME != 'linux' else '/usr/include'
+    freetype = os.path.join(include, 'freetype2')
+    paths = ('-I%s' % freetype, '-I%s' % include)
+    if os.path.isfile(os.path.join(include, 'X11/Xlib.h')) and \
+            os.path.isdir(freetype):
         vsrc = os.path.join(root, 'tools', 'dviview')
         vtree = os.path.join(tree, 'tools', 'dviview')
         shutil.copytree(vsrc, vtree, ignore=shutil.ignore_patterns(
@@ -131,7 +140,7 @@ def main():
         vprog = os.path.join(work, 'vprog')
 
         def vmake():
-            return subprocess.run(['make', '-C', vtree, 'BUILD=' + vbuild,
+            return subprocess.run([hostsys.MAKE, '-C', vtree, 'BUILD=' + vbuild,
                 'PROG=' + vprog, 'STRATA_BUILD_TYPE=' + btype, vprog],
                 capture_output=True, text=True, timeout=600)
         r = vmake()
@@ -147,8 +156,8 @@ def main():
                 if not os.path.exists(c):
                     c = os.path.join(tree, 'src', os.path.basename(o)[:-2] +
                         '.c')
-                vdeps[o] = includes(tree, c, ('-I/usr/include/freetype2',
-                    '-iquote', os.path.join(vtree, 'src')))
+                vdeps[o] = includes(tree, c, paths +
+                    ('-iquote', os.path.join(vtree, 'src')))
             for hp in (os.path.join(vtree, 'src', 'dviview.h'),
                     os.path.join(tree, 'src', 'log.h')):
                 before = stamps(vobjs + [vprog])

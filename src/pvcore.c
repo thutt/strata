@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* pvcore.c - the parts of the LaTeX preview that need no screen. */
+#include "platform.h"
 #include "util.h"
 #include "pvcore.h"
 #include "sysprog.h"
@@ -352,7 +353,7 @@ void
 pv_self_dir(char *out, size_t cap)
 {
     char buf[1024];
-    ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
+    long n = platform_self_path(buf, sizeof buf);
     char *sl;
 
     out[0] = '\0';
@@ -361,7 +362,6 @@ pv_self_dir(char *out, size_t cap)
         return;
     }
 
-    buf[n] = '\0';
     sl = strrchr(buf, '/');
 
     if (sl != NULL) {
@@ -620,14 +620,15 @@ pv_sig_set(pid_t job, pid_t viewer)
 int
 pv_sig_caught(void)
 {
-    return sig_caught;
+    /* The type of sig_atomic_t is long on some systems. */
+    return (int) sig_caught;
 }
 
 
 void
 pv_sig_release(void)
 {
-    int sig = sig_caught;
+    int sig = (int) sig_caught;
 
     sig_job = 0;
     sig_viewer = 0;

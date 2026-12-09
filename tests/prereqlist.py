@@ -50,6 +50,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 tree = os.path.dirname(here)
 scripts = os.path.join(tree, 'scripts')
@@ -63,7 +66,10 @@ def named(var, default):
 
 doctor = named('STRATA_DOCTOR_SCRIPT', 'strata-doctor')
 install = named('STRATA_INSTALL_SCRIPT', 'strata-install')
-listfile = os.path.join(scripts, 'prereqs.list')
+listfile = hostsys.PREREQS
+install_command = hostsys.value('platform_install_command')
+# The command without sudo, as it can follow on a line of its own.
+install_command = install_command.replace('sudo ', '', 1)
 fails = 0
 
 
@@ -100,10 +106,11 @@ def run(cmd, env, timeout=120):
 tmp = tempfile.mkdtemp(prefix='pl.', dir=os.environ.get('TMPDIR') or '/tmp')
 items = rows(listfile)
 thes = os.path.join(tmp, 'mythes')
+thes_row = [i for i in items if i[0] == 'dir'][0]
 os.makedirs(thes)
 mylist = os.path.join(tmp, 'prereqs.list')
 with open(listfile) as f, open(mylist, 'w') as g:
-    g.write(f.read().replace('/usr/share/mythes', thes))
+    g.write(f.read().replace(thes_row[1], thes))
 progs = []
 for kind, name, pk, what in items:
     if kind == 'prog':
@@ -143,7 +150,7 @@ def doctor_run(progdir, args=(), lst=None):
 
 
 def joined(out):
-    """The output with the continued lines of the apt command joined."""
+    """The output with the continued lines of the install command joined."""
     return re.sub(r' \\\n\s*', ' ', out)
 
 
@@ -170,8 +177,8 @@ for kind, name, pk, what in items:
     check('doctor: %s is reported with its package and the feature that is '
           'lost' % name, ('package: ' + pk) in out and
           what.split()[0] in out, out)
-    check('doctor: the apt command names the package of %s' % name,
-          re.search(r'apt-get install --no-install-recommends.* ' +
+    check('doctor: the install command names the package of %s' % name,
+          re.search(re.escape(install_command) + r'.* ' +
                     re.escape(pk.split()[0]), joined(out)) is not None, out)
 
 # ---- LaTeX files ------------------------------------------------------------
@@ -180,7 +187,8 @@ st, out = doctor_run(d)
 check('doctor: a LaTeX file that kpsewhich does not find is reported '
       '(tikz.sty)',
       st == 1 and missing_names(out) == ['tikz.sty'] and
-      'package: texlive-pictures' in out, out)
+      'package: ' + [i[2] for i in items if i[1] == 'tikz.sty'][0] in out,
+      out)
 d = stand_ins('no-kpsewhich', skip=('kpsewhich',))
 st, out = doctor_run(d)
 got = missing_names(out)
@@ -199,17 +207,18 @@ check('doctor: hunspell alone is enough for the spell check',
       st == 0 and not missing_names(out), out)
 d = stand_ins('no-speller', skip=('hunspell', 'aspell'))
 st, out = doctor_run(d)
+speller = [i[2] for i in items if i[0] == 'oneof'][0]
 check('doctor: with neither aspell nor hunspell the spell check is reported '
-      'with the packages hunspell and hunspell-en-us',
-      st == 1 and 'package: hunspell hunspell-en-us' in out and
-      re.search(r'install --no-install-recommends.*hunspell hunspell-en-us',
+      'with the packages %s' % speller,
+      st == 1 and 'package: ' + speller in out and
+      re.search(re.escape(install_command) + r'.*' + re.escape(speller),
                 joined(out)) is not None, out)
 
 # ---- the thesaurus and the status 2 -----------------------------------------
 os.rmdir(thes)
 st, out = doctor_run(full)
 check('doctor: a missing thesaurus folder is reported',
-      st == 1 and 'package: mythes-en-us' in out, out)
+      st == 1 and 'package: ' + thes_row[2] in out, out)
 os.makedirs(thes)
 st, out = doctor_run(full, ['--bogus'])
 check('doctor: an unknown option gives status 2', st == 2, out)
@@ -251,7 +260,10 @@ for n in ('bash', 'env', 'tr', 'cat', 'id', 'dirname', 'basename', 'mktemp',
 iscript = os.path.join(tmp, 'iscripts')
 os.makedirs(iscript)
 shutil.copy(install, os.path.join(iscript, 'strata-install'))
-shutil.copy(listfile, os.path.join(iscript, 'prereqs.list'))
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(iscript, 'platform'))
+ilist = os.path.join(iscript, os.path.relpath(listfile, scripts))
+shutil.copy(listfile, ilist)
 env = {'PATH': tools, 'LANG': 'C', 'HOME': os.path.join(tmp, 'home')}
 os.makedirs(env['HOME'])
 st, out = run(['bash', os.path.join(iscript, 'strata-install'), '--check'],
@@ -282,12 +294,17 @@ m2 = re.search(r'tex_files=\((.*?)\)\n', body, re.S)
 texpk = set(re.findall(r':([a-z0-9-]+)', m2.group(1))) if m2 else set()
 check('install plan: the packages of the plan were found (%d)' %
       len(asked | texpk), len(asked) > 5 and len(texpk) > 2)
+# The plan of the install script by itself is the plan for apt.
+apt_packages = set()
+for kind, name, pk, what in rows(os.path.join(scripts, 'prereqs.list')):
+    if kind != 'library':
+        apt_packages.update(pk.split())
 check('install plan: every package of the plan is a package of the list',
-      (asked | texpk) <= all_packages, sorted((asked | texpk) -
-                                              all_packages))
+      (asked | texpk) <= apt_packages, sorted((asked | texpk) -
+                                              apt_packages))
 
 # ---- a row removed from the list --------------------------------------------
-with open(os.path.join(iscript, 'prereqs.list'), 'w') as g:
+with open(ilist, 'w') as g:
     with open(listfile) as f:
         g.write(''.join(ln for ln in f if not ln.startswith('prog|dvipng|')))
 st, out = run(['bash', os.path.join(iscript, 'strata-install'), '--check'],

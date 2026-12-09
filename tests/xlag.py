@@ -36,6 +36,9 @@ Reference manual of manual/doc), XLAG_KEYS (the number of events, default
 import sys as _s; _s.dont_write_bytecode = True
 import difflib, os, re, sys, time, shutil, subprocess, tempfile, statistics, hashlib
 import signal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bindir = os.environ.get('XBIN', os.path.join(os.environ.get(
     'STRATA_BUILD_DIR', ''), 'x11'))
@@ -301,17 +304,11 @@ def jobs(p):
     pictures (latex and the programs it starts) run there.  The CPU time of
     the Editor itself does not show them."""
     parent = {}
-    for d in os.listdir('/proc'):
-        if not d.isdigit():
-            continue
-        try:
-            f = open('/proc/%s/stat' % d).read().rsplit(')', 1)[1].split()
-            # A process that has ended and is not yet waited for (state Z)
-            # is no job: the Editor leaves such children of lpstat.
-            if f[0] != 'Z':
-                parent[int(d)] = int(f[1])
-        except (OSError, IndexError, ValueError):
-            pass
+    for pid, (state, above, _, _) in hostsys.processes().items():
+        # A process that has ended and is not yet waited for (state Z) is no
+        # job: the Editor leaves such children of lpstat.
+        if state != 'Z':
+            parent[pid] = above
     below = {p.pid}; grew = True
     while grew:
         grew = False

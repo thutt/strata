@@ -882,7 +882,7 @@ static void
 mutate(const Buf *in, Buf *out, uint32_t *seed)
 {
     static const char *const bits[] = {"9999999", "99999999999999999999",
-                                       "-1", "\023", "\023)", "\023" "7(",
+                                       "-1", "\023", "\023)", ("\023" "7("),
                                        "\r\n", "\001", "\020", "\022", "*E",
                                        "*B", "CW", "T", "S", "0"};
     size_t kinds = next_random(seed) % 4 + 1;

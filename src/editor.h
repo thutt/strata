@@ -204,7 +204,7 @@ ed_set_doc(Editor *e, Doc *d);
 
 
 void
-ed_msg(Editor *e, const char *fmt, ...);
+ed_msg(Editor *e, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
 
 /* view (view.c) */

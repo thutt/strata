@@ -234,6 +234,36 @@ EOF
 }
 
 
+# Reads what differs between systems (platform.sh): from the payload of a
+# release, from the source tree, or from an earlier install.
+function load_platform
+{
+    local file
+    local name=""
+
+    if [ "${mode}" = "install" ] && [ -n "${payload_dir}" ] &&
+       [ ! -d "${payload_dir}" ]; then
+        die "no such directory: ${payload_dir}"
+    fi
+
+    if [ -r "${script_dir}/platform/name" ]; then
+        name="$("${BASH}" "${script_dir}/platform/name")"
+    fi
+
+    for file in "${payload_dir:+${payload_dir}/share/strata/platform.sh}" \
+                "${name:+${script_dir}/platform/${name}.sh}" \
+                "${destdir}${prefix}/share/strata/platform.sh"; do
+        if [ -n "${file}" ] && [ -r "${file}" ]; then
+            . "${file}"
+
+            return 0
+        fi
+    done
+
+    die "the file of the system, platform.sh, was not found."
+}
+
+
 # Prints a message unless --quiet was given.
 function note
 {
@@ -526,8 +556,8 @@ function find_prereq_list
     local candidate
 
     for candidate in "${payload_dir}/share/strata/prereqs.list" \
-                     "${build_dir:+${tree_dir}/scripts/prereqs.list}" \
-                     "${script_dir}/prereqs.list" \
+                     "${build_dir:+${tree_dir}/scripts/${platform_prereqs}}" \
+                     "${script_dir}/${platform_prereqs}" \
                      "${destdir}${prefix}/share/strata/prereqs.list"; do
         if [ -n "${candidate}" ] && [ -r "${candidate}" ]; then
             echo "${candidate}"
@@ -685,6 +715,28 @@ function run_check
     fi
 
     return 0
+}
+
+
+# Prints the path of the script ${1} with the interpreter line of this
+# system: the file itself where bash is /bin/bash, else a copy in the scratch
+# directory whose first line names the bash of the system.
+function with_system_bash
+{
+    local source="${1}"
+
+    if [ "${platform_bash}" = "/bin/bash" ]; then
+        echo "${source}"
+
+        return 0
+    fi
+
+    make_scratch
+
+    local copy="${scratch}/bash-$(basename "${source}")"
+
+    { echo "#!${platform_bash}"; tail -n +2 "${source}"; } >"${copy}"
+    echo "${copy}"
 }
 
 
@@ -964,11 +1016,14 @@ function install_from_tree
              "is installed."
     fi
 
-    put_file 755 "$(make_launcher)" "${prefix}/bin/strata-run"
-    put_file 755 "${tree_dir}/scripts/strata-doctor" \
+    put_file 755 "$(with_system_bash "$(make_launcher)")" \
+             "${prefix}/bin/strata-run"
+    put_file 755 "$(with_system_bash "${tree_dir}/scripts/strata-doctor")" \
              "${prefix}/bin/strata-doctor"
-    put_file 644 "${tree_dir}/scripts/prereqs.list" \
+    put_file 644 "${tree_dir}/scripts/${platform_prereqs}" \
              "${prefix}/share/strata/prereqs.list"
+    put_file 644 "${tree_dir}/scripts/platform/${platform_name}.sh" \
+             "${prefix}/share/strata/platform.sh"
     put_file 644 "${build_dir}/strata.hlp" "${prefix}/share/strata/strata.hlp"
     put_file 644 "${build_dir}/version" "${prefix}/share/strata/VERSION"
     put_file 644 "${tree_dir}/COPYING" "${prefix}/share/doc/strata/COPYING"
@@ -1166,7 +1221,8 @@ function install_from_payload
         put_file "${bits}" "${file}" "${prefix}/${rel}"
     done < <(find "${payload_dir}" -type f -print0 | sort -z)
 
-    put_file 755 "$(make_launcher)" "${prefix}/bin/strata-run"
+    put_file 755 "$(with_system_bash "$(make_launcher)")" \
+             "${prefix}/bin/strata-run"
 }
 
 
@@ -1282,7 +1338,7 @@ function do_install
 
     if [ "${with_prereqs}" = "yes" ] && [ "${plan_asked}" -gt 0 ]; then
         if system_mode; then
-            note "The packages were installed with apt; the uninstall does" \
+            note "The packages were installed with ${platform_manager}; the uninstall does" \
                  "not remove them."
         else
             note "Run Strata through ${prefix}/bin/strata-run, for example:" \
@@ -1408,11 +1464,121 @@ function missing_tex_packages
 }
 
 
+# Prints the packages of every item of the list of the system (prereqs.list)
+# that is missing, each once, one per line.
+function listed_missing_packages
+{
+    local list
+    local kind
+    local name
+    local packages
+    local what
+    local program
+    local present
+
+    list="$(find_prereq_list)"
+    [ -n "${list}" ] ||
+        die "the list of optional items, prereqs.list, was not found."
+
+    while IFS='|' read -r kind name packages what; do
+        present="yes"
+
+        case "${kind}" in
+            prog)
+                program_present "${name}" || present="no"
+                ;;
+            oneof)
+                present="no"
+
+                for program in ${name//\// }; do
+                    if program_present "${program}"; then
+                        present="yes"
+                    fi
+                done
+                ;;
+            tex)
+                if ! program_present kpsewhich ||
+                   [ -z "$(kpsewhich "${name}" 2>/dev/null)" ]; then
+                    present="no"
+                fi
+                ;;
+            dir)
+                compgen -G "${name}" >/dev/null || present="no"
+                ;;
+        esac
+
+        if [ "${present}" = "no" ]; then
+            printf '%s\n' ${packages}
+        fi
+    done < "${list}" | awk '!seen[$0]++'
+}
+
+
+# The question of an administrator's install on a system whose installer is
+# "packages": the missing packages are listed, and installed after a yes.
+# The exit statuses are those of the apt path.
+function plan_packages
+{
+    local pkg
+    local answer=""
+
+    while IFS= read -r pkg; do
+        plan_names+=("${pkg}")
+    done < <(listed_missing_packages)
+
+    plan_asked=${#plan_names[@]}
+
+    if [ ${#plan_names[@]} -eq 0 ]; then
+        note "Nothing is missing: no program is installed."
+
+        [ "${list_only}" != "yes" ] || exit 0
+
+        return 0
+    fi
+
+    echo
+    echo "Packages that ${platform_manager} would install:"
+    printf '  %s\n' "${plan_names[@]}"
+    echo
+
+    [ "${list_only}" != "yes" ] || exit 0
+
+    if [ "${dry_run}" = "yes" ] || [ "${assume_yes}" = "yes" ]; then
+        return 0
+    fi
+
+    if [ ! -t 0 ]; then
+        warn "the install needs an answer and there is no terminal: run" \
+             "again with --yes to install the packages listed above." \
+             "Nothing was installed."
+        exit "${status_no_terminal}"
+    fi
+
+    printf 'Install these packages? [y/N] '
+    read -r answer || answer=""
+
+    case "${answer}" in
+        y|Y) ;;
+        *)
+            warn "declined: nothing was installed." \
+                 "Run again with --no-prereqs to install Strata alone."
+            exit "${status_declined}"
+            ;;
+    esac
+}
+
+
 # Prints the Debian packages that must be fetched, one per line, for the
 # programs of the check that are missing.
 function missing_packages
 {
     local pkg
+
+    if [ "${platform_installer}" != "apt" ]; then
+        listed_missing_packages
+
+        return 0
+    fi
 
     if ! program_present pdflatex || ! program_present latex ||
        ! program_present kpsewhich; then
@@ -1447,8 +1613,8 @@ function missing_packages
         echo hunspell-en-us
     fi
 
-    if [ ! -d /usr/share/mythes ] &&
-       [ ! -d "${destdir}${prereq_dir}/usr/share/mythes" ]; then
+    if [ ! -d "${platform_thesaurus_dir}" ] &&
+       [ ! -d "${destdir}${prereq_dir}${platform_thesaurus_dir}" ]; then
         echo mythes-en-us
     fi
 }
@@ -1537,8 +1703,8 @@ function show_status
         spell="missing"
     fi
 
-    if [ ! -d /usr/share/mythes ] &&
-       [ ! -d "${destdir}${prereq_dir}/usr/share/mythes" ]; then
+    if [ ! -d "${platform_thesaurus_dir}" ] &&
+       [ ! -d "${destdir}${prereq_dir}${platform_thesaurus_dir}" ]; then
         thesaurus="missing"
     fi
 
@@ -1722,9 +1888,10 @@ function final_warning
 
         printf '%s\n' "${runs[@]}"
 
-        if have_program apt-get; then
+        if have_program "${platform_manager}" ||
+           have_program "${platform_manager}-get"; then
             echo "An administrator installs them with:"
-            echo "    sudo apt-get install --no-install-recommends ${all[*]}"
+            echo "    ${platform_install_command} ${all[*]}"
         else
             echo "Install the packages listed above with the package manager"
             echo "of this system."
@@ -1772,9 +1939,10 @@ function check_user_prereqs
          "programs are listed at its end; an administrator's install asks," \
          "and then installs the packages."
 
-    if have_program apt-get; then
+    if have_program "${platform_manager}" ||
+       have_program "${platform_manager}-get"; then
         warn "An administrator installs the programs with:"
-        warn "    sudo apt-get install --no-install-recommends ${pkgs[*]}"
+        warn "    ${platform_install_command} ${pkgs[*]}"
     else
         warn "Install the packages listed above with the package manager" \
              "of this system."
@@ -1820,6 +1988,12 @@ function plan_prereqs
 
     if ! system_mode; then
         check_user_prereqs
+
+        return 0
+    fi
+
+    if [ "${platform_installer}" != "apt" ]; then
+        plan_packages
 
         return 0
     fi
@@ -2052,10 +2226,22 @@ function fetch_prereqs
         return 0
     fi
 
-    note "Installing ${#all[@]} packages with apt."
+    note "Installing ${#all[@]} packages with ${platform_manager}."
 
     if [ "${dry_run}" = "yes" ]; then
         note "would install ${#all[@]} packages: ${all[*]}"
+
+        return 0
+    fi
+
+    if [ "${platform_installer}" != "apt" ]; then
+        if ! platform_install_packages "${all[@]}"; then
+            warn "${platform_manager} could not install the packages."
+
+            return 1
+        fi
+
+        note "Installed ${#all[@]} packages."
 
         return 0
     fi
@@ -2402,6 +2588,13 @@ fi
 # A prefix with a trailing slash would put a double slash into the manifest.
 prefix="${prefix%/}"
 [ -n "${prefix}" ] || die "the prefix must not be the root directory."
+
+load_platform
+
+# An administrator's install goes to the usual place of the system.
+if [ "${prefix_given}" = "no" ] && [ "${prefix}" = "/usr" ]; then
+    prefix="${platform_prefix}"
+fi
 
 prereq_dir="${prefix}/lib/strata/prereq"
 

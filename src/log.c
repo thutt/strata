@@ -18,6 +18,7 @@
  * log.c - see log.h.  The messages go to the socket of the collector of
  * the run (see logrun.c) and nowhere else.
  */
+#include "platform.h"
 #include "log.h"
 
 #include <errno.h>
@@ -134,6 +135,11 @@ log_run_active(void)
 
 static void
 send_message(int level, const char *file, int line, const char *fmt,
+             va_list ap) __attribute__((format(printf, 4, 0)));
+
+
+static void
+send_message(int level, const char *file, int line, const char *fmt,
              va_list ap)
 {
     char buf[LOG_MAX + 1];
@@ -170,11 +176,7 @@ send_message(int level, const char *file, int line, const char *fmt,
         m = LOG_MAX - n - 1;
     }
 
-    while (send(sock, buf, (size_t) (n + m), MSG_NOSIGNAL) < 0) {
-        if (errno != EINTR) {
-            break;
-        }
-    }
+    platform_send_datagram(sock, buf, (size_t) (n + m));
 }
 
 

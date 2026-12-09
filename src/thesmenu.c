@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* The thesaurus panel; see thesmenu.h and docs/THESAURUS.txt. */
+#include "platform.h"
 #include "util.h"
 #include "term.h"
 #include "widgets.h"
@@ -653,9 +654,13 @@ thesmenu_lookup(Editor *e, int cursor_row)
     char word[TH_HEAD];
 
     if (th_available() == 0) {
-        popup_text("Thesaurus", "The thesaurus is not installed.  Install "
-                                "the package mythes-en-us; the install "
-                                "script of Strata installs it.");
+        char text[200];
+
+        snprintf(text, sizeof text,
+                 "The thesaurus is not installed.  Install the package %s; "
+                 "the install script of Strata installs it.",
+                 platform_thesaurus_package);
+        popup_text("Thesaurus", text);
 
         return 0;
     }

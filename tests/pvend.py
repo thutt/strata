@@ -28,6 +28,7 @@ import sys as _s; _s.dont_write_bytecode = True
 import fcntl, os, pty, select, shutil, signal, struct, tempfile, termios
 import sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 import tui
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -206,24 +207,14 @@ def pid_alive(pid):
         os.kill(pid, 0)
     except OSError:
         return False
-    try:
-        with open('/proc/%d/stat' % pid) as f:
-            return f.read().split(')')[-1].split()[0] != 'Z'
-    except OSError:
-        return False
+    one = hostsys.process(pid)
+    return one is not None and one[0] != 'Z'
 
 
 def group_alive(pgid):
     """True while a process of the group is there (a zombie does not count)."""
-    for name in os.listdir('/proc'):
-        if not name.isdigit():
-            continue
-        try:
-            with open('/proc/%s/stat' % name) as f:
-                rest = f.read().split(')')[-1].split()
-        except OSError:
-            continue
-        if rest[0] != 'Z' and int(rest[2]) == pgid:
+    for one in hostsys.processes().values():
+        if one[0] != 'Z' and one[2] == pgid:
             return True
     return False
 

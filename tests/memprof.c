@@ -20,10 +20,9 @@
  * repaginating costs) and prints the peak and current memory after every
  * step together with the size and the count of the big structures.
  */
-#define _GNU_SOURCE
+#include "../src/platform.h"
 #include "../src/util.h"
 #include "../src/editor.h"
-#include <malloc.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,41 +41,12 @@ now(void)
 }
 
 
-/* Read a number of kilobytes from a line of /proc/self/status. */
-static long
-status_kb(const char *key)
-{
-    char line[256];
-    long v = -1;
-    FILE *f = fopen("/proc/self/status", "r");
-
-    if (f == NULL) {
-        return -1;
-    }
-
-    while (fgets(line, sizeof line, f) != NULL) {
-        size_t n = strlen(key);
-
-        if (strncmp(line, key, n) == 0) {
-            v = strtol(line + n, NULL, 10);
-            break;
-        }
-    }
-
-    fclose(f);
-
-    return v;
-}
-
-
 static void
 report(const char *what, long t0)
 {
-    struct mallinfo2 mi = mallinfo2();
-
     printf("%-28s %6ld ms  RSS %6ld KB  peak %6ld KB  heap in use %6zu KB\n",
-           what, now() - t0, status_kb("VmRSS:"), status_kb("VmHWM:"),
-           (mi.uordblks + mi.hblkhd) / 1024);
+           what, now() - t0, platform_rss_kb(), platform_peak_rss_kb(),
+           platform_heap_in_use() / 1024);
     fflush(stdout);
 }
 

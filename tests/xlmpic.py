@@ -111,6 +111,7 @@ if not os.path.exists(os.path.join(bindir, 'stred')):
     sys.exit(0)
 
 sys.path.insert(0, os.path.join(root, 'manual'))
+import hostsys
 import shots
 import tui
 
@@ -554,7 +555,7 @@ try:
     open(count, 'w').close()
     fake_program(os.path.join(fdir, 'pdflatex'),
                  'echo x >> %s\nexec %s "$@"\n' % (count, REAL))
-    dirs = [fdir, '/usr/bin', '/bin']
+    dirs = [fdir] + hostsys.SYSTEM_DIRS
 
     def compiles():
         return len(open(count).read().split())
@@ -602,7 +603,7 @@ try:
     fake_program(os.path.join(sdir, 'pdflatex'),
                  'echo "$$ $(date +%%s.%%N)" >> %s\nsleep 20\n' % slog)
     r = Run('slow', document(['\\textit{ink}'] * 9),
-            dirs=[sdir, '/usr/bin', '/bin'])
+            dirs=[sdir] + hostsys.SYSTEM_DIRS)
     r.wait(lambda run: '[LaTeX instructions]' in run.screen(), 60)
     r.wait(lambda run: open(slog).read().strip() != '', 30)
     lat = []
@@ -621,11 +622,8 @@ try:
     t_start = float(started[1])
 
     def dead():
-        try:
-            st = open('/proc/%d/stat' % pid).read().split(')')[-1].split()[0]
-        except OSError:
-            return True
-        return st == 'Z'
+        one = hostsys.process(pid)
+        return one is None or one[0] == 'Z'
 
     while not dead() and time.time() - t_start < 12:
         time.sleep(0.05)
@@ -639,7 +637,7 @@ try:
 
     # ---- An Editor that ends while a job runs leaves no window --------------
     open(slog, 'w').close()
-    r = Run('slow2', document(['\\TeX{}']), dirs=[sdir, '/usr/bin', '/bin'])
+    r = Run('slow2', document(['\\TeX{}']), dirs=[sdir] + hostsys.SYSTEM_DIRS)
     r.wait(lambda run: open(slog).read().strip() != '', 60)
     r.stop()
 

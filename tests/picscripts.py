@@ -36,6 +36,9 @@ ROOT = os.path.join(HERE, "..")
 MANUAL = os.path.join(ROOT, "manual")
 BUILD = os.path.join(MANUAL, "build.sh")
 
+sys.path.insert(0, HERE)
+import hostsys
+
 fails = 0
 
 
@@ -131,6 +134,11 @@ def main():
     missing = [x[1] for x in lines
                if not os.path.exists(os.path.join(MANUAL, "scenes", x[1]))]
     check("every script of the list exists", missing == [], str(missing))
+
+    if hostsys.value("platform_has_bwrap") != "yes":
+        print("SKIP: the script pictures need bwrap, which this system "
+              "does not have")
+        return
 
     tmp = tempfile.mkdtemp(prefix="strata-picscripts.")
     try:

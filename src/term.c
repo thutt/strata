@@ -15,8 +15,6 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* term.c - termios/ANSI terminal backend. */
-/* ppoll() is declared with this macro; it is used by rd() below. */
-#define _GNU_SOURCE
 #include "util.h"
 #include "term.h"
 #include "layout.h" /* cp437_uni */

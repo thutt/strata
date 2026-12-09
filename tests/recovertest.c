@@ -29,6 +29,7 @@
  * document are still refused; the peak memory of a recovery is that of a
  * load.  The first argument is the directory of the test data.
  */
+#include "../src/platform.h"
 #include "../src/util.h"
 #include "tmptree.h"
 #include "../src/msdoc.h"
@@ -448,9 +449,9 @@ extern char **environ;
 /*
  * The peak memory of a fresh process that runs this program with the
  * argument mode ("--child-load" or "--child-recover"), in kilobytes: the
- * child writes its own VmHWM (the high water mark of its own memory, read
- * from /proc/self/status) on its standard output.  ru_maxrss of the child
- * is not used: Linux folds the peak of the image that exec replaced into it,
+ * child writes its own peak (the high water mark of its own memory,
+ * platform_peak_rss_kb) on its standard output.  ru_maxrss of the child as
+ * its parent sees it is not used: Linux folds the peak of the image that exec replaced into it,
  * so a child of this large process would show the size of this process.
  * Returns -1 when the child fails: a failed child measured nothing.
  */
@@ -461,6 +462,7 @@ peak_of(const char *self, const char *mode)
     int status = 0;
     int fd[2];
     char a0[PATH_MAX];
+    char exe[PATH_MAX];
     char a1[64];
     char *args[3];
     char text[64];
@@ -481,7 +483,8 @@ peak_of(const char *self, const char *mode)
     posix_spawn_file_actions_adddup2(&fa, fd[1], 1);
     posix_spawn_file_actions_addclose(&fa, fd[0]);
 
-    if (posix_spawn(&p, "/proc/self/exe", &fa, NULL, args, environ) != 0) {
+    if (platform_self_path(exe, sizeof exe) < 0 ||
+        posix_spawn(&p, exe, &fa, NULL, args, environ) != 0) {
         posix_spawn_file_actions_destroy(&fa);
         close(fd[0]);
         close(fd[1]);
@@ -502,28 +505,6 @@ peak_of(const char *self, const char *mode)
     text[got] = '\0';
 
     return atol(text);
-}
-
-
-/* The high water mark of this process in kilobytes, or -1. */
-static long
-own_peak(void)
-{
-    char line[256];
-    long kb = -1;
-    FILE *f = fopen("/proc/self/status", "r");
-
-    while (f != NULL && fgets(line, sizeof line, f) != NULL) {
-        if (strncmp(line, "VmHWM:", 6) == 0) {
-            kb = atol(line + 6);
-        }
-    }
-
-    if (f != NULL) {
-        fclose(f);
-    }
-
-    return kb;
 }
 
 
@@ -592,7 +573,7 @@ run_child(const char *mode)
         rc = child_recover(b, at - 40);
     }
 
-    printf("%ld\n", own_peak());
+    printf("%ld\n", platform_peak_rss_kb());
     fflush(stdout);
 
     return rc;
@@ -629,6 +610,8 @@ int
 main(int argc, char **argv)
 {
     const char *dir = argc > 1 ? argv[1] : "tests/data";
+
+    platform_init(argv[0]);
 
     if (argc > 1 && strncmp(argv[1], "--child-", 8) == 0) {
         return run_child(argv[1]);

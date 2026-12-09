@@ -50,6 +50,9 @@ import tarfile
 import tempfile
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 tree = os.path.dirname(here)
 project = tree
@@ -238,7 +241,7 @@ for opts in (['-j', '4'], ['-j4'], ['--jobs=4']):
 st, out = run([build_script, '-j', 'x', 'install'], ienv, work)
 check('request: a number of jobs that is not a number is refused',
       st != 0 and 'number of jobs' in out, out[-200:])
-st, out = run(['make', '-C', project, 'install'],
+st, out = run([hostsys.MAKE, '-C', project, 'install'],
               dict(ienv), work)
 check('request: make install makes the tarball too and installs nothing',
       st == 0 and os.path.isfile(tarball) and
@@ -470,6 +473,8 @@ os.makedirs(os.path.join(sp, 'scripts'))
 os.makedirs(os.path.join(sp, 'manual', 'doc'))
 for n in ('strata-install-tarball', 'strata-install', 'INSTALL-USER.txt'):
     shutil.copy2(os.path.join(scripts, n), os.path.join(sp, 'scripts', n))
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(sp, 'scripts', 'platform'))
 for n in listed_docs:
     if n != 'GettingStarted.doc':
         # A name with a folder (challenge/challenge.doc) is below manual.
@@ -519,6 +524,8 @@ check('install: a release directory made without the manuals is fatal and '
 # not hold every manual; that is fatal, and the tarball is removed.
 spoil_dir = os.path.join(tmp, 'spoiled')
 os.makedirs(spoil_dir)
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(spoil_dir, 'platform'))
 
 
 def spoiled_install(fname, old, new):
@@ -563,6 +570,8 @@ mut = os.path.join(tmp, 'mut', 'scripts')
 os.makedirs(mut)
 for n in ('strata-install-tarball', 'strata-install', 'INSTALL-USER.txt'):
     shutil.copy2(os.path.join(scripts, n), os.path.join(mut, n))
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(mut, 'platform'))
 # The spoiled tarball script uses the real install script, which needs the
 # tree of the project; the spoiled install script is only started with sh.
 menv = dict(env, STRATA_INSTALL_SCRIPT=os.path.join(scripts,
@@ -597,7 +606,7 @@ restore('strata-install-tarball')
 
 # The mode of the top directory is not fixed: a maker with another umask makes
 # other bytes.
-if spoil('strata-install-tarball', 'chmod 755 -- "${stage}"\n', ''):
+if spoil('strata-install-tarball', 'chmod -- 755 "${stage}"\n', ''):
     st, out, a = make(mut, menv)
     old_umask = os.umask(0o077)
     st2, out2, b = make(mut, menv)
@@ -638,6 +647,8 @@ else:
 # one, which the check of the request refuses.
 mb = os.path.join(tmp, 'mut', 'strata-build')
 shutil.copy2(build_script, mb)
+shutil.copytree(os.path.join(scripts, 'platform'),
+                os.path.join(tmp, 'mut', 'platform'))
 data = open(mb).read()
 spot = '        echo "  X11:      ${build}/x11/stred and ${build}/x11/str"\n'
 if spot in data:
@@ -678,8 +689,8 @@ restore('strata-install')
 
 
 # ---- the mutations of the rule about the manuals ---------------------------
-layer1 = ('"${install_script}" --build-dir "${build_dir}" --check-manuals || '
-          'exit 1\n')
+layer1 = ('"${BASH}" "${install_script}" --build-dir "${build_dir}" '
+          '--check-manuals || exit 1\n')
 restore('strata-install-tarball')
 data = open(os.path.join(mut, 'strata-install-tarball')).read()
 start = data.find('if [ -n "${absent}" ]; then')

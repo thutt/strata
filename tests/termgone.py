@@ -34,6 +34,9 @@ import sys as _s; _s.dont_write_bytecode = True
 import os, pty, re, select, shutil, signal, socket, struct, subprocess
 import sys, tempfile, time, fcntl, termios
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 build = os.environ.get('STRATA_BUILD_DIR', '')
 stred = os.environ.get('STRED', os.path.join(build, 'term', 'stred'))
@@ -95,7 +98,7 @@ def scenario(name, steps, doc, extra_args=(), want_text=None,
     before = open(path, 'rb').read()
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     sock_name = 'termgone-%d-%s' % (os.getpid(), name)
-    sock.bind('\0' + sock_name)
+    log_name = hostsys.bind_log_socket(sock, sock_name)
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack('HHHH', 25, 80, 0, 0))
     pid = os.fork()
@@ -116,7 +119,7 @@ def scenario(name, steps, doc, extra_args=(), want_text=None,
         os.environ['STRATA_HOME'] = home
         os.environ['STRATA_ASCII'] = '0'
         os.environ['STRATA_COLORS'] = 'none'
-        os.environ['STRATA_LOG_SOCKET'] = '@' + sock_name
+        os.environ['STRATA_LOG_SOCKET'] = log_name
         os.execv(stred, [stred] + list(extra_args) + [path])
 
     os.close(slave)

@@ -36,6 +36,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 manual = os.path.join(root, 'manual')
@@ -171,7 +174,7 @@ check('every python3 -I of the tests and of the build also has -B',
 viewer_dir = os.path.join(root, 'tools', 'dviview')
 outs = []
 for goal in ('all', 'test'):
-    rc, text = run(['make', '-C', viewer_dir, '-n', goal], env=env)
+    rc, text = run([hostsys.MAKE, '-C', viewer_dir, '-n', goal], env=env)
     for line in text.split('\n'):
         words = line.split()
         for i, w in enumerate(words):

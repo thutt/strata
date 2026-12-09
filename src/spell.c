@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* spell.c - the spell check: words, personal list, checker child, walk. */
+#include "platform.h"
 #include "spell.h"
 #include "config.h"
 #include "layout.h"
@@ -742,7 +743,7 @@ spell_proc_pump(SpellProc *p, int timeout_ms)
             left = 0;
         }
 
-        int rc = poll(pf, usz(np), ms_int(left));
+        int rc = poll(pf, (nfds_t) np, ms_int(left));
 
         if (rc < 0 && errno != EINTR) {
             p->dead = 1;
@@ -1050,7 +1051,6 @@ spell_dictionary_package(const char *prog, const char *lang, char *out,
     size_t r = 0;
     int is_aspell = strcmp(b, "aspell") == 0;
     int is_hunspell = strcmp(b, "hunspell") == 0;
-    int with_region = 0;
 
     out[0] = '\0';
 
@@ -1090,36 +1090,8 @@ spell_dictionary_package(const char *prog, const char *lang, char *out,
         return 0;
     }
 
-    /* Debian names the dictionaries of these languages by the region. */
-    if (is_hunspell != 0) {
-        with_region = strcmp(language, "en") == 0 ||
-                      strcmp(language, "de") == 0 ||
-                      strcmp(language, "pt") == 0;
-    } else {
-        with_region = strcmp(language, "pt") == 0;
-    }
-
-    if (with_region != 0 && region[0] == '\0') {
-        const char *dflt = "us";
-
-        if (strcmp(language, "de") == 0) {
-            dflt = "de";
-        } else if (strcmp(language, "pt") == 0) {
-            dflt = "br";
-        }
-
-        snprintf(region, sizeof region, "%s", dflt);
-    }
-
-    if (with_region != 0) {
-        snprintf(out, cap, "%s-%s-%s", is_aspell != 0 ? "aspell" : "hunspell",
-                 language, region);
-    } else {
-        snprintf(out, cap, "%s-%s", is_aspell != 0 ? "aspell" : "hunspell",
-                 language);
-    }
-
-    return 1;
+    return platform_dictionary_package(is_aspell, language, region, out,
+                                       cap);
 }
 
 
@@ -1133,10 +1105,10 @@ spell_proc_open(const char *lang, char *err, size_t errcap)
 
     if (spell_find_program(prog, sizeof prog) != 0) {
         snprintf(err, errcap,
-                 "No spelling checker was found.  Install the packages "
-                 "hunspell and hunspell-en-us (or aspell and aspell-en); "
+                 "No spelling checker was found.  %s; "
                  "the install script of Strata installs them.  Another "
-                 "program can be named in the variable STRATA_SPELL.");
+                 "program can be named in the variable STRATA_SPELL.",
+                 platform_spell_install);
 
         return NULL;
     }
@@ -1181,7 +1153,9 @@ spell_proc_open(const char *lang, char *err, size_t errcap)
         char langbuf[64];
         int dn;
 
-        str_copy(langbuf, sizeof langbuf, lang);
+        str_copy(langbuf, sizeof langbuf,
+                 strcmp(b, "hunspell") == 0 ? platform_dictionary(lang) :
+                                              lang);
         dup2(toc[0], 0);
         dup2(fromc[1], 1);
         dn = open("/dev/null", O_WRONLY);

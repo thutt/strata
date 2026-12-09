@@ -36,6 +36,10 @@ set -o pipefail;
 set -o nounset;
 set -o errexit;
 
+# What differs between systems is in scripts/platform/NAME.sh.
+here_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+. "${here_dir}/platform/$("${BASH}" "${here_dir}/platform/name").sh"
+
 # The groups to check, and what the run has found.
 want_build="no"
 want_tests="no"
@@ -54,7 +58,7 @@ function usage
 usage: check-tools [--build] [--tests] [--run] [--quiet]
 
 Reports which of the programs, headers and libraries that Strata needs are
-present, and names the Debian or Ubuntu package of each one that is missing.
+present, and names the ${platform_system} package of each one that is missing.
 Nothing is installed.
 
   --build   The tools that build Strata and the manual (the compiler, make,
@@ -112,8 +116,10 @@ function line
 {
     local state="${1}"
     local name="${2}"
-    local package="${3}"
+    local package
     local what="${4}"
+
+    package="$(platform_package "${name}" "${3}")"
 
     case "${state}" in
         ok)
@@ -192,7 +198,7 @@ function need_header
     local found="no"
     local dir
 
-    for dir in /usr/include /usr/include/*-linux-gnu /usr/local/include; do
+    for dir in "${platform_include_dirs[@]}"; do
         if [ -f "${dir}/${2}" ]; then
             found="yes"
         fi
@@ -207,14 +213,10 @@ function need_header
 function need_library
 {
     local found="no"
-    local libs
 
-    libs="$(ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null ||
-            true)"
-
-    case "${libs}" in
-        *"${2}"*) found="yes" ;;
-    esac
+    if platform_have_library "${2}"; then
+        found="yes"
+    fi
 
     report "${found}" "${1}" "${2}" "${3}" "${4}"
 }
@@ -255,7 +257,7 @@ function check_build
     say
     say "To BUILD Strata and the manual:"
     need_one_program required cc gcc build-essential "the C compiler"
-    need_program required make make "builds everything"
+    need_program required "${platform_make}" make "builds everything"
     need_program required python3 python3 \
         "the tests, the manual generator and the build checks"
     need_header required X11/Xlib.h libx11-dev "the X11 version"
@@ -300,9 +302,12 @@ function check_tests
     need_program required xwd x11-apps "the X11 tests take screenshots"
     need_program required xwininfo x11-utils \
         "the install test finds the window of the installed X11 Editor"
-    need_program required bwrap bubblewrap \
-        "the install and temporary file tests run in a private view"
-    check_bwrap_runs
+    if [ "${platform_has_bwrap}" = "yes" ]; then
+        need_program required bwrap bubblewrap \
+            "the install and temporary file tests run in a private view"
+        check_bwrap_runs
+    fi
+
     need_program required pdftotext poppler-utils \
         "the print tests read the PDF"
     need_program required pdfinfo poppler-utils "the print tests"
@@ -359,7 +364,7 @@ function check_run
         "the TeX Gyre fonts of the font list (numbers 15 to 18)"
     need_one_program required aspell hunspell "hunspell hunspell-en-us" \
         "the spell check (aspell with aspell-en does as well)"
-    need_directory required /usr/share/mythes mythes-en-us \
+    need_directory required "${platform_thesaurus_dir}" mythes-en-us \
         "the thesaurus"
     need_library required libX11.so.6 libx11-6 "the X11 version"
     need_library required libXft.so.2 libxft2 "the X11 version"
@@ -407,7 +412,7 @@ if [ "${want_build}" = "no" ] && [ "${want_tests}" = "no" ] &&
     want_run="yes"
 fi
 
-say "Tools that Strata needs (Debian and Ubuntu package names)."
+say "Tools that Strata needs (${platform_packages_of} package names)."
 
 if [ "${want_build}" = "yes" ]; then
     check_build
@@ -431,14 +436,12 @@ fi
 
 if [ "${missing_count}" -gt 0 ]; then
     echo "${missing_count} required item(s) missing."
-    echo "To install them on Debian or Ubuntu, as an administrator:"
+    echo "To install them on ${platform_system}, as an administrator:"
     echo
-    echo "    sudo apt-get install --no-install-recommends" \
-         "${missing_packages[*]}"
+    echo "    ${platform_install_command} ${missing_packages[*]}"
     echo
-    echo "If it fails with 404 Not Found, the package index is old: run" \
-         "sudo apt-get update"
-    echo "and repeat the command."
+
+    platform_check_failed
     echo
 fi
 

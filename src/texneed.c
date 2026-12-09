@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* texneed.c - the facts about the optional TeX items; see texneed.h. */
+#include "platform.h"
 #include "util.h"
 #include "texneed.h"
 #include "build_type.h"
@@ -71,12 +72,11 @@ open_list(void)
         return fopen(getenv("STRATA_PREREQS"), "r");
     }
 
-    k = readlink("/proc/self/exe", self, sizeof self - 1);
+    k = platform_self_path(self, sizeof self);
 
     if (k > 0) {
         char *sl;
 
-        self[k] = '\0';
         sl = strrchr(self, '/');
 
         if (sl != NULL) {
@@ -91,10 +91,12 @@ open_list(void)
         }
     }
 
-    fp = fopen("/usr/local/share/strata/prereqs.list", "r");
+    fp = NULL;
 
-    if (fp == NULL) {
-        fp = fopen("/usr/share/strata/prereqs.list", "r");
+    for (int i = 0; fp == NULL && platform_share_dirs[i] != NULL; i++) {
+        snprintf(path, sizeof path, "%s/prereqs.list",
+                 platform_share_dirs[i]);
+        fp = fopen(path, "r");
     }
 
     return fp;

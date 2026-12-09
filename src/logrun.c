@@ -21,6 +21,7 @@
  * way (a crash included) the pipe that str holds is closed, which tells
  * the collector to write what is left and to end.
  */
+#include "platform.h"
 #include "logrun.h"
 
 #include "log.h"
@@ -457,6 +458,11 @@ open_socket(const char *dir, const char *stamp)
              pid);
 
     if (strlen(sockfile) >= sizeof addr.un.sun_path) {
+        /* Without such names there is no log for so long a directory. */
+        if (platform_abstract_sockets() == 0) {
+            return -1;
+        }
+
         snprintf(sockfile, sizeof sockfile, "@strata-%ld-%ld", uid, pid);
     }
 

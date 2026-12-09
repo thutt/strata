@@ -25,6 +25,9 @@ the source tree:
 """
 import sys as _s; _s.dont_write_bytecode = True
 import os, shutil, signal, socket, subprocess, sys, tempfile, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 bindir = os.environ.get('XBIN', os.path.join(os.environ.get('STRATA_BUILD_DIR',
     ''), 'x11'))
 here = os.path.dirname(os.path.abspath(__file__))
@@ -68,11 +71,11 @@ doc = os.path.join(tmp, 'g.doc')
 shutil.copy(os.path.join(here, 'data', 'print_panels.doc'), doc)
 sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
 sock_name = 'xdisplaygone-%d' % os.getpid()
-sock.bind('\0' + sock_name)
+log_name = hostsys.bind_log_socket(sock, sock_name)
 env = dict(os.environ, DISPLAY=disp, STRATA_HOME=os.path.join(tmp, 'home'),
     XDG_CONFIG_HOME=os.path.join(tmp, 'cfg'),
     XDG_CACHE_HOME=os.path.join(tmp, 'cache'), SHELL='/bin/true',
-    STRATA_LOG_SOCKET='@' + sock_name)
+    STRATA_LOG_SOCKET=log_name)
 p = subprocess.Popen([stred, doc], env=env, stdout=subprocess.DEVNULL,
     stderr=subprocess.DEVNULL)
 win = None

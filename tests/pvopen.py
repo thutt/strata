@@ -23,6 +23,7 @@ import sys as _s; _s.dont_write_bytecode = True
 import fcntl, os, pty, select, shutil, signal, socket, struct, subprocess
 import stat, sys, tempfile, termios, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 import tui
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -405,11 +406,8 @@ def pid_alive(pid):
         os.kill(pid, 0)
     except OSError:
         return False
-    try:
-        with open('/proc/%d/stat' % pid) as f:
-            return f.read().split(')')[-1].split()[0] != 'Z'
-    except OSError:
-        return False
+    one = hostsys.process(pid)
+    return one is not None and one[0] != 'Z'
 
 
 def quit_viewers(ctx):
@@ -475,8 +473,10 @@ try:
     ed.until(lambda: 'FAILNOW' in ed.screen())
     ed.keys(DOCUMENT)
     check('a Preview that fails keeps the viewer and tells it nothing '
-          'but the change', ed.until(lambda: 'FAILED' in ed.screen() or
-          'failed' in ed.screen().lower() or 'error' in ed.screen().lower())
+          'but the change',
+          # The message comes when the run is over.  Until then the Editor
+          # draws, and it must be read from and not be sent a signal.
+          ed.until(lambda: 'Preview failed' in ed.screen())
           and len(c.lines('open')) == n_open and
           len(c.lines('start')) == 1, (c.lines(), ed.screen()))
     check('and it is alive', request(os.path.join(c.vdir, c.socks()[0]),

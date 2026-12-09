@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* sysprog.c - finding the programs of the system by a fixed list. */
+#include "platform.h"
 #include "util.h"
 #include "build_type.h"
 #include "sysprog.h"
@@ -27,14 +28,10 @@
 
 #define SP_MAXDIRS 32
 #define SP_MAXYEARS 64
-#define SP_TEXLIVE "/usr/local/texlive"
+#define SP_TEXLIVE platform_texlive_root
 
 /* The user that the kernel shows for a user that a namespace cannot map. */
 #define SP_OVERFLOW_UID 65534
-
-/* The folders of the system, in the order in which they are looked at. */
-static const char *const system_dirs[] = {"/usr/bin", "/bin", "/usr/local/bin",
-                                          "/usr/sbin", NULL};
 
 /* The list that a test has set, and the list read from the variable. */
 static const char *const *test_dirs;
@@ -152,7 +149,7 @@ current_dirs(void)
 
     e = read_env_dirs();
 
-    return e != NULL ? e : system_dirs;
+    return e != NULL ? e : platform_program_dirs;
 }
 
 
@@ -160,7 +157,7 @@ current_dirs(void)
 static int
 system_list(void)
 {
-    return current_dirs() == system_dirs;
+    return current_dirs() == platform_program_dirs;
 }
 
 
@@ -347,7 +344,6 @@ sp_tried(char *out, size_t cap)
 void
 sp_child_env(const char *prog)
 {
-    static const char tail[] = ":/usr/bin:/bin:/usr/local/bin";
     char path[PATH_MAX];
     char *slash;
 
@@ -357,9 +353,9 @@ sp_child_env(const char *prog)
     if (slash != NULL && slash != path) {
         size_t n = lsz(slash - path);
 
-        str_copy(slash, sizeof path - n, tail);
+        str_copy(slash, sizeof path - n, platform_path_tail);
     } else {
-        str_copy(path, sizeof path, tail + 1);
+        str_copy(path, sizeof path, platform_path_tail + 1);
     }
 
     setenv("PATH", path, 1);

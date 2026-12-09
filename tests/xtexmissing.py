@@ -65,7 +65,9 @@ if not os.path.isdir(os.path.join(LATEX_TREE, 'standalone')) or \
     print('SKIP: the TeX tree has no standalone and extsizes folders')
     sys.exit(0)
 TEX_TREE = os.path.dirname(LATEX_TREE)
-LM_TREE = os.path.dirname(os.path.dirname(kpse('lmodern.sty')))
+# Only the folder of Latin Modern: where one tree holds all of TeX, its parent
+# would hold the files that a run leaves out.
+LM_TREE = os.path.dirname(kpse('lmodern.sty'))
 BASE_ONLY = ('base', 'graphics', 'tools', 'amsmath', 'amsfonts', 'xcolor',
              'psnfss', 'graphics-cfg', 'graphics-def', 'l3kernel',
              'l3packages', 'latexconfig', 'babel', 'cm', 'preview')

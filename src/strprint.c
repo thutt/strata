@@ -71,6 +71,7 @@
  * skipped REASON" on the standard output.  The file that was exported is
  * never changed by the check.
  */
+#include "platform.h"
 #include "util.h"
 #include "latex.h"
 #include "diag.h"
@@ -2429,6 +2430,8 @@ main(int argc, char **argv)
     Args a;
     DiagList all;
     int status;
+
+    platform_init(argv[0]);
 
     if (argc == 2 && strcmp(argv[1], "--version") == 0) {
         printf("strprint (Strata) %s\n", strata_version);

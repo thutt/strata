@@ -451,7 +451,7 @@ test_file_state(void)
     save("a.doc", "new", 2, NULL);
     stat(at("a.doc"), &st);
     CHECK((st.st_mode & 0777) == 0640, "the mode is kept: %o",
-          st.st_mode & 0777);
+          st.st_mode & 0777u);
 
     /* A link to the document: the file itself is replaced. */
     fresh();
@@ -479,7 +479,7 @@ test_folder(void)
     CHECK(save("a.doc", "v2", 2, NULL) == 0 && stat(at(".backup"), &st) == 0 &&
               S_ISDIR(st.st_mode) != 0 && (st.st_mode & 0777) == 0755,
           "the folder is made at the first backup, with the umask: %o",
-          st.st_mode & 0777);
+          st.st_mode & 0777u);
     CHECK(holds(".backup/a.bak01", "v1") && there("a.bak01") == 0,
           "the backup is in the folder, nothing is beside the document");
 
@@ -718,7 +718,7 @@ test_restore(void)
     restore("a.doc", 1, 0, 1, &same, err, sizeof err);
     CHECK(stat(at("a.doc"), &st) == 0 && (st.st_mode & 0777) == 0640 &&
               holds("a.doc", "b1"),
-          "the document keeps its mode: %o", st.st_mode & 0777);
+          "the document keeps its mode: %o", st.st_mode & 0777u);
 
     /* A number kept that is lower: the backups above it go. */
     fresh();

@@ -15,6 +15,7 @@
 /* Copyright (c) 2026 Logic Magicians Software */
 
 /* eqrender.c - equation images; see eqrender.h and EQUATIONS.txt. */
+#include "platform.h"
 #include "util.h"
 #include "eqrender.h"
 #include "latexmark.h"
@@ -45,40 +46,6 @@
 /* A job that takes longer than this to typeset fails; its marker is drawn by the
    settings, in milliseconds. */
 #define MARKER_MILLIS 5000
-
-
-/*
- * Close every file descriptor above the three of the terminal in a job.  The
- * job must not hold the connection to the display or the other files of the
- * Editor: with it, the window of an Editor that has ended would stay on the
- * screen until the job is done.
- */
-static void
-close_inherited_fds(void)
-{
-    DIR *d = opendir("/proc/self/fd");
-
-    if (d == NULL) {
-        for (int fd = 3; fd < 1024; fd++) {
-            close(fd);
-        }
-
-        return;
-    }
-
-    int dfd = dirfd(d);
-    struct dirent *e;
-
-    while ((e = readdir(d)) != NULL) {
-        int fd = atoi(e->d_name);
-
-        if (fd >= 3 && fd != dfd) {
-            close(fd);
-        }
-    }
-
-    closedir(d);
-}
 
 
 /* Leave a job directory before it is removed; failing to do so is harmless. */
@@ -1702,7 +1669,7 @@ job_main(const Eq *q)
     char fg[48];
     char bg[48];
 
-    close_inherited_fds();
+    platform_close_from(3);
 
     if (q->display == 2) {
         picture_main(q);

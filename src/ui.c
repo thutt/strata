@@ -7056,8 +7056,8 @@ docmgr(char *fname_out, size_t cap)
         if (c == 0) {
             fname_out[0] = 0;
             const char *how[] = {"Enter a file name",
-                                 "Choose from this "
-                                 "directory",
+                                 ("Choose from this "
+                                  "directory"),
                                  "New document"};
             int h = popup_menu("Edit / Preview / Print Document", how, 3, 0);
 

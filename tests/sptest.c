@@ -24,6 +24,7 @@
 #include "../src/util.h"
 #include "../src/build_type.h"
 #include "../src/sysprog.h"
+#include "../src/platform.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -226,8 +227,18 @@ main(void)
           "tried: a list that was set is told as it is");
     sp_dirs_set(NULL);
     sp_tried(text, sizeof text);
-    check(strstr(text, "/usr/bin, /bin, /usr/local/bin, /usr/sbin") ==
-          text && strstr(text, "texlive") != NULL,
+    want[0] = '\0';
+
+    for (int i = 0; platform_program_dirs[i] != NULL; i++) {
+        if (i > 0) {
+            strncat(want, ", ", sizeof want - strlen(want) - 1);
+        }
+
+        strncat(want, platform_program_dirs[i],
+                sizeof want - strlen(want) - 1);
+    }
+
+    check(strstr(text, want) == text && strstr(text, "texlive") != NULL,
           "tried: the system list is told, with the TeX Live folders");
 
     /* The variable STRATA_PROGRAM_DIRS is a hook of the tests: a release
@@ -259,13 +270,13 @@ main(void)
     setenv("PATH", "/tmp/evil", 1);
     snprintf(want, sizeof want, "%s/tool", good);
     sp_child_env(want);
-    snprintf(text, sizeof text, "%s:/usr/bin:/bin:/usr/local/bin", good);
+    snprintf(text, sizeof text, "%s%s", good, platform_path_tail);
     check(strcmp(getenv("PATH"), text) == 0,
           "child: PATH is the folder of the program and the system folders");
     check(getenv("LD_PRELOAD") == NULL && getenv("LD_AUDIT") == NULL,
           "child: the variables that load a library are removed");
     sp_child_env("tool");
-    check(strcmp(getenv("PATH"), "/usr/bin:/bin:/usr/local/bin") == 0,
+    check(strcmp(getenv("PATH"), platform_path_tail + 1) == 0,
           "child: a name without a folder gives the system folders only");
 
     sp_dirs_set(NULL);

@@ -46,7 +46,12 @@ project = tree
 script = os.path.join(project, 'scripts', os.environ.get(
     'STRATA_INSTALL_SCRIPT', 'strata-install'))
 sys.path.insert(0, here)
+import hostsys
 import tui
+
+with open(hostsys.PREREQS) as _f:
+    tex_package = [ln.split('|')[2] for ln in _f
+                   if ln.startswith('prog|pdflatex|')][0]
 import mktemplates
 import labeldata
 import mksamples
@@ -347,7 +352,9 @@ def stub_machine(wk):
     log = os.path.join(wk, 'apt.log')
     hm = os.path.join(wk, 'home')
     os.makedirs(hm)
-    env = {'PATH': fake, 'HOME': hm, 'TMPDIR': wk, 'STUB_LOG': log}
+    # The machine that is stood in for is one with apt.
+    env = {'PATH': fake, 'HOME': hm, 'TMPDIR': wk, 'STUB_LOG': log,
+           'STRATA_TEST_PLATFORM': 'linux'}
     return fake, log, env
 
 
@@ -1127,7 +1134,7 @@ try:
     check('check: with no program in the PATH the optional ones are named '
           'with their packages and the status is still 0',
           st == 0 and 'optional  pdflatex is not installed (package '
-          'texlive-latex-base)' in out, out)
+          '%s)' % tex_package in out, out)
 
     # ------------------------------------------------ the installed programs
     # The programs run where nothing of the build directory can be reached:
@@ -1161,7 +1168,7 @@ try:
               'STRATA_TEMPLATES', 'STRATA_HOME', 'STRATA_BUILD_DIR',
               'STRATA_DIR', 'STRATA_ROOT'):
         clean.pop(v, None)
-    clean['PATH'] = '/usr/bin:/bin'
+    clean['PATH'] = ':'.join(hostsys.SYSTEM_DIRS)
     clean['HOME'] = home
 
     st, out = run(view + [where + '/bin/stred', '--version'], env=clean)

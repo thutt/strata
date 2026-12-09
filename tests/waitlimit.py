@@ -45,6 +45,13 @@ import signal
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
+
+with open(hostsys.PREREQS) as _f:
+    tex_package = [ln.split('|')[2] for ln in _f
+                   if ln.startswith('tex|pmboxdraw.sty|')][0]
 import time
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -233,7 +240,7 @@ try:
               rc == 1 and secs < 60, (rc, secs, out[-300:]))
         check('the FAIL names the file and its package',
               'FAIL LaTeX is installed but the Printer needs files' in out
-              and 'pmboxdraw.sty (package texlive-latex-extra)' in out, out)
+              and 'pmboxdraw.sty (package %s)' % tex_package in out, out)
     else:
         print('SKIP: pdflatex or kpsewhich is not installed')
 

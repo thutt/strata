@@ -106,7 +106,9 @@ fi
 
 # Refuse to build inside the source tree, even if the variables were
 # set by hand instead of by the setup script.
-build=$(realpath -m -- "${STRATA_BUILD_DIR}")
+here_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+. "${here_dir}/platform/$("${BASH}" "${here_dir}/platform/name").sh"
+build=$(platform_realpath "${STRATA_BUILD_DIR}")
 
 case "${build}/" in
     "${STRATA_ROOT}"/*)
@@ -121,7 +123,7 @@ case "${STRATA_ROOT}/" in
 esac
 
 # Build with one job per processor.
-jobs=$(nproc 2>/dev/null || echo 2)
+jobs=$(platform_jobs)
 
 # Leading options: -j N, -jN and --jobs=N give the number of jobs.  They are
 # taken here, so that the command that follows them is found: the line
@@ -167,20 +169,20 @@ case "${1}" in
                 "the build directory.  To install from the build directory" \
                 "run: scripts/strata-install --build-dir DIR [OPTIONS]."
         fi
-        exec "${STRATA_ROOT}/scripts/strata-install-tarball" "${build}" \
+        exec "${BASH}" "${STRATA_ROOT}/scripts/strata-install-tarball" "${build}" \
             "${STRATA_BUILD_TYPE:-debug}"
         ;;
     uninstall)
         shift
-        exec "${STRATA_ROOT}/scripts/strata-install" --uninstall "${@}"
+        exec "${BASH}" "${STRATA_ROOT}/scripts/strata-install" --uninstall "${@}"
         ;;
     release)
         shift
-        exec "${STRATA_ROOT}/scripts/strata-install" \
+        exec "${BASH}" "${STRATA_ROOT}/scripts/strata-install" \
             --build-dir "${build}" --make-release "${@}"
         ;;
     install-tarball)
-        exec "${STRATA_ROOT}/scripts/strata-install-tarball" "${build}" \
+        exec "${BASH}" "${STRATA_ROOT}/scripts/strata-install-tarball" "${build}" \
             "${STRATA_BUILD_TYPE:-debug}"
         ;;
     manual)
@@ -192,7 +194,7 @@ case "${1}" in
         echo "strata-build: making the manuals and their PDF files in" \
              "${build}/manual"
         exec env -u PDFDIR -u MANUAL_OUT XBIN="${build}/x11" \
-            STRATA_BUILD_DIR="${build}" "${STRATA_ROOT}/manual/build.sh" all
+            STRATA_BUILD_DIR="${build}" "${BASH}" "${STRATA_ROOT}/manual/build.sh" all
         ;;
 esac
 
@@ -205,7 +207,7 @@ fi
 case "${1}" in
     all | x11 | dviview)
         lacking_status=0
-        lacking="$("${STRATA_ROOT}/scripts/check-tools" --build --quiet \
+        lacking="$("${BASH}" "${STRATA_ROOT}/scripts/check-tools" --build --quiet \
                        2>/dev/null)" || lacking_status=1
 
         if [ "${lacking_status}" -ne 0 ]; then
@@ -216,7 +218,7 @@ case "${1}" in
         ;;
 esac
 
-make -C "${STRATA_DIR}" -j"${jobs}" "${@}"
+"${platform_make}" -C "${STRATA_DIR}" -j"${jobs}" "${@}"
 
 # Tell the user where the programs are after a build.
 case "${1}" in

@@ -17,6 +17,7 @@
 import sys as _s; _s.dont_write_bytecode = True
 import os, re, sys, shutil, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hostsys
 import tui
 
 # SMOKE_PART=K/N runs the K-th of N parts of this script (tests/smokepart.py).
@@ -763,22 +764,25 @@ check('thesaurus: with the cursor in the lower half the panel is the upper '
 os.environ['STRATA_THESAURUS'] = os.path.join(tmp, 'no-such-directory')
 d = fm(tp, ['C-t', 'show', 'ESC', 'text:Z', 'show'])
 check('thesaurus: without data Ctrl-T says what to install',
-    'The thesaurus is not installed' in d[0] and 'mythes-en-us' in d[0], d[0])
+    'The thesaurus is not installed' in d[0] and
+    hostsys.THESAURUS_PACKAGE in d[0], d[0])
 check('thesaurus: without data the editor works as before', 'ZQuick' in d[1],
     d[1])
 check('thesaurus: without data the message shows that the install script '
     'installs the package', 'install script of Strata installs it'
-    in flat(d[0]) and 'Install the package mythes-en-us' in flat(d[0]), d[0])
+    in flat(d[0]) and 'Install the package %s' % hostsys.THESAURUS_PACKAGE
+    in flat(d[0]), d[0])
 d = fm(tp, tool('thesaurus') + ['show'])
 check('thesaurus: without data the menu entry says what to install',
-    'mythes-en-us' in d[0], d[0])
+    hostsys.THESAURUS_PACKAGE in d[0], d[0])
 os.environ['STRATA_THESAURUS'] = ''
 d = fm(tp, ['C-t', 'show'])
 check('thesaurus: an empty STRATA_THESAURUS means no thesaurus',
     'not installed' in d[0], d[0])
 # One check with the real data of the package mythes-en-us, when it is there
 # (STRATA_TEST_MYTHES names its directory; else /usr/share/mythes).
-real = os.environ.get('STRATA_TEST_MYTHES', '/usr/share/mythes')
+real = os.environ.get('STRATA_TEST_MYTHES',
+                      hostsys.value('platform_thesaurus_dir'))
 if os.path.exists(os.path.join(real, 'th_en_US_v2.dat')):
     os.environ['STRATA_THESAURUS'] = real
     d = fm(tp, ['RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 'C-t', 'show'])
@@ -2621,8 +2625,7 @@ check('spell: Ctrl-C without a checker shows the same, and the editor works',
 d = session(sbase, SPELL + ['text:d', 'wait', 'show'])
 check('spell: without a checker the message names the packages hunspell, '
     'hunspell-en-us, aspell and aspell-en',
-    all(x in flat(d[0]) for x in ('packages hunspell and hunspell-en-us',
-                                  'aspell and aspell-en')), d[0])
+    all(x in flat(d[0]) for x in hostsys.SPELL_PACKAGES), d[0])
 check('spell: without a checker the message shows that the install script '
     'installs them', 'install script of Strata installs them' in flat(d[0]),
     d[0])
@@ -2630,8 +2633,7 @@ check('spell: without a checker the message shows that the install script '
 d = session([stred, '-H', helpf, '--spell', spdoc], ['wait', 'show'])
 check('spell: stred --spell without a checker names the packages and the '
     'install script and the variable of another program',
-    'packages hunspell and hunspell-en-us' in flat(d[0]) and
-    'aspell and aspell-en' in flat(d[0]) and
+    all(x in flat(d[0]) for x in hostsys.SPELL_PACKAGES) and
     'install script of Strata installs them' in flat(d[0]) and
     'STRATA_SPELL' in flat(d[0]), d[0])
 # A checker that does not start for the language of the settings: the message
@@ -2657,11 +2659,12 @@ for lang, want in (('en_US', {'hunspell': 'hunspell-en-us',
         os.environ['STRATA_SPELL'] = os.path.join(deadspell, prog)
         d = session(sbase, SPELL + ['text:d', 'wait', 'INS', 'wait', 'show'])
         f = flat(d[0])
+        package = hostsys.dictionary_package(prog, want[prog], lang)
         check('spell: %s that does not start for %s says to install the '
-            'package %s' % (prog, lang, want[prog]),
+            'package %s' % (prog, lang, package),
             ('The spelling checker %s did not start for the language %s'
              % (prog, lang)) in f and
-            ('Install the package %s, or change' % want[prog]) in f, d[0])
+            ('Install the package %s, or change' % package) in f, d[0])
 spell_fresh()
 open(os.path.join(spell_home, 'config'), 'w').write('spell_language=9x\n')
 os.environ['STRATA_SPELL'] = os.path.join(deadspell, 'hunspell')
@@ -2967,12 +2970,13 @@ th = rows_home()
 d = session(msbase, tui.OPEN_SETUP + ['show'])
 check('opener: Setup shows the field PDF Viewer, empty, with the default '
     'a viewer of /usr/bin', any('PDF Viewer:' in l and
-    'default: a viewer in /usr/bin' in l for l in d[0].split('\n')), d[0])
+    ('default: a viewer in ' + hostsys.VIEWER_DIR) in l
+    for l in d[0].split('\n')), d[0])
 for word in ('evince', 'soffice', 'AbiWord', './mine'):
     d = session(msbase, tui.OPEN_SETUP + ['DOWN'] * 7 + ['text:' + word,
         'INS', 'wait', 'show'])
     check('opener: Setup rejects the name %s: the full path is needed' % word,
-        'needs its full path, such as /usr/bin/evince' in d[0]
+        'needs its full path, such as ' + hostsys.EXAMPLE_VIEWER in d[0]
         and not os.path.exists(os.path.join(th, 'config')), d[0])
 for word in ('/opt/x/soffice', '/usr/bin/libreoffice', '/opt/AbiWord'):
     d = session(msbase, tui.OPEN_SETUP + ['DOWN'] * 7 + ['text:' + word,
@@ -3187,7 +3191,8 @@ for bad in ('a b', './viewer', '../x', 'x;y', 'evince', 'rel/viewer',
         '/a/../b', '/usr/bin/ev ince'):
     d = session(msbase, SETUP + ['DOWN'] * 7 + ['text:' + bad, 'show'])
     check('setup: %r is not a full path: the foot says so' % bad,
-        'The full path of the program, such as /usr/bin/evince' in d[0], d[0])
+        'The full path of the program, such as ' + hostsys.EXAMPLE_VIEWER
+        in d[0], d[0])
     d = session(msbase, SETUP + ['DOWN'] * 7 + ['text:' + bad, 'INS', 'wait',
         'show'])
     check('setup: %r is refused when Setup is accepted, and not saved' % bad,
@@ -3250,7 +3255,8 @@ put_conf(th, 'pdf_viewer=%s\n' % vp, mode=0o664)
 d = session(msbase, SETUP + ['show'])
 check('setup: the setting pdf_viewer is ignored when the file of the '
     'settings can be written by its group (the field is empty)',
-    'default: a viewer in /usr/bin' in line(d[0], 'PDF Viewer:') and
+    'default: a viewer in ' + hostsys.VIEWER_DIR in
+    line(d[0], 'PDF Viewer:') and
     vp not in d[0], d[0])
 th = rows_home()
 os.chmod(vp, 0o755)
@@ -4314,7 +4320,8 @@ check('setup design: each field shows its default at the right',
     'default: Yes' in line(d[0], 'Autosave:') and
     'default: 120' in line(d[0], 'Autosave Interval') and
     'default: File only' in line(d[0], 'Print To:') and
-    'default: a viewer in /usr/bin' in line(d[0], 'PDF Viewer') and
+    'default: a viewer in ' + hostsys.VIEWER_DIR in
+    line(d[0], 'PDF Viewer') and
     'default: Letter' in line(d[0], 'Paper for New Documents') and
     'default: en_US' in line(d[0], 'Dictionary Language') and
     'default: 100' in line(d[0], 'Undo Levels'), d[0])

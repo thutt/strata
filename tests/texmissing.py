@@ -111,7 +111,9 @@ def folder(name, drop=(), leave_out=None):
     os.makedirs(d, mode=0o755, exist_ok=True)
     latex_tree = os.path.dirname(os.path.dirname(kpse('article.cls')))
     tex_tree = os.path.dirname(latex_tree)
-    lm = os.path.dirname(os.path.dirname(kpse('lmodern.sty')))
+    # Only the folder of Latin Modern: on FreeBSD its parent is the whole
+    # tree of LaTeX.
+    lm = os.path.dirname(kpse('lmodern.sty'))
     keep = [x for x in sorted(os.listdir(latex_tree)) if x != leave_out]
     path = ['.'] + [os.path.join(latex_tree, x) + '//' for x in keep] + [
         os.path.join(tex_tree, 'generic') + '//',

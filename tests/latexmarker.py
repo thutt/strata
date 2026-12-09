@@ -24,6 +24,7 @@ import sys as _s; _s.dont_write_bytecode = True
 import os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tui
+import hostsys
 import xrest
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -379,7 +380,7 @@ viewer = os.environ.get('DVIVIEW', os.path.join(os.path.dirname(strprint),
 shot = os.environ.get('DVISHOT', os.path.join(tmp, 'shot'))
 if not os.path.exists(shot):
     subprocess.run(['cc', '-o', shot, os.path.join(root, 'tools', 'dviview',
-        'tests', 'shot.c'), '-lX11'], capture_output=True, timeout=600)
+        'tests', 'shot.c'), '-lX11'] + hostsys.X_FLAGS, capture_output=True, timeout=600)
 for vname, vdoc in (('logo', plogo), ('big logo', pscale)):
     vdir = tempfile.mkdtemp(prefix='vw', dir=tmp)
     vdvi = os.path.join(vdir, 'logo.dvi')
