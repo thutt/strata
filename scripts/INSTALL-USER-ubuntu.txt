@@ -8,7 +8,10 @@ type it exactly as shown, in a terminal, and press Enter.
 
 WHAT YOU NEED
 
-  - A 64-bit PC (x86-64) with Ubuntu 24.04 or Ubuntu 26.04.
+  - A computer that runs @SYSTEM@.
+    This tarball was compiled on that system and is tested only on
+    it.  For another system, another version of it or another kind
+    of processor, take the tarball that is made for that one.
   - The tarball strata-@NAME@.tar.xz and its checksum file
     strata-@NAME@.tar.xz.sha256, both in the same directory.
   - A terminal.  The graphical version of Strata also needs a graphical

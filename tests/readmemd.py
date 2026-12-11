@@ -119,8 +119,9 @@ def problems(text, files, tags):
     for m in re.finditer(r'v?\b\d+\.\d+\.\d+\b', text):
         found.append('the text names a version: ' + m.group(0))
 
-    for m in re.finditer(r'strata-([A-Za-z0-9.-]+)\.tar', text):
-        if m.group(1) not in ('X.Y.0-linux', 'X.Y.0-openbsd'):
+    for m in re.finditer(r'strata-([A-Za-z0-9._-]+)\.tar', text):
+        if m.group(1) not in ('X.Y.0-ubuntu-26.04-x86_64',
+                              'X.Y.0-openbsd-8.0-amd64'):
             found.append('the tarball is named strata-' + m.group(1))
 
     if re.search(r'<img|badge|shields\.io', text) is not None:

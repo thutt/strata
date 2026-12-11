@@ -68,7 +68,7 @@ fails = 0
 
 
 # The instructions for the reader of the system that this runs on.
-USER_TEXT = 'INSTALL-USER-%s.txt' % hostsys.NAME
+USER_TEXT = 'INSTALL-USER-%s.txt' % hostsys.IMAGE_OS
 
 
 def check(name, ok, detail=''):
@@ -172,7 +172,7 @@ build = fake_build(os.path.join(fbroot, btype))
 
 version = open(os.path.join(build, 'version')).readline().strip()
 safe = re.sub(r'[^A-Za-z0-9._-]+', '-', version)
-safe += '-' + hostsys.NAME
+safe += '-' + hostsys.IMAGE_ID
 if btype != 'release':
     safe += '-' + btype
 name = 'strata-' + safe
@@ -230,7 +230,7 @@ check('request: a plain strata-build (the target all) leaves no tarball in '
 # the programs were built; the name of the tarball follows the file.
 version = open(os.path.join(realbuild, 'version')).readline().strip()
 safe = re.sub(r'[^A-Za-z0-9._-]+', '-', version)
-safe += '-' + hostsys.NAME
+safe += '-' + hostsys.IMAGE_ID
 if btype != 'release':
     safe += '-' + btype
 name = 'strata-' + safe
@@ -323,7 +323,7 @@ check('content: the install script, the payload and INSTALL.txt are in it',
       all((name + '/' + n) in names for n in
           ('strata-install', 'payload/bin/stred', 'payload/bin/str',
            'payload/share/strata/strata.hlp',
-           'INSTALL-%s.txt' % hostsys.NAME)), names[:8])
+           'INSTALL-%s.txt' % hostsys.IMAGE_ID)), names[:8])
 bad = [n for n in names if re.search(
     r'(/manifest$|strata-file-format|\.c$|\.h$|Makefile|/\.git|'
     r'strata-build|strata-release|strata-version|/setup$)', n)]
@@ -353,31 +353,47 @@ check('same: a run under umask 077, in the time zone Asia/Tokyo and the '
 
 # ---- INSTALL.txt -----------------------------------------------------------
 with tarfile.open(tarball, 'r:xz') as tf:
-    f = tf.extractfile(name + '/INSTALL-%s.txt' % hostsys.NAME)
+    f = tf.extractfile(name + '/INSTALL-%s.txt' % hostsys.IMAGE_ID)
     install_txt = f.read() if f is not None else b''
 text = install_txt.decode('latin-1')
+_os, _version, _arch = hostsys.IMAGE_ID.split('-', 2)
+_system_text = '%s %s on %s' % ({'ubuntu': 'Ubuntu', 'freebsd': 'FreeBSD',
+                                  'netbsd': 'NetBSD',
+                                  'openbsd': 'OpenBSD'}[_os], _version, _arch)
 check('install text: the names of the tarball and of its checksum file are in '
       'it and no place holder is left', (name + '.tar.xz') in text and
-      (name + '.tar.xz.sha256') in text and '@NAME@' not in text)
+      (name + '.tar.xz.sha256') in text and '@NAME@' not in text and
+      '@SYSTEM@' not in text)
+check('install text: it names the system, its version and the processor for '
+      'which the tarball was made (%s), and says that it is tested only '
+      'there' % _system_text,
+      ('runs ' + _system_text + '.') in text and
+      'tested only on' in text, text[:600])
+check('name: the tarball is named after the image id %s, and the old name '
+      'that ends in -linux, -freebsd, -netbsd or -openbsd is not made'
+      % hostsys.IMAGE_ID, ('-' + hostsys.IMAGE_ID) in name and
+      re.search(r'-(linux|freebsd|netbsd|openbsd)(-[a-z]+)?$', name)
+      is None, name)
 check('install text: the step to run is bash strata-install, and sh '
       'strata-install is never named', 'bash strata-install' in text and
       re.search(r'(?<![a-z])sh strata-install', text) is None)
 template = open(os.path.join(scripts, USER_TEXT)).read()
-shown = template.replace('@NAME@', 'development-1-230cb783')
+shown = template.replace('@NAME@', 'development-1-230cb783').replace(
+    '@SYSTEM@', 'OpenBSD 15.10 on x86_64')
 check('install text: only ASCII characters, and no line over 80 columns '
       'with the name of a release such as development-1-230cb783',
       all(b < 128 for b in install_txt) and
       all(len(ln) <= 80 for ln in shown.split('\n')),
       [ln for ln in shown.split('\n') if len(ln) > 80][:2])
 
-beside = os.path.join(build, 'INSTALL-%s.txt' % hostsys.NAME)
+beside = os.path.join(build, 'INSTALL-%s.txt' % hostsys.IMAGE_ID)
 check('install text: a copy is beside the tarball, for the reader who has not '
       'unpacked it', os.path.isfile(beside) and
       open(beside, 'rb').read() == install_txt)
 
 # Each supported system has a file of its own, with its own commands.
 COMMANDS = {
-    'linux': ('sha256sum -c ', 'tar -xJf ', 'sudo bash strata-install'),
+    'ubuntu': ('sha256sum -c ', 'tar -xJf ', 'sudo bash strata-install'),
     'freebsd': ('sha256sum -c ', 'tar -xJf ', 'pkg install bash'),
     'netbsd': ('cksum -a sha256 -c ', 'tar -xJf ', 'pkgin install bash'),
     'openbsd': ('sha256 -c ', 'xz -dc ', 'doas bash strata-install')}
@@ -385,7 +401,8 @@ COMMANDS = {
 for system, commands in sorted(COMMANDS.items()):
     path = os.path.join(scripts, 'INSTALL-USER-%s.txt' % system)
     text = open(path).read() if os.path.isfile(path) else ''
-    shown = text.replace('@NAME@', 'development-1-230cb783')
+    shown = text.replace('@NAME@', 'development-1-230cb783').replace(
+        '@SYSTEM@', 'OpenBSD 15.10 on x86_64')
     check('install text of %s: its commands, only ASCII and no line over 80 '
           'columns' % system, all(c in text for c in commands) and
           text.isascii() and all(len(x) <= 80 for x in shown.split('\n')),
@@ -682,7 +699,7 @@ restore('strata-install-tarball')
 if spoil(USER_TEXT, 'bash strata-install', 'sh strata-install'):
     make(mut, menv)
     with tarfile.open(tarball, 'r:xz') as tf:
-        f = tf.extractfile(name + '/INSTALL-%s.txt' % hostsys.NAME)
+        f = tf.extractfile(name + '/INSTALL-%s.txt' % hostsys.IMAGE_ID)
         text2 = f.read().decode('latin-1') if f is not None else ''
     check('mutation: an INSTALL.txt that says sh strata-install fails the '
           'check of the text', re.search(r'(?<![a-z])sh strata-install',

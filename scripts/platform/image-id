@@ -1,0 +1,230 @@
+#!/bin/bash
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Prints the image id of this machine: the name part that says for which
+# system an install tarball was compiled.  The id has three parts, joined by
+# hyphens, in lower case:
+#
+#     OS-OSVERSION-ARCH        for example ubuntu-26.04-x86_64
+#
+#   OS         ubuntu, freebsd, netbsd or openbsd.  These are the systems
+#              that have an install text (scripts/INSTALL-USER-OS.txt).  On
+#              Linux it is the ID of /etc/os-release, which must be ubuntu.
+#   OSVERSION  on Linux the VERSION_ID of /etc/os-release (26.04); on the
+#              BSD systems the major and minor number of uname -r, without
+#              any suffix (15.0-RELEASE-p3 is 15.0).
+#   ARCH       the output of uname -m, as it is (x86_64, amd64, aarch64).
+#
+# A tarball holds programs that were compiled on one system, so it is for
+# one version of one system on one architecture, and it is not tested on any
+# other.  A system that has no install text is refused with a message that
+# lists the supported systems.
+#
+# Run it as: bash scripts/platform/image-id [--os]
+# With --os only the first part is printed.  The exit status is 0 for an id,
+# 1 for a system that is not supported or a value that cannot be read.
+#
+# The tests set these variables so that a system can be made up:
+#   STRATA_TEST_IMAGE_ID      the id to print (it must have the form above).
+#   STRATA_TEST_OS_RELEASE    a file to read instead of /etc/os-release.
+#   STRATA_TEST_UNAME_S, STRATA_TEST_UNAME_R, STRATA_TEST_UNAME_M
+#                             what uname -s, uname -r and uname -m print.
+#
+set -o pipefail;
+set -o nounset;
+set -o errexit;
+
+supported="ubuntu freebsd netbsd openbsd";
+id_pattern="^(ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-[a-z0-9_]+\$";
+only_os="no";
+
+
+# Stops with a message on the error output.
+function die
+{
+    echo "image-id: ${*}" >&2;
+    exit 1;
+}
+
+
+# Prints what uname prints for the option ${1} (s, r or m).
+function uname_value
+{
+    local override="";
+
+    case "${1}" in
+        s)
+            override="${STRATA_TEST_UNAME_S:-}";
+            ;;
+        r)
+            override="${STRATA_TEST_UNAME_R:-}";
+            ;;
+        m)
+            override="${STRATA_TEST_UNAME_M:-}";
+            ;;
+    esac
+
+    if [ -n "${override}" ]; then
+        echo "${override}";
+    else
+        uname "-${1}";
+    fi
+}
+
+
+# Prints the value of the variable ${1} of the os-release file, without the
+# quotes, or nothing when the variable is not there.
+function os_release_value
+{
+    local file="${STRATA_TEST_OS_RELEASE:-/etc/os-release}";
+    local line="";
+    local value="";
+
+    [ -r "${file}" ] || return 0;
+
+    while IFS= read -r line; do
+        case "${line}" in
+            "${1}="*)
+                value="${line#"${1}"=}";
+                value="${value#\"}";
+                value="${value%\"}";
+                value="${value#\'}";
+                value="${value%\'}";
+                echo "${value}";
+                return 0;
+                ;;
+        esac
+    done < "${file}";
+
+    return 0;
+}
+
+
+# Prints the list of the supported systems as a sentence.
+function supported_list
+{
+    echo "${supported}" | sed -e 's/ /, /g';
+}
+
+
+# Makes the part of a name safe: lower case, and only letters, digits, dot
+# and underscore.
+function safe_part
+{
+    printf '%s' "${1}" | tr '[:upper:]' '[:lower:]' |
+        sed -e 's/[^a-z0-9._][^a-z0-9._]*/_/g';
+}
+
+
+# Prints the operating system part.
+function find_os
+{
+    local kernel="";
+    local id="";
+
+    kernel="$(uname_value s | tr '[:upper:]' '[:lower:]')";
+
+    case "${kernel}" in
+        linux)
+            id="$(os_release_value ID | tr '[:upper:]' '[:lower:]')";
+            [ -n "${id}" ] ||
+                die "this Linux has no ID in /etc/os-release: the supported" \
+                    "systems are $(supported_list).";
+            echo "${id}";
+            ;;
+        *)
+            echo "${kernel}";
+            ;;
+    esac
+}
+
+
+# Prints the version part for the operating system ${1}.
+function find_version
+{
+    local release="";
+    local version="";
+
+    case "${1}" in
+        ubuntu)
+            version="$(os_release_value VERSION_ID)";
+            [ -n "${version}" ] ||
+                die "this system has no VERSION_ID in /etc/os-release.";
+            safe_part "${version}";
+            ;;
+        *)
+            release="$(uname_value r)";
+            version="$(printf '%s' "${release}" |
+                       sed -n -e 's/^\([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' \
+                              -e 's/^\([0-9][0-9]*\)$/\1.0/p')";
+            [ -n "${version}" ] ||
+                die "the release '${release}' of this system has no" \
+                    "major.minor number.";
+            echo "${version}";
+            ;;
+    esac
+}
+
+
+# Reads the command line.
+while [ "${#}" -gt 0 ]; do
+    case "${1}" in
+        --os)
+            only_os="yes";
+            shift;
+            ;;
+        *)
+            die "unknown option: ${1}.";
+            ;;
+    esac
+done
+
+# The tests may name the id.
+if [ -n "${STRATA_TEST_IMAGE_ID:-}" ]; then
+    if ! [[ "${STRATA_TEST_IMAGE_ID}" =~ ${id_pattern} ]]; then
+        die "STRATA_TEST_IMAGE_ID is not an image id:" \
+            "${STRATA_TEST_IMAGE_ID}.";
+    fi
+
+    if [ "${only_os}" = "yes" ]; then
+        echo "${STRATA_TEST_IMAGE_ID%%-*}";
+    else
+        echo "${STRATA_TEST_IMAGE_ID}";
+    fi
+
+    exit 0;
+fi
+
+os="$(find_os)";
+
+case " ${supported} " in
+    *" ${os} "*)
+        ;;
+    *)
+        die "this system is '${os}': install images are made only on" \
+            "$(supported_list), which have an install text.";
+        ;;
+esac
+
+if [ "${only_os}" = "yes" ]; then
+    echo "${os}";
+    exit 0;
+fi
+
+version="$(find_version "${os}")";
+arch="$(safe_part "$(uname_value m)")";
+[ -n "${arch}" ] || die "uname -m prints nothing.";
+echo "${os}-${version}-${arch}";

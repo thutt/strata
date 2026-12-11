@@ -126,6 +126,30 @@ def package(linux_name):
 
 
 NAME = value('platform_name')
+
+
+def _image_id():
+    """The image id of this machine (scripts/platform/image-id).  A system
+    that has no install text (a Debian, for example) has none: then an id is
+    made up from the platform name, and it is put into the environment as
+    STRATA_TEST_IMAGE_ID, which the tools read, so that the tests that make
+    a tarball can run there too."""
+    r = subprocess.run(['bash', os.path.join(_platform, 'image-id')],
+                       capture_output=True, text=True, timeout=30)
+
+    if r.returncode == 0:
+        return r.stdout.strip()
+
+    machine = ''.join(c if c.isalnum() else '_'
+                      for c in os.uname().machine.lower())
+    made_up = '%s-0.0-%s' % ({'linux': 'ubuntu'}.get(NAME, NAME), machine)
+    os.environ['STRATA_TEST_IMAGE_ID'] = made_up
+    return made_up
+
+
+# The id of the image that the tools make on this machine, and its OS.
+IMAGE_ID = _image_id()
+IMAGE_OS = IMAGE_ID.split('-')[0]
 # The folder of the printer administration programs, as src/platform_*.c has.
 PRINT_ADMIN_DIR = {'linux': '/usr/sbin', 'netbsd': '/usr/pkg/sbin'}.get(
     NAME, '/usr/local/sbin')

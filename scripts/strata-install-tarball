@@ -17,12 +17,15 @@
 # Makes the install tarball of a build: a build artifact that is written into
 # the build directory and never into the source tree.  The release directory
 # strata-NAME (the install script, the directory payload and the file
-# INSTALL-SYSTEM.txt) is
+# INSTALL-IMAGEID.txt) is
 # made in BUILD_DIR/image, the tarball BUILD_DIR/strata-NAME.tar.xz holds
 # that directory as its only top-level entry, and the file with the suffix
 # .sha256 next to it holds its checksum.  NAME is the version of the build
-# made safe for a file name, with the build type added when it is not
-# release.  No signature is made or planned: the SHA-256 checksum is the
+# made safe for a file name, then the image id of this machine (for example
+# ubuntu-26.04-x86_64, see scripts/platform/image-id), then the build type
+# when it is not release.  A tarball holds programs that were compiled on
+# one version of one system on one architecture: that is what its name
+# says.  No signature is made or planned: the SHA-256 checksum is the
 # integrity check of a release.
 #
 # A release holds every manual and the PDF file of every manual (the list is
@@ -119,15 +122,33 @@ esac
 # characters (a space, a slash) becomes one hyphen.
 safe="$(printf '%s' "${version}" |
         sed -e 's/[^A-Za-z0-9._-][^A-Za-z0-9._-]*/-/g')"
-# A tarball serves one system, which its name says.
-safe="${safe}-${platform_name}"
+# A tarball serves one version of one system on one architecture, which its
+# name says.  The machine must be one that has an install text.
+image_id="$("${BASH}" "${script_dir}/platform/image-id")" ||
+    die "no image id: this machine cannot make an install tarball."
+image_os="$("${BASH}" "${script_dir}/platform/image-id" --os)"
+safe="${safe}-${image_id}"
+
+# The words of the install text that say for which system the tarball is, for
+# example "Ubuntu 26.04 on x86_64".
+image_version="${image_id#*-}"
+image_arch="${image_version#*-}"
+image_version="${image_version%%-*}"
+case "${image_os}" in
+    ubuntu)  image_os_name="Ubuntu" ;;
+    freebsd) image_os_name="FreeBSD" ;;
+    netbsd)  image_os_name="NetBSD" ;;
+    openbsd) image_os_name="OpenBSD" ;;
+    *)       die "no name for the system ${image_os}." ;;
+esac
+system_text="${image_os_name} ${image_version} on ${image_arch}"
 if [ "${build_type}" != "release" ]; then
     safe="${safe}-${build_type}"
 fi
 name="strata-${safe}"
 
-# The instructions for the reader are named after the system too.
-instructions="INSTALL-${platform_name}.txt"
+# The instructions for the reader are named after the image too.
+instructions="INSTALL-${image_id}.txt"
 
 # The time of every entry in the tarball: SOURCE_DATE_EPOCH if it is set, else
 # the time of the commit of the source, else the time of this run.
@@ -155,8 +176,8 @@ made_stage="${stage}"
 "${BASH}" "${install_script}" --build-dir "${build_dir}" \
     --make-release "${stage}" --quiet
 # Each supported system has its own instructions for the reader.
-sed -e "s/@NAME@/${safe}/g" \
-    "${script_dir}/INSTALL-USER-${platform_name}.txt" \
+sed -e "s/@NAME@/${safe}/g" -e "s/@SYSTEM@/${system_text}/g" \
+    "${script_dir}/INSTALL-USER-${image_os}.txt" \
     > "${stage}/${instructions}"
 chmod -- 644 "${stage}/${instructions}"
 
