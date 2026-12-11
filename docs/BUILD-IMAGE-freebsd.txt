@@ -1,0 +1,129 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+Copyright (c) 2026 Logic Magicians Software
+
+
+HOW TO MAKE THE INSTALL IMAGE OF STRATA ON FreeBSD
+
+This text is for a person who has a computer that runs FreeBSD 15 and no
+other computer.  It tells how to make, on that computer alone, the three
+files of the install image of Strata for FreeBSD:
+
+    strata-VERSION-freebsd.tar.xz
+    strata-VERSION-freebsd.tar.xz.sha256
+    INSTALL-freebsd.txt
+
+VERSION is the number of the release, for example 2.5.0.  The text of the
+install of these files is INSTALL-freebsd.txt.  Lines that start with a few
+spaces are commands.  Type them as shown, in a terminal, and press Enter.
+The commands marked "as root" are executed as root (become root with
+"su -l", or put the word sudo or doas in front of them where it is
+installed).  All other commands are executed as a user.
+
+
+1. WHAT TO INSTALL FIRST
+
+   As root, execute:
+
+       pkg install bash git gtar
+
+   bash runs the scripts, git makes the clone, and gtar is the GNU
+   tar that the scripts use.
+
+   Then install the programs that build Strata, its manuals and their PDF
+   files.  As root, execute:
+
+       pkg install gmake python3 pkgconf libX11 libXft freetype2 fontconfig \
+           png tex-basic-engines tex-formats tex-dvipdfmx tex-kpathsea \
+           texlive-base dvipng ghostscript10 texlive-texmf poppler-utils \
+           hunspell en-hunspell en-mythes cups curl
+
+   If a package is not found, run pkg update first.
+   The compiler of the base system (clang) is used; no package for it is
+   needed.
+
+   After step 2 the program check-tools lists what is still missing, with the
+   package of each item and one command that installs them all.
+
+
+2. GET THE SOURCE
+
+   Strata is made from a clone of its git repository at the tag of the
+   release.  The files that GitHub offers as "Source code" of a release are
+   not enough: they hold no git history, and the tag is needed.  Execute:
+
+       git clone --branch v2.5.0 https://github.com/thutt/strata.git
+       cd strata
+
+   Replace 2.5.0 by the version that is wanted.  The clone needs the network
+   once; nothing else of this text needs another computer.
+
+   Check the tools:
+
+       bash scripts/check-tools --build --run
+
+   If it ends with "N required item(s) missing", execute as root the command
+   that it prints, and execute check-tools again until nothing is missing.
+
+
+3. THE ONE COMMAND
+
+   In the directory strata, execute:
+
+       bash scripts/strata-image 2.5.0 --out ~/strata-image
+
+   It checks the tools and the tag, builds Strata and its manuals in a folder
+   next to the clone, makes the tarball, and puts the three files into the
+   folder ~/strata-image.  The build takes a few minutes: 3 to 4 minutes on a
+   machine with two processors.  When it succeeds, the build folder is
+   removed and the last lines of the output are:
+
+       image-dir: /home/USER/strata-image
+       tarball: /home/USER/strata-image/strata-2.5.0-freebsd.tar.xz
+       checksum: /home/USER/strata-image/strata-2.5.0-freebsd.tar.xz.sha256
+       install: /home/USER/strata-image/INSTALL-freebsd.txt
+       sha256: the checksum of the tarball
+       system: freebsd
+
+   When it fails, nothing is put into the folder ~/strata-image.  The last
+   lines of the log are shown, and the build folder (strata-image-build-2.5.0
+   next to the clone) stays: the file strata-image.log in it is the whole log.
+   Remove the build folder before the next try.
+
+   Options: --out DIR names the folder of the three files, --root DIR names
+   the build folder, --jobs N the number of jobs, --dry-run only checks.
+   bash scripts/strata-image --help lists them.
+
+
+4. CHECK THE FILES
+
+   In the folder ~/strata-image, execute:
+
+       sha256sum -c strata-2.5.0-freebsd.tar.xz.sha256
+
+   The output is:
+
+       strata-2.5.0-freebsd.tar.xz: OK
+
+   The file strata-2.5.0-freebsd.tar.xz.sha256 holds the checksum of the
+   tarball that was just made.  The bytes of a tarball are the same as those
+   of the published tarball only on a machine that has the same tools (the C
+   compiler, TeX Live and xz); the checksum that counts is the one of the
+   published file.
+
+
+5. INSTALL OR PASS ON THE FILES
+
+   Follow INSTALL-freebsd.txt from its first line to install Strata from the
+   tarball, or copy the three files to the people who want them.
