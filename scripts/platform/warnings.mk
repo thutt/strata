@@ -60,8 +60,15 @@ WARN_CLANG = -Wall -Wextra -Wpedantic -Wshadow -Wconversion \
            -Wpacked -Wenum-conversion -Wsizeof-array-argument \
            -Wstack-protector -fstrict-flex-arrays=3
 
+# The warnings that the asan build type turns off, of the compiler.  GCC 15
+# says "argument 1 value is zero" of an allocation whose size is usz(n) after
+# n was tested to be more than zero, because the range that it follows through
+# the instrumented code is wrong.  Clang has no such warning and rejects the
+# option as unknown, so for clang the list is empty.
 ifneq ($(findstring clang,$(shell $(CC) --version 2>/dev/null)),)
 WARN      = $(WARN_BASE) $(WARN_CLANG)
+WARN_ASAN_OFF =
 else
 WARN      = $(WARN_BASE) $(WARN_GCC)
+WARN_ASAN_OFF = -Wno-alloc-zero
 endif

@@ -571,3 +571,22 @@ scripts/platform/image-id with made-up machines: the four systems, the
 suffixes of the release of a BSD system, a system that has no install text,
 a missing VERSION_ID and an odd architecture.
 
+
+
+THE ASAN BUILD TYPE ON EACH SYSTEM
+
+The asan build type (scripts/setup -b asan) is a build for developers, never
+part of a release or of an install.  It is possible on Linux, FreeBSD and
+NetBSD, and not on OpenBSD:
+
+  Linux     the compiler of the system.
+  FreeBSD   clang of the base system, which holds the runtime library.
+  NetBSD    clang and compiler-rt from packages (sudo pkgin install clang
+            compiler-rt), and ASLR switched off for the run with
+            sudo sysctl -w security.pax.aslr.global=0.
+  OpenBSD   not possible: the compiler rejects -fsanitize=address and neither
+            the base system nor the packages hold the runtime library of the
+            sanitizers.  scripts/setup refuses the build type there.
+
+scripts/setup asks the system (platform_asan_check of scripts/platform) and
+names what is missing; docs/TESTING.txt tells the reasons.

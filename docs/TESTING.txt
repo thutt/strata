@@ -154,6 +154,51 @@ commit that changes the programs; smoke-quick shows that nothing basic is
 broken in about five minutes.
 
 
+The asan build type on each system
+----------------------------------
+
+    source scripts/setup -b asan <build directory>
+
+builds the programs with the address and undefined behaviour sanitizers
+(-fsanitize=address,undefined, -O1) and defines STRATA_ASAN.  It needs a
+compiler that has the runtime library of the sanitizers, and scripts/setup
+asks the system before it does anything (platform_asan_check in
+scripts/platform/NAME.sh): what is missing is printed with the command that
+installs it, and the status is 1.  tests/asancheck.py tests this.
+
+  Linux      GCC of the system.  Nothing is needed beyond the packages of
+             check-tools.
+  FreeBSD    clang of the base system (19.1.7 on FreeBSD 15.0) holds the
+             runtime; nothing is installed.
+  NetBSD     The compiler of the build is clang of the package clang, with
+             the package compiler-rt (the package gcc14 and the compiler of
+             the base system do not fit: gcc14 has no runtime library and the
+             base GCC 12 lacks warning options).  Both are installed with
+             "sudo pkgin install clang compiler-rt".  ASLR must be off:
+             the sanitizer puts the shadow memory of a program at fixed
+             addresses, and with ASLR the kernel may put the stack, the heap
+             or a library there.  A program that was built with the runtime
+             of clang then ends with a segmentation fault at its start, one
+             built with the runtime of GCC says "This sanitizer is not
+             compatible with enabled ASLR".  NetBSD randomizes every program
+             unless the sysctl security.pax.aslr.global is 0, or the program
+             was marked with "paxctl +a".  The programs of the test run
+             are made while it runs, so the sysctl is the way:
+
+                 sudo sysctl -w security.pax.aslr.global=0
+                 (the run)
+                 sudo sysctl -w security.pax.aslr.global=1
+
+             The setting is for the whole system and lasts until the next
+             boot.  A program gets 4 MB of stack on NetBSD (8 MB on Linux),
+             which the unit tests must respect.
+  OpenBSD    Not possible.  The compiler of the base system (clang 22.1.6 on
+             OpenBSD 8.0) says "unsupported option '-fsanitize=address' for
+             target 'amd64-unknown-openbsd8.0'"; its base system holds only
+             the runtimes profile and ubsan_minimal, and the package gcc
+             (16.1.0) holds no libasan or libubsan.  scripts/setup refuses
+             the build type on OpenBSD and names the debug build type.
+
 The counts of the last verification
 -----------------------------------
 

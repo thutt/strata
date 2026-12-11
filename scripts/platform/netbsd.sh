@@ -221,3 +221,42 @@ function platform_doctor_intro
     echo "package names).  What is missing is listed below with the package and"
     echo "with what is lost without it."
 }
+
+
+# Checks what the asan build type needs of this system: the compiler clang
+# and the runtime library of the sanitizers, both from packages, and ASLR
+# switched off for the programs that are not marked for it.  The sanitizer
+# places the shadow memory of the program at a fixed range of addresses, so
+# a program whose mappings the kernel puts at random addresses may meet it:
+# the runtime of GCC says "This sanitizer is not compatible with enabled
+# ASLR", the runtime of clang ends the program with a segmentation fault.
+# Prints what is missing and returns 1, or prints nothing and returns 0.
+function platform_asan_check
+{
+    local clang="/usr/pkg/bin/clang"
+    local missing=0
+    local aslr
+
+    if [ ! -x "${clang}" ] ||
+       ! ls /usr/pkg/lib/clang/*/lib/netbsd/libclang_rt.asan-*.a \
+            > /dev/null 2>&1; then
+        echo "The asan build type needs the packages clang and compiler-rt:"
+        echo "    sudo pkgin install clang compiler-rt"
+        missing=1
+    fi
+
+    aslr=$(/sbin/sysctl -n security.pax.aslr.global 2> /dev/null || echo "?")
+
+    if [ "${aslr}" != "0" ]; then
+        echo "The asan build type needs ASLR switched off for the programs"
+        echo "that are not marked for it (security.pax.aslr.global is"
+        echo "${aslr}); the setting is for the whole system, until the next"
+        echo "boot:"
+        echo "    sudo sysctl -w security.pax.aslr.global=0"
+        echo "Switch it on again after the run with:"
+        echo "    sudo sysctl -w security.pax.aslr.global=1"
+        missing=1
+    fi
+
+    return "${missing}"
+}

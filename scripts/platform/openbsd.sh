@@ -179,3 +179,20 @@ function platform_doctor_intro
     echo "package names).  What is missing is listed below with the package and"
     echo "with what is lost without it."
 }
+
+
+# Checks what the asan build type needs of this system.  OpenBSD cannot make
+# it: the compiler of the base system rejects -fsanitize=address, the base
+# system has only the profile and ubsan_minimal runtimes of clang, and the
+# package of GCC holds no library of the sanitizers (libasan, libubsan).
+function platform_asan_check
+{
+    echo "The asan build type is not possible on OpenBSD: the compiler"
+    echo "rejects -fsanitize=address ('unsupported option for target"
+    echo "amd64-unknown-openbsd'), the base system has no runtime library"
+    echo "of the sanitizers and the package gcc has none either.  Use the"
+    echo "debug build type, or run the asan build on Linux, FreeBSD or"
+    echo "NetBSD."
+
+    return 1
+}

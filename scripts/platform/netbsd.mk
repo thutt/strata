@@ -17,8 +17,15 @@
 
 # The compiler of the base system (GCC 12) lacks options of the list of
 # warnings, so the compiler of the package gcc14 is used.
+#
+# The asan build type uses clang of the package, whose runtime library of the
+# sanitizers is the package compiler-rt (the package gcc14 has none).
 ifeq ($(origin CC),default)
+ifeq ($(STRATA_BUILD_TYPE),asan)
+CC                = /usr/pkg/bin/clang
+else
 CC                = /usr/pkg/gcc14/bin/gcc
+endif
 endif
 
 # The feature macros of every compilation, and the folders of the headers of
@@ -32,8 +39,15 @@ PLATFORM_PREREQS  = platform/netbsd.prereqs
 # The options of every link that name folders of libraries.  The part of the
 # compiler library that is used is linked in, so that an installed program
 # does not need the package of the compiler.
-PLATFORM_LDFLAGS  = -static-libgcc -L/usr/X11R7/lib -Wl,-R/usr/X11R7/lib \
-                    -L/usr/pkg/lib -Wl,-R/usr/pkg/lib
+# Clang has no such library and rejects the option, so it is given to GCC
+# only.
+ifeq ($(findstring clang,$(shell $(CC) --version 2>/dev/null)),)
+STATIC_LIBGCC     := -static-libgcc
+else
+STATIC_LIBGCC     :=
+endif
+PLATFORM_LDFLAGS  = $(STATIC_LIBGCC) -L/usr/X11R7/lib \
+                    -Wl,-R/usr/X11R7/lib -L/usr/pkg/lib -Wl,-R/usr/pkg/lib
 
 # The package png has the library only under its name with the version.
 PNG_LIBS          = -lpng16

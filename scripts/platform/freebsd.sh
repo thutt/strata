@@ -167,3 +167,12 @@ function platform_doctor_intro
     echo "package names).  What is missing is listed below with the package and"
     echo "with what is lost without it."
 }
+
+
+# Checks what the asan build type needs of this system.  Prints what is
+# missing and returns 1, or prints nothing and returns 0.  Nothing is
+# needed beyond the compiler of the build.
+function platform_asan_check
+{
+    return 0
+}
