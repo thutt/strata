@@ -53,6 +53,49 @@ The suites
                         checks that the install ends with the report of
                         strata-doctor; it is part of the smoke.
 
+Testing in WSL 2 on Windows 11
+------------------------------
+
+The Linux tarball, its install and the tests run in Ubuntu under WSL 2 as on
+any Ubuntu machine.  Two settings of WSL need a step first (W192):
+
+  - Xvfb.  WSLg mounts /tmp/.X11-unix as a read-only file system of mode 0777
+    (no sticky bit).  Xvfb refuses such a directory, so "Xvfb -displayfd"
+    finds no display number, and every test that starts Xvfb fails (the
+    first one that is seen is tests/installtest.py: "the installed X11
+    Editor opens its window and keeps running on a virtual display").  As
+    root, before the tests, execute:
+
+        umount /tmp/.X11-unix
+        rm -f /tmp/.X11-unix/X0 /tmp/.X0-lock
+        mkdir -p /tmp/.X11-unix
+        chmod 1777 /tmp/.X11-unix
+
+    This hides the display of WSLg (DISPLAY=:0) until WSL is restarted
+    (wsl --shutdown, executed in Windows).  WSL mounts the directory
+    again each time it starts, so the steps are repeated after a restart.
+    A display number given by hand (Xvfb :77) works without the steps.
+
+  - A test directory on the Windows drive (/mnt/c).  The default mount of a
+    drive (type 9p, no "metadata" option) gives the files to one user, and
+    only that user can change their mode: for an ordinary user chmod fails
+    with "Operation not permitted", which stops tests/smoke.py when TMPDIR
+    is on /mnt/c.  Mount the drive for the user of the tests:
+
+        umount /mnt/c
+        mount -t drvfs 'C:\' /mnt/c -o uid=UID,gid=GID
+
+    Everything that the tests do with documents (open, edit, save, backup,
+    print) works on the drive after that.  The build and the tests need the
+    Linux file system (the home directory) for their own files.
+
+Run the tests as an ordinary user.  As root, one check fails: "pdf dir: a
+directory that cannot be written" in pjtest, because root can write every
+directory.  A release build (strata-build with -b release) does not read
+STRATA_PROGRAM_DIRS, so the scripts that use it (for example
+tests/texmissing.py) fail on a release build: run the tests on a debug
+build, the default of scripts/setup.
+
 No test waits without a limit
 -----------------------------
 

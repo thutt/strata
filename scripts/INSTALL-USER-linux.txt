@@ -15,6 +15,25 @@ WHAT YOU NEED
     desktop.
 
 
+USING WINDOWS 11 WITH WSL
+
+  Strata runs in Ubuntu 24.04 or Ubuntu 26.04 under WSL 2 on Windows 11.
+  To install Ubuntu, execute in PowerShell:
+
+      wsl --install -d Ubuntu-26.04
+
+  Then open the Ubuntu terminal and follow the steps below in it.  This
+  file and the two files of the tarball may be in a folder of Windows: the
+  folder C:\Users\NAME\Downloads is /mnt/c/Users/NAME/Downloads in Ubuntu.
+  Copy the files into your home directory first and do the steps there:
+
+      cp /mnt/c/Users/NAME/Downloads/strata-@NAME@.tar.xz* ~
+      cd ~
+
+  Documents in a folder of Windows (/mnt/c/...) can be opened and saved.
+  The settings of Strata are kept in your home directory of Ubuntu.
+
+
 1. CHECK THE DOWNLOAD
 
    In the directory that holds the two files, execute:
