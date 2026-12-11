@@ -65,11 +65,17 @@ check_true(const char *what, int cond)
 }
 
 
-/* The pages that the reader counts in a text fed in one piece. */
+/*
+ * The pages that the reader counts in a text fed in one piece.  The state of
+ * the reader is large (about 300 KB), so it is kept outside the stack: a
+ * compiler that inlines this function into main and gives every call its own
+ * copy of a local variable (clang with the address sanitizer does) would
+ * need more stack than the 4 MB that NetBSD gives a program.
+ */
 static int
 pages_of(const char *text)
 {
-    PvProg p;
+    static PvProg p;
 
     pv_prog_init(&p, 10);
     pv_prog_feed(&p, text, strlen(text));
