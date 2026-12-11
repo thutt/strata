@@ -38,6 +38,8 @@ Options:
                      this script).
   --step-timeout N   seconds for the steps that send and fetch (default 900).
   --build-timeout N  seconds for the build of an image (default 14400).
+  --serial           build one target after the other (default: all at
+                     the same time).
   --keep             keep the work folder (OUTDIR.work) after a success.
   --dry-run          check the tag and the file of targets, print what would
                      be done, run nothing.
@@ -435,7 +437,7 @@ def parse_args(argv):
     pos = []
     opt = {'make_tag': None, 'allow': [], 'repo': os.path.dirname(here),
            'step_timeout': 900, 'build_timeout': 14400, 'keep': False,
-           'dry': False}
+           'dry': False, 'serial': False}
     i = 0
 
     while i < len(argv):
@@ -470,6 +472,8 @@ def parse_args(argv):
                 sys.exit(2)
 
             opt[a[2:].replace('-', '_')] = int(v)
+        elif a == '--serial':
+            opt['serial'] = True
         elif a == '--keep':
             opt['keep'] = True
         elif a == '--dry-run':
@@ -547,7 +551,7 @@ def main(argv):
         print('bundle:  %s (%d bytes)' % (tag, size))
 
         with concurrent.futures.ThreadPoolExecutor(
-                max_workers=len(targets)) as pool:
+                max_workers=1 if opt['serial'] else len(targets)) as pool:
             jobs = [pool.submit(build_target, t, version, bundle, size,
                                 work, opt) for t in targets]
 
