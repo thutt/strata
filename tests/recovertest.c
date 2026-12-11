@@ -29,6 +29,7 @@
  * document are still refused; the peak memory of a recovery is that of a
  * load.  The first argument is the directory of the test data.
  */
+#include "../src/build_type.h"
 #include "../src/platform.h"
 #include "../src/util.h"
 #include "tmptree.h"
@@ -593,14 +594,19 @@ test_memory(const char *self)
           whole > 0);
     check("the recovery of the cut big file succeeds and a peak is measured",
           rec > 0);
-#ifdef __SANITIZE_ADDRESS__
-    /* The shadow memory of the sanitizer is most of the peak. */
-    check("the peak memory of a recovery is under 600 MB (address sanitizer)",
-          rec > 0 && rec < 600 * 1024);
-#else
-    check("the peak memory of a recovery is under 100 MB",
-          rec > 0 && rec < 100 * 1024);
-#endif
+    /*
+     * The shadow memory of the sanitizer is most of the peak.  The build
+     * type is tested, not a macro of the compiler: GCC defines
+     * __SANITIZE_ADDRESS__ and clang does not.
+     */
+    if (strata_asan != 0) {
+        check("the peak memory of a recovery is under 600 MB (address "
+              "sanitizer)", rec > 0 && rec < 600 * 1024);
+    } else {
+        check("the peak memory of a recovery is under 100 MB",
+              rec > 0 && rec < 100 * 1024);
+    }
+
     check("and not much more than that of a load of the whole file",
           whole > 0 && rec > 0 && rec <= whole + whole / 2 + 8 * 1024);
 }
