@@ -20,13 +20,17 @@ This text is for a person who has a computer that runs NetBSD 11 and no
 other computer.  It tells how to make, on that computer alone, the three
 files of the install image of Strata for NetBSD:
 
-    strata-VERSION-netbsd.tar.xz
-    strata-VERSION-netbsd.tar.xz.sha256
-    INSTALL-netbsd.txt
+    strata-VERSION-IMAGEID.tar.xz
+    strata-VERSION-IMAGEID.tar.xz.sha256
+    INSTALL-IMAGEID.txt
 
-VERSION is the number of the release, for example 2.5.0.  The text of the
-install of these files is INSTALL-netbsd.txt.  Lines that start with a few
-spaces are commands.  Type them as shown, in a terminal, and press Enter.
+VERSION is the number of the release, for example 2.2.0.  IMAGEID names
+the system, its version and its processor, as the build finds them: on
+this computer it is netbsd-11.1-amd64 (the program scripts/platform/image-id
+prints it).  The image is for that version of that system only.  The text
+of the install of these files is INSTALL-IMAGEID.txt.  Lines that start
+with a few spaces are commands.  Type them as shown, in a terminal, and
+press Enter.
 The commands marked "as root" are executed as root (become root with
 "su -", or put the word sudo or doas in front of them where it is
 installed).  All other commands are executed as a user.
@@ -78,10 +82,10 @@ installed).  All other commands are executed as a user.
    release.  The files that GitHub offers as "Source code" of a release are
    not enough: they hold no git history, and the tag is needed.  Execute:
 
-       git clone --branch v2.5.0 https://github.com/thutt/strata.git
+       git clone --branch v2.2.0 https://github.com/thutt/strata.git
        cd strata
 
-   Replace 2.5.0 by the version that is wanted.  The clone needs the network
+   Replace 2.2.0 by the version that is wanted.  The clone needs the network
    once; nothing else of this text needs another computer.
 
    Check the tools:
@@ -96,7 +100,7 @@ installed).  All other commands are executed as a user.
 
    In the directory strata, execute:
 
-       bash scripts/strata-image 2.5.0 --out ~/strata-image
+       bash scripts/strata-image 2.2.0 --out ~/strata-image
 
    It checks the tools and the tag, builds Strata and its manuals in a folder
    next to the clone, makes the tarball, and puts the three files into the
@@ -105,14 +109,15 @@ installed).  All other commands are executed as a user.
    removed and the last lines of the output are:
 
        image-dir: /home/USER/strata-image
-       tarball: /home/USER/strata-image/strata-2.5.0-netbsd.tar.xz
-       checksum: /home/USER/strata-image/strata-2.5.0-netbsd.tar.xz.sha256
-       install: /home/USER/strata-image/INSTALL-netbsd.txt
+       tarball: /home/USER/strata-image/strata-2.2.0-netbsd-11.1-amd64.tar.xz
+       checksum:
+           /home/USER/strata-image/strata-2.2.0-netbsd-11.1-amd64.tar.xz.sha256
+       install: /home/USER/strata-image/INSTALL-netbsd-11.1-amd64.txt
        sha256: the checksum of the tarball
-       system: netbsd
+       system: netbsd-11.1-amd64
 
    When it fails, nothing is put into the folder ~/strata-image.  The last
-   lines of the log are shown, and the build folder (strata-image-build-2.5.0
+   lines of the log are shown, and the build folder (strata-image-build-2.2.0
    next to the clone) stays: the file strata-image.log in it is the whole log.
    Remove the build folder before the next try.
 
@@ -125,13 +130,14 @@ installed).  All other commands are executed as a user.
 
    In the folder ~/strata-image, execute:
 
-       cksum -a sha256 -c strata-2.5.0-netbsd.tar.xz.sha256
+       cksum -a sha256 -c strata-2.2.0-netbsd-11.1-amd64.tar.xz.sha256
 
    The output is:
 
        (the command prints nothing when the file is complete)
 
-   The file strata-2.5.0-netbsd.tar.xz.sha256 holds the checksum of the
+   The file strata-2.2.0-netbsd-11.1-amd64.tar.xz.sha256
+   holds the checksum of the
    tarball that was just made.  The bytes of a tarball are the same as those
    of the published tarball only on a machine that has the same tools (the C
    compiler, TeX Live and xz); the checksum that counts is the one of the
@@ -140,5 +146,6 @@ installed).  All other commands are executed as a user.
 
 5. INSTALL OR PASS ON THE FILES
 
-   Follow INSTALL-netbsd.txt from its first line to install Strata from the
+   Follow INSTALL-netbsd-11.1-amd64.txt
+   from its first line to install Strata from the
    tarball, or copy the three files to the people who want them.

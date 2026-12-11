@@ -78,20 +78,22 @@ shown.*
 
 ## Install
 
-For a person who has the tarball `strata-X.Y.0-linux.tar.xz` and its file
-`strata-X.Y.0-linux.tar.xz.sha256`. No build tools are needed.
+For a person who has the tarball `strata-X.Y.0-ubuntu-26.04-x86_64.tar.xz`
+and its file `strata-X.Y.0-ubuntu-26.04-x86_64.tar.xz.sha256`. No build tools
+are needed.
 
-    sha256sum -c strata-X.Y.0-linux.tar.xz.sha256
-    tar -xJf strata-X.Y.0-linux.tar.xz
-    cd strata-X.Y.0-linux
+    sha256sum -c strata-X.Y.0-ubuntu-26.04-x86_64.tar.xz.sha256
+    tar -xJf strata-X.Y.0-ubuntu-26.04-x86_64.tar.xz
+    cd strata-X.Y.0-ubuntu-26.04-x86_64
     bash strata-install
 
-These are the commands of Ubuntu. A tarball is for one system, which its name
-says, and the file `INSTALL-linux.txt` and its like give all the steps. On
+These are the commands of Ubuntu. A tarball is for one version of one system
+on one kind of processor, which its name says, and the file
+`INSTALL-ubuntu-26.04-x86_64.txt` and its like give all the steps. On
 FreeBSD and NetBSD install `bash` first, and on OpenBSD `bash` and `xz`. The
 check of the download is `cksum -a sha256 -c` on NetBSD (no output means that
 it passed) and `sha256 -c` on OpenBSD, where the tarball is unpacked with
-`xz -dc strata-X.Y.0-openbsd.tar.xz | tar -xf -`.
+`xz -dc strata-X.Y.0-openbsd-8.0-amd64.tar.xz | tar -xf -`.
 
 Run the script with `bash`, not with `sh`. An ordinary user installs in the
 directory `usr` of the home directory. An administrator installs in `/usr`

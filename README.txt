@@ -395,16 +395,17 @@ tree.
 
 The install tarball is a build artifact that is made only on request:
 strata-build install-tarball (after the programs are built, and after the
-manuals are built with strata-build manual) makes strata-NAME-SYSTEM.tar.xz
-and its checksum file strata-NAME-SYSTEM.tar.xz.sha256 in the build directory,
-where NAME is the version of the build and SYSTEM is linux, freebsd, netbsd or
-openbsd (for example strata-development-1-230cb783-linux.tar.xz; a build type
+manuals are built with strata-build manual) makes strata-NAME-IMAGEID.tar.xz
+and its checksum file strata-NAME-IMAGEID.tar.xz.sha256 in the build directory,
+where NAME is the version of the build and IMAGEID is the system, its version
+and the processor of the machine (for example
+strata-development-1-230cb783-ubuntu-26.04-x86_64.tar.xz; a build type
 other than release is added to the name, and a build with no supported version
 makes no tarball). The default build, strata-build with no argument, does not
 make it.  The tarball holds one directory with the install script, the payload
-and INSTALL-SYSTEM.txt, and two runs from the same commit give the same file.
+and INSTALL-IMAGEID.txt, and two runs from the same commit give the same file.
 A reader checks the download with sha256sum -c, unpacks it with tar -xJf and
-runs bash strata-install; INSTALL-SYSTEM.txt says so.  It is a fatal error to
+runs bash strata-install; INSTALL-IMAGEID.txt says so.  It is a fatal error to
 make the tarball without every manual and the PDF file of every manual: the
 message names what is missing and the command, and no tarball is left.
 'strata-build manual' makes the manuals and their PDF files in the build
@@ -415,11 +416,11 @@ more builds from the source.  docs/INSTALL-POLICY.txt has the rules.
 
 A developer makes a release with scripts/strata-release, which takes the
 release number X.Y.0 as its argument: 'scripts/strata-release 1.0.0 --dry-run'
-checks everything and changes nothing, and 'scripts/strata-release 1.0.0'
-makes the annotated tag v1.0.0 on HEAD (or on the commit of --commit), builds
+checks everything and changes nothing, and 'scripts/strata-release 2.2.0'
+makes the annotated tag v2.2.0 on HEAD (or on the commit of --commit), builds
 that tag in a scratch worktree, makes the manuals and their PDF files (it
 needs LaTeX, which it checks before it makes the tag) and leaves
-strata-1.0.0-SYSTEM.tar.xz, its .sha256 file and INSTALL-SYSTEM.txt in the
+strata-2.2.0-IMAGEID.tar.xz, its .sha256 file and INSTALL-IMAGEID.txt in the
 directory release of the build root of the environment (STRATA_BUILD_ROOT, set
 by sourcing scripts/setup: 'source scripts/setup -b release /tmp/strata'
 first; the tool has no option to put the files anywhere else).  An existing
