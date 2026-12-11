@@ -440,6 +440,7 @@ pv_job_start(PvJob *j, char *const argv[], const char *tmpdir)
     }
 
     if (pid == 0) {
+        char dir[PATH_MAX];
         int null = open("/dev/null", O_RDONLY);
 
         setpgid(0, 0);
@@ -450,7 +451,15 @@ pv_job_start(PvJob *j, char *const argv[], const char *tmpdir)
 
         dup2(fds[1], 1);
         dup2(fds[1], 2);
-        setenv("TMPDIR", tmpdir, 1);
+
+        /*
+         * The folder is often the value of TMPDIR itself.  Handing the
+         * pointer into the environment back to setenv makes the C library
+         * of FreeBSD copy a string onto itself, which is undefined and which
+         * the address sanitizer reports, so the value is copied first.
+         */
+        str_copy(dir, sizeof dir, tmpdir);
+        setenv("TMPDIR", dir, 1);
         sp_child_env(argv[0]);
         execv(argv[0], argv);
         _exit(127);
