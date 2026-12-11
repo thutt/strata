@@ -110,6 +110,14 @@ function strata-show-config {
     echo "  STRATA_TEMPLATES  = ${STRATA_TEMPLATES:-<not found>}"
 }
 
+# Checks what the asan build type needs of this system (the function
+# platform_asan_check of scripts/platform/NAME.sh).  What is missing is
+# printed and the return value is 1.
+function _strata_asan_check {
+    bash -c '. "${1}/platform/${2}.sh" && platform_asan_check' \
+         setup "${1}" "${2}" >&2
+}
+
 # Switch build type in this shell: the build directory becomes the
 # directory of that type under the build root.
 function strata-set-build-type {
@@ -119,6 +127,10 @@ function strata-set-build-type {
         *) echo "setup: build type must be debug, release or asan" >&2
            return 1;;
     esac
+    if [ "${t}" = "asan" ]; then
+        _strata_asan_check "${STRATA_ROOT}/scripts" "${STRATA_HOST_OS}" ||
+            return 1
+    fi
     export STRATA_BUILD_TYPE="${t}"
     export STRATA_BUILD_DIR="${STRATA_BUILD_ROOT}/${t}"
     export STRATA_HELP="${STRATA_BUILD_DIR}/strata.hlp"
@@ -214,6 +226,10 @@ function _strata_setup {
                 "(got '${btype}')" >&2
            return 1;;
     esac
+
+    if [ "${btype}" = "asan" ]; then
+        _strata_asan_check "${sdir}" "${plat}" || return 1
+    fi
 
     export STRATA_HOST_OS="${plat}" STRATA_DIR="${dir}" STRATA_ROOT="${root}"
     export STRATA_BUILD_TYPE="${btype}" STRATA_BUILD_ROOT="${target}"
