@@ -74,6 +74,7 @@ system is named with --allow-missing); 3 when an image is missing: the
 others are collected and the output names the target and its log; 1 for a
 problem that stops the run (nothing is collected then); 2 for a wrong use.
 """
+import base64
 import concurrent.futures
 import io
 import os
@@ -245,16 +246,15 @@ def script_for(target, body):
     if target.before != '':
         parts.append(target.before)
 
-    parts.append(body.rstrip('\n'))
+    parts.append(body.rstrip("\n"))
     return '\n'.join(parts) + '\n'
 
 
 def run_step(target, body, stdin_tail, log, timeout, log_stdout=False):
     """Run one script on the builder.  Return (status, standard output).
 
-    The script is sent to the standard input of the run command.  When
-    stdin_tail is not empty it follows the script; the script then has a
-    command (head -c SIZE) that reads exactly those bytes.  The standard
+    The script is sent to the standard input of the run command; the bytes
+    of stdin_tail, when there are any, follow it.  The standard
     error goes to the log; the standard output goes there too when
     log_stdout is true (the build), and is returned in any case.
     """
@@ -359,11 +359,14 @@ def build_target(target, version, bundle, bundle_size, work, args):
 
     try:
         with open(bundle, 'rb') as f:
-            data = f.read()
+            text = base64.encodebytes(f.read()).decode('ascii')
 
-        send = ('rm -rf %s\nmkdir -p %s\nhead -c %d > %s/release.bundle\n'
-                % (wd, wd, bundle_size, wd))
-        status, _ = run_step(target, send, data, target.log,
+        # The bundle travels as text inside the script: head -c is not on
+        # every system (OpenBSD lacks it), but openssl is on all of them.
+        send = ('rm -rf %s\nmkdir -p %s\n'
+                'openssl base64 -d > %s/release.bundle <<\'END_OF_BUNDLE\'\n'
+                '%sEND_OF_BUNDLE\n' % (wd, wd, wd, text))
+        status, _ = run_step(target, send, b'', target.log,
                              args['step_timeout'])
 
         if status != 0:
