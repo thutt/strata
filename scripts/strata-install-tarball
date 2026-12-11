@@ -34,7 +34,26 @@
 # command that makes it, and no tarball, no checksum file and no release
 # directory is left.  The manuals are made by scripts/strata-build manual.
 #
-# Usage: strata-install-tarball BUILD_DIR [BUILD_TYPE]
+# Usage: strata-install-tarball [--os OS] [--revision REVISION] BUILD_DIR
+#                               [BUILD_TYPE]
+#
+# The options name the OS and the revision of the tarball and of its install
+# text, for a person who makes the tarball on a system that has no image id
+# (for example Debian), or who wants the tarball for another system:
+#   --os OS            ubuntu, freebsd, netbsd or openbsd: the OS whose
+#                      install text (scripts/INSTALL-USER-OS.txt) goes into
+#                      the tarball.
+#   --revision REV     the version of that OS, for example 26.04 or 15.0
+#                      (digits and dots, starting with a digit).
+# The architecture is always that of this machine.  Either option replaces
+# only its own part of the image id of this machine; on a machine that has no
+# image id both are needed (see scripts/platform/image-id).  The name of the
+# tarball, of its checksum file, of the install text and of the directory in
+# the tarball follow the chosen id.  Nothing else is checked: whether the
+# tarball works on the system where it is installed is the responsibility
+# of the person who chose the name.  When the choice changes the image id,
+# the install text starts with a paragraph that says where the tarball was
+# made and that it was not tested on the chosen system.
 #
 # The variable STRATA_INSTALL_SCRIPT names another install script; the tests
 # use it to try copies of this script that have been spoiled.
@@ -95,8 +114,44 @@ function cleanup
 trap cleanup EXIT
 
 
-[ ${#} -ge 1 ] || die "usage: strata-install-tarball BUILD_DIR [BUILD_TYPE]"
+[ ${#} -ge 1 ] || die "usage: strata-install-tarball [--os OS]" \
+    "[--revision REVISION] BUILD_DIR [BUILD_TYPE]"
 
+
+# The options come first; the variables are read by scripts/platform/image-id,
+# which every tool of a release uses, so that a release can be made with them.
+while [ "${#}" -gt 0 ]; do
+    case "${1}" in
+        --os | --revision)
+            [ "${#}" -ge 2 ] && [ -n "${2}" ] || die "${1} needs a value."
+            if [ "${1}" = "--os" ]; then
+                export STRATA_IMAGE_OS="${2}"
+            else
+                export STRATA_IMAGE_REVISION="${2}"
+            fi
+            shift 2
+            ;;
+        --os=* | --revision=*)
+            [ -n "${1#*=}" ] || die "${1%%=*} needs a value."
+            if [ "${1%%=*}" = "--os" ]; then
+                export STRATA_IMAGE_OS="${1#*=}"
+            else
+                export STRATA_IMAGE_REVISION="${1#*=}"
+            fi
+            shift
+            ;;
+        -*)
+            die "unknown option: ${1}."
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+[ "${#}" -ge 1 ] || die "no build directory given: usage is" \
+    "strata-install-tarball [--os OS] [--revision REVISION] BUILD_DIR" \
+    "[BUILD_TYPE]."
 build_dir="${1}"
 build_type="${2:-release}"
 
@@ -142,6 +197,14 @@ case "${image_os}" in
     *)       die "no name for the system ${image_os}." ;;
 esac
 system_text="${image_os_name} ${image_version} on ${image_arch}"
+
+# When the person who makes the tarball has changed the image id (the options
+# --os and --revision), the install text says so first.  The real id of this
+# machine is read with the choice left out.
+real_id="$(env -u STRATA_IMAGE_OS -u STRATA_IMAGE_REVISION \
+               "${BASH}" "${script_dir}/platform/image-id" 2>/dev/null)" ||
+    real_id=""
+real_system="$("${BASH}" "${script_dir}/platform/image-id" --system)"
 if [ "${build_type}" != "release" ]; then
     safe="${safe}-${build_type}"
 fi
@@ -176,9 +239,17 @@ made_stage="${stage}"
 "${BASH}" "${install_script}" --build-dir "${build_dir}" \
     --make-release "${stage}" --quiet
 # Each supported system has its own instructions for the reader.
-sed -e "s/@NAME@/${safe}/g" -e "s/@SYSTEM@/${system_text}/g" \
-    "${script_dir}/INSTALL-USER-${image_os}.txt" \
-    > "${stage}/${instructions}"
+{
+    if [ "${real_id}" != "${image_id}" ]; then
+        echo "This tarball was made on ${real_system} and was named for" \
+             "${image_os_name} ${image_version} by the person who made it." \
+             "It was not tested on ${image_os_name} ${image_version}." |
+            fold -s -w 76 | sed -e 's/  *$//'
+        printf '\n\n'
+    fi
+    sed -e "s/@NAME@/${safe}/g" -e "s/@SYSTEM@/${system_text}/g" \
+        "${script_dir}/INSTALL-USER-${image_os}.txt"
+} > "${stage}/${instructions}"
 chmod -- 644 "${stage}/${instructions}"
 
 # The mode of the top directory comes from the umask of the maker, which

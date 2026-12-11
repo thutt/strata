@@ -846,6 +846,142 @@ check('install: a document that the build does not have is the committed one',
       same(os.path.join(inst, 'cheat.doc'),
            os.path.join(tree, 'manual', 'doc', 'cheat.doc')))
 
+# ---- the choice of the OS and the revision (--os and --revision) ----------
+# A tarball and its install text may be named for another system than the one
+# that makes them; nothing else is checked.  The fake build directory of the
+# plain make is used.
+before_choice = set(os.listdir(build))
+arch = hostsys.IMAGE_ID.split('-', 2)[2]
+over_id = 'freebsd-15.0-' + arch
+over_safe = re.sub(r'[^A-Za-z0-9._-]+', '-', version) + '-' + over_id
+if btype != 'release':
+    over_safe += '-' + btype
+over_name = 'strata-' + over_safe
+over_tar = os.path.join(build, over_name + '.tar.xz')
+over_text = 'INSTALL-%s.txt' % over_id
+
+
+def text_of(tar_path, tar_name, text_name):
+    """The install text inside the tarball, or None."""
+    try:
+        with tarfile.open(tar_path) as tf:
+            member = tar_name + '/' + text_name
+            if member not in tf.getnames():
+                return None
+            return tf.extractfile(member).read().decode('utf-8')
+    except (OSError, tarfile.TarError):
+        return None
+
+
+def clean_over():
+    """Remove the files that the choice made."""
+    for n in os.listdir(build):
+        if n.startswith('strata-') and over_id in n:
+            os.remove(os.path.join(build, n))
+        if n == over_text:
+            os.remove(os.path.join(build, n))
+
+
+clean_over()
+st, out = run([os.path.join(scripts, 'strata-install-tarball'), '--os',
+               'freebsd', '--revision', '15.0', build, btype], env, work)
+check('choice: --os and --revision name the tarball for that id (%s)' %
+      os.path.basename(over_tar), st == 0 and os.path.isfile(over_tar) and
+      sums_pass(over_tar + '.sha256', build), out)
+check('choice: the install text beside the tarball is named for the chosen '
+      'id', os.path.isfile(os.path.join(build, over_text)),
+      sorted(os.listdir(build)))
+inside = text_of(over_tar, over_name, over_text)
+check('choice: the tarball holds the one directory of that name with the '
+      'install text of the chosen OS inside it',
+      inside is not None and 'FreeBSD 15.0 on %s' % arch in inside,
+      (inside or '')[:300])
+check('choice: the install text starts with the paragraph that says where '
+      'the tarball was made and that it was not tested on the chosen system',
+      inside is not None and inside.startswith('This tarball was made on ')
+      and 'not tested on FreeBSD 15.0' in inside.split('\n\n')[0],
+      (inside or '')[:300])
+check('choice: the paragraph is wrapped at 80 columns and has no space at '
+      'the end of a line', inside is not None and
+      all(len(line) <= 80 and line == line.rstrip()
+          for line in inside.split('\n')[:6]), (inside or '')[:300])
+clean_over()
+
+# The environment variables are the way through the tools of a release.
+st, out = run([os.path.join(scripts, 'strata-install-tarball'), build,
+               btype], dict(env, STRATA_IMAGE_OS='freebsd',
+                            STRATA_IMAGE_REVISION='15.0'), work)
+check('choice: STRATA_IMAGE_OS and STRATA_IMAGE_REVISION do the same as the '
+      'options', st == 0 and os.path.isfile(over_tar), out)
+clean_over()
+
+# The choice that names the system of the machine changes nothing: the
+# paragraph is not added.
+st, out = run([os.path.join(scripts, 'strata-install-tarball'), '--os',
+               hostsys.IMAGE_OS, '--revision', hostsys.IMAGE_ID.split('-')[1],
+               build, btype], env, work)
+same_text = text_of(tarball, name, 'INSTALL-%s.txt' % hostsys.IMAGE_ID)
+check('choice: the choice of the id of this machine gives the same name and '
+      'no paragraph', st == 0 and os.path.isfile(tarball) and
+      same_text is not None and
+      not same_text.startswith('This tarball was made on '), out)
+
+# Refusals: nothing is made, and the message gives the reason.
+before = tarballs()
+for args, rest, word in (
+        (['--os', 'debian', '--revision', '13'], [build, btype], 'debian'),
+        (['--os', 'freebsd', '--revision', 'a b'], [build, btype], 'revision'),
+        (['--os', 'freebsd', '--revision', '15/0'], [build, btype],
+         'revision'),
+        (['--os'], [], 'needs a value'),
+        (['--revision', ''], [build, btype], 'needs a value'),
+        (['--bad'], [build, btype], 'unknown option')):
+    st, out = run([os.path.join(scripts, 'strata-install-tarball')] + args +
+                  rest, env, work)
+    check('choice: %s is refused and no tarball is made' % ' '.join(args),
+          st != 0 and word in out and tarballs() == before, (st, out[-300:]))
+
+st, out = run([os.path.join(scripts, 'strata-install-tarball')],
+              env, work)
+check('choice: no argument at all is refused with the usage, which names the '
+      'options', st != 0 and 'usage: strata-install-tarball [--os OS]' in out,
+      (st, out[-300:]))
+st, out = run([os.path.join(scripts, 'strata-install-tarball'), '--os',
+               'freebsd', '--revision', '15.0'], env, work)
+check('choice: the options without a build directory are refused',
+      st != 0 and 'no build directory' in out and tarballs() == before,
+      (st, out[-300:]))
+
+# On a machine that has no image id both parts are needed (the test names a
+# machine that is none of the four).
+fake_release = os.path.join(tmp, 'os-release-debian')
+with open(fake_release, 'w') as f:
+    f.write('ID=debian\nVERSION_ID="13"\n')
+fenv = dict(env, STRATA_TEST_OS_RELEASE=fake_release,
+            STRATA_TEST_UNAME_S='Linux', STRATA_TEST_UNAME_R='6.8.0',
+            STRATA_TEST_UNAME_M='x86_64')
+st, out = run([os.path.join(scripts, 'strata-install-tarball'), build,
+               btype], fenv, work)
+check('choice: on a Debian without the choice no tarball is made and the '
+      'message names both options', st != 0 and '--revision' in out and
+      '--os' in out, (st, out[-300:]))
+dname = re.sub(r'[^A-Za-z0-9._-]+', '-', version) + '-ubuntu-26.04-x86_64'
+if btype != 'release':
+    dname += '-' + btype
+dtar = os.path.join(build, 'strata-' + dname + '.tar.xz')
+st, out = run([os.path.join(scripts, 'strata-install-tarball'), '--os',
+               'ubuntu', '--revision', '26.04', build, btype], fenv, work)
+dtext = text_of(dtar, 'strata-' + dname, 'INSTALL-ubuntu-26.04-x86_64.txt')
+check('choice: on a Debian with both parts the tarball is made for Ubuntu '
+      '26.04 and its text says that it was made on the Debian',
+      st == 0 and os.path.isfile(dtar) and dtext is not None and
+      dtext.startswith('This tarball was made on Linux 6.8.0') and
+      'not tested on Ubuntu 26.04' in dtext.split('\n\n')[0],
+      (st, out[-300:], (dtext or '')[:200]))
+for n in os.listdir(build):
+    if n not in before_choice:
+        os.remove(os.path.join(build, n))
+
 # The tarball of the mutations is not kept: make it again as it should be,
 # with the time of the commit and not the time of this test.
 plain = dict(env)

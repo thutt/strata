@@ -18,7 +18,14 @@
 # from that tag (see docs/INSTALL-POLICY.txt, section "Making a release"):
 #
 #     strata-release VERSION [--commit REV] [--jobs N] [--dry-run] [--help]
+#                            [--os OS] [--revision REVISION]
 #     strata-release VERSION --rebuild [--jobs N] [--dry-run]
+#                            [--os OS] [--revision REVISION]
+#
+# The options --os and --revision name the OS and the revision of the
+# tarball and of its install text when they are not those of this machine
+# (see scripts/strata-install-tarball); the person who chooses them is
+# responsible for the tarball working where it is installed.
 #
 # VERSION is the release number X.Y.0, for example 2.2.0 or 2.3.0.  The
 # release is the first number.  The tool is a tool of the developers: it is
@@ -99,6 +106,16 @@ The build root is the one of the environment: source scripts/setup first (for
 example: source scripts/setup -b release /tmp/strata).  The tarball and its
 checksum file are made in the directory release below it, and nowhere else.
   --jobs N            the number of jobs of the build (default: processors).
+  --os OS             name the tarball and its install text for the OS
+                      ubuntu, freebsd, netbsd or openbsd instead of the OS
+                      of this machine (needed on a machine that is none of
+                      them).
+  --revision REV      name the tarball for this revision of the OS, for
+                      example 26.04 or 15.0.  Either option alone replaces
+                      only its own part of the image id; the architecture is
+                      always that of this machine.  The tarball is not
+                      tested on the system that is named: that is the
+                      responsibility of the person who named it.
   --dry-run           check everything, print what would be done, change
                       nothing.
   --help              print this text.
@@ -207,6 +224,24 @@ while [ "${#}" -gt 0 ]; do
                     jobs="${1#--jobs=}";
                     ;;
             esac
+            shift;
+            ;;
+        --os | --revision)
+            [ "${#}" -ge 2 ] && [ -n "${2}" ] || die "${1} needs a value.";
+            if [ "${1}" = "--os" ]; then
+                export STRATA_IMAGE_OS="${2}";
+            else
+                export STRATA_IMAGE_REVISION="${2}";
+            fi
+            shift 2;
+            ;;
+        --os=* | --revision=*)
+            [ -n "${1#*=}" ] || die "${1%%=*} needs a value.";
+            if [ "${1%%=*}" = "--os" ]; then
+                export STRATA_IMAGE_OS="${1#*=}";
+            else
+                export STRATA_IMAGE_REVISION="${1#*=}";
+            fi
             shift;
             ;;
         -*)
