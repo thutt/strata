@@ -53,6 +53,11 @@ installed).  All other commands are executed as a user.
    The compiler of the base system (clang) is used; no package for it is
    needed.
 
+   The packages of TeX Live are large: they need about 6 GB of free space
+   in /usr/local, and the build needs about 1 GB more in the folder of the
+   clone and the build folder.
+   Check the free space with df -h before the install.
+
    After step 2 the program check-tools lists what is still missing, with the
    package of each item and one command that installs them all.
 

@@ -49,7 +49,14 @@ installed).  All other commands are executed as a user.
 
    If a package is not found, check the address in /etc/installurl.
    The compiler of the base system (clang) is used; no package for it is
-   needed.
+   needed.  The file system /usr of the default layout of OpenBSD is about 3 GB
+   and is too small: install OpenBSD with a larger /usr, or make /usr/local a
+   link to a larger file system before the packages are installed.
+
+   The packages of TeX Live are large: they need about 6 GB of free space
+   in /usr/local, and the build needs about 1 GB more in the folder of the
+   clone and the build folder.
+   Check the free space with df -h before the install.
 
    After step 2 the program check-tools lists what is still missing, with the
    package of each item and one command that installs them all.

@@ -63,6 +63,11 @@ installed).  All other commands are executed as a user.
    sets xbase and xcomp of NetBSD.  If they are missing, add the sets with
    the program sysinst.  The program xz is part of the base system.
 
+   The packages of TeX Live are large: they need about 6 GB of free space
+   in /usr/pkg, and the build needs about 1 GB more in the folder of the
+   clone and the build folder.
+   Check the free space with df -h before the install.
+
    After step 2 the program check-tools lists what is still missing, with the
    package of each item and one command that installs them all.
 
