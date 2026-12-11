@@ -54,9 +54,19 @@ installed).  All other commands are executed as a user.
            poppler-utils libreoffice
 
    If a package is not found, run pkgin update first.
+   The package python313 makes the program python3.13 and no program
+   python3.  As root, execute also:
+
+       ln -s /usr/pkg/bin/python3.13 /usr/pkg/bin/python3
+
    The headers of X11, Xft, FreeType and fontconfig are in the installation
    sets xbase and xcomp of NetBSD.  If they are missing, add the sets with
    the program sysinst.  The program xz is part of the base system.
+
+   The packages of TeX Live are large: they need about 6 GB of free space
+   in /usr/pkg, and the build needs about 1 GB more in the folder of the
+   clone and the build folder.
+   Check the free space with df -h before the install.
 
    After step 2 the program check-tools lists what is still missing, with the
    package of each item and one command that installs them all.

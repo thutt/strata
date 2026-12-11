@@ -152,7 +152,7 @@ function platform_package
     case "${1}" in
         "cc or gcc") echo "(part of the base system)" ;;
         gmake) echo "gmake" ;;
-        python3) echo "python3" ;;
+        python3) echo "python%3" ;;
         X11/*|freetype2/*|fontconfig/*) echo "(the xbase set)" ;;
         libX11.so.*|libXft.so.*) echo "(the xbase set)" ;;
         libfreetype.so.*|libfontconfig.so.*) echo "(the xbase set)" ;;

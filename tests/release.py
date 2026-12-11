@@ -621,8 +621,9 @@ def spoiled(text):
         ('the manual build is removed',
          '       ./scripts/strata-build -j "${jobs}" manual &&\n', ''),
         ('the check of the tools of the manual is removed',
-         'if ! tools_report="$("${check_tools}" --build --run --quiet '
-         '2>&1)"; then', 'if false; then'),
+         'if ! tools_report="$("${BASH}" "${check_tools}" --build --run '
+         '--quiet \\\n                         2>&1)"; then',
+         'if false; then'),
         ('the check of the existing tag is removed',
          '    if git -C "${project_dir}" rev-parse -q --verify \\\n'
          '           "refs/tags/v${version}" >/dev/null 2>&1; then',

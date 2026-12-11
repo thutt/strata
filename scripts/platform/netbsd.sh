@@ -77,6 +77,10 @@ function platform_check_failed
 {
     echo "If a package is not found, run sudo pkgin update and repeat the"
     echo "command."
+    echo
+    echo "The package python313 makes the program python3.13 and no program"
+    echo "python3.  If python3 is still missing after the install, make it:"
+    echo "    sudo ln -s /usr/pkg/bin/python3.13 /usr/pkg/bin/python3"
 }
 
 

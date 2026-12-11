@@ -416,6 +416,24 @@ that one.  A failure
 removes the tarball, the scratch worktree and the build root that the tool
 made, and never the tag.
 
+The builder of one system is scripts/strata-image.  It runs on the system that
+the image is for, in a clone that has the annotated tag vVERSION, and makes the
+three files of that system and nothing for another system: the tarball
+strata-VERSION-SYSTEM.tar.xz, its checksum file and INSTALL-SYSTEM.txt.
+
+    bash scripts/strata-image 1.0.0 --out DIR
+
+It checks the tools (scripts/check-tools --build --run) and the tag, runs
+scripts/strata-release VERSION --rebuild with a build root outside the clone,
+checks the checksum of the copies and puts the three files into DIR (default:
+strata-image-VERSION-SYSTEM in the current directory).  The build root is
+removed after a good build and stays, with its log, after a failed one; DIR
+is not made when the build failed.  The options are --out DIR, --root DIR,
+--jobs N and --dry-run.  A person who has only one system and downloads it
+needs no other computer: the text docs/BUILD-IMAGE-SYSTEM.txt of FreeBSD,
+NetBSD and OpenBSD gives the packages to install, the git clone of the tag,
+this command and the check of the files.
+
 The tool makes the tag and the tarball.  The release branch of section 1 of
 docs/VERSIONING.txt and the publication of the files on GitHub are made by
 hand.

@@ -144,7 +144,8 @@ function platform_package
         fontconfig/fontconfig.h) echo "fontconfig" ;;
         png.h) echo "png" ;;
         Xvfb) echo "xorg-vfbserver" ;;
-        xdotool|xwd|xwininfo|curl|unzip|dvipng) echo "${1}" ;;
+        xdotool|xwd|xwininfo|curl|unzip) echo "${1}" ;;
+        dvipng) echo "texlive-base" ;;
         pdftotext|pdfinfo|pdftoppm|pdffonts) echo "poppler-utils" ;;
         lp) echo "cups" ;;
         pdflatex|latex) echo "tex-basic-engines tex-formats" ;;
