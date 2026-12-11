@@ -493,6 +493,13 @@ log), 1 for a problem that stops the run.  Each system stays separable: a
 person who has one system makes its image with step 2 alone, and the
 command above only joins what each system makes by itself.
 
+The tag travels as a git bundle, as base64 text inside the script that is
+sent to the builder, and the builder decodes it with openssl base64 -d (the
+tool head -c is not on OpenBSD).  The builder needs git, bash and openssl.
+With --serial the targets are built one after the other (the default is all
+at the same time).  The files of a run are kept in OUTDIR.work with the log
+of each target when a target failed or when --keep is given.
+
 The test tests/releaseimages.py runs the command with local stand-in
 builders (bash -s on this machine): four targets, a target that cannot be
 reached, --allow-missing, a damaged checksum, files of another system, no
