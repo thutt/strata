@@ -54,6 +54,11 @@ installed).  All other commands are executed as a user.
            poppler-utils libreoffice
 
    If a package is not found, run pkgin update first.
+   The package python313 makes the program python3.13 and no program
+   python3.  As root, execute also:
+
+       ln -s /usr/pkg/bin/python3.13 /usr/pkg/bin/python3
+
    The headers of X11, Xft, FreeType and fontconfig are in the installation
    sets xbase and xcomp of NetBSD.  If they are missing, add the sets with
    the program sysinst.  The program xz is part of the base system.
