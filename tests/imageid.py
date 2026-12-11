@@ -23,8 +23,10 @@ ubuntu-26.04-x86_64.  The test makes up the machine: a file that stands for
 STRATA_TEST_OS_RELEASE and STRATA_TEST_UNAME_S, _R and _M).  It checks the
 four supported systems, a suffix of the release of a BSD system, an
 unsupported system, a missing VERSION_ID and an odd architecture; the form
-of the id that the tests may name; the option --os; and that the id of the
-real machine, where it has one, is of the right form.
+of the id that the tests may name; the option --os; the choice of the OS and
+the revision (STRATA_IMAGE_OS and STRATA_IMAGE_REVISION); the option
+--system; and that the id of the real machine, where it has one, is of the
+right form.
 """
 import sys as _s; _s.dont_write_bytecode = True
 import os
@@ -50,7 +52,7 @@ def check(name, cond, extra=''):
 
 
 def ask(kernel='Linux', release='6.8.0', machine='x86_64', osrelease=None,
-        args=(), image=None):
+        args=(), image=None, choice=None):
     """Run the tool on a made-up machine: its status and its output."""
     env = {'PATH': os.environ['PATH'],
            'STRATA_TEST_UNAME_S': kernel,
@@ -69,6 +71,9 @@ def ask(kernel='Linux', release='6.8.0', machine='x86_64', osrelease=None,
 
     if image is not None:
         env['STRATA_TEST_IMAGE_ID'] = image
+
+    if choice is not None:
+        env.update(choice)
 
     r = subprocess.run(['bash', tool] + list(args), env=env,
                        capture_output=True, text=True, timeout=60)
@@ -154,6 +159,82 @@ try:
           st == 1 and 'not an image id' in err, (st, out, err))
     st, out, err = ask(image='ubuntu-26.04')
     check('an id without the architecture is refused', st == 1, (st, out, err))
+
+    # The choice of the OS and the revision (STRATA_IMAGE_OS and
+    # STRATA_IMAGE_REVISION, set by the options --os and --revision).
+    DEBIAN = 'ID=debian\nVERSION_ID="13"\n'
+    both = {'STRATA_IMAGE_OS': 'ubuntu', 'STRATA_IMAGE_REVISION': '26.04'}
+    st, out, err = ask(osrelease=DEBIAN, choice=both)
+    check('choice: both parts on a Debian make ubuntu-26.04-x86_64',
+          st == 0 and out == 'ubuntu-26.04-x86_64', (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN, machine='aarch64', choice=both)
+    check('choice: the architecture is that of the machine',
+          st == 0 and out == 'ubuntu-26.04-aarch64', (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN,
+                       choice={'STRATA_IMAGE_OS': 'Ubuntu',
+                               'STRATA_IMAGE_REVISION': '24.04'})
+    check('choice: the OS is made lower case',
+          st == 0 and out == 'ubuntu-24.04-x86_64', (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN, args=('--os',), choice=both)
+    check('choice: --os prints the chosen OS', st == 0 and out == 'ubuntu',
+          (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN, choice={'STRATA_IMAGE_OS': 'ubuntu'})
+    check('choice: the OS alone on a Debian is refused and the message names '
+          'both options', st == 1 and out == '' and '--revision' in err and
+          '--os' in err, (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN,
+                       choice={'STRATA_IMAGE_REVISION': '26.04'})
+    check('choice: the revision alone on a Debian is refused and the message '
+          'names both options', st == 1 and out == '' and '--os' in err,
+          (st, out, err))
+    st, out, err = ask(osrelease=UBUNTU.replace('26.04', '24.04'),
+                       choice={'STRATA_IMAGE_REVISION': '26.04'})
+    check('choice: the revision alone on an Ubuntu replaces only the revision',
+          st == 0 and out == 'ubuntu-26.04-x86_64', (st, out, err))
+    st, out, err = ask(osrelease=UBUNTU, choice={'STRATA_IMAGE_OS': 'ubuntu'})
+    check('choice: the OS alone, the same as the machine, changes nothing',
+          st == 0 and out == 'ubuntu-26.04-x86_64', (st, out, err))
+    st, out, err = ask(osrelease=UBUNTU, choice={'STRATA_IMAGE_OS': 'freebsd'})
+    check('choice: another OS alone is refused: the revision of the machine '
+          'is not a revision of it', st == 1 and 'revision' in err,
+          (st, out, err))
+    st, out, err = ask(kernel='FreeBSD', release='15.0-RELEASE',
+                       machine='amd64',
+                       choice={'STRATA_IMAGE_OS': 'netbsd',
+                               'STRATA_IMAGE_REVISION': '11.1'})
+    check('choice: a BSD can be named for another BSD, with both parts',
+          st == 0 and out == 'netbsd-11.1-amd64', (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN,
+                       choice={'STRATA_IMAGE_OS': 'debian',
+                               'STRATA_IMAGE_REVISION': '13'})
+    check('choice: an OS that has no install text is refused with the list',
+          st == 1 and 'ubuntu, freebsd, netbsd, openbsd' in err,
+          (st, out, err))
+    for bad in ('a b', '26/04', '.04', 'x', '26.04\n7'):
+        st, out, err = ask(osrelease=DEBIAN,
+                           choice={'STRATA_IMAGE_OS': 'ubuntu',
+                                   'STRATA_IMAGE_REVISION': bad})
+        check('choice: the revision %r is refused' % bad,
+              st == 1 and out == '' and 'revision' in err, (st, out, err))
+    st, out, err = ask(image='ubuntu-26.04-x86_64',
+                       choice={'STRATA_IMAGE_OS': 'freebsd',
+                               'STRATA_IMAGE_REVISION': '15.0'})
+    check('choice: it replaces its parts of the id that a test names',
+          st == 0 and out == 'freebsd-15.0-x86_64', (st, out, err))
+
+    # The option --system: the name of the real system.
+    st, out, err = ask(osrelease=DEBIAN.replace(
+        'ID=debian', 'ID=debian\nPRETTY_NAME="Debian GNU/Linux 13 (trixie)"'),
+        args=('--system',))
+    check('--system prints PRETTY_NAME of os-release on Linux',
+          st == 0 and out == 'Debian GNU/Linux 13 (trixie)', (st, out, err))
+    st, out, err = ask(osrelease=DEBIAN, args=('--system',))
+    check('--system without PRETTY_NAME prints uname -sr',
+          st == 0 and out == 'Linux 6.8.0', (st, out, err))
+    st, out, err = ask(kernel='NetBSD', release='11.1', machine='amd64',
+                       args=('--system',))
+    check('--system on a BSD prints uname -sr', st == 0 and
+          out == 'NetBSD 11.1', (st, out, err))
 
     # The real machine: an id of the right form, or the refusal.
     real = subprocess.run(['bash', tool], capture_output=True, text=True,

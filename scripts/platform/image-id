@@ -33,9 +33,28 @@
 # other.  A system that has no install text is refused with a message that
 # lists the supported systems.
 #
-# Run it as: bash scripts/platform/image-id [--os]
-# With --os only the first part is printed.  The exit status is 0 for an id,
-# 1 for a system that is not supported or a value that cannot be read.
+# Run it as: bash scripts/platform/image-id [--os | --system]
+# With --os only the first part is printed.  With --system the name of the
+# real system is printed instead (PRETTY_NAME of /etc/os-release on Linux,
+# else the output of uname -sr); it is used to tell a reader where a tarball
+# was made.  The exit status is 0 for an id, 1 for a system that is not
+# supported or a value that cannot be read.
+#
+# A person who makes a tarball on a system that has no id (for example
+# Debian), or who wants the tarball and its install text to be those of
+# another system, names the OS and the revision of the tarball with these
+# variables (the options --os and --revision of strata-install-tarball,
+# strata-release and strata-image set them):
+#   STRATA_IMAGE_OS        ubuntu, freebsd, netbsd or openbsd: the system whose
+#                          install text the tarball gets.
+#   STRATA_IMAGE_REVISION  the version of that system, for example 26.04 or
+#                          15.0: digits and dots, starting with a digit.
+# Each variable replaces its own part of the id; the architecture is always
+# that of the machine.  On a machine that has no id both are needed.  If the
+# OS is replaced by another one, the revision is needed too, because the
+# revision of this machine is a revision of its own OS.  Nothing else is
+# checked: whether the tarball works on the system where it is installed is
+# the responsibility of the person who chose the name.
 #
 # The tests set these variables so that a system can be made up:
 #   STRATA_TEST_IMAGE_ID      the id to print (it must have the form above).
@@ -179,11 +198,49 @@ function find_version
 }
 
 
+# Prints the name of the real system: PRETTY_NAME of the os-release file on
+# Linux, else the output of uname -sr.
+function real_system
+{
+    local pretty="";
+
+    if [ "$(uname_value s | tr '[:upper:]' '[:lower:]')" = "linux" ]; then
+        pretty="$(os_release_value PRETTY_NAME)";
+    fi
+
+    if [ -n "${pretty}" ]; then
+        echo "${pretty}";
+    else
+        echo "$(uname_value s) $(uname_value r)";
+    fi
+}
+
+
+# Stops unless the OS ${1} is one that has an install text.
+function check_supported_os
+{
+    case " ${supported} " in
+        *" ${1} "*)
+            ;;
+        *)
+            die "'${1}' is not a system that has an install text: the" \
+                "install images are for $(supported_list).";
+            ;;
+    esac
+}
+
+
 # Reads the command line.
+mode="id";
+
 while [ "${#}" -gt 0 ]; do
     case "${1}" in
         --os)
             only_os="yes";
+            shift;
+            ;;
+        --system)
+            mode="system";
             shift;
             ;;
         *)
@@ -192,39 +249,88 @@ while [ "${#}" -gt 0 ]; do
     esac
 done
 
-# The tests may name the id.
+if [ "${mode}" = "system" ]; then
+    real_system;
+    exit 0;
+fi
+
+# The choice of the person who makes the tarball, checked before it is used.
+os_override="$(printf '%s' "${STRATA_IMAGE_OS:-}" |
+               tr '[:upper:]' '[:lower:]')";
+rev_override="${STRATA_IMAGE_REVISION:-}";
+
+if [ -n "${os_override}" ]; then
+    check_supported_os "${os_override}";
+fi
+
+if [ -n "${rev_override}" ] &&
+   ! [[ "${rev_override}" =~ ^[0-9][0-9.]*$ ]]; then
+    die "the revision '${rev_override}' is not a version: use digits and" \
+        "dots, starting with a digit, for example 26.04 or 15.0.";
+fi
+
+# The tests may name the id.  An override replaces its part of it.
 if [ -n "${STRATA_TEST_IMAGE_ID:-}" ]; then
     if ! [[ "${STRATA_TEST_IMAGE_ID}" =~ ${id_pattern} ]]; then
         die "STRATA_TEST_IMAGE_ID is not an image id:" \
             "${STRATA_TEST_IMAGE_ID}.";
     fi
 
+    test_os="${STRATA_TEST_IMAGE_ID%%-*}";
+    test_rest="${STRATA_TEST_IMAGE_ID#*-}";
+    test_version="${test_rest%%-*}";
+    test_arch="${test_rest#*-}";
+    os="${os_override:-${test_os}}";
+    version="${rev_override:-${test_version}}";
+
     if [ "${only_os}" = "yes" ]; then
-        echo "${STRATA_TEST_IMAGE_ID%%-*}";
+        echo "${os}";
     else
-        echo "${STRATA_TEST_IMAGE_ID}";
+        echo "${os}-${version}-${test_arch}";
     fi
 
     exit 0;
 fi
 
-os="$(find_os)";
+arch="$(safe_part "$(uname_value m)")";
+[ -n "${arch}" ] || die "uname -m prints nothing.";
 
-case " ${supported} " in
-    *" ${os} "*)
-        ;;
-    *)
-        die "this system is '${os}': install images are made only on" \
-            "$(supported_list), which have an install text.";
-        ;;
-esac
+if [ -n "${os_override}" ] && [ -n "${rev_override}" ]; then
+    # Both parts are named: the machine need not be a supported system.
+    os="${os_override}";
+    version="${rev_override}";
+else
+    real_os="$(find_os)";
+
+    case " ${supported} " in
+        *" ${real_os} "*)
+            ;;
+        *)
+            die "this system is '${real_os}': install images are made only" \
+                "on $(supported_list), which have an install text.  To make" \
+                "one for such a system anyway, name both the OS and the" \
+                "revision (--os and --revision, or STRATA_IMAGE_OS and" \
+                "STRATA_IMAGE_REVISION).";
+            ;;
+    esac
+
+    if [ -n "${os_override}" ] && [ "${os_override}" != "${real_os}" ]; then
+        die "the revision of this machine is a revision of ${real_os}, not" \
+            "of ${os_override}: name the revision too (--revision or" \
+            "STRATA_IMAGE_REVISION).";
+    fi
+
+    os="${real_os}";
+    if [ -n "${rev_override}" ]; then
+        version="${rev_override}";
+    else
+        version="$(find_version "${real_os}")";
+    fi
+fi
 
 if [ "${only_os}" = "yes" ]; then
     echo "${os}";
     exit 0;
 fi
 
-version="$(find_version "${os}")";
-arch="$(safe_part "$(uname_value m)")";
-[ -n "${arch}" ] || die "uname -m prints nothing.";
 echo "${os}-${version}-${arch}";
