@@ -464,6 +464,41 @@ INSTALL-SYSTEM.txt of that system (scripts/INSTALL-USER-SYSTEM.txt).
      and nothing is pushed or signed.
   4. By hand, the files of OUTDIR are attached to the release of the tag.
 
+ONE COMMAND FOR ALL SYSTEMS
+
+Steps 1 to 3 can be done by one command on the machine that holds the
+repository:
+
+  scripts/strata-release-images X.Y.0 TARGETS OUTDIR [--make-tag REV]
+                                [--allow-missing SYSTEM]
+
+TARGETS is a text file that says, for each system, how to reach a builder:
+a line "target SYSTEM" followed by "run" (a command that runs a Bash script
+read from its standard input on the builder, for example an ssh command
+ending in "bash -s"), "workdir" (an absolute path on the builder), and
+optionally "before" (shell text such as a PATH setting) and "builder" (the
+command that makes the image; the default is scripts/strata-release X.Y.0
+--rebuild).  The file is configuration: the script knows nothing of the
+farm or of any machine, so the builders may be virtual machines, real
+computers or a mixture.
+
+For each target the tag is sent as a git bundle, the image is built from a
+clone of the tag on the builder, and its three files are brought back.  The
+files of each target are checked alone with strata-collect-release, so a
+damaged or missing image of one system does not stop the others; the good
+ones are collected into OUTDIR (SHA256SUMS and RELEASE-INDEX.txt as above).
+The exit status is 0 when every asked target is collected, 3 when an image
+is missing (the others are collected and the output names the target and its
+log), 1 for a problem that stops the run.  Each system stays separable: a
+person who has one system makes its image with step 2 alone, and the
+command above only joins what each system makes by itself.
+
+The test tests/releaseimages.py runs the command with local stand-in
+builders (bash -s on this machine): four targets, a target that cannot be
+reached, --allow-missing, a damaged checksum, files of another system, no
+files, a build that does not end, the tag, the dry run and faults of the
+file of targets.
+
 The test tests/collectrelease.py (in the smoke list) checks the tool with
 small stand-ins: a complete set, a missing system, a wrong checksum, a wrong
 top directory, instructions that differ, a file with two contents and an

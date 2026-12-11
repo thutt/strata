@@ -1,0 +1,608 @@
+#!/usr/bin/env python3
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+# Copyright (c) 2026 Logic Magicians Software
+
+"""Make the install image of every target of a release and collect them.
+
+    scripts/strata-release-images VERSION TARGETS OUTDIR [OPTIONS]
+
+The tag vVERSION (an annotated tag) is sent, as a git bundle, to a builder of
+each target system.  On the builder the image is made from a clone of the tag
+with the builder command (by default scripts/strata-release VERSION
+--rebuild); the three files of the image are brought back, and
+scripts/strata-collect-release checks them and collects them into OUTDIR,
+with SHA256SUMS and RELEASE-INDEX.txt.  Nothing is pushed or signed.
+
+VERSION is the release number X.Y.0.  TARGETS is a text file that says how to
+reach the builder of each system (see "The file of targets").  OUTDIR must
+not exist, or must be empty.
+
+Options:
+  --make-tag REV     make the annotated tag vVERSION on the commit REV first
+                     (the tag is never moved or removed; it is an error if
+                     it exists).  Without this option the tag must exist.
+  --allow-missing S  the system S may fail: its failure is told but is not an
+                     error.  May be repeated.
+  --repo DIR         the repository that holds the tag (default: the one of
+                     this script).
+  --step-timeout N   seconds for the steps that send and fetch (default 900).
+  --build-timeout N  seconds for the build of an image (default 14400).
+  --keep             keep the work folder (OUTDIR.work) after a success.
+  --dry-run          check the tag and the file of targets, print what would
+                     be done, run nothing.
+  --help             print this text.
+
+The file of targets.  A line that starts with # and an empty line are
+ignored.  A target starts with the line "target SYSTEM", where SYSTEM is
+linux, freebsd, netbsd or openbsd, and goes on with lines "KEY VALUE":
+
+  run      required.  A command that runs a Bash script that it reads from
+           its standard input, on the builder: for example
+           ssh -i KEY -o StrictHostKeyChecking=no USER@ADDRESS bash -s
+           (a full path of bash where the login shell of the builder does not
+           find it).  The command is split as a shell does; it needs no
+           other program on this machine than itself.
+  workdir  required.  An absolute path on the builder where the clone and
+           the build are made.  Its old content is removed.
+  before   optional.  Shell text that is run first on the builder in each
+           step, for example export PATH="${PATH}:/usr/local/bin".
+  builder  optional.  The command that makes the image, run in the root of
+           the clone after scripts/setup has chosen a release build in
+           WORKDIR/build.  The word @VERSION@ is the release number.  The
+           default is scripts/strata-release @VERSION@ --rebuild.  The three
+           files of the image must be in WORKDIR/build/release.
+
+A system that is not in the file is not part of the run (it is left out of
+the collection and the output says so).
+
+Exit status: 0 when every target that was asked for is collected (or its
+system is named with --allow-missing); 3 when an image is missing: the
+others are collected and the output names the target and its log; 1 for a
+problem that stops the run (nothing is collected then); 2 for a wrong use.
+"""
+import concurrent.futures
+import io
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+
+here = os.path.dirname(os.path.abspath(__file__))
+SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
+KEYS = ('run', 'workdir', 'before', 'builder')
+DEFAULT_BUILDER = 'scripts/strata-release @VERSION@ --rebuild'
+MAX_FILES = 16
+
+
+class Stop(Exception):
+    """A problem that stops the whole run."""
+
+
+class Target:
+    """What the file of targets says about one system."""
+
+    def __init__(self, system):
+        self.system = system
+        self.run = ''
+        self.workdir = ''
+        self.before = ''
+        self.builder = DEFAULT_BUILDER
+        self.state = 'not run'
+        self.reason = ''
+        self.seconds = 0.0
+        self.folder = ''
+        self.log = ''
+
+
+def usage(status):
+    """Print the usage and exit."""
+    print(__doc__.split('\n\n')[0].strip())
+    print('Run with --help for the options and the file of targets.')
+    sys.exit(status)
+
+
+def parse_targets(path):
+    """Read the file of targets: a list of Target, in file order."""
+    targets = []
+    current = None
+
+    try:
+        with open(path) as f:
+            lines = f.read().split('\n')
+    except OSError as e:
+        raise Stop('cannot read the file of targets: %s' % e)
+
+    for number, raw in enumerate(lines, 1):
+        line = raw.strip()
+
+        if line == '' or line.startswith('#'):
+            continue
+
+        words = line.split(None, 1)
+        key = words[0]
+        value = words[1].strip() if len(words) > 1 else ''
+        where = '%s:%d' % (path, number)
+
+        if key == 'target':
+            if value not in SYSTEMS:
+                raise Stop('%s: the system must be one of %s, not %r' %
+                           (where, ', '.join(SYSTEMS), value))
+
+            if any(t.system == value for t in targets):
+                raise Stop('%s: the system %s is named twice' %
+                           (where, value))
+
+            current = Target(value)
+            targets.append(current)
+        elif key in KEYS:
+            if current is None:
+                raise Stop('%s: %s comes before the first target line' %
+                           (where, key))
+
+            if value == '':
+                raise Stop('%s: %s has no value' % (where, key))
+
+            setattr(current, key, value)
+        else:
+            raise Stop('%s: unknown key %r (valid: target, %s)' %
+                       (where, key, ', '.join(KEYS)))
+
+    for t in targets:
+        if t.run == '':
+            raise Stop('the target %s has no run line' % t.system)
+
+        if t.workdir == '':
+            raise Stop('the target %s has no workdir line' % t.system)
+
+        if not t.workdir.startswith('/') or '\n' in t.workdir:
+            raise Stop('the workdir of %s must be an absolute path on one '
+                       'line' % t.system)
+
+        try:
+            shlex.split(t.run)
+        except ValueError as e:
+            raise Stop('the run line of %s is not valid: %s' %
+                       (t.system, e))
+
+    if not targets:
+        raise Stop('the file of targets names no target')
+
+    return targets
+
+
+def git(repo, *args, check=True):
+    """Run git in the repository and return the completed process."""
+    r = subprocess.run(['git', '-C', repo] + list(args),
+                       capture_output=True, text=True)
+
+    if check and r.returncode != 0:
+        raise Stop('git %s failed: %s' % (' '.join(args),
+                                          r.stderr.strip()))
+
+    return r
+
+
+def prepare_tag(repo, version, make_tag, dry):
+    """Make or check the annotated tag.  Return the tag name."""
+    tag = 'v' + version
+    ref = 'refs/tags/' + tag
+    exists = git(repo, 'rev-parse', '-q', '--verify', ref,
+                 check=False).returncode == 0
+
+    if make_tag is not None:
+        if exists:
+            raise Stop('the tag %s exists already; --make-tag does not move '
+                       'or remove a tag' % tag)
+
+        git(repo, 'rev-parse', '-q', '--verify', make_tag + '^{commit}')
+
+        if dry:
+            print('tag:     would make %s on %s' % (tag, make_tag))
+            return tag
+
+        major = version.split('.')[0]
+        git(repo, 'tag', '-a', tag, '-m',
+            'Strata %s (release %s)' % (version, major), make_tag)
+        print('tag:     made %s on %s' % (tag, make_tag))
+        return tag
+
+    if not exists:
+        raise Stop('the tag %s does not exist: make it with --make-tag REV '
+                   'or with scripts/strata-release' % tag)
+
+    kind = git(repo, 'cat-file', '-t', ref).stdout.strip()
+
+    if kind != 'tag':
+        raise Stop('the tag %s is not an annotated tag' % tag)
+
+    print('tag:     %s (existing, not changed)' % tag)
+    return tag
+
+
+def script_for(target, body):
+    """The Bash script of one step: the shell text before, then the body."""
+    parts = ['set -o errexit', 'set -o nounset']
+
+    if target.before != '':
+        parts.append(target.before)
+
+    parts.append(body.rstrip('\n'))
+    return '\n'.join(parts) + '\n'
+
+
+def run_step(target, body, stdin_tail, log, timeout, log_stdout=False):
+    """Run one script on the builder.  Return (status, standard output).
+
+    The script is sent to the standard input of the run command.  When
+    stdin_tail is not empty it follows the script; the script then has a
+    command (head -c SIZE) that reads exactly those bytes.  The standard
+    error goes to the log; the standard output goes there too when
+    log_stdout is true (the build), and is returned in any case.
+    """
+    script = script_for(target, body).encode()
+    command = shlex.split(target.run)
+
+    try:
+        r = subprocess.run(command, input=script + stdin_tail,
+                           capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        with open(log, 'ab') as f:
+            f.write(b'\n[strata-release-images] timeout of %d s\n' % timeout)
+
+            if e.stderr:
+                f.write(e.stderr)
+
+        return None, b''
+    except OSError as e:
+        with open(log, 'ab') as f:
+            f.write(('[strata-release-images] cannot run the command: %s\n'
+                     % e).encode())
+
+        return None, b''
+
+    with open(log, 'ab') as f:
+        f.write(r.stderr)
+
+        if log_stdout:
+            f.write(r.stdout)
+
+    return r.returncode, r.stdout
+
+
+def safe_extract(data, folder):
+    """Extract a tar stream of plain files into folder.  Return the names."""
+    names = []
+
+    with tarfile.open(fileobj=io.BytesIO(data), mode='r:') as tf:
+        members = tf.getmembers()
+
+        if len(members) > MAX_FILES:
+            raise Stop('the builder returned more than %d files' % MAX_FILES)
+
+        for m in members:
+            name = m.name[2:] if m.name.startswith('./') else m.name
+
+            if m.isdir() and name in ('', '.'):
+                continue
+
+            if not m.isfile() or name == '' or '/' in name or \
+               name.startswith('.'):
+                raise Stop('the builder returned an unusable entry: %r' %
+                           m.name)
+
+            f = tf.extractfile(m)
+            path = os.path.join(folder, name)
+
+            with open(path, 'wb') as out:
+                shutil.copyfileobj(f, out)
+
+            names.append(name)
+
+    return names
+
+
+def validate_target(target, version, work, collect):
+    """Check the files of one target alone with strata-collect-release.
+
+    Return an empty string when they pass, else the first line of the
+    complaint.  The check is made so that a damaged image of one system
+    does not stop the collection of the others.
+    """
+    check = os.path.join(work, 'check-' + target.system)
+    cmd = [sys.executable, '-I', '-B', collect, version, check,
+           target.folder]
+
+    for s in SYSTEMS:
+        if s != target.system:
+            cmd += ['--allow-missing', s]
+
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    shutil.rmtree(check, ignore_errors=True)
+
+    if r.returncode == 0:
+        return ''
+
+    lines = [x for x in (r.stderr + r.stdout).split('\n') if x.strip()]
+    return lines[0] if lines else 'strata-collect-release refused the files'
+
+
+def build_target(target, version, bundle, bundle_size, work, args):
+    """Send, build and fetch for one target.  Sets state and reason."""
+    start = time.time()
+    folder = os.path.join(work, target.system)
+    logs = os.path.join(work, 'logs')
+    target.folder = folder
+    target.log = os.path.join(logs, target.system + '.log')
+    os.makedirs(folder, exist_ok=True)
+    open(target.log, 'wb').close()
+    wd = shlex.quote(target.workdir)
+    tag = 'v' + version
+
+    try:
+        with open(bundle, 'rb') as f:
+            data = f.read()
+
+        send = ('rm -rf %s\nmkdir -p %s\nhead -c %d > %s/release.bundle\n'
+                % (wd, wd, bundle_size, wd))
+        status, _ = run_step(target, send, data, target.log,
+                             args['step_timeout'])
+
+        if status != 0:
+            target.state = 'failed'
+            target.reason = 'the bundle could not be sent to the builder'
+            return
+
+        builder = target.builder.replace('@VERSION@', version)
+        build = ('cd %s\n'
+                 'git init -q src\n'
+                 'git -C src fetch -q ../release.bundle '
+                 '"refs/tags/%s:refs/tags/%s"\n'
+                 'git -C src checkout -q %s\n'
+                 'cd src\n'
+                 '. scripts/setup -b release %s/build > /dev/null\n'
+                 '%s\n' % (wd, tag, tag, tag, wd, builder))
+        status, _ = run_step(target, build, b'', target.log,
+                             args['build_timeout'], log_stdout=True)
+
+        if status != 0:
+            target.state = 'failed'
+            target.reason = ('the build timed out or failed (status %s)' %
+                             ('none' if status is None else status))
+            return
+
+        fetch = 'cd %s/build/release\ntar -cf - .\n' % wd
+        status, out = run_step(target, fetch, b'', target.log,
+                               args['step_timeout'])
+
+        if status != 0 or len(out) == 0:
+            target.state = 'failed'
+            target.reason = 'the files could not be fetched from the builder'
+            return
+
+        names = safe_extract(out, folder)
+        expected = ['strata-%s-%s.tar.xz' % (version, target.system),
+                    'strata-%s-%s.tar.xz.sha256' % (version, target.system),
+                    'INSTALL-%s.txt' % target.system]
+        missing = [n for n in expected if n not in names]
+
+        if missing:
+            target.state = 'failed'
+            target.reason = ('the builder did not return %s (it returned: '
+                             '%s)' % (', '.join(missing),
+                                      ', '.join(sorted(names)) or 'nothing'))
+            return
+
+        for extra in sorted(set(names) - set(expected)):
+            os.unlink(os.path.join(folder, extra))
+
+        complaint = validate_target(target, version, work, args['collect'])
+
+        if complaint != '':
+            target.state = 'failed'
+            target.reason = 'the image is not valid: ' + complaint
+            return
+
+        target.state = 'fetched'
+    except Stop as e:
+        target.state = 'failed'
+        target.reason = str(e)
+    except (OSError, tarfile.TarError) as e:
+        target.state = 'failed'
+        target.reason = 'a file problem: %s' % e
+    finally:
+        target.seconds = time.time() - start
+
+
+def parse_args(argv):
+    """Read the command line.  Return the positionals and the options."""
+    pos = []
+    opt = {'make_tag': None, 'allow': [], 'repo': os.path.dirname(here),
+           'step_timeout': 900, 'build_timeout': 14400, 'keep': False,
+           'dry': False}
+    i = 0
+
+    while i < len(argv):
+        a = argv[i]
+
+        def value():
+            nonlocal i
+            i += 1
+
+            if i >= len(argv):
+                print('strata-release-images: %s needs a value' % a,
+                      file=sys.stderr)
+                sys.exit(2)
+
+            return argv[i]
+
+        if a in ('--help', '-h'):
+            print(__doc__)
+            sys.exit(0)
+        elif a == '--make-tag':
+            opt['make_tag'] = value()
+        elif a == '--allow-missing':
+            opt['allow'].append(value())
+        elif a == '--repo':
+            opt['repo'] = value()
+        elif a in ('--step-timeout', '--build-timeout'):
+            v = value()
+
+            if not v.isdigit() or int(v) == 0:
+                print('strata-release-images: %s needs a number of seconds'
+                      % a, file=sys.stderr)
+                sys.exit(2)
+
+            opt[a[2:].replace('-', '_')] = int(v)
+        elif a == '--keep':
+            opt['keep'] = True
+        elif a == '--dry-run':
+            opt['dry'] = True
+        elif a.startswith('-'):
+            print('strata-release-images: unknown option %s' % a,
+                  file=sys.stderr)
+            sys.exit(2)
+        else:
+            pos.append(a)
+
+        i += 1
+
+    return pos, opt
+
+
+def main(argv):
+    pos, opt = parse_args(argv)
+
+    if len(pos) != 3:
+        usage(2)
+
+    version, targets_file, outdir = pos
+    outdir = os.path.abspath(outdir)
+
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.0', version):
+        print('strata-release-images: the version must be X.Y.0, for example '
+              '2.5.0', file=sys.stderr)
+        return 2
+
+    for s in opt['allow']:
+        if s not in SYSTEMS:
+            print('strata-release-images: --allow-missing needs one of %s' %
+                  ', '.join(SYSTEMS), file=sys.stderr)
+            return 2
+
+    collect = os.path.join(here, 'strata-collect-release')
+    opt['collect'] = collect
+    work = outdir + '.work'
+
+    try:
+        targets = parse_targets(targets_file)
+
+        if os.path.exists(outdir) and (not os.path.isdir(outdir) or
+                                       os.listdir(outdir)):
+            raise Stop('%s exists and is not an empty folder' % outdir)
+
+        if os.path.exists(work):
+            raise Stop('%s exists: remove it first (it is the work folder of '
+                       'an earlier run)' % work)
+
+        if not os.path.exists(collect):
+            raise Stop('cannot find %s' % collect)
+
+        tag = prepare_tag(opt['repo'], version, opt['make_tag'], opt['dry'])
+        print('targets: %s' % ', '.join(t.system for t in targets))
+        print('left out: %s' % (', '.join(s for s in SYSTEMS if not any(
+            t.system == s for t in targets)) or 'none'))
+
+        if opt['dry']:
+            for t in targets:
+                print('  %-8s run: %s' % (t.system, t.run))
+                print('  %-8s workdir: %s' % ('', t.workdir))
+                print('  %-8s builder: %s' % (
+                    '', t.builder.replace('@VERSION@', version)))
+
+            print('strata-release-images: dry run: nothing was changed.')
+            return 0
+
+        os.makedirs(os.path.join(work, 'logs'))
+        bundle = os.path.join(work, 'release.bundle')
+        git(opt['repo'], 'bundle', 'create', bundle, tag)
+        size = os.path.getsize(bundle)
+        print('bundle:  %s (%d bytes)' % (tag, size))
+
+        with concurrent.futures.ThreadPoolExecutor(
+                max_workers=len(targets)) as pool:
+            jobs = [pool.submit(build_target, t, version, bundle, size,
+                                work, opt) for t in targets]
+
+            for j in jobs:
+                j.result()
+
+        good = [t for t in targets if t.state == 'fetched']
+        bad = [t for t in targets if t.state != 'fetched']
+
+        for t in targets:
+            print('  %-8s %-8s %5.0f s  %s' % (
+                t.system, t.state, t.seconds,
+                t.reason or ''))
+
+        if not good:
+            raise Stop('no image was made; the logs are in %s' %
+                       os.path.join(work, 'logs'))
+
+        absent = [s for s in SYSTEMS if s not in [t.system for t in good]]
+        cmd = [sys.executable, '-I', '-B', collect, version, outdir]
+        cmd += [t.folder for t in good]
+
+        for s in absent:
+            cmd += ['--allow-missing', s]
+
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        sys.stdout.write(r.stdout)
+
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr)
+            raise Stop('strata-collect-release refused the images (status '
+                       '%d); the work folder is %s' % (r.returncode, work))
+
+        failed = [t for t in bad if t.system not in opt['allow']]
+
+        if failed:
+            for t in failed:
+                print('strata-release-images: MISSING %s: %s (log: %s)' %
+                      (t.system, t.reason, t.log))
+
+            print('strata-release-images: INCOMPLETE: %s collected in %s' %
+                  (', '.join(t.system for t in good), outdir))
+            return 3
+
+        for t in bad:
+            print('strata-release-images: %s failed and is allowed to: %s' %
+                  (t.system, t.reason))
+
+        if not opt['keep']:
+            shutil.rmtree(work)
+
+        print('strata-release-images: all images are collected in %s' %
+              outdir)
+        return 0
+    except Stop as e:
+        print('strata-release-images: %s' % e, file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
