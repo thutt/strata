@@ -85,7 +85,7 @@ function die
 # The check of the tools needs no build directory.
 if [ "${1:-}" = "check-tools" ]; then
     shift
-    exec "$(dirname "${BASH_SOURCE[0]}")/check-tools" "${@}"
+    exec "${BASH}" "$(dirname "${BASH_SOURCE[0]}")/check-tools" "${@}"
 fi
 
 # The setup script must have been sourced first.

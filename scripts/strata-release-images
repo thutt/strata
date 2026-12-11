@@ -58,10 +58,11 @@ linux, freebsd, netbsd or openbsd, and goes on with lines "KEY VALUE":
   before   optional.  Shell text that is run first on the builder in each
            step, for example export PATH="${PATH}:/usr/local/bin".
   builder  optional.  The command that makes the image, run in the root of
-           the clone after scripts/setup has chosen a release build in
-           WORKDIR/build.  The word @VERSION@ is the release number.  The
-           default is scripts/strata-release @VERSION@ --rebuild.  The three
-           files of the image must be in WORKDIR/build/release.
+           the clone of the tag.  The word @VERSION@ is the release number
+           and @WORKDIR@ is the workdir.  The default is bash
+           scripts/strata-image @VERSION@ --out @WORKDIR@/out --root
+           @WORKDIR@/root.  The three files of the image must be in
+           WORKDIR/out.
 
 A system that is not in the file is not part of the run (it is left out of
 the collection and the output says so).
@@ -85,7 +86,8 @@ import time
 here = os.path.dirname(os.path.abspath(__file__))
 SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
 KEYS = ('run', 'workdir', 'before', 'builder')
-DEFAULT_BUILDER = 'scripts/strata-release @VERSION@ --rebuild'
+DEFAULT_BUILDER = ('bash scripts/strata-image @VERSION@ --out '
+                   '@WORKDIR@/out --root @WORKDIR@/root')
 MAX_FILES = 16
 
 
@@ -367,15 +369,15 @@ def build_target(target, version, bundle, bundle_size, work, args):
             target.reason = 'the bundle could not be sent to the builder'
             return
 
-        builder = target.builder.replace('@VERSION@', version)
+        builder = (target.builder.replace('@VERSION@', version)
+                   .replace('@WORKDIR@', wd))
         build = ('cd %s\n'
                  'git init -q src\n'
                  'git -C src fetch -q ../release.bundle '
                  '"refs/tags/%s:refs/tags/%s"\n'
                  'git -C src checkout -q %s\n'
                  'cd src\n'
-                 '. scripts/setup -b release %s/build > /dev/null\n'
-                 '%s\n' % (wd, tag, tag, tag, wd, builder))
+                 '%s\n' % (wd, tag, tag, tag, builder))
         status, _ = run_step(target, build, b'', target.log,
                              args['build_timeout'], log_stdout=True)
 
@@ -385,7 +387,7 @@ def build_target(target, version, bundle, bundle_size, work, args):
                              ('none' if status is None else status))
             return
 
-        fetch = 'cd %s/build/release\ntar -cf - .\n' % wd
+        fetch = 'cd %s/out\ntar -cf - .\n' % wd
         status, out = run_step(target, fetch, b'', target.log,
                                args['step_timeout'])
 
@@ -532,7 +534,8 @@ def main(argv):
                 print('  %-8s run: %s' % (t.system, t.run))
                 print('  %-8s workdir: %s' % ('', t.workdir))
                 print('  %-8s builder: %s' % (
-                    '', t.builder.replace('@VERSION@', version)))
+                    '', t.builder.replace('@VERSION@', version).replace(
+                        '@WORKDIR@', t.workdir)))
 
             print('strata-release-images: dry run: nothing was changed.')
             return 0

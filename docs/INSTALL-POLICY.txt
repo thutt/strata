@@ -477,8 +477,8 @@ a line "target SYSTEM" followed by "run" (a command that runs a Bash script
 read from its standard input on the builder, for example an ssh command
 ending in "bash -s"), "workdir" (an absolute path on the builder), and
 optionally "before" (shell text such as a PATH setting) and "builder" (the
-command that makes the image; the default is scripts/strata-release X.Y.0
---rebuild).  The file is configuration: the script knows nothing of the
+command that makes the image; the default is scripts/strata-image X.Y.0,
+the builder of one system).  The file is configuration: the script knows nothing of the
 farm or of any machine, so the builders may be virtual machines, real
 computers or a mixture.
 

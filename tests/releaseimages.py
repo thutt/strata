@@ -122,7 +122,7 @@ def targets_file(name, modes, run='bash -s', extra=''):
                   '  run ' + (run if mode != 'unreachable' else 'false'),
                   '  workdir ' + wd,
                   '  builder python3 scripts/stubbuilder.py @VERSION@ %s %s '
-                  '../build/release' % (system, mode), '']
+                  '@WORKDIR@/out' % (system, mode), '']
 
     with open(path, 'w') as f:
         f.write('\n'.join(lines) + extra)

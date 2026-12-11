@@ -1,0 +1,296 @@
+#!/bin/bash
+# Copyright (c) 2026 Logic Magicians Software
+#
+# Strata is free software: you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along
+# with Strata.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Makes the install image of the system that it runs on: the tarball
+# strata-VERSION-SYSTEM.tar.xz, its checksum file and INSTALL-SYSTEM.txt.
+# It is the builder of one system: it needs no other computer, and it does
+# not know that any other system exists (see docs/BUILD-IMAGE-SYSTEM.txt and
+# docs/INSTALL-POLICY.txt).
+#
+#     bash scripts/strata-image VERSION [--out DIR] [--root DIR]
+#                                       [--jobs N] [--dry-run] [--help]
+#
+# It is run in a clone of the repository that has the annotated release tag
+# vVERSION.  It checks the tools and the tag, and then it runs
+# scripts/strata-release VERSION --rebuild (the build, the manuals and the
+# tarball) with a build root outside the clone.  Nothing is pushed or sent.
+#
+set -o pipefail;
+set -o nounset;
+set -o errexit;
+
+script_dir="$(cd "$(dirname "${0}")" && pwd -P)";
+project_dir="$(dirname "${script_dir}")";
+
+# What differs between systems is in scripts/platform/NAME.sh.
+. "${script_dir}/platform/$("${BASH}" "${script_dir}/platform/name").sh";
+
+version="";
+out_dir="";
+root_dir="";
+jobs="$(platform_jobs)";
+dry_run="no";
+
+# These record what the tool has made, so that a failure removes only that.
+root_made="no";
+out_made="no";
+finished="no";
+
+
+# Prints the usage on the standard output.
+function usage
+{
+    cat <<EOF
+usage: bash scripts/strata-image VERSION [OPTIONS]
+
+Makes the install image of this system (${platform_name}) from the annotated
+tag vVERSION of this clone: the tarball strata-VERSION-${platform_name}.tar.xz,
+its checksum file and INSTALL-${platform_name}.txt.
+
+  VERSION       the release number X.Y.0, for example 2.5.0.
+  --out DIR     where the three files are put (default: the folder
+                strata-image-VERSION-${platform_name} in the current
+                directory).  It must not exist or must be empty.
+  --root DIR    the build root, outside the clone (default: the folder
+                strata-image-build-VERSION next to the clone).  It is removed
+                when the build succeeded, and it stays when the build failed.
+  --jobs N      the number of jobs of the build (default: processors).
+  --dry-run     check everything, print what would be done, change nothing.
+  --help        print this text.
+
+Nothing is pushed, signed or sent.
+EOF
+}
+
+
+# Stops with a message on the error output.
+function die
+{
+    echo "strata-image: ${*}" >&2;
+    exit 1;
+}
+
+
+# Removes what the tool has made when it does not finish.  The build root of
+# a failed build stays, because its log says what failed.
+function cleanup
+{
+    if [ "${finished}" = "yes" ]; then
+        return 0;
+    fi
+
+    if [ "${out_made}" = "yes" ]; then
+        rm -rf -- "${out_dir}";
+    fi
+
+    if [ "${root_made}" = "yes" ]; then
+        echo "strata-image: the build root ${root_dir} stays: the build" \
+             "failed, and its files say why." >&2;
+    fi
+}
+
+trap cleanup EXIT;
+trap 'exit 130' INT TERM;
+
+
+# Reads the command line.
+while [ "${#}" -gt 0 ]; do
+    case "${1}" in
+        --help | -h)
+            usage;
+            exit 0;
+            ;;
+        --dry-run)
+            dry_run="yes";
+            shift;
+            ;;
+        --out | --root | --jobs)
+            [ "${#}" -ge 2 ] || die "${1} needs a value.";
+            case "${1}" in
+                --out)
+                    out_dir="${2}";
+                    ;;
+                --root)
+                    root_dir="${2}";
+                    ;;
+                --jobs)
+                    jobs="${2}";
+                    ;;
+            esac
+            shift 2;
+            ;;
+        --out=* | --root=* | --jobs=*)
+            case "${1}" in
+                --out=*)
+                    out_dir="${1#--out=}";
+                    ;;
+                --root=*)
+                    root_dir="${1#--root=}";
+                    ;;
+                --jobs=*)
+                    jobs="${1#--jobs=}";
+                    ;;
+            esac
+            shift;
+            ;;
+        -*)
+            die "unknown option: ${1} (strata-image --help lists them).";
+            ;;
+        *)
+            [ -z "${version}" ] ||
+                die "more than one version: ${version} ${1}.";
+            version="${1}";
+            shift;
+            ;;
+    esac
+done
+
+[ -n "${version}" ] ||
+    die "no version given.  Example: bash scripts/strata-image 2.5.0";
+
+if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
+    die "the version must be X.Y.0, with digits for X and Y, for example" \
+        "2.5.0: not '${version}'.";
+fi
+
+case "${jobs}" in
+    "" | *[!0-9]* | 0)
+        die "the number of jobs must be a positive number, not '${jobs}'.";
+        ;;
+esac
+
+# The programs of the build that every system needs before anything else.
+for tool in git "${platform_tar}" xz python3; do
+    command -v "${tool}" >/dev/null 2>&1 ||
+        die "${tool} is not installed: docs/BUILD-IMAGE-${platform_name}.txt" \
+            "names what to install first.";
+done
+
+# The tool runs in a git repository whose top is the project directory.
+top="$(git -C "${project_dir}" rev-parse --show-toplevel 2>/dev/null)" ||
+    die "${project_dir} is not in a git repository: make the clone with" \
+        "git clone --branch v${version}" \
+        "(docs/BUILD-IMAGE-${platform_name}.txt).";
+[ "$(cd "${top}" && pwd -P)" = "${project_dir}" ] ||
+    die "${project_dir} is only a part of the repository at ${top}.";
+
+# The tag is checked before anything is made: an annotated tag of a commit.
+tag_object="$(git -C "${project_dir}" rev-parse -q --verify \
+                  "refs/tags/v${version}" 2>/dev/null)" ||
+    die "the tag v${version} does not exist in this clone: make the clone" \
+        "with git clone --branch v${version}.";
+[ "$(git -C "${project_dir}" cat-file -t "${tag_object}")" = "tag" ] ||
+    die "the tag v${version} is not an annotated tag.";
+
+# The tools of the build and of the manuals, named with their packages.
+if ! tools_report="$("${BASH}" "${script_dir}/check-tools" --build --run \
+                         --quiet 2>&1)"; then
+    echo "${tools_report}" >&2;
+    die "the tools that build Strata and its manuals are missing (see" \
+        "above): nothing was changed.";
+fi
+
+if [ -z "${out_dir}" ]; then
+    out_dir="strata-image-${version}-${platform_name}";
+fi
+
+if [ -z "${root_dir}" ]; then
+    root_dir="$(dirname "${project_dir}")/strata-image-build-${version}";
+fi
+
+out_dir="$(platform_realpath "${out_dir}")";
+root_dir="$(platform_realpath "${root_dir}")";
+
+case "${root_dir}/" in
+    "${project_dir}"/*)
+        die "the build root ${root_dir} is inside the clone.";
+        ;;
+esac
+
+case "${project_dir}/" in
+    "${root_dir}"/*)
+        die "the build root ${root_dir} contains the clone.";
+        ;;
+esac
+
+[ ! -e "${root_dir}" ] ||
+    die "the build root ${root_dir} exists: remove it first, or name another" \
+        "with --root.";
+
+if [ -e "${out_dir}" ]; then
+    [ -d "${out_dir}" ] || die "${out_dir} exists and is not a folder.";
+    [ -z "$(ls -A "${out_dir}")" ] ||
+        die "${out_dir} is not empty: name another folder with --out.";
+fi
+
+name="strata-${version}-${platform_name}";
+echo "system:   ${platform_name}";
+echo "tag:      v${version}";
+echo "build:    ${root_dir}";
+echo "image:    ${out_dir}";
+
+if [ "${dry_run}" = "yes" ]; then
+    echo "strata-image: dry run: nothing was changed.";
+    exit 0;
+fi
+
+mkdir -p -- "${root_dir}";
+root_made="yes";
+
+echo "strata-image: building v${version}: this takes a while (the build and";
+echo "the manuals) ...";
+
+if ! ( cd "${project_dir}" &&
+       set +o nounset &&
+       source scripts/setup -b release "${root_dir}" >/dev/null &&
+       set -o nounset &&
+       "${BASH}" scripts/strata-release "${version}" --rebuild \
+                 --jobs "${jobs}" > "${root_dir}/strata-image.log" 2>&1 ); then
+    tail -n 20 "${root_dir}/strata-image.log" >&2 || true;
+    die "scripts/strata-release failed (the log is" \
+        "${root_dir}/strata-image.log).";
+fi
+
+built="${root_dir}/release";
+tarball="${built}/${name}.tar.xz";
+sumfile="${tarball}.sha256";
+instructions="${built}/INSTALL-${platform_name}.txt";
+
+for made in "${tarball}" "${sumfile}" "${instructions}"; do
+    [ -f "${made}" ] || die "${made} was not made.";
+done
+
+[ -d "${out_dir}" ] || out_made="yes";
+mkdir -p -- "${out_dir}";
+cp -- "${tarball}" "${sumfile}" "${instructions}" "${out_dir}/";
+
+# The copies are checked as they are, by the checksum file.
+if ! ( cd "${out_dir}" &&
+       [ "$(platform_sha256sum "${name}.tar.xz")" = \
+         "$(cat "${name}.tar.xz.sha256")" ] ); then
+    die "the checksum of ${out_dir}/${name}.tar.xz does not match its file.";
+fi
+
+rm -rf -- "${root_dir}";
+root_made="no";
+finished="yes";
+
+echo "image-dir: ${out_dir}";
+echo "tarball: ${out_dir}/${name}.tar.xz";
+echo "checksum: ${out_dir}/${name}.tar.xz.sha256";
+echo "install: ${out_dir}/INSTALL-${platform_name}.txt";
+echo "sha256: $(cut -d' ' -f1 "${out_dir}/${name}.tar.xz.sha256")";
+echo "system: ${platform_name}";
