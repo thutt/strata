@@ -17,13 +17,14 @@
 
     python3 -I -B tests/collectrelease.py
 
-The test makes the three files of each system (a tarball with a payload,
-its checksum file and the instructions) in folders of its own, and checks
-that the tool collects them into one folder with SHA256SUMS and
-RELEASE-INDEX.txt, and refuses: a missing system, a wrong checksum, a wrong
-top directory, instructions that differ from those in the tarball, a file
-that is in two folders with different contents, and an output folder that is
-not empty.
+The test makes the three files of each image (a tarball with a payload, its
+checksum file and the instructions) in folders of its own, and checks that
+the tool collects them into one folder with SHA256SUMS and RELEASE-INDEX.txt,
+and refuses: a missing OS, a wrong checksum, a wrong top directory,
+instructions that differ from those in the tarball, a file that is in two
+folders with different contents, an old name without the version and the
+architecture, and an output folder that is not empty.  An image is named by
+its id, OS-OSVERSION-ARCH, for example ubuntu-26.04-x86_64.
 """
 import sys as _s; _s.dont_write_bytecode = True
 import hashlib
@@ -37,8 +38,9 @@ import tempfile
 
 here = os.path.dirname(os.path.abspath(__file__))
 tool = os.path.join(os.path.dirname(here), 'scripts', 'strata-collect-release')
-SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
-VERSION = '2.5.0'
+SYSTEMS = ('ubuntu-26.04-x86_64', 'freebsd-15.0-amd64',
+           'netbsd-11.1-amd64', 'openbsd-8.0-amd64')
+VERSION = '2.2.0'
 fails = 0
 tmp = tempfile.mkdtemp(prefix='collect')
 
@@ -104,7 +106,7 @@ try:
 
     st, text = run(out, a, b)
     names = sorted(os.listdir(out)) if os.path.isdir(out) else []
-    check('all four systems are collected', st == 0, text)
+    check('all four images are collected', st == 0, text)
     check('the folder holds the 12 files, SHA256SUMS and RELEASE-INDEX.txt',
           len(names) == 14 and 'SHA256SUMS' in names and
           'RELEASE-INDEX.txt' in names, names)
@@ -116,14 +118,20 @@ try:
               for x in sums if x), sums)
     index = open(os.path.join(out, 'RELEASE-INDEX.txt')).read() \
         if 'RELEASE-INDEX.txt' in names else ''
-    check('the index names each system, its file and its check',
+    check('the index names each image, its file and its check',
           all(('strata-%s-%s.tar.xz' % (VERSION, s)) in index and
               ('INSTALL-%s.txt' % s) in index for s in SYSTEMS) and
           'sha256 -c' in index and 'cksum -a sha256 -c' in index, index)
+    check('the index says in words which system and processor each is for',
+          'Ubuntu 26.04 on x86_64' in index and
+          'FreeBSD 15.0 on amd64' in index and
+          'NetBSD 11.1 on amd64' in index and
+          'OpenBSD 8.0 on amd64' in index and
+          'one version of' in index, index)
     check('the index is ASCII and has no line over 80 columns',
           index.isascii() and all(len(x) <= 80 for x in index.split('\n')))
 
-    # A system that is missing.
+    # An OS that is missing.
     out = fresh('out2')
     c = fresh('c')
 
@@ -131,29 +139,58 @@ try:
         make(c, s)
 
     st, text = run(out, c)
-    check('a missing system is refused and nothing is collected',
+    check('a missing OS is refused and nothing is collected',
           st == 1 and 'openbsd' in text and not os.path.exists(out), text)
     st, text = run(out, c, extra=('--allow-missing', 'openbsd'))
-    check('--allow-missing lets one system be left out',
+    check('--allow-missing lets one OS be left out',
           st == 0 and len(os.listdir(out)) == 11, text)
+    st, text = run(fresh('out2b'), c, extra=('--allow-missing', 'linux'))
+    check('--allow-missing takes an OS: linux is not one (status 2)',
+          st == 2, text)
+
+    # Two versions of the same OS are two images of one release.
+    out, two = fresh('out2c'), fresh('two')
+
+    for s in SYSTEMS + ('ubuntu-24.04-x86_64',):
+        make(two, s)
+
+    st, text = run(out, two)
+    sums = open(os.path.join(out, 'SHA256SUMS')).read().split('\n') \
+        if st == 0 else []
+    check('two versions of one OS are both collected',
+          st == 0 and len([x for x in sums if x]) == 5 and
+          any('ubuntu-24.04-x86_64' in x for x in sums), text)
+
+    # The old names, without the version and the architecture.
+    out, old = fresh('out2d'), fresh('old')
+
+    for s in SYSTEMS[1:]:
+        make(old, s)
+
+    make(old, 'linux')
+    st, text = run(out, old)
+    check('the old name strata-VERSION-linux is refused',
+          st == 1 and 'linux' in text and 'OS-OSVERSION-ARCH' in text and
+          not os.path.exists(out), text)
 
     # A wrong checksum.
     out, d = fresh('out3'), fresh('d')
 
     for s in SYSTEMS:
         make(d, s, sums=('0' * 64 + '  strata-%s-%s.tar.xz\n' %
-                         (VERSION, s)) if s == 'netbsd' else None)
+                         (VERSION, s)) if s.startswith('netbsd') else None)
 
     st, text = run(out, d)
-    check('a wrong checksum is refused and names the system',
-          st == 1 and 'netbsd' in text and 'checksum' in text and
+    check('a wrong checksum is refused and names the image',
+          st == 1 and 'netbsd-11.1-amd64' in text and 'checksum' in text and
           not os.path.exists(out), text)
 
     # A wrong top directory.
     out, e = fresh('out4'), fresh('e')
 
     for s in SYSTEMS:
-        make(e, s, top='strata-%s' % VERSION if s == 'freebsd' else None)
+        make(e, s, top='strata-%s' % VERSION if s.startswith('freebsd')
+             else None)
 
     st, text = run(out, e)
     check('a wrong top directory is refused',
@@ -163,11 +200,12 @@ try:
     out, g = fresh('out5'), fresh('g')
 
     for s in SYSTEMS:
-        make(g, s, inside=b'other text\n' if s == 'linux' else None)
+        make(g, s, inside=b'other text\n' if s.startswith('ubuntu') else None)
 
     st, text = run(out, g)
     check('instructions that differ from those in the tarball are refused',
-          st == 1 and 'linux' in text and 'not the one inside' in text, text)
+          st == 1 and 'ubuntu-26.04-x86_64' in text and
+          'not the one inside' in text, text)
 
     # The same file twice with different contents.
     out, h1, h2 = fresh('out6'), fresh('h1'), fresh('h2')
@@ -175,7 +213,8 @@ try:
     for s in SYSTEMS:
         make(h1, s)
 
-    make(h2, 'linux', text=b'different, but the tarball names it\n')
+    make(h2, 'ubuntu-26.04-x86_64',
+         text=b'different, but the tarball names it\n')
     st, text = run(out, h1, h2)
     check('a file in two folders with different contents is refused',
           st == 1 and 'more than one folder' in text, text)

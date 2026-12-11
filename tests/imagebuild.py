@@ -38,7 +38,7 @@ import tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 scripts = os.path.join(root, 'scripts')
-VERSION = '2.5.0'
+VERSION = '2.2.0'
 fails = 0
 tmp = tempfile.mkdtemp(prefix='imgbuild')
 env = dict(os.environ, GIT_CONFIG_GLOBAL='/dev/null',
@@ -58,14 +58,15 @@ RELEASE_OK = r'''#!/bin/bash
 set -o nounset
 version="${1}"
 system="$("${BASH}" "$(dirname "${0}")/platform/name")"
+image="$("${BASH}" "$(dirname "${0}")/platform/image-id")"
 out="${STRATA_BUILD_ROOT}/release"
-name="strata-${version}-${system}"
+name="strata-${version}-${image}"
 mkdir -p "${out}"
 printf 'payload of %s\n' "${name}" > "${out}/${name}.tar.xz"
 { . "$(dirname "${0}")/platform/${system}.sh"
   cd "${out}" && platform_sha256sum "${name}.tar.xz"; } \
     > "${out}/${name}.tar.xz.sha256"
-printf 'Install %s.\n' "${name}" > "${out}/INSTALL-${system}.txt"
+printf 'Install %s.\n' "${name}" > "${out}/INSTALL-${image}.txt"
 exit 0
 '''
 RELEASE_FAIL = '#!/bin/bash\necho "the build failed (stand-in)" >&2\nexit 1\n'
@@ -131,9 +132,19 @@ def tool(project, *args, cwd=None):
                list(args), cwd or tmp)
 
 
-def system_name():
-    code, out = run(['bash', os.path.join(scripts, 'platform', 'name')], tmp)
-    return out.strip()
+def image_id():
+    """The image id of this machine; on a system that has no install text
+    (a Debian, for example) one is made up and named to the tools by the
+    variable that the tests may set."""
+    code, out = run(['bash', os.path.join(scripts, 'platform', 'image-id')],
+                    tmp)
+
+    if code == 0:
+        return out.strip()
+
+    made_up = 'ubuntu-26.04-x86_64'
+    env['STRATA_TEST_IMAGE_ID'] = made_up
+    return made_up
 
 
 def sha256_of(path):
@@ -142,19 +153,20 @@ def sha256_of(path):
 
 
 try:
-    system = system_name()
+    system = image_id()
     name = 'strata-%s-%s' % (VERSION, system)
 
     p = make_project('p-usage')
     code, out = tool(p, '--help')
     check('--help prints the usage and ends with 0',
           code == 0 and 'usage: bash scripts/strata-image' in out, out)
-    check('--help names this system', system in out, out)
+    check('--help names the form of the image id',
+          'IMAGEID' in out and 'freebsd-15.0-amd64' in out, out)
 
     code, out = tool(p)
     check('no version: refused, nothing built',
           code != 0 and 'no version given' in out, out)
-    code, out = tool(p, '2.5')
+    code, out = tool(p, '2.2')
     check('a version that is not X.Y.0 is refused',
           code != 0 and 'X.Y.0' in out, out)
     code, out = tool(p, VERSION, '--jobs', '0')
@@ -162,7 +174,7 @@ try:
     code, out = tool(p, VERSION, '--bogus')
     check('an unknown option is refused',
           code != 0 and 'unknown option' in out, out)
-    code, out = tool(p, VERSION, '2.6.0')
+    code, out = tool(p, VERSION, '2.3.0')
     check('two versions are refused',
           code != 0 and 'more than one version' in out, out)
 
@@ -194,13 +206,28 @@ try:
     check('--dry-run makes neither the output folder nor the build root',
           not os.path.exists(out_dir) and not os.path.exists(root_dir))
 
+    # A system that has no install text makes no image.
+    p = make_project('p-debian')
+    fake = os.path.join(tmp, 'os-release-debian')
+    put(fake, 'ID=debian\nVERSION_ID="13"\n')
+    saved = dict(env)
+    env.pop('STRATA_TEST_IMAGE_ID', None)
+    env['STRATA_TEST_UNAME_S'] = 'Linux'
+    env['STRATA_TEST_OS_RELEASE'] = fake
+    code, out = tool(p, VERSION, '--out', os.path.join(tmp, 'o-debian'))
+    env.clear()
+    env.update(saved)
+    check('a system without an install text is refused with the list',
+          code != 0 and 'no image id' in out and 'debian' in out and
+          not os.path.exists(os.path.join(tmp, 'o-debian')), out)
+
     p = make_project('p-ok')
     out_dir = os.path.join(tmp, 'o-ok')
     root_dir = os.path.join(tmp, 'r-ok')
     code, out = tool(p, VERSION, '--out', out_dir, '--root', root_dir)
     check('a good build ends with 0', code == 0, out)
     files = sorted(os.listdir(out_dir)) if os.path.isdir(out_dir) else []
-    check('the output folder holds the three files of this system only',
+    check('the output folder holds the three files of this image only',
           files == sorted([name + '.tar.xz', name + '.tar.xz.sha256',
                            'INSTALL-%s.txt' % system]), files)
     check('the build root is removed after a good build',

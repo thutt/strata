@@ -109,6 +109,9 @@ env = {'PATH': os.environ['PATH'], 'LANG': 'C', 'HOME': tmp,
        'GIT_CONFIG_SYSTEM': '/dev/null', 'GIT_AUTHOR_NAME': 't',
        'GIT_AUTHOR_EMAIL': 't@t', 'GIT_COMMITTER_NAME': 't',
        'GIT_COMMITTER_EMAIL': 't@t'}
+# A system that has no install text gets a made-up id (see tests/hostsys.py).
+if 'STRATA_TEST_IMAGE_ID' in os.environ:
+    env['STRATA_TEST_IMAGE_ID'] = os.environ['STRATA_TEST_IMAGE_ID']
 os.makedirs(env['TMPDIR'])
 
 
@@ -160,7 +163,7 @@ STUB_TARBALL = '''#!/bin/bash
 set -e
 build="${1}"
 version="$(head -n 1 "${build}/version")"
-name="strata-${version}-SYSTEM"
+name="strata-${version}-IMAGEID"
 mkdir -p "${build}/stage/${name}/payload/share/strata/pdf"
 echo "payload" > "${build}/stage/${name}/payload/file"
 cp "${build}"/manual/pdf/*.pdf \\
@@ -178,10 +181,10 @@ with open(tar, 'rb') as f:
 with open(tar + '.sha256', 'w') as f:
     f.write('%s  %s\\n' % (digest, name + '.tar.xz'))
 PY
-echo "how to install" > "${build}/INSTALL-SYSTEM.txt"
+echo "how to install" > "${build}/INSTALL-IMAGEID.txt"
 '''
 
-STUB_TARBALL = STUB_TARBALL.replace('SYSTEM', hostsys.NAME)
+STUB_TARBALL = STUB_TARBALL.replace('IMAGEID', hostsys.IMAGE_ID)
 
 
 def sums_ok(folder, sumfile):
@@ -199,7 +202,7 @@ def sums_ok(folder, sumfile):
 
 
 def tarname(version):
-    return 'strata-%s-%s.tar.xz' % (version, hostsys.NAME)
+    return 'strata-%s-%s.tar.xz' % (version, hostsys.IMAGE_ID)
 
 
 def stub_build(failing=False, version_line='', manual_failing=False):
@@ -284,7 +287,7 @@ class Repo:
         """The tarball of the version in the build root of the environment."""
         return os.path.join(self.root, 'release',
                             'strata-%s-%s.tar.xz' % (version,
-                                                     hostsys.NAME))
+                                                     hostsys.IMAGE_ID))
 
     def wt_dir(self, version):
         return os.path.join(self.dir, '.claude', 'worktrees',
@@ -297,13 +300,13 @@ def scenarios(tool_text, label):
     r = repo
 
     # ---- the version number --------------------------------------------
-    for v in ('1.0', '1.0.1', 'v1.0.0', 'abc', '1.0.0-rc1', '1.x.0'):
+    for v in ('2.2', '2.2.1', 'v2.2.0', 'abc', '2.2.0-rc1', '2.x.0'):
         st, out = r.release(v)
         check('%s: the version %s is refused with a message' % (label, v),
               st == 1 and 'X.Y.0' in out and r.tags() == '', (st, out))
     st, out = r.release()
     check('%s: no version is refused with an example' % label,
-          st == 1 and '1.0.0' in out, (st, out))
+          st == 1 and '2.2.0' in out, (st, out))
 
     # ---- a changed tracked file ----------------------------------------
     path = os.path.join(r.dir, 'src', 'keep')

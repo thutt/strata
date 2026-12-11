@@ -18,22 +18,30 @@
     scripts/strata-release-images VERSION TARGETS OUTDIR [OPTIONS]
 
 The tag vVERSION (an annotated tag) is sent, as a git bundle, to a builder of
-each target system.  On the builder the image is made from a clone of the tag
-with the builder command (by default scripts/strata-release VERSION
---rebuild); the three files of the image are brought back, and
-scripts/strata-collect-release checks them and collects them into OUTDIR,
-with SHA256SUMS and RELEASE-INDEX.txt.  Nothing is pushed or signed.
+each target.  On the builder the image is made from a clone of the tag with
+the builder command (by default scripts/strata-image VERSION); the three
+files of the image are brought back, and scripts/strata-collect-release
+checks them and collects them into OUTDIR, with SHA256SUMS and
+RELEASE-INDEX.txt.  Nothing is pushed or signed.
 
-VERSION is the release number X.Y.0.  TARGETS is a text file that says how to
-reach the builder of each system (see "The file of targets").  OUTDIR must
-not exist, or must be empty.
+An image is named strata-VERSION-IMAGEID.tar.xz, where IMAGEID is the OS, its
+version and the architecture of the builder, for example
+ubuntu-26.04-x86_64.  The builder makes the id (scripts/platform/image-id),
+and this tool takes it from the names of the files that the builder returns:
+it checks that the OS of the id is the OS of the target and that the files
+agree.
+
+VERSION is the release number X.Y.0, for example 2.2.0.  TARGETS is a text
+file that says how to reach the builder of each target (see "The file of
+targets").  OUTDIR must not exist, or must be empty.
 
 Options:
   --make-tag REV     make the annotated tag vVERSION on the commit REV first
                      (the tag is never moved or removed; it is an error if
                      it exists).  Without this option the tag must exist.
-  --allow-missing S  the system S may fail: its failure is told but is not an
-                     error.  May be repeated.
+  --allow-missing S  the OS S (ubuntu, freebsd, netbsd or openbsd) may fail:
+                     its failure is told but is not an error.  May be
+                     repeated.
   --repo DIR         the repository that holds the tag (default: the one of
                      this script).
   --step-timeout N   seconds for the steps that send and fetch (default 900).
@@ -46,8 +54,10 @@ Options:
   --help             print this text.
 
 The file of targets.  A line that starts with # and an empty line are
-ignored.  A target starts with the line "target SYSTEM", where SYSTEM is
-linux, freebsd, netbsd or openbsd, and goes on with lines "KEY VALUE":
+ignored.  A target starts with the line "target OS", where OS is ubuntu,
+freebsd, netbsd or openbsd, and goes on with lines "KEY VALUE".  Two targets
+may have the same OS when they are builders of different versions or
+architectures of it:
 
   run      required.  A command that runs a Bash script that it reads from
            its standard input, on the builder: for example
@@ -66,13 +76,13 @@ linux, freebsd, netbsd or openbsd, and goes on with lines "KEY VALUE":
            @WORKDIR@/root.  The three files of the image must be in
            WORKDIR/out.
 
-A system that is not in the file is not part of the run (it is left out of
+An OS that is not in the file is not part of the run (it is left out of
 the collection and the output says so).
 
 Exit status: 0 when every target that was asked for is collected (or its
-system is named with --allow-missing); 3 when an image is missing: the
-others are collected and the output names the target and its log; 1 for a
-problem that stops the run (nothing is collected then); 2 for a wrong use.
+OS is named with --allow-missing); 3 when an image is missing: the others
+are collected and the output names the target and its log; 1 for a problem
+that stops the run (nothing is collected then); 2 for a wrong use.
 """
 import base64
 import concurrent.futures
@@ -87,7 +97,9 @@ import tarfile
 import time
 
 here = os.path.dirname(os.path.abspath(__file__))
-SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
+OSES = ('ubuntu', 'freebsd', 'netbsd', 'openbsd')
+IMAGE_ID = re.compile(r'(?:ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-'
+                      r'[a-z0-9_]+')
 KEYS = ('run', 'workdir', 'before', 'builder')
 DEFAULT_BUILDER = ('bash scripts/strata-image @VERSION@ --out '
                    '@WORKDIR@/out --root @WORKDIR@/root')
@@ -99,10 +111,14 @@ class Stop(Exception):
 
 
 class Target:
-    """What the file of targets says about one system."""
+    """What the file of targets says about one target of an OS."""
 
-    def __init__(self, system):
+    def __init__(self, system, number):
         self.system = system
+        self.number = number
+        self.image = ''
+        # The label of the target: its folder and its log are named by it.
+        self.name = system if number == 1 else '%s-%d' % (system, number)
         self.run = ''
         self.workdir = ''
         self.before = ''
@@ -144,15 +160,12 @@ def parse_targets(path):
         where = '%s:%d' % (path, number)
 
         if key == 'target':
-            if value not in SYSTEMS:
-                raise Stop('%s: the system must be one of %s, not %r' %
-                           (where, ', '.join(SYSTEMS), value))
+            if value not in OSES:
+                raise Stop('%s: the OS must be one of %s, not %r' %
+                           (where, ', '.join(OSES), value))
 
-            if any(t.system == value for t in targets):
-                raise Stop('%s: the system %s is named twice' %
-                           (where, value))
-
-            current = Target(value)
+            same = sum(1 for t in targets if t.system == value)
+            current = Target(value, same + 1)
             targets.append(current)
         elif key in KEYS:
             if current is None:
@@ -169,20 +182,20 @@ def parse_targets(path):
 
     for t in targets:
         if t.run == '':
-            raise Stop('the target %s has no run line' % t.system)
+            raise Stop('the target %s has no run line' % t.name)
 
         if t.workdir == '':
-            raise Stop('the target %s has no workdir line' % t.system)
+            raise Stop('the target %s has no workdir line' % t.name)
 
         if not t.workdir.startswith('/') or '\n' in t.workdir:
             raise Stop('the workdir of %s must be an absolute path on one '
-                       'line' % t.system)
+                       'line' % t.name)
 
         try:
             shlex.split(t.run)
         except ValueError as e:
             raise Stop('the run line of %s is not valid: %s' %
-                       (t.system, e))
+                       (t.name, e))
 
     if not targets:
         raise Stop('the file of targets names no target')
@@ -327,11 +340,11 @@ def validate_target(target, version, work, collect):
     complaint.  The check is made so that a damaged image of one system
     does not stop the collection of the others.
     """
-    check = os.path.join(work, 'check-' + target.system)
+    check = os.path.join(work, 'check-' + target.name)
     cmd = [sys.executable, '-I', '-B', collect, version, check,
            target.folder]
 
-    for s in SYSTEMS:
+    for s in OSES:
         if s != target.system:
             cmd += ['--allow-missing', s]
 
@@ -348,10 +361,10 @@ def validate_target(target, version, work, collect):
 def build_target(target, version, bundle, bundle_size, work, args):
     """Send, build and fetch for one target.  Sets state and reason."""
     start = time.time()
-    folder = os.path.join(work, target.system)
+    folder = os.path.join(work, target.name)
     logs = os.path.join(work, 'logs')
     target.folder = folder
-    target.log = os.path.join(logs, target.system + '.log')
+    target.log = os.path.join(logs, target.name + '.log')
     os.makedirs(folder, exist_ok=True)
     open(target.log, 'wb').close()
     wd = shlex.quote(target.workdir)
@@ -402,9 +415,32 @@ def build_target(target, version, bundle, bundle_size, work, args):
             return
 
         names = safe_extract(out, folder)
-        expected = ['strata-%s-%s.tar.xz' % (version, target.system),
-                    'strata-%s-%s.tar.xz.sha256' % (version, target.system),
-                    'INSTALL-%s.txt' % target.system]
+        # The builder says which system it is: the id is in the name of the
+        # tarball that it returned.
+        ids = sorted(m.group(1) for m in (
+            re.fullmatch(r'strata-%s-(%s)\.tar\.xz' % (
+                re.escape(version), IMAGE_ID.pattern), n) for n in names)
+            if m is not None)
+
+        if len(ids) != 1:
+            target.state = 'failed'
+            target.reason = ('the builder must return one tarball named '
+                             'strata-%s-IMAGEID.tar.xz, with an id such as '
+                             'ubuntu-26.04-x86_64; it returned: %s' %
+                             (version, ', '.join(sorted(names)) or 'nothing'))
+            return
+
+        target.image = ids[0]
+
+        if target.image.split('-')[0] != target.system:
+            target.state = 'failed'
+            target.reason = ('the target is %s but the builder made the '
+                             'image %s' % (target.system, target.image))
+            return
+
+        expected = ['strata-%s-%s.tar.xz' % (version, target.image),
+                    'strata-%s-%s.tar.xz.sha256' % (version, target.image),
+                    'INSTALL-%s.txt' % target.image]
         missing = [n for n in expected if n not in names]
 
         if missing:
@@ -504,13 +540,13 @@ def main(argv):
 
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.0', version):
         print('strata-release-images: the version must be X.Y.0, for example '
-              '2.5.0', file=sys.stderr)
+              '2.2.0', file=sys.stderr)
         return 2
 
     for s in opt['allow']:
-        if s not in SYSTEMS:
+        if s not in OSES:
             print('strata-release-images: --allow-missing needs one of %s' %
-                  ', '.join(SYSTEMS), file=sys.stderr)
+                  ', '.join(OSES), file=sys.stderr)
             return 2
 
     collect = os.path.join(here, 'strata-collect-release')
@@ -532,13 +568,13 @@ def main(argv):
             raise Stop('cannot find %s' % collect)
 
         tag = prepare_tag(opt['repo'], version, opt['make_tag'], opt['dry'])
-        print('targets: %s' % ', '.join(t.system for t in targets))
-        print('left out: %s' % (', '.join(s for s in SYSTEMS if not any(
+        print('targets: %s' % ', '.join(t.name for t in targets))
+        print('left out: %s' % (', '.join(s for s in OSES if not any(
             t.system == s for t in targets)) or 'none'))
 
         if opt['dry']:
             for t in targets:
-                print('  %-8s run: %s' % (t.system, t.run))
+                print('  %-8s run: %s' % (t.name, t.run))
                 print('  %-8s workdir: %s' % ('', t.workdir))
                 print('  %-8s builder: %s' % (
                     '', t.builder.replace('@VERSION@', version).replace(
@@ -566,14 +602,14 @@ def main(argv):
 
         for t in targets:
             print('  %-8s %-8s %5.0f s  %s' % (
-                t.system, t.state, t.seconds,
-                t.reason or ''))
+                t.name, t.state, t.seconds,
+                t.reason or t.image))
 
         if not good:
             raise Stop('no image was made; the logs are in %s' %
                        os.path.join(work, 'logs'))
 
-        absent = [s for s in SYSTEMS if s not in [t.system for t in good]]
+        absent = [s for s in OSES if s not in [t.system for t in good]]
         cmd = [sys.executable, '-I', '-B', collect, version, outdir]
         cmd += [t.folder for t in good]
 
@@ -593,15 +629,15 @@ def main(argv):
         if failed:
             for t in failed:
                 print('strata-release-images: MISSING %s: %s (log: %s)' %
-                      (t.system, t.reason, t.log))
+                      (t.name, t.reason, t.log))
 
             print('strata-release-images: INCOMPLETE: %s collected in %s' %
-                  (', '.join(t.system for t in good), outdir))
+                  (', '.join(t.image for t in good), outdir))
             return 3
 
         for t in bad:
             print('strata-release-images: %s failed and is allowed to: %s' %
-                  (t.system, t.reason))
+                  (t.name, t.reason))
 
         if not opt['keep']:
             shutil.rmtree(work)

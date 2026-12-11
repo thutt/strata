@@ -16,28 +16,31 @@
 """Collect the release files of every supported system into one folder.
 
     scripts/strata-collect-release VERSION OUTDIR DIR [DIR ...]
-        [--allow-missing SYSTEM] ...
+        [--allow-missing OS] ...
 
-A tarball of Strata holds programs that were compiled for one system, so a
-release is made on each system (scripts/strata-release VERSION on Linux, and
-scripts/strata-release VERSION --rebuild in a clone of the tag on a BSD
-system).  Each run leaves three files in the folder release of its build
-root:
+A tarball of Strata holds programs that were compiled for one version of one
+system on one architecture, so a release is made on each system
+(scripts/strata-release VERSION on one system, or scripts/strata-image
+VERSION in a clone of the tag).  Each run leaves three files in a folder:
 
-    strata-VERSION-SYSTEM.tar.xz
-    strata-VERSION-SYSTEM.tar.xz.sha256
-    INSTALL-SYSTEM.txt
+    strata-VERSION-IMAGEID.tar.xz
+    strata-VERSION-IMAGEID.tar.xz.sha256
+    INSTALL-IMAGEID.txt
 
-SYSTEM is linux, freebsd, netbsd or openbsd.  This tool looks for those
-files of every system in the folders DIR, checks them, and copies them into
-the new folder OUTDIR, with a file SHA256SUMS for all the tarballs and a
-file RELEASE-INDEX.txt.  Nothing is pushed or signed.  The checks:
+IMAGEID is OS-OSVERSION-ARCH, for example ubuntu-26.04-x86_64 or
+freebsd-15.0-amd64 (scripts/platform/image-id makes it).  OS is ubuntu,
+freebsd, netbsd or openbsd.  This tool looks for the files of every image of
+the version in the folders DIR, checks them, and copies them into the new
+folder OUTDIR, with a file SHA256SUMS for all the tarballs and a file
+RELEASE-INDEX.txt.  Nothing is pushed or signed.  The checks:
 
-  - every system has its three files (a system named with --allow-missing
-    may lack them);
+  - every image has its three files, and the name of an image is of the form
+    above;
+  - every OS has at least one image (an OS named with --allow-missing may
+    have none);
   - the checksum file names the tarball and its SHA-256 is right;
-  - the tarball holds the one directory strata-VERSION-SYSTEM, the file
-    INSTALL-SYSTEM.txt of the same text as the file beside it, the payload
+  - the tarball holds the one directory strata-VERSION-IMAGEID, the file
+    INSTALL-IMAGEID.txt of the same text as the file beside it, the payload
     with the manuals and the PDF files of the manuals;
   - no file is found twice with different contents.
 
@@ -46,16 +49,30 @@ well, 1 for a problem (nothing is left in OUTDIR then), 2 for a wrong use.
 """
 import hashlib
 import os
+import re
 import shutil
 import sys
 import tarfile
 
-SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
-SYSTEM_NAMES = {'linux': 'Linux (Ubuntu 24.04 and 26.04)',
-                'freebsd': 'FreeBSD 15', 'netbsd': 'NetBSD 11',
-                'openbsd': 'OpenBSD 8.0'}
-CHECKS = {'linux': 'sha256sum -c', 'freebsd': 'sha256sum -c',
+OSES = ('ubuntu', 'freebsd', 'netbsd', 'openbsd')
+OS_NAMES = {'ubuntu': 'Ubuntu', 'freebsd': 'FreeBSD', 'netbsd': 'NetBSD',
+            'openbsd': 'OpenBSD'}
+CHECKS = {'ubuntu': 'sha256sum -c', 'freebsd': 'sha256sum -c',
           'netbsd': 'cksum -a sha256 -c', 'openbsd': 'sha256 -c'}
+IMAGE_ID = r'(?:ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-[a-z0-9_]+'
+IMAGE_ID_RE = re.compile('^' + IMAGE_ID + '$')
+
+
+def os_of(image):
+    """The OS part of an image id."""
+    return image.split('-')[0]
+
+
+def image_text(image):
+    """The words that say for which system an image is, for example
+    Ubuntu 26.04 on x86_64."""
+    os_name, version, arch = image.split('-', 2)
+    return '%s %s on %s' % (OS_NAMES[os_name], version, arch)
 
 
 def sha256_of(path):
@@ -82,11 +99,39 @@ def find(dirs, name, problems):
     return found[0] if found else None
 
 
-def check_system(version, system, paths, problems):
-    """Check the three files of one system; paths is (tarball, sums,
+def images_of(dirs, version, problems):
+    """The image ids that have a tarball or a checksum file of the version
+    in the folders, in order.  A name that is not of the form of an image id
+    is a problem (the old names, such as the one that ends in linux, are
+    refused here)."""
+    pattern = re.compile(r'^strata-' + re.escape(version) +
+                         r'-(.+?)\.tar\.xz(?:\.sha256)?$')
+    found = set()
+
+    for d in dirs:
+        for entry in sorted(os.listdir(d)):
+            m = pattern.match(entry)
+
+            if m is None:
+                continue
+
+            if IMAGE_ID_RE.match(m.group(1)) is None:
+                problems.append('%s: the name is not of the form '
+                                'strata-%s-OS-OSVERSION-ARCH.tar.xz, for '
+                                'example strata-%s-ubuntu-26.04-x86_64.'
+                                'tar.xz' % (entry, version, version))
+                continue
+
+            found.add(m.group(1))
+
+    return sorted(found)
+
+
+def check_image(version, image, paths, problems):
+    """Check the three files of one image; paths is (tarball, sums,
     instructions).  Returns the size and the SHA-256 of the tarball."""
     tarball, sums, text = paths
-    name = 'strata-%s-%s' % (version, system)
+    name = 'strata-%s-%s' % (version, image)
     digest = sha256_of(tarball)
 
     with open(sums) as f:
@@ -94,36 +139,36 @@ def check_system(version, system, paths, problems):
 
     if words != [digest, name + '.tar.xz']:
         problems.append('%s: the checksum file does not say "%s  %s.tar.xz"'
-                        % (system, digest, name))
+                        % (image, digest, name))
 
     try:
         with tarfile.open(tarball, 'r:xz') as tf:
             members = tf.getnames()
             tops = {m.split('/')[0] for m in members}
-            inside = tf.extractfile(name + '/INSTALL-%s.txt' % system) \
-                if (name + '/INSTALL-%s.txt' % system) in members else None
+            inside = tf.extractfile(name + '/INSTALL-%s.txt' % image) \
+                if (name + '/INSTALL-%s.txt' % image) in members else None
             inner = inside.read() if inside is not None else None
     except (tarfile.TarError, OSError, EOFError) as e:
-        problems.append('%s: the tarball cannot be read: %s' % (system, e))
+        problems.append('%s: the tarball cannot be read: %s' % (image, e))
         return os.path.getsize(tarball), digest
 
     if tops != {name}:
         problems.append('%s: the tarball must hold the one directory %s, '
-                        'not %s' % (system, name, sorted(tops)))
+                        'not %s' % (image, name, sorted(tops)))
 
     with open(text, 'rb') as f:
         beside = f.read()
 
     if inner is None:
         problems.append('%s: the tarball lacks INSTALL-%s.txt' %
-                        (system, system))
+                        (image, image))
     elif inner != beside:
         problems.append('%s: INSTALL-%s.txt beside the tarball is not the '
-                        'one inside it' % (system, system))
+                        'one inside it' % (image, image))
 
     if (name + '.tar.xz') not in beside.decode('latin-1'):
         problems.append('%s: INSTALL-%s.txt does not name %s.tar.xz' %
-                        (system, system, name))
+                        (image, image, name))
 
     docs = [m for m in members if '/payload/share/strata/doc/' in m]
     pdfs = [m for m in members if m.endswith('.pdf') and
@@ -131,7 +176,7 @@ def check_system(version, system, paths, problems):
 
     if not docs or not pdfs:
         problems.append('%s: the tarball lacks the manuals or their PDF '
-                        'files' % system)
+                        'files' % image)
 
     return os.path.getsize(tarball), digest
 
@@ -139,21 +184,22 @@ def check_system(version, system, paths, problems):
 def index_text(version, rows):
     """The text of RELEASE-INDEX.txt: ASCII, lines of 80 columns at most."""
     out = ['STRATA %s: THE FILES OF THIS RELEASE' % version, '',
-           'Take the files of your system.  A tarball is for one system only:',
-           'its programs were compiled for it.  Put the tarball, its .sha256',
-           'file and INSTALL-SYSTEM.txt in one folder and follow the text of',
-           'INSTALL-SYSTEM.txt.  SHA256SUMS holds the SHA-256 of every',
+           'Take the files of your system.  A tarball is for one version of',
+           'one system on one kind of processor: its programs were compiled',
+           'there, and it is not tested on any other.  Put the tarball, its',
+           '.sha256 file and its INSTALL file in one folder and follow the',
+           'text of the INSTALL file.  SHA256SUMS holds the SHA-256 of every',
            'tarball.', '']
 
-    for system, size, digest in rows:
-        name = 'strata-%s-%s' % (version, system)
-        out += ['%s' % SYSTEM_NAMES[system],
+    for image, size, digest in rows:
+        name = 'strata-%s-%s' % (version, image)
+        out += ['%s' % image_text(image),
                 '  tarball:       %s.tar.xz (%d bytes)' % (name, size),
                 '  checksum file: %s.tar.xz.sha256' % name,
-                '  instructions:  INSTALL-%s.txt' % system,
+                '  instructions:  INSTALL-%s.txt' % image,
                 '  SHA-256:', '    %s' % digest,
-                '  check with:    %s %s.tar.xz.sha256' % (CHECKS[system],
-                                                          name), '']
+                '  check with:    %s %s.tar.xz.sha256' %
+                (CHECKS[os_of(image)], name), '']
 
     return '\n'.join(out)
 
@@ -165,9 +211,9 @@ def main(argv):
     while '--allow-missing' in args:
         i = args.index('--allow-missing')
 
-        if i + 1 >= len(args) or args[i + 1] not in SYSTEMS:
+        if i + 1 >= len(args) or args[i + 1] not in OSES:
             sys.stderr.write('--allow-missing needs one of: %s\n' %
-                             ' '.join(SYSTEMS))
+                             ' '.join(OSES))
             return 2
 
         allow.append(args[i + 1])
@@ -175,7 +221,7 @@ def main(argv):
 
     if len(args) < 3 or args[0].startswith('-'):
         sys.stderr.write('usage: strata-collect-release VERSION OUTDIR DIR '
-                         '[DIR ...] [--allow-missing SYSTEM]\n')
+                         '[DIR ...] [--allow-missing OS]\n')
         return 2
 
     version, outdir, dirs = args[0], args[1], args[2:]
@@ -195,26 +241,34 @@ def main(argv):
     problems = []
     rows = []
     copies = []
+    images = images_of(dirs, version, problems)
 
-    for system in SYSTEMS:
-        name = 'strata-%s-%s' % (version, system)
+    for image in images:
+        name = 'strata-%s-%s' % (version, image)
         want = (name + '.tar.xz', name + '.tar.xz.sha256',
-                'INSTALL-%s.txt' % system)
+                'INSTALL-%s.txt' % image)
         paths = [find(dirs, w, problems) for w in want]
-
-        if all(p is None for p in paths) and system in allow:
-            continue
 
         for w, p in zip(want, paths):
             if p is None:
-                problems.append('%s: the file %s was not found' % (system, w))
+                problems.append('%s: the file %s was not found' % (image, w))
 
         if None in paths:
             continue
 
-        size, digest = check_system(version, system, paths, problems)
-        rows.append((system, size, digest))
+        size, digest = check_image(version, image, paths, problems)
+        rows.append((image, size, digest))
         copies += paths
+
+    for os_name in OSES:
+        if os_name in allow:
+            continue
+
+        if not any(os_of(image) == os_name for image in images):
+            problems.append('%s: no image was found (a name of the form '
+                            'strata-%s-%s-OSVERSION-ARCH.tar.xz); name the '
+                            'system with --allow-missing %s to leave it out'
+                            % (os_name, version, os_name, os_name))
 
     if problems:
         for p in problems:
@@ -230,16 +284,16 @@ def main(argv):
         shutil.copy2(p, os.path.join(outdir, os.path.basename(p)))
 
     with open(os.path.join(outdir, 'SHA256SUMS'), 'w') as f:
-        for system, size, digest in rows:
-            f.write('%s  strata-%s-%s.tar.xz\n' % (digest, version, system))
+        for image, size, digest in rows:
+            f.write('%s  strata-%s-%s.tar.xz\n' % (digest, version, image))
 
     with open(os.path.join(outdir, 'RELEASE-INDEX.txt'), 'w') as f:
         f.write(index_text(version, rows))
 
-    print('strata-collect-release: %d systems in %s:' % (len(rows), outdir))
+    print('strata-collect-release: %d images in %s:' % (len(rows), outdir))
 
-    for system, size, digest in rows:
-        print('  %-8s %s' % (system, digest))
+    for image, size, digest in rows:
+        print('  %-28s %s' % (image, digest))
 
     print('Next, by hand (the tool pushes nothing): attach every file of')
     print('%s to the release page of the tag v%s.' % (outdir, version))

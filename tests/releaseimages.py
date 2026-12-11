@@ -20,9 +20,12 @@
 The test makes a small repository with an annotated tag, and a stand-in
 builder that writes the three files of an image.  The targets are local:
 the command that reaches a builder is "bash -s", so no computer of the farm
-is needed.  It checks a complete run of four targets, a target that cannot be
-reached, the option --allow-missing, a damaged checksum, files with the name
-of another system, a build that does not end, no files, the tag (missing,
+is needed.  An image is named by its id, OS-OSVERSION-ARCH (for example
+ubuntu-26.04-x86_64), which the builder makes and the tool reads from the
+names of the files.  It checks a complete run of four targets, two targets
+of one OS with two versions, a target that cannot be reached, the option
+--allow-missing, a damaged checksum, files of another OS, the old name that
+ends in the OS only, a build that does not end, no files, the tag (missing,
 made with --make-tag, made twice), the dry run, an output folder that is not
 empty, and faults in the file of targets.
 """
@@ -36,20 +39,30 @@ import tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 tool = os.path.join(os.path.dirname(here), 'scripts',
                     'strata-release-images')
-SYSTEMS = ('linux', 'freebsd', 'netbsd', 'openbsd')
+SYSTEMS = ('ubuntu', 'freebsd', 'netbsd', 'openbsd')
+IDS = {'ubuntu': 'ubuntu-26.04-x86_64', 'freebsd': 'freebsd-15.0-amd64',
+       'netbsd': 'netbsd-11.1-amd64', 'openbsd': 'openbsd-8.0-amd64'}
 VERSION = '9.9.0'
 fails = 0
 tmp = tempfile.mkdtemp(prefix='relimg')
 
 STUB = '''import hashlib, io, os, sys, tarfile, time
 version, system, mode, out = sys.argv[1:5]
+ids = {'ubuntu': 'ubuntu-26.04-x86_64', 'freebsd': 'freebsd-15.0-amd64',
+       'netbsd': 'netbsd-11.1-amd64', 'openbsd': 'openbsd-8.0-amd64'}
 os.makedirs(out, exist_ok=True)
 if mode == 'hang':
     time.sleep(60)
 if mode == 'nofiles':
     sys.exit(0)
+image = ids[system]
 if mode == 'othername':
-    system = 'openbsd' if system != 'openbsd' else 'linux'
+    image = ids['openbsd' if system != 'openbsd' else 'ubuntu']
+if mode == 'oldname':
+    image = system if system != 'ubuntu' else 'linux'
+if mode.startswith('id:'):
+    image = mode[3:]
+system = image
 name = 'strata-%s-%s' % (version, system)
 text = ('Install %s.tar.xz.\\n' % name).encode()
 path = os.path.join(out, name + '.tar.xz')
@@ -116,8 +129,10 @@ def targets_file(name, modes, run='bash -s', extra=''):
     path = os.path.join(tmp, name + '.targets')
     lines = ['# The targets of the test.', '']
 
-    for system, mode in modes.items():
-        wd = os.path.join(tmp, 'w-' + name, system)
+    pairs = list(modes.items()) if isinstance(modes, dict) else modes
+
+    for number, (system, mode) in enumerate(pairs):
+        wd = os.path.join(tmp, 'w-' + name, '%s-%d' % (system, number))
         lines += ['target ' + system,
                   '  run ' + (run if mode != 'unreachable' else 'false'),
                   '  workdir ' + wd,
@@ -131,9 +146,14 @@ def targets_file(name, modes, run='bash -s', extra=''):
 
 
 def run(repo, targets, out, *opts):
+    # The tool makes a tag with --make-tag, which needs an identity.
+    env = dict(os.environ, GIT_AUTHOR_NAME='Test',
+               GIT_AUTHOR_EMAIL='test@example.invalid',
+               GIT_COMMITTER_NAME='Test',
+               GIT_COMMITTER_EMAIL='test@example.invalid')
     r = subprocess.run([sys.executable, '-I', '-B', tool, VERSION, targets,
                         out, '--repo', repo] + list(opts),
-                       capture_output=True, text=True, timeout=300)
+                       capture_output=True, text=True, timeout=300, env=env)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -174,11 +194,21 @@ try:
 
     # A system that is not in the file is left out and is told.
     out = fresh('out3')
-    two = {'linux': 'ok', 'freebsd': 'ok'}
+    two = {'ubuntu': 'ok', 'freebsd': 'ok'}
     st, text = run(repo, targets_file('t3', two), out)
     check('two targets: exit 0, the others are named as left out',
           st == 0 and 'left out: netbsd, openbsd' in text and
           len(listing(out)) == 8, text)
+
+    # Two targets of one OS, with two versions of it, are two images.
+    out = fresh('out3b')
+    pairs = [('ubuntu', 'ok'), ('ubuntu', 'id:ubuntu-24.04-x86_64'),
+             ('freebsd', 'ok'), ('netbsd', 'ok'), ('openbsd', 'ok')]
+    st, text = run(repo, targets_file('t3b', pairs), out)
+    check('two targets of one OS: both images are collected',
+          st == 0 and 'ubuntu-2 ' in text and len(listing(out)) == 17 and
+          any('ubuntu-24.04-x86_64' in n for n in listing(out)) and
+          any('ubuntu-26.04-x86_64' in n for n in listing(out)), text)
 
     # A target that cannot be reached: the others are collected.
     out = fresh('out4')
@@ -209,11 +239,18 @@ try:
 
     # Files with the name of another system.
     out = fresh('out7')
-    st, text = run(repo, targets_file('t7', dict(ok4, linux='othername')),
+    st, text = run(repo, targets_file('t7', dict(ok4, ubuntu='othername')),
                    out)
-    check('wrong name: the image is refused with the missing names',
-          st == 3 and 'MISSING linux' in text and
-          'did not return strata-9.9.0-linux.tar.xz' in text, text)
+    check('wrong OS in the name: the image is refused',
+          st == 3 and 'MISSING ubuntu' in text and
+          'the target is ubuntu but the builder made the image '
+          'openbsd-8.0-amd64' in text, text)
+    out = fresh('out7b')
+    st, text = run(repo, targets_file('t7b', dict(ok4, freebsd='oldname')),
+                   out)
+    check('the old name without the version: the image is refused',
+          st == 3 and 'MISSING freebsd' in text and
+          'IMAGEID' in text and len(listing(out)) == 11, text)
 
     # A builder that returns no files.
     out = fresh('out8')
@@ -224,7 +261,7 @@ try:
 
     # A build that does not end is stopped by its limit.
     out = fresh('out9')
-    st, text = run(repo, targets_file('t9', {'linux': 'ok', 'netbsd': 'hang'}),
+    st, text = run(repo, targets_file('t9', {'ubuntu': 'ok', 'netbsd': 'hang'}),
                    out, '--build-timeout', '3')
     check('a build that does not end: stopped by its limit, others kept',
           st == 3 and 'MISSING netbsd' in text and 'timed out' in text and
@@ -232,7 +269,7 @@ try:
 
     # No images at all: the run stops and collects nothing.
     out = fresh('out10')
-    st, text = run(repo, targets_file('t10', {'linux': 'unreachable'}), out)
+    st, text = run(repo, targets_file('t10', {'ubuntu': 'unreachable'}), out)
     check('no image: exit 1 and nothing is collected',
           st == 1 and not os.path.exists(out) and
           'no image was made' in text, text)
@@ -283,14 +320,14 @@ try:
         check('file of targets: %s' % label,
               st == 1 and message in text and not os.path.exists(out), text)
 
-    bad('unknown system', 'target solaris\n', 'must be one of')
-    bad('unknown key', 'target linux\n  colour red\n', 'unknown key')
-    bad('no run line', 'target linux\n  workdir /x\n', 'no run line')
-    bad('no workdir line', 'target linux\n  run bash -s\n', 'no workdir line')
-    bad('relative workdir', 'target linux\n  run bash -s\n  workdir x\n',
+    bad('unknown OS', 'target solaris\n', 'must be one of')
+    bad('the old name linux is not an OS', 'target linux\n', 'must be one of')
+    bad('unknown key', 'target ubuntu\n  colour red\n', 'unknown key')
+    bad('no run line', 'target ubuntu\n  workdir /x\n', 'no run line')
+    bad('no workdir line', 'target ubuntu\n  run bash -s\n',
+        'no workdir line')
+    bad('relative workdir', 'target ubuntu\n  run bash -s\n  workdir x\n',
         'absolute path')
-    bad('a system twice', 'target linux\n  run a\n  workdir /x\n'
-        'target linux\n', 'named twice')
     bad('a key before a target', '  run bash -s\n', 'before the first target')
     bad('an empty file', '# nothing\n', 'names no target')
 

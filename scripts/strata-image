@@ -15,7 +15,9 @@
 # with Strata.  If not, see <https://www.gnu.org/licenses/>.
 #
 # Makes the install image of the system that it runs on: the tarball
-# strata-VERSION-SYSTEM.tar.xz, its checksum file and INSTALL-SYSTEM.txt.
+# strata-VERSION-IMAGEID.tar.xz, its checksum file and INSTALL-IMAGEID.txt.
+# IMAGEID names the system, its version and its architecture, for example
+# freebsd-15.0-amd64 (see scripts/platform/image-id).
 # It is the builder of one system: it needs no other computer, and it does
 # not know that any other system exists (see docs/BUILD-IMAGE-SYSTEM.txt and
 # docs/INSTALL-POLICY.txt).
@@ -44,6 +46,9 @@ root_dir="";
 jobs="$(platform_jobs)";
 dry_run="no";
 
+# The image id of this machine, read after the command line.
+image_id="";
+
 # These record what the tool has made, so that a failure removes only that.
 root_made="no";
 out_made="no";
@@ -56,14 +61,16 @@ function usage
     cat <<EOF
 usage: bash scripts/strata-image VERSION [OPTIONS]
 
-Makes the install image of this system (${platform_name}) from the annotated
-tag vVERSION of this clone: the tarball strata-VERSION-${platform_name}.tar.xz,
-its checksum file and INSTALL-${platform_name}.txt.
+Makes the install image of this system from the annotated tag vVERSION of
+this clone: the tarball strata-VERSION-IMAGEID.tar.xz, its checksum file and
+INSTALL-IMAGEID.txt.  IMAGEID is the system, its version and its
+architecture, for example freebsd-15.0-amd64: the image is for that system
+only.
 
-  VERSION       the release number X.Y.0, for example 2.5.0.
+  VERSION       the release number X.Y.0, for example 2.2.0.
   --out DIR     where the three files are put (default: the folder
-                strata-image-VERSION-${platform_name} in the current
-                directory).  It must not exist or must be empty.
+                strata-image-VERSION-IMAGEID in the current directory).
+                It must not exist or must be empty.
   --root DIR    the build root, outside the clone (default: the folder
                 strata-image-build-VERSION next to the clone).  It is removed
                 when the build succeeded, and it stays when the build failed.
@@ -159,11 +166,11 @@ while [ "${#}" -gt 0 ]; do
 done
 
 [ -n "${version}" ] ||
-    die "no version given.  Example: bash scripts/strata-image 2.5.0";
+    die "no version given.  Example: bash scripts/strata-image 2.2.0";
 
 if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
     die "the version must be X.Y.0, with digits for X and Y, for example" \
-        "2.5.0: not '${version}'.";
+        "2.2.0: not '${version}'.";
 fi
 
 case "${jobs}" in
@@ -171,6 +178,11 @@ case "${jobs}" in
         die "the number of jobs must be a positive number, not '${jobs}'.";
         ;;
 esac
+
+# The system of this machine must be one that has an install text.
+image_id="$("${BASH}" "${script_dir}/platform/image-id")" ||
+    die "no image id: an image is made only on a system that has an install" \
+        "text.";
 
 # The programs of the build that every system needs before anything else.
 for tool in git "${platform_tar}" xz python3; do
@@ -204,7 +216,7 @@ if ! tools_report="$("${BASH}" "${script_dir}/check-tools" --build --run \
 fi
 
 if [ -z "${out_dir}" ]; then
-    out_dir="strata-image-${version}-${platform_name}";
+    out_dir="strata-image-${version}-${image_id}";
 fi
 
 if [ -z "${root_dir}" ]; then
@@ -236,8 +248,8 @@ if [ -e "${out_dir}" ]; then
         die "${out_dir} is not empty: name another folder with --out.";
 fi
 
-name="strata-${version}-${platform_name}";
-echo "system:   ${platform_name}";
+name="strata-${version}-${image_id}";
+echo "system:   ${image_id}";
 echo "tag:      v${version}";
 echo "build:    ${root_dir}";
 echo "image:    ${out_dir}";
@@ -267,7 +279,7 @@ fi
 built="${root_dir}/release";
 tarball="${built}/${name}.tar.xz";
 sumfile="${tarball}.sha256";
-instructions="${built}/INSTALL-${platform_name}.txt";
+instructions="${built}/INSTALL-${image_id}.txt";
 
 for made in "${tarball}" "${sumfile}" "${instructions}"; do
     [ -f "${made}" ] || die "${made} was not made.";
@@ -291,6 +303,6 @@ finished="yes";
 echo "image-dir: ${out_dir}";
 echo "tarball: ${out_dir}/${name}.tar.xz";
 echo "checksum: ${out_dir}/${name}.tar.xz.sha256";
-echo "install: ${out_dir}/INSTALL-${platform_name}.txt";
+echo "install: ${out_dir}/INSTALL-${image_id}.txt";
 echo "sha256: $(cut -d' ' -f1 "${out_dir}/${name}.tar.xz.sha256")";
-echo "system: ${platform_name}";
+echo "system: ${image_id}";

@@ -20,7 +20,7 @@
 #     strata-release VERSION [--commit REV] [--jobs N] [--dry-run] [--help]
 #     strata-release VERSION --rebuild [--jobs N] [--dry-run]
 #
-# VERSION is the release number X.Y.0, for example 1.0.0 or 1.1.0.  The
+# VERSION is the release number X.Y.0, for example 2.2.0 or 2.3.0.  The
 # release is the first number.  The tool is a tool of the developers: it is
 # never shipped, and it never pushes, signs or contacts a network.  It makes
 # the manuals and their PDF files too (they are in every release), so it
@@ -56,6 +56,11 @@ build_root="${STRATA_BUILD_ROOT:-}";
 jobs="$(platform_jobs)";
 dry_run="no";
 
+# The image id of this machine (for example ubuntu-26.04-x86_64) names the
+# files of the release; it is read after the command line (see
+# scripts/platform/image-id).
+image_id="";
+
 # These record what the tool has made, so that a failure removes only that.
 tag_made="no";
 worktree="";
@@ -73,11 +78,13 @@ usage: strata-release VERSION [OPTIONS]
 
 Makes the annotated tag vVERSION on a commit, builds that tag in a scratch
 worktree, makes the manuals and their PDF files (it needs LaTeX), and makes
-the install tarball strata-VERSION-SYSTEM.tar.xz with its checksum file
-strata-VERSION-SYSTEM.tar.xz.sha256 and INSTALL-SYSTEM.txt.  A tarball
-without the manuals is a fatal error.
+the install tarball strata-VERSION-IMAGEID.tar.xz with its checksum file
+strata-VERSION-IMAGEID.tar.xz.sha256 and INSTALL-IMAGEID.txt.  IMAGEID names
+the system, its version and its architecture, for example
+ubuntu-26.04-x86_64 (see scripts/platform/image-id): a tarball is for the one
+system on which it was made.  A tarball without the manuals is a fatal error.
 
-  VERSION             the release number X.Y.0, for example 1.0.0 or 1.1.0.
+  VERSION             the release number X.Y.0, for example 2.2.0 or 2.3.0.
   --commit REV        the commit to tag (default HEAD).
   --rebuild           make the tarball again from the EXISTING annotated tag
                       vVERSION: no tag is made, moved or removed, and the
@@ -132,10 +139,10 @@ function cleanup
         removed="the tag v${version}${removed:+ and }${removed}";
     fi
 
-    if [ "${results_started}" = "yes" ]; then
-        made="${build_root}/release/strata-${version}-${platform_name}.tar.xz";
+    if [ "${results_started}" = "yes" ] && [ -n "${image_id}" ]; then
+        made="${build_root}/release/strata-${version}-${image_id}.tar.xz";
         rm -f -- "${made}" "${made}.sha256" \
-              "${build_root}/release/INSTALL-${platform_name}.txt";
+              "${build_root}/release/INSTALL-${image_id}.txt";
     fi
 
     if [ "${build_made}" = "yes" ]; then
@@ -214,13 +221,13 @@ while [ "${#}" -gt 0 ]; do
     esac
 done
 
-[ -n "${version}" ] || die "no version given.  Example: strata-release 1.0.0";
+[ -n "${version}" ] || die "no version given.  Example: strata-release 2.2.0";
 
 # Only a tag vX.Y.0 is read as a release by scripts/strata-version, so only
 # a version X.Y.0 is made.
 if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
     die "the version must be X.Y.0, with digits for X and Y, for example" \
-        "1.0.0 or 1.1.0 (scripts/strata-version reads only a tag named" \
+        "2.2.0 or 2.3.0 (scripts/strata-version reads only a tag named" \
         "vX.Y.0 as a release): not '${version}'.";
 fi
 
@@ -236,6 +243,11 @@ case "${jobs}" in
 esac
 
 major="${version%%.*}";
+
+# The system of this machine must be one that has an install text.
+image_id="$("${BASH}" "${script_dir}/platform/image-id")" ||
+    die "no image id: a release is made only on a system that has an" \
+        "install text (nothing was changed).";
 
 # The build root is the one of the environment, and there is no other way to
 # name it: the tarball and its checksum file are made in its directory release.
@@ -360,7 +372,7 @@ case "${project_dir}/" in
 esac
 
 # The tarball of this release is not made over another one.
-wanted="${build_root}/release/strata-${version}-${platform_name}.tar.xz";
+wanted="${build_root}/release/strata-${version}-${image_id}.tar.xz";
 for existing in "${wanted}" "${wanted}.sha256"; do
     [ ! -e "${existing}" ] ||
         die "${existing} exists already: remove it first (nothing was" \
@@ -420,7 +432,7 @@ if ! ( cd "${worktree}" &&
 fi
 
 built="${build_root}/release";
-name="strata-${version}-${platform_name}";
+name="strata-${version}-${image_id}";
 tarball="${built}/${name}.tar.xz";
 sumfile="${tarball}.sha256";
 
@@ -439,7 +451,7 @@ fi
 [ -f "${tarball}" ] || die "the tarball ${tarball} was not made.";
 [ -f "${sumfile}" ] || die "the checksum file ${sumfile} was not made.";
 
-instructions="${built}/INSTALL-${platform_name}.txt";
+instructions="${built}/INSTALL-${image_id}.txt";
 [ -f "${instructions}" ] ||
     die "the instructions ${instructions} were not made.";
 
@@ -486,8 +498,8 @@ if [ "${rebuild}" = "yes" ]; then
 else
     echo "Next, by hand (the tool pushes nothing):";
     echo "  git push github v${version}";
-    echo "  For each other system (freebsd, netbsd, openbsd), in a clone of";
-    echo "  the tag on that system:";
+    echo "  For each other system that has an install text (ubuntu, freebsd,";
+    echo "  netbsd, openbsd), in a clone of the tag on that system:";
     echo "    scripts/strata-release ${version} --rebuild";
     echo "  Then collect the files of all systems into one folder:";
     echo "    scripts/strata-collect-release ${version} OUTDIR DIR [DIR ...]";
