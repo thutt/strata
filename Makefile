@@ -80,13 +80,12 @@ include $(SRCROOT)/scripts/platform/warnings.mk
 ifeq ($(STRATA_BUILD_TYPE),release)
 OPT      = -O2 -DSTRATA_RELEASE
 else ifeq ($(STRATA_BUILD_TYPE),asan)
-# With the sanitizers GCC 15 says "argument 1 value is zero" of an allocation
-# whose size is usz(n) after n was tested to be more than zero (the range
-# that it follows through the instrumented code is wrong): the warning is
-# turned off for this build type only (WARNOFF comes after WARN).
+# The warnings that the sanitizers make wrong are turned off for this build
+# type only (WARNOFF comes after WARN; the list is WARN_ASAN_OFF of the
+# compiler, in scripts/platform/warnings.mk).
 OPT      = -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
            -DSTRATA_ASAN
-WARNOFF  = -Wno-alloc-zero
+WARNOFF  = $(WARN_ASAN_OFF)
 else ifeq ($(STRATA_BUILD_TYPE),debug)
 OPT      = -O0 -g -DSTRATA_DEBUG
 else
