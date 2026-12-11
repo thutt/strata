@@ -36,7 +36,7 @@ installed).  All other commands are executed as a user.
 
    As root, execute:
 
-       pkg_add bash git xz gtar
+       pkg_add bash git xz gtar--
 
    bash runs the scripts, git makes the clone, xz packs the tarball,
    and gtar is the GNU tar that the scripts use.
@@ -44,7 +44,7 @@ installed).  All other commands are executed as a user.
    Then install the programs that build Strata, its manuals and their PDF
    files.  As root, execute:
 
-       pkg_add gmake python3 png texlive_base ghostscript-- \
+       pkg_add gmake python%3 png texlive_base ghostscript-- \
            texlive_texmf-full hunspell libreoffice curl unzip-- cups
 
    If a package is not found, check the address in /etc/installurl.
