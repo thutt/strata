@@ -46,12 +46,18 @@ installed).  All other commands are executed as a user.
 
        pkg install gmake python3 pkgconf libX11 libXft freetype2 fontconfig \
            png tex-basic-engines tex-formats tex-dvipdfmx tex-kpathsea \
-           texlive-base dvipng ghostscript10 texlive-texmf poppler-utils \
-           hunspell en-hunspell en-mythes cups curl
+           texlive-base ghostscript10 texlive-texmf poppler-utils hunspell \
+           en-hunspell en-mythes cups curl
 
    If a package is not found, run pkg update first.
    The compiler of the base system (clang) is used; no package for it is
-   needed.
+   needed.  If a program of a package stops with
+
+       ld-elf.so.1: /lib/libc.so.7: version FBSD_1.9 required by ... not found
+
+   the packages of the repository are made for a newer release of FreeBSD than
+   the installed one.  Update FreeBSD to the newest release of the series 15
+   (see freebsd-update(8)) and install the package again.
 
    The packages of TeX Live are large: they need about 6 GB of free space
    in /usr/local, and the build needs about 1 GB more in the folder of the
