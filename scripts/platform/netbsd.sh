@@ -185,6 +185,7 @@ function platform_package
         dvipdfmx)             echo "dvipdfmx" ;;
         kpsewhich)            echo "kpathsea" ;;
         gs)                   echo "ghostscript-agpl" ;;
+        pdflscape.sty)        echo "tex-pdflscape" ;;
         pdf*)                 echo "poppler-utils" ;;
         lp)                   echo "cups-base" ;;
         aspell|hunspell)      echo "hunspell hunspell-en_US" ;;
@@ -198,7 +199,6 @@ function platform_package
         ulem.sty)             echo "tex-ulem" ;;
         xcolor.sty)           echo "tex-xcolor" ;;
         setspace.sty)         echo "tex-setspace" ;;
-        pdflscape.sty)        echo "tex-pdflscape" ;;
         fancyhdr.sty)         echo "tex-fancyhdr" ;;
         lmodern.sty)          echo "tex-lm" ;;
         ptmr8t.tfm)           echo "tex-times" ;;
