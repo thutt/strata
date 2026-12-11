@@ -263,7 +263,8 @@ check_tools="${project_dir}/scripts/check-tools";
     die "${check_tools} is not there: the tools of the manual cannot be" \
         "checked.";
 
-if ! tools_report="$("${check_tools}" --build --run --quiet 2>&1)"; then
+if ! tools_report="$("${BASH}" "${check_tools}" --build --run --quiet \
+                         2>&1)"; then
     echo "${tools_report}" >&2;
     die "the tools that make the manuals and their PDF files are missing" \
         "(see above): nothing was changed.";
