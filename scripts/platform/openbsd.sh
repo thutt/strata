@@ -18,6 +18,9 @@
 
 platform_name="openbsd"
 
+# The family of the packages: there is only the one of the BSD systems.
+platform_family="bsd"
+
 # The programs that are not found by the same name everywhere: make is GNU
 # make, and bash and GNU tar come from packages.
 platform_make="gmake"
