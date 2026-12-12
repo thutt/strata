@@ -364,7 +364,7 @@ try:
     family = subprocess.run(
         ['bash', '-c', '. "%s/scripts/platform/linux.sh"; '
          'echo "${platform_family}"' % project],
-        stdout=subprocess.PIPE).stdout.decode().strip()
+        stdout=subprocess.PIPE, timeout=60).stdout.decode().strip()
     if family != 'redhat':
         check('readme: every package that the script names is in an apt-get '
               'install line of README.txt',
