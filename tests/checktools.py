@@ -360,14 +360,20 @@ try:
         if l.strip().startswith('sudo apt-get install'):
             named.update(l.split()[3:])
     named.discard('--no-install-recommends')
-    check('readme: every package that the script names is in an apt-get '
-          'install line of README.txt',
-          len(packages) > 25 and packages <= named,
-          sorted(packages - named))
-    check('readme: the list of the script includes the packages that a '
-          'clean machine lacked', all(p in packages for p in (
-              'texlive-fonts-recommended', 'tex-gyre', 'bubblewrap',
-              'x11-utils', 'cups-client', 'unzip')), sorted(packages))
+    # README.txt names the packages of Debian and Ubuntu only.
+    family = subprocess.run(
+        ['bash', '-c', '. "%s/scripts/platform/linux.sh"; '
+         'echo "${platform_family}"' % project],
+        stdout=subprocess.PIPE).stdout.decode().strip()
+    if family != 'redhat':
+        check('readme: every package that the script names is in an apt-get '
+              'install line of README.txt',
+              len(packages) > 25 and packages <= named,
+              sorted(packages - named))
+        check('readme: the list of the script includes the packages that a '
+              'clean machine lacked', all(p in packages for p in (
+                  'texlive-fonts-recommended', 'tex-gyre', 'bubblewrap',
+                  'x11-utils', 'cups-client', 'unzip')), sorted(packages))
 finally:
     shutil.rmtree(wk, ignore_errors=True)
 

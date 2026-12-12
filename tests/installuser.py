@@ -510,7 +510,11 @@ TEX_FILES = {'standalone.cls': 'texlive-latex-extra',
              'phvb8t.tfm': 'texlive-fonts-recommended',
              'pplr8t.tfm': 'texlive-fonts-recommended',
              'tgtermes.sty': 'tex-gyre'}
-if not LINUX:
+REDHAT = hostsys.value('platform_family') == 'redhat'
+if REDHAT:
+    # The Printer brings its own pmboxdraw.sty, so the list has no row of it.
+    del TEX_FILES['pmboxdraw.sty']
+if not LINUX or REDHAT:
     TEX_FILES = {name: ' '.join(PACKAGES[name]) for name in TEX_FILES}
 
 for fname, pkg in sorted(TEX_FILES.items()):
