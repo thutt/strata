@@ -163,6 +163,50 @@ def texinputs(keep):
     return 'TEXINPUTS=%s\nexport TEXINPUTS\n' % ':'.join(parts)
 
 
+PROBE = (r'\documentclass[12pt]{extarticle}' + '\n' +
+         r'\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}' + '\n' +
+         r'\usepackage{lmodern,textcomp,pmboxdraw,amsmath,amssymb}' + '\n' +
+         r'\usepackage[normalem]{ulem}\usepackage{graphicx}' + '\n' +
+         r'\usepackage{adjustbox,xcolor,tikz,longtable,setspace,needspace}' +
+         '\n' + r'\usepackage{atbegshi,xspace,lscape,pdflscape,fancyhdr,multicol,'
+         r'array}' + '\n' + r'\begin{document}x\end{document}' + '\n')
+_needed = []
+
+
+def needed_folders():
+    """The folders of the LaTeX tree that the documents of the Editor load
+    files from: a run of LaTeX on a document with the packages of its
+    preamble, with the files that it read recorded.  A search path of only
+    these folders is short.  One of every folder of the tree but one is
+    thousands of elements, and a run of LaTeX then takes seconds on a system
+    where the search of a path is slow (OpenBSD), more than the limit of the
+    Editor."""
+    if not _needed:
+        d = os.path.join(tmp, 'probe')
+        os.makedirs(d, exist_ok=True)
+
+        with open(os.path.join(d, 'probe.tex'), 'w') as f:
+            f.write(PROBE)
+
+        seen = set()
+
+        # The programs that make the pictures are latex and pdflatex.
+        for program in ('latex', 'pdflatex'):
+            subprocess.run([program, '-recorder', '-interaction=nonstopmode',
+                            'probe.tex'], cwd=d, capture_output=True,
+                           timeout=600)
+
+            with open(os.path.join(d, 'probe.fls')) as f:
+                for line in f:
+                    if line.startswith('INPUT ') and LATEX_TREE + '/' in line:
+                        rest = line.split(LATEX_TREE + '/', 1)[1]
+                        seen.add(rest.split('/', 1)[0])
+
+        _needed.extend(sorted(seen))
+
+    return _needed
+
+
 def folder(name, drop=(), leave_out=None, base_only=False, truncate=False):
     """A folder of stand-in programs: every real program that the Editor
     uses, except those in drop.  leave_out is the folder of the TeX tree
@@ -175,7 +219,7 @@ def folder(name, drop=(), leave_out=None, base_only=False, truncate=False):
     if base_only:
         keep = [x for x in allv if x in BASE_ONLY]
     else:
-        keep = [x for x in allv if x != leave_out]
+        keep = [x for x in needed_folders() if x != leave_out and x in allv]
     for n in ('pdflatex', 'latex', 'pdftoppm', 'pdfinfo', 'dvipng',
               'kpsewhich', 'gs', 'dvipdfmx'):
         real = shutil.which(n)
@@ -442,7 +486,7 @@ try:
     ok = r.settle()
     check('no standalone.cls: the markers are pictures, the equation, key '
           'cap and picture are text', ok and look(r) == 'PPTTT', (look(r),
-          r.screen()))
+          r.lines(), r.screen()))
     n = notices(r, 'standalone.cls')
     check('no standalone.cls: named once with texlive-latex-extra',
           len(n) == 1 and 'texlive-latex-extra' in n[0] and
