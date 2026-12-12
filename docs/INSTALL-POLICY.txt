@@ -189,7 +189,7 @@ lists the target.  The script is scripts/strata-install-tarball:
      and INSTALL-IMAGEID.txt, made from the template of the system,
      scripts/INSTALL-USER-OS.txt; a copy is left beside the tarball.
      IMAGEID is the image id of the machine (see the section THE IMAGE ID) and
-     OS is its first part: ubuntu, freebsd, netbsd or openbsd.
+     OS is its first part: ubuntu, fedora, rocky, freebsd, netbsd or openbsd.
   2. The tarball BUILD_DIR/strata-NAME-IMAGEID.tar.xz holds that directory as
      its only top-level entry.
   3. The file BUILD_DIR/strata-NAME-IMAGEID.tar.xz.sha256 holds the checksum,
@@ -467,11 +467,13 @@ id, is made on the machine that builds the image by scripts/platform/image-id:
 
     OS-OSVERSION-ARCH       for example ubuntu-26.04-x86_64
 
-  OS         ubuntu, freebsd, netbsd or openbsd: the systems that have an
-             install text, scripts/INSTALL-USER-OS.txt.  On Linux it is the ID
-             of /etc/os-release; any other Linux (debian, for example) is
-             refused with a message that lists the four.
-  OSVERSION  on Linux the VERSION_ID of /etc/os-release (26.04); on a BSD
+  OS         ubuntu, fedora, rocky, freebsd, netbsd or openbsd: the
+             systems that have an install text, scripts/INSTALL-USER-OS.txt.
+             On Linux it is the ID of /etc/os-release; any other Linux
+             (debian, for example) is refused with a message that lists the
+             six.
+  OSVERSION  on Linux the VERSION_ID of /etc/os-release (26.04, 45 or
+             10.3); on a BSD
              system the major and minor number of uname -r without a suffix
              (15.0-RELEASE-p3 is 15.0).
   ARCH       the output of uname -m, as it is (x86_64, amd64, aarch64), in
@@ -510,8 +512,8 @@ scripts/platform/image-id reads):
 
     scripts/strata-install-tarball --os ubuntu --revision 26.04 BUILD_DIR
 
-  --os OS         ubuntu, freebsd, netbsd or openbsd: the OS whose install
-                  text goes into the tarball.
+  --os OS         ubuntu, fedora, rocky, freebsd, netbsd or openbsd: the OS
+                  whose install text goes into the tarball.
   --revision REV  the version of that OS, for example 26.04 or 15.0: digits
                   and dots, starting with a digit.
 

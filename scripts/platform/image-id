@@ -20,12 +20,13 @@
 #
 #     OS-OSVERSION-ARCH        for example ubuntu-26.04-x86_64
 #
-#   OS         ubuntu, freebsd, netbsd or openbsd.  These are the systems
-#              that have an install text (scripts/INSTALL-USER-OS.txt).  On
-#              Linux it is the ID of /etc/os-release, which must be ubuntu.
-#   OSVERSION  on Linux the VERSION_ID of /etc/os-release (26.04); on the
-#              BSD systems the major and minor number of uname -r, without
-#              any suffix (15.0-RELEASE-p3 is 15.0).
+#   OS         ubuntu, fedora, rocky, freebsd, netbsd or openbsd.  These are
+#              the systems that have an install text
+#              (scripts/INSTALL-USER-OS.txt).  On Linux it is the ID of
+#              /etc/os-release, which must be ubuntu, fedora or rocky.
+#   OSVERSION  on Linux the VERSION_ID of /etc/os-release (26.04, 45 or
+#              10.3); on the BSD systems the major and minor number of
+#              uname -r, without any suffix (15.0-RELEASE-p3 is 15.0).
 #   ARCH       the output of uname -m, as it is (x86_64, amd64, aarch64).
 #
 # A tarball holds programs that were compiled on one system, so it is made
@@ -51,10 +52,11 @@
 # another system, names the OS and the revision of the tarball with these
 # variables (the options --os and --revision of strata-install-tarball,
 # strata-release and strata-image set them):
-#   STRATA_IMAGE_OS        ubuntu, freebsd, netbsd or openbsd: the system whose
-#                          install text the tarball gets.
-#   STRATA_IMAGE_REVISION  the version of that system, for example 26.04 or
-#                          15.0: digits and dots, starting with a digit.
+#   STRATA_IMAGE_OS        ubuntu, fedora, rocky, freebsd, netbsd or openbsd:
+#                          the system whose install text the tarball gets.
+#   STRATA_IMAGE_REVISION  the version of that system, for example 26.04,
+#                          10.3 or 15.0: digits and dots, starting with a
+#                          digit.
 # Each variable replaces its own part of the id; the architecture is always
 # that of the machine.  On a machine that has no id both are needed.  If the
 # OS is replaced by another one, the revision is needed too, because the
@@ -72,8 +74,9 @@ set -o pipefail;
 set -o nounset;
 set -o errexit;
 
-supported="ubuntu freebsd netbsd openbsd";
-id_pattern="^(ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-[a-z0-9_]+\$";
+supported="ubuntu fedora rocky freebsd netbsd openbsd";
+id_pattern="^(ubuntu|fedora|rocky|freebsd|netbsd|openbsd)-";
+id_pattern="${id_pattern}[0-9][0-9.]*-[a-z0-9_]+\$";
 only_os="no";
 certified_id="";
 table="$(dirname "${BASH_SOURCE[0]}")/certified";
@@ -186,7 +189,7 @@ function find_version
     local version="";
 
     case "${1}" in
-        ubuntu)
+        ubuntu|fedora|rocky)
             version="$(os_release_value VERSION_ID)";
             [ -n "${version}" ] ||
                 die "this system has no VERSION_ID in /etc/os-release.";
@@ -236,6 +239,8 @@ function certified_text
 
     case "${os}" in
         ubuntu)  name="Ubuntu" ;;
+        fedora)  name="Fedora" ;;
+        rocky)   name="Rocky Linux" ;;
         freebsd) name="FreeBSD" ;;
         netbsd)  name="NetBSD" ;;
         openbsd) name="OpenBSD" ;;

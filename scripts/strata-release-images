@@ -39,7 +39,8 @@ Options:
   --make-tag REV     make the annotated tag vVERSION on the commit REV first
                      (the tag is never moved or removed; it is an error if
                      it exists).  Without this option the tag must exist.
-  --allow-missing S  the OS S (ubuntu, freebsd, netbsd or openbsd) may fail:
+  --allow-missing S  the OS S (ubuntu, fedora, rocky, freebsd, netbsd or
+                     openbsd) may fail:
                      its failure is told but is not an error.  May be
                      repeated.
   --repo DIR         the repository that holds the tag (default: the one of
@@ -97,9 +98,9 @@ import tarfile
 import time
 
 here = os.path.dirname(os.path.abspath(__file__))
-OSES = ('ubuntu', 'freebsd', 'netbsd', 'openbsd')
-IMAGE_ID = re.compile(r'(?:ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-'
-                      r'[a-z0-9_]+')
+OSES = ('ubuntu', 'fedora', 'rocky', 'freebsd', 'netbsd', 'openbsd')
+IMAGE_ID = re.compile(r'(?:ubuntu|fedora|rocky|freebsd|netbsd|openbsd)-'
+                      r'[0-9][0-9.]*-[a-z0-9_]+')
 KEYS = ('run', 'workdir', 'before', 'builder')
 DEFAULT_BUILDER = ('bash scripts/strata-image @VERSION@ --out '
                    '@WORKDIR@/out --root @WORKDIR@/root')

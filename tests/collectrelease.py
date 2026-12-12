@@ -81,10 +81,14 @@ def make(folder, system, top=None, text=None, inside=None, sums=None):
         f.write(text)
 
 
-def run(out, *dirs, extra=()):
+def run(out, *dirs, extra=(), six=False):
+    # The release of these tests has four systems; the two of the Red Hat
+    # family are left out, unless the call is for all six.
+    left = () if six else ('--allow-missing', 'fedora',
+                           '--allow-missing', 'rocky')
     r = subprocess.run([sys.executable, '-I', '-B', tool, VERSION, out] +
-                       list(dirs) + list(extra), capture_output=True,
-                      text=True, timeout=120)
+                       list(dirs) + list(extra) + list(left),
+                       capture_output=True, text=True, timeout=120)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -149,6 +153,23 @@ try:
           'tested only' not in flat, index)
     check('the index is ASCII and has no line over 80 columns',
           index.isascii() and all(len(x) <= 80 for x in index.split('\n')))
+
+    # The Red Hat family: six systems are collected when all have an image.
+    six_out, six_in = fresh('out6'), fresh('in6')
+
+    for s in SYSTEMS + ('fedora-45-x86_64', 'rocky-10.3-x86_64'):
+        make(six_in, s)
+
+    st, text = run(six_out, six_in, six=True)
+    names = sorted(os.listdir(six_out)) if os.path.isdir(six_out) else []
+    check('all six images are collected (18 files, SHA256SUMS and the index)',
+          st == 0 and len(names) == 20, (text, names))
+    st, text = run(fresh('out6b'), six_in, extra=('--allow-missing', 'linux'),
+                   six=True)
+    check('--allow-missing takes only the six systems', st == 2, text)
+    st, text = run(fresh('out6c'), a, b, six=True)
+    check('without Fedora and Rocky images the release of six is refused',
+          st == 1 and 'fedora' in text and 'rocky' in text, text)
 
     # An OS that is missing.
     out = fresh('out2')

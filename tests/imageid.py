@@ -40,7 +40,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 tool = os.path.join(os.path.dirname(here), 'scripts', 'platform', 'image-id')
 fails = 0
 tmp = tempfile.mkdtemp(prefix='imageid')
-FORM = re.compile(r'^(ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-[a-z0-9_]+$')
+FORM = re.compile(r'^(ubuntu|fedora|rocky|freebsd|netbsd|openbsd)-'
+                  r'[0-9][0-9.]*-[a-z0-9_]+$')
 UBUNTU = 'NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\nVERSION_ID="26.04"\n'
 
 
@@ -88,6 +89,16 @@ try:
                        machine='aarch64')
     check('Ubuntu 24.04 on aarch64',
           st == 0 and out == 'ubuntu-24.04-aarch64', (st, out, err))
+    st, out, err = ask(osrelease='ID=fedora\nVERSION_ID=45\n')
+    check('Fedora 45 on x86_64', st == 0 and out == 'fedora-45-x86_64',
+          (st, out, err))
+    st, out, err = ask(osrelease='ID="rocky"\nID_LIKE="rhel centos fedora"\n'
+                       'VERSION_ID="10.3"\n', machine='aarch64')
+    check('Rocky Linux 10.3 on aarch64',
+          st == 0 and out == 'rocky-10.3-aarch64', (st, out, err))
+    st, out, err = ask(osrelease='ID=almalinux\nVERSION_ID="10.0"\n')
+    check('AlmaLinux has no install text and is refused',
+          st == 1 and out == '' and 'almalinux' in err, (st, out, err))
     st, out, err = ask(kernel='FreeBSD', release='15.0-RELEASE',
                        machine='amd64')
     check('FreeBSD 15.0-RELEASE is freebsd-15.0-amd64',
@@ -121,7 +132,8 @@ try:
     st, out, err = ask(osrelease='ID=debian\nVERSION_ID="13"\n')
     check('Debian has no install text and is refused with the list',
           st == 1 and out == '' and 'debian' in err and
-          'ubuntu, freebsd, netbsd, openbsd' in err, (st, out, err))
+          'ubuntu, fedora, rocky, freebsd, netbsd, openbsd' in err,
+          (st, out, err))
     st, out, err = ask(kernel='Darwin', release='24.1.0', machine='arm64')
     check('an unsupported kernel is refused', st == 1 and 'darwin' in err,
           (st, out, err))
@@ -279,7 +291,8 @@ try:
                        choice={'STRATA_IMAGE_OS': 'debian',
                                'STRATA_IMAGE_REVISION': '13'})
     check('choice: an OS that has no install text is refused with the list',
-          st == 1 and 'ubuntu, freebsd, netbsd, openbsd' in err,
+          st == 1 and
+          'ubuntu, fedora, rocky, freebsd, netbsd, openbsd' in err,
           (st, out, err))
     for bad in ('a b', '26/04', '.04', 'x', '26.04\n7'):
         st, out, err = ask(osrelease=DEBIAN,

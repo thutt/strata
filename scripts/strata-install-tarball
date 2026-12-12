@@ -40,9 +40,9 @@
 # The options name the OS and the revision of the tarball and of its install
 # text, for a person who makes the tarball on a system that has no image id
 # (for example Debian), or who wants the tarball for another system:
-#   --os OS            ubuntu, freebsd, netbsd or openbsd: the OS whose
-#                      install text (scripts/INSTALL-USER-OS.txt) goes into
-#                      the tarball.
+#   --os OS            ubuntu, fedora, rocky, freebsd, netbsd or openbsd: the
+#                      OS whose install text (scripts/INSTALL-USER-OS.txt)
+#                      goes into the tarball.
 #   --revision REV     the version of that OS, for example 26.04 or 15.0
 #                      (digits and dots, starting with a digit).
 # The architecture is always that of this machine.  Either option replaces

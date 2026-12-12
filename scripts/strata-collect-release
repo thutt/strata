@@ -29,7 +29,7 @@ VERSION in a clone of the tag).  Each run leaves three files in a folder:
 
 IMAGEID is OS-OSVERSION-ARCH, for example ubuntu-26.04-x86_64 or
 freebsd-15.0-amd64 (scripts/platform/image-id makes it).  OS is ubuntu,
-freebsd, netbsd or openbsd.  This tool looks for the files of every image of
+fedora, rocky, freebsd, netbsd or openbsd.  This tool looks for the files of every image of
 the version in the folders DIR, checks them, and copies them into the new
 folder OUTDIR, with a file SHA256SUMS for all the tarballs and a file
 RELEASE-INDEX.txt.  Nothing is pushed or signed.  The checks:
@@ -55,12 +55,14 @@ import sys
 import tarfile
 import textwrap
 
-OSES = ('ubuntu', 'freebsd', 'netbsd', 'openbsd')
-OS_NAMES = {'ubuntu': 'Ubuntu', 'freebsd': 'FreeBSD', 'netbsd': 'NetBSD',
-            'openbsd': 'OpenBSD'}
-CHECKS = {'ubuntu': 'sha256sum -c', 'freebsd': 'sha256sum -c',
+OSES = ('ubuntu', 'fedora', 'rocky', 'freebsd', 'netbsd', 'openbsd')
+OS_NAMES = {'ubuntu': 'Ubuntu', 'fedora': 'Fedora', 'rocky': 'Rocky Linux',
+            'freebsd': 'FreeBSD', 'netbsd': 'NetBSD', 'openbsd': 'OpenBSD'}
+CHECKS = {'ubuntu': 'sha256sum -c', 'fedora': 'sha256sum -c',
+          'rocky': 'sha256sum -c', 'freebsd': 'sha256sum -c',
           'netbsd': 'cksum -a sha256 -c', 'openbsd': 'sha256 -c'}
-IMAGE_ID = r'(?:ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-[a-z0-9_]+'
+IMAGE_ID = (r'(?:ubuntu|fedora|rocky|freebsd|netbsd|openbsd)-'
+            r'[0-9][0-9.]*-[a-z0-9_]+')
 IMAGE_ID_RE = re.compile('^' + IMAGE_ID + '$')
 
 
