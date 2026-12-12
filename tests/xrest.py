@@ -56,14 +56,41 @@ def asleep(pid):
     return one is None or one[0] in ('S', 'Z', 'X')
 
 
+def step(pid, seen, used):
+    """One sample of the process: the new count of samples in a row in which
+    it was blocked and had used no processor time since the first of them,
+    and the processor time of that first sample.  A process that is gone
+    counts as at rest for ever."""
+    if hostsys.process(pid) is None:
+        return SAMPLES, used
+
+    if not asleep(pid):
+        return 0, None
+
+    now = hostsys.cpu_seconds(pid)
+
+    if seen == 0 or now != used:
+        return 1, now
+
+    return seen + 1, used
+
+
 def at_rest(pid, limit=LIMIT):
     """Wait until the process is blocked for SAMPLES samples in a row, 20 ms
-    apart, or gone.  The result is False when the limit ended the wait."""
+    apart, or gone, and has used no processor time meanwhile.  The result is
+    False when the limit ended the wait.
+
+    The processor time is what makes the wait right on a machine where a
+    sample takes long (the BSD systems run ps for each one): a program that
+    works for 6 ms and sleeps for 10 ms is found asleep by most samples, and
+    8 in a row come by chance, but it has used processor time between the
+    first and the last of them."""
     end = time.time() + limit
     seen = 0
+    used = None
 
     while time.time() < end:
-        seen = seen + 1 if asleep(pid) else 0
+        seen, used = step(pid, seen, used)
 
         if seen >= SAMPLES:
             return True
@@ -79,6 +106,7 @@ def rest_screen(pid, screen, limit=LIMIT, quiet=0.2):
     seconds.  The result is the last screen."""
     end = time.time() + limit
     seen = 0
+    used = None
     last = screen()
     since = time.time()
 
@@ -89,8 +117,9 @@ def rest_screen(pid, screen, limit=LIMIT, quiet=0.2):
             last = s
             since = time.time()
             seen = 0
+            used = None
         elif time.time() - since >= quiet:
-            seen = seen + 1 if asleep(pid) else 0
+            seen, used = step(pid, seen, used)
 
             if seen >= SAMPLES:
                 return s
