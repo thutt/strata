@@ -1,0 +1,14 @@
+# The systems for which an install image is certified.  This file is the only
+# place with the list: the tools that make an image, its install text and the
+# index of a release read it, and so does the documentation that names it.
+# See scripts/platform/image-id --certified.
+#
+# A line is the image id, a colon and the words that name the certified
+# systems, as they are printed after "A computer that runs".  An image that
+# has no line here is certified for the system of its own name only, for
+# example "FreeBSD 15.0 on amd64".  A system is added here only after the
+# install text of the image has been followed from its first line on it.
+#
+# The image of Ubuntu 26.04 was followed on Ubuntu 24.04, Ubuntu 26.04 and
+# Debian 13 (work item W203; the older runs are in W200).
+ubuntu-26.04-x86_64: Ubuntu 24.04, Ubuntu 26.04 or Debian 13 on x86_64

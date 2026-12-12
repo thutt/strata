@@ -53,6 +53,7 @@ import re
 import shutil
 import sys
 import tarfile
+import textwrap
 
 OSES = ('ubuntu', 'freebsd', 'netbsd', 'openbsd')
 OS_NAMES = {'ubuntu': 'Ubuntu', 'freebsd': 'FreeBSD', 'netbsd': 'NetBSD',
@@ -73,6 +74,23 @@ def image_text(image):
     Ubuntu 26.04 on x86_64."""
     os_name, version, arch = image.split('-', 2)
     return '%s %s on %s' % (OS_NAMES[os_name], version, arch)
+
+
+def certified_text(image):
+    """The words that name the systems for which an image is certified: the
+    line of the file scripts/platform/certified, which is the only place with
+    the list, or the system of the image itself."""
+    table = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         'platform', 'certified')
+    prefix = image + ': '
+
+    if os.path.isfile(table):
+        with open(table) as f:
+            for line in f.read().split('\n'):
+                if line.startswith(prefix):
+                    return line[len(prefix):].strip()
+
+    return image_text(image)
 
 
 def sha256_of(path):
@@ -184,17 +202,21 @@ def check_image(version, image, paths, problems):
 def index_text(version, rows):
     """The text of RELEASE-INDEX.txt: ASCII, lines of 80 columns at most."""
     out = ['STRATA %s: THE FILES OF THIS RELEASE' % version, '',
-           'Take the files of your system.  A tarball is for one version of',
-           'one system on one kind of processor: its programs were compiled',
-           'there, and it is not tested on any other.  Put the tarball, its',
-           '.sha256 file and its INSTALL file in one folder and follow the',
-           'text of the INSTALL file.  SHA256SUMS holds the SHA-256 of every',
-           'tarball.', '']
+           'Take the files of your system.  The programs of a tarball were',
+           'compiled on one version of one system on one kind of processor.',
+           'A tarball is certified only for the systems that are named under',
+           'its title below, and is not tested on any other.  Put the',
+           'tarball, its .sha256 file and its INSTALL file in one folder and',
+           'follow the text of the INSTALL file.  SHA256SUMS holds the',
+           'SHA-256 of every tarball.', '']
 
     for image, size, digest in rows:
         name = 'strata-%s-%s' % (version, image)
-        out += ['%s' % image_text(image),
-                '  tarball:       %s.tar.xz (%d bytes)' % (name, size),
+        out += ['%s' % image_text(image)]
+        out += textwrap.wrap('certified for: ' + certified_text(image),
+                             width=78, initial_indent='  ',
+                             subsequent_indent='                 ')
+        out += ['  tarball:       %s.tar.xz (%d bytes)' % (name, size),
                 '  checksum file: %s.tar.xz.sha256' % name,
                 '  instructions:  INSTALL-%s.txt' % image,
                 '  SHA-256:', '    %s' % digest,

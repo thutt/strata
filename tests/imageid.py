@@ -155,6 +155,77 @@ try:
     st, out, err = ask(image='ubuntu-26.04')
     check('an id without the architecture is refused', st == 1, (st, out, err))
 
+    # The systems for which an image is certified (--certified).  The file
+    # scripts/platform/certified is the only place with the list.
+    table = os.path.join(os.path.dirname(tool), 'certified')
+    lines = [x for x in open(table).read().split('\n')
+             if x != '' and not x.startswith('#')]
+    entries = {}
+
+    for x in lines:
+        key, sep, words = x.partition(': ')
+        entries[key] = words
+
+    check('the table has well formed lines only: an image id, a colon, a '
+          'space and words, and no id twice',
+          len(entries) == len(lines) and
+          all(FORM.match(k) is not None and words != '' and
+              words.isascii() and len(k + ': ' + words) <= 80
+              for k, words in entries.items()), lines)
+    certified = entries.get('ubuntu-26.04-x86_64', '')
+    st, out, err = ask(args=('--certified', 'ubuntu-26.04-x86_64'))
+    check('--certified: the Ubuntu 26.04 image is certified for the systems '
+          'of its line of the table, which include Debian 13',
+          st == 0 and out == certified and 'Debian 13' in out and
+          'Ubuntu 24.04' in out and 'Ubuntu 26.04' in out, (st, out, err))
+    st, out, err = ask(args=('--certified', 'ubuntu-24.04-x86_64'))
+    check('--certified: an image that has no line is certified for its own '
+          'system only', st == 0 and out == 'Ubuntu 24.04 on x86_64',
+          (st, out, err))
+    st, out, err = ask(args=('--certified', 'ubuntu-26.04-aarch64'))
+    check('--certified: the same version on another processor has no line',
+          st == 0 and out == 'Ubuntu 26.04 on aarch64', (st, out, err))
+
+    for image, words in (('freebsd-15.0-amd64', 'FreeBSD 15.0 on amd64'),
+                         ('netbsd-11.1-amd64', 'NetBSD 11.1 on amd64'),
+                         ('openbsd-8.0-amd64', 'OpenBSD 8.0 on amd64')):
+        st, out, err = ask(args=('--certified', image))
+        check('--certified: %s is certified for its own system only' % image,
+              st == 0 and out == words, (st, out, err))
+
+    st, out, err = ask(args=('--certified', 'linux-6.8-x86_64'))
+    check('--certified: an id of the old kind is refused',
+          st == 1 and 'not an image id' in err, (st, out, err))
+    st, out, err = ask(args=('--certified',))
+    check('--certified: without an id it is refused',
+          st == 1 and 'needs an image id' in err, (st, out, err))
+    st, out, err = ask(kernel='Darwin', release='24.1.0', machine='arm64',
+                       args=('--certified', 'ubuntu-26.04-x86_64'))
+    check('--certified does not look at the machine: it answers on any '
+          'system', st == 0 and out == certified, (st, out, err))
+
+    # The list of the certified systems is in one place only.
+    words = certified
+    root = os.path.dirname(here)
+    elsewhere = []
+
+    for base, dirs, files in os.walk(os.path.join(root, 'scripts')):
+        for fn in files:
+            path = os.path.join(base, fn)
+
+            if path == table or fn.endswith('.pyc'):
+                continue
+
+            try:
+                if words in open(path, errors='replace').read():
+                    elsewhere.append(os.path.relpath(path, root))
+            except OSError:
+                pass
+
+    check('the list of the certified systems of the Ubuntu image is in '
+          'scripts/platform/certified and in no other file of scripts/',
+          words != '' and elsewhere == [], elsewhere)
+
     # The real machine: an id of the right form, or the refusal.
     real = subprocess.run(['bash', tool], capture_output=True, text=True,
                           timeout=60, env={'PATH': os.environ['PATH']})
