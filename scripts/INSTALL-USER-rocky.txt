@@ -25,6 +25,9 @@ WHAT YOU NEED
 
   - The tarball strata-@NAME@.tar.xz and its checksum file
     strata-@NAME@.tar.xz.sha256, both in the same directory.
+  - Free disk space: Strata itself needs 30 MB and the tarball 12 MB.
+    The packages that Strata uses (LaTeX, the libraries and the like)
+    need about 1.1 GB more on a Rocky Linux that has none of them.
   - A terminal.  The graphical version of Strata also needs a graphical
     desktop.
 
@@ -37,8 +40,8 @@ BEFORE YOU START
        sudo dnf install -y epel-release dnf-plugins-core
        sudo dnf config-manager --set-enabled crb
 
-   The thesaurus of the Tools menu and the programs of the X11 tests have no
-   package on Rocky Linux, so they are not available.
+   The thesaurus of the Tools menu has no package on Rocky Linux, so it is
+   not available.
 
 
 1. CHECK THE DOWNLOAD

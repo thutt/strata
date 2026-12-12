@@ -192,6 +192,8 @@ image_arch="${image_version#*-}"
 image_version="${image_version%%-*}"
 case "${image_os}" in
     ubuntu)  image_os_name="Ubuntu" ;;
+    fedora)  image_os_name="Fedora" ;;
+    rocky)   image_os_name="Rocky Linux" ;;
     freebsd) image_os_name="FreeBSD" ;;
     netbsd)  image_os_name="NetBSD" ;;
     openbsd) image_os_name="OpenBSD" ;;

@@ -105,10 +105,13 @@ if [ "${platform_family}" = "redhat" ]; then
     platform_packages_of="Fedora and Rocky Linux"
     platform_installer="packages"
     platform_manager="dnf"
+    # The option strict=0 skips the packages that the repositories of the
+    # system do not have (the programs of the X11 tests on Rocky Linux), which
+    # check-tools tells in a note.
     platform_install_command="sudo dnf install --setopt=install_weak_deps=False"
+    platform_install_command="${platform_install_command} --setopt=strict=0"
     platform_install_failed="If a package is not found, run sudo dnf \
-makecache first; on Rocky Linux the repositories CRB and EPEL must be \
-enabled (see the install text)."
+makecache (Rocky: CRB, EPEL)."
     platform_include_dirs=(/usr/include /usr/local/include)
     platform_prereqs="platform/redhat.prereqs"
 fi
@@ -219,7 +222,7 @@ function platform_package
         pplr8t.tfm) echo "texlive-palatino" ;;
         tgtermes.sty) echo "texlive-tex-gyre" ;;
         "aspell or hunspell") echo "hunspell hunspell-en-US" ;;
-        "${platform_thesaurus_dir}") echo "-" ;;
+        "${platform_thesaurus_dir}") echo "mythes-en" ;;
         libX11.so.*) echo "libX11" ;;
         libXft.so.*) echo "libXft" ;;
         *) echo "${2}" ;;
@@ -239,9 +242,10 @@ function platform_install_packages
 function platform_doctor_intro
 {
     if [ "${platform_family}" = "redhat" ]; then
-        echo "Optional programs, files and libraries that Strata can use"
-        echo "(Fedora and Rocky Linux package names).  What is missing is"
-        echo "listed below with the package and with what is lost without it."
+        echo "Optional programs, files and libraries that Strata can use" \
+             "(Fedora"
+        echo "and Rocky Linux package names).  What is missing is listed below"
+        echo "with the package and with what is lost without it."
 
         return 0
     fi

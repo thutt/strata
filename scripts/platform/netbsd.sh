@@ -21,6 +21,9 @@
 
 platform_name="netbsd"
 
+# The family of the packages: there is only the one of the BSD systems.
+platform_family="bsd"
+
 # The programs that are not found by the same name everywhere.
 platform_make="gmake"
 platform_bash="/usr/pkg/bin/bash"

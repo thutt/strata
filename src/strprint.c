@@ -207,15 +207,13 @@ set_tex_inputs(void)
     char own[PATH_MAX];
     char path[PATH_MAX];
     const char *old = getenv("TEXINPUTS");
-    ssize_t k = readlink("/proc/self/exe", self, sizeof self - 1);
     char *slash;
     size_t n;
 
-    if (k <= 0) {
+    if (platform_self_path(self, sizeof self) <= 0) {
         return;
     }
 
-    self[k] = '\0';
     slash = strrchr(self, '/');
 
     if (slash == NULL) {

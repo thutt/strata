@@ -151,6 +151,15 @@ function line
             printf '  %-9s %s (package %s): %s\n' "optional" "${name}" \
                    "${package}" "${what}"
             ;;
+        note)
+            # An item that some systems of the Red Hat family have no package
+            # for: it is told, it is no error, and its package is added to the
+            # command, which skips what the repositories do not have.
+            optional_count=$((optional_count + 1))
+            remember_package "${package}"
+            printf '  %-9s %s (package %s, if the repositories have it): %s\n' \
+                   "note" "${name}" "${package}" "${what}"
+            ;;
     esac
 }
 
@@ -170,6 +179,8 @@ function report
         line ok "${name}" "${package}" "${what}"
     elif [ "${need}" = "required" ]; then
         line MISSING "${name}" "${package}" "${what}"
+    elif [ "${need}" = "rhnote" ]; then
+        line note "${name}" "${package}" "${what}"
     else
         line optional "${name}" "${package}" "${what}"
     fi
@@ -313,10 +324,19 @@ function check_tests
 {
     say
     say "To run the TESTS:"
-    need_program required Xvfb xvfb "the X11 tests run on a virtual display"
-    need_program required xdotool xdotool "the X11 tests type keys with it"
-    need_program required xwd x11-apps "the X11 tests take screenshots"
-    need_program required xwininfo x11-utils \
+
+    # The programs of the X11 tests have no package on some systems of the Red
+    # Hat family (Rocky Linux 10): there they are told in a note, not an error.
+    local xneed="required"
+
+    if [ "${platform_family:-debian}" = "redhat" ]; then
+        xneed="rhnote"
+    fi
+
+    need_program "${xneed}" Xvfb xvfb "the X11 tests run on a virtual display"
+    need_program "${xneed}" xdotool xdotool "the X11 tests type keys with it"
+    need_program "${xneed}" xwd x11-apps "the X11 tests take screenshots"
+    need_program "${xneed}" xwininfo x11-utils \
         "the install test finds the window of the installed X11 Editor"
     if [ "${platform_has_bwrap}" = "yes" ]; then
         need_program required bwrap bubblewrap \
@@ -404,8 +424,18 @@ function check_run
         "the TeX Gyre fonts of the font list (numbers 15 to 18)"
     need_one_program required aspell hunspell "hunspell hunspell-en-us" \
         "the spell check (aspell with aspell-en does as well)"
-    need_directory required "${platform_thesaurus_dir}" mythes-en-us \
+
+    # Rocky Linux has no package of the thesaurus, so on the Red Hat family
+    # the thesaurus is a note.
+    local thes_need="required"
+
+    if [ "${platform_family:-debian}" = "redhat" ]; then
+        thes_need="rhnote"
+    fi
+
+    need_directory "${thes_need}" "${platform_thesaurus_dir}" mythes-en-us \
         "the thesaurus"
+
     need_library required libX11.so.6 libx11-6 "the X11 version"
     need_library required libXft.so.2 libxft2 "the X11 version"
     need_program optional lp cups-client "sending a print to a printer"

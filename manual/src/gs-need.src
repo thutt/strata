@@ -163,8 +163,8 @@ Linux 10.3.  The window version needs the packages {c:libX11}, {c:libXft},
 {c:texlive-latex}, {c:texlive-dvipdfmx} and {c:texlive-kpathsea}, with one
 package for each style or font of TeX; the full list is the file
 {c:scripts/platform/redhat.prereqs}.  The spell check needs the packages
-{c:hunspell} and {c:hunspell-en-US}.  There is no package of the thesaurus
-data.  The package of the LaTeX file {c:pmboxdraw.sty} does not exist either,
+{c:hunspell} and {c:hunspell-en-US}.  The thesaurus data is the package
+{c:mythes-en} (Fedora only; Rocky Linux has none).  The package of the LaTeX file {c:pmboxdraw.sty} does not exist either,
 and Strata brings its own copy.  On Rocky Linux the repositories CRB and EPEL
 must be enabled first, as an administrator:
 .code

@@ -32,6 +32,7 @@ EXEMPT = (
     ('manual/challenge/pictures/pages.txt', 'data of a picture'),
     ('samples/fonts/specimen.txt', 'the text of a sample of fonts'),
     ('COPYING', 'the text of the license, of other people'),
+    ('tex/', 'the LaTeX files of the Printer, with their own license'),
     ('docs/probe/out-deep.txt', 'a print of the earlier product, of other '
      'people'),
     ('docs/probe/out-deep2.txt', 'a print of the earlier product, of other '

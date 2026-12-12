@@ -25,6 +25,9 @@ WHAT YOU NEED
 
   - The tarball strata-@NAME@.tar.xz and its checksum file
     strata-@NAME@.tar.xz.sha256, both in the same directory.
+  - Free disk space: Strata itself needs 30 MB and the tarball 12 MB.
+    The packages that Strata uses (LaTeX, the libraries and the like)
+    need about 720 MB more on a Fedora Linux that has none of them.
   - A terminal.  The graphical version of Strata also needs a graphical
     desktop.
 
@@ -32,8 +35,7 @@ WHAT YOU NEED
 BEFORE YOU START
 
    The repositories of Fedora Linux have every package that Strata uses.
-   No repository has to be enabled.  The thesaurus of the Tools menu has
-   no package on Fedora Linux, so it is not available.
+   No repository has to be enabled.
 
 
 1. CHECK THE DOWNLOAD
