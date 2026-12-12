@@ -1,0 +1,85 @@
+Strata is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+Strata is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with Strata.  If not, see <https://www.gnu.org/licenses/>.
+
+STRATA ON THE RED HAT FAMILY: FEDORA 45 AND ROCKY LINUX 10.3
+
+This text records how Strata is supported on Fedora 45 and Rocky Linux
+10.3, what the first native builds found, and what is still open.  It is the
+survey and the result of the work W202 on the branch development-2.3-redhat.
+
+
+1. HOW THE SUPPORT IS BUILT
+
+  - The platform is linux.  The family (debian or redhat) is found in
+    scripts/platform/linux.sh from the words ID and ID_LIKE of
+    /etc/os-release.  rhel, fedora, centos, rocky and almalinux give redhat.
+    The variable STRATA_OS_RELEASE names another file, and
+    STRATA_TEST_PLATFORM set to linux or to redhat forces the family.
+  - The packages come from scripts/platform/redhat.prereqs, and
+    platform_package in linux.sh maps the names of the checks of
+    check-tools to RPM packages.  The install command is
+    sudo dnf install --setopt=install_weak_deps=False --setopt=strict=0;
+    strict=0 skips a package that the repositories do not have.
+  - The image ids are fedora-45-ARCH and rocky-10.3-ARCH
+    (scripts/platform/image-id).  CentOS Stream, RHEL and AlmaLinux are
+    refused.
+  - The install texts are scripts/INSTALL-USER-fedora.txt and
+    scripts/INSTALL-USER-rocky.txt; the build texts are
+    docs/BUILD-IMAGE-fedora.txt and docs/BUILD-IMAGE-rocky.txt.
+
+
+2. WHAT THE SYSTEMS NEED THAT UBUNTU DOES NOT
+
+  - Rocky Linux needs the repositories CRB and EPEL:
+        sudo dnf install -y epel-release dnf-plugins-core
+        sudo dnf config-manager --set-enabled crb
+    Fedora needs no repository to be enabled.
+  - texlive-latex does not bring geometry, amsmath, amssymb and dvips on
+    Fedora: the packages texlive-geometry, texlive-amsmath,
+    texlive-amsfonts and texlive-dvips are in the list.
+  - No package has pmboxdraw.sty.  The Printer brings its own copy in the
+    folder tex (installed as share/strata/tex) and puts it first in
+    TEXINPUTS.
+  - Rocky Linux 10 has no package of the thesaurus (mythes), Xvfb,
+    xdotool, xwd or xwininfo.  Fedora has all of them.  The X11 tests
+    therefore cannot run on Rocky Linux 10.3.
+  - Space of the prerequisites: about 720 MB on Fedora 45 and about 1.1 GB
+    on Rocky Linux 10.3, measured on VMs with the vendor image and nothing
+    else.
+
+
+3. WHAT THE NATIVE TRIAL FOUND
+
+  - The first image build on Fedora stopped because strata-install-tarball
+    had no name for the system; fixed.
+  - check-tools called the test programs of X11 an error on Rocky Linux;
+    they are a note now.
+  - Install, user and root, the question of the packages with --yes, the
+    removal, strprint with a PDF file, str, strata-doctor: all worked on
+    both systems.  The X11 Editor showed its window under Xvfb on Fedora.
+  - tests/copyright.py, tests/releaseimages.py, tests/platformrules.py,
+    tests/installtarball.py, tests/installuser.py: the tests assumed the
+    systems of the earlier release and are adapted.
+
+
+4. STILL OPEN (SEE THE REPORT OF W202)
+
+  - Fedora can disable euler.map in updmap.cfg; pdflatex then stops with
+    "Font eufm10 not found".  Remedy: sudo updmap-sys --enable Map=euler.map.
+    The check of check-tools for it (check_font_map on development-3) is
+    not ported.
+  - The compiler gcc 16 of Fedora stops tests/edtest.c with -Werror in
+    some build types (a variable that is set and not used); the fix is the
+    commit 5b126d0 of development-3 and is not ported.
+  - The test of installtarball that sh refuses the install script is
+    skipped on systems where sh is bash.
