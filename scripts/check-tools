@@ -122,6 +122,15 @@ function line
 
     package="$(platform_package "${name}" "${3}")"
 
+    # An item that the system has no package for is told and is no error.
+    if [ "${package}" = "-" ] && [ "${state}" != "ok" ]; then
+        optional_count=$((optional_count + 1))
+        printf '  %-9s %s: no package in the repositories here: %s\n' \
+               "note" "${name}" "${what}"
+
+        return 0
+    fi
+
     case "${state}" in
         ok)
             say "$(printf '  %-9s %s' "ok" "${name}")"

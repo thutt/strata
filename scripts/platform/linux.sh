@@ -13,10 +13,13 @@
 # You should have received a copy of the GNU General Public License along
 # with Strata.  If not, see <https://www.gnu.org/licenses/>.
 #
-# What the scripts of Strata need to know of Linux (Debian and Ubuntu).  This
-# file is sourced by scripts/setup, strata-build, check-tools, strata-doctor
-# and strata-install; it is installed as share/strata/platform.sh.  The
-# names of other systems are in the files next to this one.
+# What the scripts of Strata need to know of Linux: Debian and Ubuntu (apt),
+# and the Red Hat family (Fedora, Rocky Linux, AlmaLinux, CentOS Stream and
+# RHEL; dnf).  This file is sourced by scripts/setup, strata-build,
+# check-tools, strata-doctor and strata-install; it is installed as
+# share/strata/platform.sh.  The names of other systems are in the files
+# next to this one.  The two families differ in their packages only: the
+# programs of Strata are the same.
 
 platform_name="linux"
 
@@ -55,10 +58,71 @@ platform_prereqs="prereqs.list"
 # Whether the tests that need bwrap can run on this system.
 platform_has_bwrap="yes"
 
+# The family of this system.  It is redhat when a word of ID or ID_LIKE in
+# the file /etc/os-release (or in the file that the variable STRATA_OS_RELEASE
+# names) is rhel, fedora, centos, rocky or almalinux, and debian for every
+# other system.  The tests set STRATA_TEST_PLATFORM to linux or to redhat to
+# stand in for a system of one family on a machine of the other.
+platform_family="debian"
+
+case "${STRATA_TEST_PLATFORM:-}" in
+    linux)
+        platform_family="debian"
+        ;;
+    redhat)
+        platform_family="redhat"
+        ;;
+    *)
+        platform_os_release="${STRATA_OS_RELEASE:-/etc/os-release}"
+
+        if [ -r "${platform_os_release}" ]; then
+            while IFS= read -r platform_line; do
+                case "${platform_line}" in
+                    ID=*|ID_LIKE=*)
+                        platform_line="${platform_line#*=}"
+                        platform_line="${platform_line//[\"\']/}"
+
+                        for platform_word in ${platform_line}; do
+                            case "${platform_word}" in
+                                rhel|fedora|centos|rocky|almalinux)
+                                    platform_family="redhat"
+                                    ;;
+                            esac
+                        done
+                        ;;
+                esac
+            done < "${platform_os_release}"
+        fi
+        ;;
+esac
+
+unset platform_os_release platform_line platform_word
+
+# The Red Hat family: the packages are RPM packages, installed with dnf by
+# the installer "packages" (the list of what Strata can use is its own).
+if [ "${platform_family}" = "redhat" ]; then
+    platform_system="Fedora or Rocky Linux"
+    platform_packages_of="Fedora and Rocky Linux"
+    platform_installer="packages"
+    platform_manager="dnf"
+    platform_install_command="sudo dnf install --setopt=install_weak_deps=False"
+    platform_install_failed="If a package is not found, run sudo dnf \
+makecache first; on Rocky Linux the repositories CRB and EPEL must be \
+enabled (see the install text)."
+    platform_include_dirs=(/usr/include /usr/local/include)
+    platform_prereqs="platform/redhat.prereqs"
+fi
+
 
 # Prints what check-tools says about an install of packages that fails.
 function platform_check_failed
 {
+    if [ "${platform_family}" = "redhat" ]; then
+        echo "${platform_install_failed}"
+
+        return 0
+    fi
+
     echo "If it fails with 404 Not Found, the package index is old: run" \
          "sudo apt-get update"
     echo "and repeat the command."
@@ -103,16 +167,79 @@ function platform_have_library
 
 
 # Prints the package that holds the item ${1} of check-tools; ${2} is the
-# name of the package of Debian and Ubuntu.
+# name of the package of Debian and Ubuntu.  A minus sign says that the Red
+# Hat family has no package for the item.
 function platform_package
 {
-    echo "${2}"
+    if [ "${platform_family}" != "redhat" ]; then
+        echo "${2}"
+
+        return 0
+    fi
+
+    case "${1}" in
+        "cc or gcc") echo "gcc" ;;
+        make|git|python3|curl|unzip|xdotool|bubblewrap|dvipng|hunspell)
+            echo "${1}" ;;
+        X11/Xlib.h) echo "libX11-devel" ;;
+        X11/Xft/Xft.h) echo "libXft-devel" ;;
+        freetype2/ft2build.h) echo "freetype-devel" ;;
+        fontconfig/fontconfig.h) echo "fontconfig-devel" ;;
+        png.h) echo "libpng-devel" ;;
+        Xvfb) echo "xorg-x11-server-Xvfb" ;;
+        xwd) echo "xorg-x11-apps" ;;
+        xwininfo) echo "xorg-x11-utils" ;;
+        pdftotext|pdfinfo|pdftoppm|pdffonts) echo "poppler-utils" ;;
+        lp) echo "cups-client" ;;
+        gs) echo "ghostscript" ;;
+        pdflatex|latex) echo "texlive-latex" ;;
+        dvipdfmx) echo "texlive-dvipdfmx" ;;
+        kpsewhich) echo "texlive-kpathsea" ;;
+        dvipng) echo "texlive-dvipng" ;;
+        adjustbox.sty) echo "texlive-adjustbox" ;;
+        needspace.sty) echo "texlive-needspace" ;;
+        extarticle.cls) echo "texlive-extsizes" ;;
+        pmboxdraw.sty) echo "-" ;;
+        standalone.cls) echo "texlive-standalone" ;;
+        tikz.sty) echo "texlive-pgf" ;;
+        ulem.sty) echo "texlive-ulem" ;;
+        xcolor.sty) echo "texlive-xcolor" ;;
+        setspace.sty) echo "texlive-setspace" ;;
+        pdflscape.sty) echo "texlive-pdflscape" ;;
+        fancyhdr.sty) echo "texlive-fancyhdr" ;;
+        lmodern.sty) echo "texlive-lm" ;;
+        ptmr8t.tfm) echo "texlive-times" ;;
+        phvb8t.tfm) echo "texlive-helvetic" ;;
+        pplr8t.tfm) echo "texlive-palatino" ;;
+        tgtermes.sty) echo "texlive-tex-gyre" ;;
+        "aspell or hunspell") echo "hunspell hunspell-en-US" ;;
+        "${platform_thesaurus_dir}") echo "-" ;;
+        libX11.so.*) echo "libX11" ;;
+        libXft.so.*) echo "libXft" ;;
+        *) echo "${2}" ;;
+    esac
+}
+
+
+# Installs the packages ${@} on the Red Hat family, without the weak
+# dependencies, which would add many packages that Strata does not use.
+function platform_install_packages
+{
+    dnf install -y --setopt=install_weak_deps=False "${@}"
 }
 
 
 # Prints the lines that introduce the report of strata-doctor.
 function platform_doctor_intro
 {
+    if [ "${platform_family}" = "redhat" ]; then
+        echo "Optional programs, files and libraries that Strata can use"
+        echo "(Fedora and Rocky Linux package names).  What is missing is"
+        echo "listed below with the package and with what is lost without it."
+
+        return 0
+    fi
+
     echo "Optional programs, files and libraries that Strata can use (Debian"
     echo "and Ubuntu package names; they are the same on Ubuntu 24.04 and"
     echo "26.04).  What is missing is listed below with the package and with"

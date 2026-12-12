@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Logic Magicians Software
+#
+# The list of the optional programs, files and libraries that Strata can use,
+# for the Red Hat family (Fedora, Rocky Linux, AlmaLinux, CentOS Stream and
+# RHEL), with the names of its packages (see scripts/prereqs.list for the
+# format; the items are the same).  It is installed as share/strata/
+# prereqs.list on these systems.  The thesaurus (the folder
+# /usr/share/mythes) has no package in the repositories of Fedora and Rocky
+# Linux, so it is not in this list.  The LaTeX package pmboxdraw is not in
+# the list either: the Printer brings its own copy.
+#
+prog|pdflatex|texlive-latex|printing to a PDF file or to a printer
+prog|latex|texlive-latex|Preview, and equations and LaTeX markers as images
+prog|dvipdfmx|texlive-dvipdfmx|printing to a PDF file or to a printer
+prog|dvipng|texlive-dvipng|equations as images in the window version
+prog|pdftoppm|poppler-utils|pictures, LaTeX markers and styled keycaps (window)
+prog|pdfinfo|poppler-utils|the size of the pictures of LaTeX markers (window)
+prog|gs|ghostscript|pictures from PDF and EPS files
+prog|kpsewhich|texlive-kpathsea|finding the LaTeX fonts
+oneof|aspell/hunspell|hunspell hunspell-en-US|the spell check
+prog|lp|cups-client|printing on a printer
+prog|lpstat|cups-client|the list of printer queues in Setup
+prog|curl|curl|installing a font (Install Now)
+prog|unzip|unzip|installing a font (Install Now)
+tex|lmodern.sty|texlive-lm|the default LaTeX fonts
+tex|fancyhdr.sty|texlive-fancyhdr|headers, footers and the table of contents
+tex|adjustbox.sty|texlive-adjustbox|tables of the Printer
+tex|standalone.cls|texlive-standalone|equations and LaTeX markers as images
+tex|needspace.sty|texlive-needspace|printing to a PDF file
+tex|extarticle.cls|texlive-extsizes|printing to a PDF file
+tex|tikz.sty|texlive-pgf|borders and pictures
+tex|ulem.sty|texlive-ulem|underlined text in a print
+tex|xcolor.sty|texlive-xcolor|colours in a print
+tex|setspace.sty|texlive-setspace|the line spacing of a print
+tex|pdflscape.sty|texlive-pdflscape|pages printed sideways
+tex|ptmr8t.tfm|texlive-times|the font Times of a print
+tex|phvb8t.tfm|texlive-helvetic|the font Helvetica of a print
+tex|pplr8t.tfm|texlive-palatino|the font Palatino of a print
+tex|tgtermes.sty|texlive-tex-gyre|the TeX Gyre fonts of the font list
+library|libX11.so|libX11|the X11 version of the Editor
+library|libXft.so|libXft|the X11 version of the Editor
+library|libfreetype.so|freetype|the X11 version of the Editor
+library|libfontconfig.so|fontconfig|the X11 version of the Editor
+library|libpng.so|libpng|the X11 version of the Editor
+tex|geometry.sty|texlive-geometry|the page of a print
+tex|amsmath.sty|texlive-amsmath|equations in a print
+tex|amssymb.sty|texlive-amsfonts|equations in a print
+tex|8r.enc|texlive-dvips|the encoding of the PostScript fonts of a print

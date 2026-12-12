@@ -19,12 +19,18 @@
 # This is the one place of the scripts that asks the machine what it is; it
 # runs no program, so that it works with an empty PATH.
 # Run it as: bash scripts/platform/name
-# The tests of the install with apt set STRATA_TEST_PLATFORM to linux, so that
-# they run on every system.
+# The tests of the install with apt set STRATA_TEST_PLATFORM to linux, and
+# those of the install with dnf set it to redhat (the Red Hat family is the
+# platform linux with other packages), so that they run on every system.
 #
 set -o pipefail;
 set -o nounset;
 set -o errexit;
+
+if [ "${STRATA_TEST_PLATFORM:-}" = "redhat" ]; then
+    echo "linux";
+    exit 0;
+fi
 
 if [ -n "${STRATA_TEST_PLATFORM:-}" ]; then
     echo "${STRATA_TEST_PLATFORM}";
