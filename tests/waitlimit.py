@@ -51,7 +51,7 @@ import hostsys
 
 with open(hostsys.PREREQS) as _f:
     tex_package = [ln.split('|')[2] for ln in _f
-                   if ln.startswith('tex|pmboxdraw.sty|')][0]
+                   if ln.startswith('tex|needspace.sty|')][0]
 import time
 
 here = os.path.dirname(os.path.abspath(__file__))

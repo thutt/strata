@@ -37,8 +37,8 @@ BEFORE YOU START
        sudo dnf install -y epel-release dnf-plugins-core
        sudo dnf config-manager --set-enabled crb
 
-   The thesaurus of the Tools menu and the programs of the X11 tests have no
-   package on Rocky Linux, so they are not available.
+   The thesaurus of the Tools menu has no package on Rocky Linux, so it is
+   not available.
 
 
 1. CHECK THE DOWNLOAD

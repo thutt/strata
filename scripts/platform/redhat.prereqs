@@ -37,6 +37,7 @@ tex|ptmr8t.tfm|texlive-times|the font Times of a print
 tex|phvb8t.tfm|texlive-helvetic|the font Helvetica of a print
 tex|pplr8t.tfm|texlive-palatino|the font Palatino of a print
 tex|tgtermes.sty|texlive-tex-gyre|the TeX Gyre fonts of the font list
+dir|/usr/share/mythes|mythes-en|the thesaurus (Tools, Thesaurus)
 library|libX11.so|libX11|the X11 version of the Editor
 library|libXft.so|libXft|the X11 version of the Editor
 library|libfreetype.so|freetype|the X11 version of the Editor

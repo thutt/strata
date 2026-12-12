@@ -32,8 +32,7 @@ WHAT YOU NEED
 BEFORE YOU START
 
    The repositories of Fedora Linux have every package that Strata uses.
-   No repository has to be enabled.  The thesaurus of the Tools menu has
-   no package on Fedora Linux, so it is not available.
+   No repository has to be enabled.
 
 
 1. CHECK THE DOWNLOAD

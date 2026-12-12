@@ -223,7 +223,7 @@ function platform_package
         pplr8t.tfm) echo "texlive-palatino" ;;
         tgtermes.sty) echo "texlive-tex-gyre" ;;
         "aspell or hunspell") echo "hunspell hunspell-en-US" ;;
-        "${platform_thesaurus_dir}") echo "-" ;;
+        "${platform_thesaurus_dir}") echo "mythes-en" ;;
         libX11.so.*) echo "libX11" ;;
         libXft.so.*) echo "libXft" ;;
         *) echo "${2}" ;;

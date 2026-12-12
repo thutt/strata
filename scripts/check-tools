@@ -424,8 +424,18 @@ function check_run
         "the TeX Gyre fonts of the font list (numbers 15 to 18)"
     need_one_program required aspell hunspell "hunspell hunspell-en-us" \
         "the spell check (aspell with aspell-en does as well)"
-    need_directory required "${platform_thesaurus_dir}" mythes-en-us \
+
+    # Rocky Linux has no package of the thesaurus, so on the Red Hat family
+    # the thesaurus is a note.
+    local thes_need="required"
+
+    if [ "${platform_family:-debian}" = "redhat" ]; then
+        thes_need="rhnote"
+    fi
+
+    need_directory "${thes_need}" "${platform_thesaurus_dir}" mythes-en-us \
         "the thesaurus"
+
     need_library required libX11.so.6 libx11-6 "the X11 version"
     need_library required libXft.so.2 libxft2 "the X11 version"
     need_program optional lp cups-client "sending a print to a printer"
