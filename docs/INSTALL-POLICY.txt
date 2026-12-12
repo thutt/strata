@@ -94,7 +94,8 @@ The cases
      package and what is lost without it, then the number of items, a
      sentence that Strata runs without them, and the command for an
      administrator (sudo apt-get install --no-install-recommends PACKAGES)
-     and the hint about "404 Not Found".  The LaTeX files that the Printer
+     and the hint about a failed install (404, or a package not found).
+     The LaTeX files that the Printer
      and the pictures need are in the list as well (standalone.cls,
      extarticle.cls, adjustbox.sty, ...), with their packages, because a
      machine with texlive-latex-base alone lacks them, and so is pdfinfo.
@@ -476,11 +477,25 @@ id, is made on the machine that builds the image by scripts/platform/image-id:
   ARCH       the output of uname -m, as it is (x86_64, amd64, aarch64), in
              lower case.
 
-A tarball is for exactly that version of that system on that processor, and
-it is tested on no other: nothing says that it runs on a newer or an older
-version.  The install text says so too (the line "A computer that runs ...").
-Another version of a system, or another processor, has an image of its own,
-made on a machine of that kind.  The tools never guess the id: strata-release,
+A tarball is compiled on exactly that version of that system on that
+processor.  It is certified for that system, and for the systems that the
+file scripts/platform/certified names for its id, and it is tested on no
+other: nothing says that it runs on a newer or an older version.  Certified
+means that the install text of the image was followed from its first line on
+that system, and that the programs ran there.  The file
+scripts/platform/certified is the only place with the list: a line is an
+image id, a colon and the words that name the systems (an image that has no
+line is certified for its own system only), and scripts/platform/image-id
+--certified IMAGEID prints them.  The install text (the line "A computer that
+runs ..."), the index of a release (RELEASE-INDEX.txt) and the tests read the
+list from there.  The Ubuntu 26.04 image on x86_64 is certified for Ubuntu
+24.04, Ubuntu 26.04 and Debian 13 (owner decision, 2026-12-11; the runs are
+in r2.5.0/W200 and W203 of the work files).  What was not tried is not
+certified: Debian 12 and Ubuntu 22.04 have a glibc older than the one that
+the program dviview needs (GLIBC_2.38), and the Red Hat family has no install
+text yet.  Another version of a system, or another processor, has an image of
+its own, made on a machine of that kind.  The tools never guess the id:
+strata-release,
 strata-image and strata-install-tarball ask scripts/platform/image-id, and
 strata-collect-release and strata-release-images read it from the names of
 the files.  The tests may set STRATA_TEST_IMAGE_ID (an id of the form above)

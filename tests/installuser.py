@@ -379,7 +379,8 @@ def only_block_lines(block):
              'with', 'what is lost without it.',
              'needs one reports that it is missing when the feature is used.',
              'An administrator installs the packages with:',
-             'If it fails with 404 Not Found, run sudo apt-get update first.',
+             'If it fails (404, or a package not found), run sudo apt-get '
+             'update first.',
              'package names).  What is missing is listed below with the '
              'package and', 'with what is lost without it.',
              hostsys.value('platform_install_failed'),
