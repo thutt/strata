@@ -66,7 +66,8 @@ build = os.environ.get('STRATA_BUILD_DIR', '')
 
 HEAD = ('Optional programs, files and libraries that Strata can use '
         '(Debian')
-LAST_MISSING = 'If it fails with 404 Not Found, run sudo apt-get update first.'
+LAST_MISSING = ('If it fails (404, or a package not found), run sudo apt-get '
+                'update first.')
 LAST_FINE = ('Nothing is missing: every program that Strata can use is '
              'there.')
 BASICS = ('uniq expr od comm fold stat getconf perl bash sh yes cp tail cat '

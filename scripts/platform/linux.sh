@@ -37,7 +37,7 @@ platform_packages_of="Debian and Ubuntu"
 platform_installer="apt"
 platform_manager="apt"
 platform_install_command="sudo apt-get install --no-install-recommends"
-platform_install_failed="If it fails with 404 Not Found, run \
+platform_install_failed="If it fails (404, or a package not found), run \
 sudo apt-get update first."
 
 # The folders in which Strata looks for a program (src/platform_linux.c).

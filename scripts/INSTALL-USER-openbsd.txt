@@ -9,9 +9,10 @@ type it exactly as shown, in a terminal, and press Enter.
 WHAT YOU NEED
 
   - A computer that runs @SYSTEM@.
-    This tarball was compiled on that system and is tested only on
-    it.  For another system, another version of it or another kind
-    of processor, take the tarball that is made for that one.
+    This tarball was compiled on @BUILT@ and is certified
+    only for the systems that the line above names.  It is not tested on
+    any other system, any other version of a system or any other kind of
+    processor: for another one, take the tarball that is made for it.
     The graphical version also needs the installation set xbase.
   - The tarball strata-@NAME@.tar.xz and its checksum file
     strata-@NAME@.tar.xz.sha256, both in the same directory.

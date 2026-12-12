@@ -28,14 +28,20 @@
 #              any suffix (15.0-RELEASE-p3 is 15.0).
 #   ARCH       the output of uname -m, as it is (x86_64, amd64, aarch64).
 #
-# A tarball holds programs that were compiled on one system, so it is for
-# one version of one system on one architecture, and it is not tested on any
-# other.  A system that has no install text is refused with a message that
-# lists the supported systems.
+# A tarball holds programs that were compiled on one system, so it is made
+# for one version of one system on one architecture.  It is certified for
+# that system and for the systems that the file scripts/platform/certified
+# names for its id, and it is not tested on any other.  A system that has no
+# install text is refused with a message that lists the supported systems.
 #
 # Run it as: bash scripts/platform/image-id [--os]
-# With --os only the first part is printed.  The exit status is 0 for an id,
-# 1 for a system that is not supported or a value that cannot be read.
+#            bash scripts/platform/image-id --certified IMAGEID
+# With --os only the first part is printed.  With --certified the words that
+# name the systems for which the image IMAGEID is certified are printed, from
+# the file scripts/platform/certified, or the system of the id itself (for
+# example "FreeBSD 15.0 on amd64") when the file has no line for it; the
+# machine is not looked at.  The exit status is 0 for an id, 1 for a system
+# that is not supported or a value that cannot be read.
 #
 # The tests set these variables so that a system can be made up:
 #   STRATA_TEST_IMAGE_ID      the id to print (it must have the form above).
@@ -50,6 +56,8 @@ set -o errexit;
 supported="ubuntu freebsd netbsd openbsd";
 id_pattern="^(ubuntu|freebsd|netbsd|openbsd)-[0-9][0-9.]*-[a-z0-9_]+\$";
 only_os="no";
+certified_id="";
+table="$(dirname "${BASH_SOURCE[0]}")/certified";
 
 
 # Stops with a message on the error output.
@@ -179,6 +187,45 @@ function find_version
 }
 
 
+# Prints the words that name the systems for which the image ${1} is
+# certified: the line of the table, or the system of the id itself.
+function certified_text
+{
+    local id="${1}";
+    local line="";
+    local os="";
+    local rest="";
+    local version="";
+    local arch="";
+    local name="";
+
+    if [ -r "${table}" ]; then
+        while IFS= read -r line; do
+            case "${line}" in
+                "${id}: "*)
+                    echo "${line#"${id}": }";
+                    return 0;
+                    ;;
+            esac
+        done < "${table}";
+    fi
+
+    os="${id%%-*}";
+    rest="${id#*-}";
+    version="${rest%%-*}";
+    arch="${rest#*-}";
+
+    case "${os}" in
+        ubuntu)  name="Ubuntu" ;;
+        freebsd) name="FreeBSD" ;;
+        netbsd)  name="NetBSD" ;;
+        openbsd) name="OpenBSD" ;;
+    esac
+
+    echo "${name} ${version} on ${arch}";
+}
+
+
 # Reads the command line.
 while [ "${#}" -gt 0 ]; do
     case "${1}" in
@@ -186,11 +233,26 @@ while [ "${#}" -gt 0 ]; do
             only_os="yes";
             shift;
             ;;
+        --certified)
+            [ "${#}" -ge 2 ] || die "--certified needs an image id.";
+            certified_id="${2}";
+            shift 2;
+            ;;
         *)
             die "unknown option: ${1}.";
             ;;
     esac
 done
+
+# The systems of an image that is named: the machine is not looked at.
+if [ -n "${certified_id}" ]; then
+    if ! [[ "${certified_id}" =~ ${id_pattern} ]]; then
+        die "not an image id: ${certified_id}.";
+    fi
+
+    certified_text "${certified_id}";
+    exit 0;
+fi
 
 # The tests may name the id.
 if [ -n "${STRATA_TEST_IMAGE_ID:-}" ]; then

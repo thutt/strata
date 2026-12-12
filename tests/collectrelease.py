@@ -128,6 +128,25 @@ try:
           'NetBSD 11.1 on amd64' in index and
           'OpenBSD 8.0 on amd64' in index and
           'one version of' in index, index)
+    table = {}
+    with open(os.path.join(os.path.dirname(here), 'scripts', 'platform',
+                           'certified')) as f:
+        for line in f.read().split('\n'):
+            key, sep, words = line.partition(': ')
+            if sep != '' and not line.startswith('#'):
+                table[key] = words
+    flat = ' '.join(index.split())
+    check('the index says for which systems each image is certified: the '
+          'line of scripts/platform/certified where there is one, else the '
+          'system of the image itself',
+          all(('certified for: ' + table.get(s, '')) in flat or
+              ('certified for: ' + {'ubuntu': 'Ubuntu', 'freebsd': 'FreeBSD',
+                                    'netbsd': 'NetBSD',
+                                    'openbsd': 'OpenBSD'}[s.split('-')[0]] +
+               ' ' + s.split('-')[1] + ' on ' + s.split('-')[2]) in flat
+              for s in SYSTEMS) and
+          'is not tested on any other' in flat and
+          'tested only' not in flat, index)
     check('the index is ASCII and has no line over 80 columns',
           index.isascii() and all(len(x) <= 80 for x in index.split('\n')))
 

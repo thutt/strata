@@ -129,8 +129,9 @@ image_id="$("${BASH}" "${script_dir}/platform/image-id")" ||
 image_os="$("${BASH}" "${script_dir}/platform/image-id" --os)"
 safe="${safe}-${image_id}"
 
-# The words of the install text that say for which system the tarball is, for
-# example "Ubuntu 26.04 on x86_64".
+# The words of the install text that say on which system the tarball was
+# compiled, for example "Ubuntu 26.04 on x86_64", and those that say for which
+# systems it is certified (the file scripts/platform/certified names them).
 image_version="${image_id#*-}"
 image_arch="${image_version#*-}"
 image_version="${image_version%%-*}"
@@ -141,7 +142,10 @@ case "${image_os}" in
     openbsd) image_os_name="OpenBSD" ;;
     *)       die "no name for the system ${image_os}." ;;
 esac
-system_text="${image_os_name} ${image_version} on ${image_arch}"
+built_text="${image_os_name} ${image_version} on ${image_arch}"
+system_text="$("${BASH}" "${script_dir}/platform/image-id" \
+               --certified "${image_id}")" ||
+    die "no list of the systems for ${image_id}."
 if [ "${build_type}" != "release" ]; then
     safe="${safe}-${build_type}"
 fi
@@ -177,6 +181,7 @@ made_stage="${stage}"
     --make-release "${stage}" --quiet
 # Each supported system has its own instructions for the reader.
 sed -e "s/@NAME@/${safe}/g" -e "s/@SYSTEM@/${system_text}/g" \
+    -e "s/@BUILT@/${built_text}/g" \
     "${script_dir}/INSTALL-USER-${image_os}.txt" \
     > "${stage}/${instructions}"
 chmod -- 644 "${stage}/${instructions}"

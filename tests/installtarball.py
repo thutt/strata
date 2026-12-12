@@ -364,11 +364,21 @@ check('install text: the names of the tarball and of its checksum file are in '
       'it and no place holder is left', (name + '.tar.xz') in text and
       (name + '.tar.xz.sha256') in text and '@NAME@' not in text and
       '@SYSTEM@' not in text)
-check('install text: it names the system, its version and the processor for '
-      'which the tarball was made (%s), and says that it is tested only '
-      'there' % _system_text,
-      ('runs ' + _system_text + '.') in text and
-      'tested only on' in text, text[:600])
+_certified = ''
+for _line in open(os.path.join(scripts, 'platform', 'certified')):
+    if _line.startswith(hostsys.IMAGE_ID + ': '):
+        _certified = _line[len(hostsys.IMAGE_ID) + 2:].strip()
+if _certified == '':
+    _certified = _system_text
+check('install text: it names the systems for which the tarball is '
+      'certified (%s: the line of scripts/platform/certified, or the system '
+      'of the tarball itself), the system on which it was compiled (%s), '
+      'and says that it is certified for those only' %
+      (_certified, _system_text),
+      ('runs ' + _certified + '.') in text and
+      ('compiled on ' + _system_text) in text and
+      'certified' in text and 'tested only on' not in text and
+      '@BUILT@' not in text, text[:700])
 check('name: the tarball is named after the image id %s, and the old name '
       'that ends in -linux, -freebsd, -netbsd or -openbsd is not made'
       % hostsys.IMAGE_ID, ('-' + hostsys.IMAGE_ID) in name and
@@ -379,7 +389,8 @@ check('install text: the step to run is bash strata-install, and sh '
       re.search(r'(?<![a-z])sh strata-install', text) is None)
 template = open(os.path.join(scripts, USER_TEXT)).read()
 shown = template.replace('@NAME@', 'development-1-230cb783').replace(
-    '@SYSTEM@', 'OpenBSD 15.10 on x86_64')
+    '@SYSTEM@', 'Ubuntu 24.04, Ubuntu 26.04 or Debian 13 on x86_64').replace(
+    '@BUILT@', 'OpenBSD 15.10 on x86_64')
 check('install text: only ASCII characters, and no line over 80 columns '
       'with the name of a release such as development-1-230cb783',
       all(b < 128 for b in install_txt) and
@@ -402,7 +413,8 @@ for system, commands in sorted(COMMANDS.items()):
     path = os.path.join(scripts, 'INSTALL-USER-%s.txt' % system)
     text = open(path).read() if os.path.isfile(path) else ''
     shown = text.replace('@NAME@', 'development-1-230cb783').replace(
-        '@SYSTEM@', 'OpenBSD 15.10 on x86_64')
+        '@SYSTEM@', 'Ubuntu 24.04, Ubuntu 26.04 or Debian 13 on x86_64'
+        ).replace('@BUILT@', 'OpenBSD 15.10 on x86_64')
     check('install text of %s: its commands, only ASCII and no line over 80 '
           'columns' % system, all(c in text for c in commands) and
           text.isascii() and all(len(x) <= 80 for x in shown.split('\n')),
