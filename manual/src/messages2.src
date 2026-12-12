@@ -289,6 +289,9 @@ Message | Meaning and what to do
  | number of the character in Unicode.  Choose another font ({n:print-fonts}) or
  | delete the character.  The same text is in the Error Log ({n:msg-errlog}).
 .end
+The messages that name an install command, such as {c:sudo apt install}, give
+the command of Debian and Ubuntu.  On the BSD systems install the same packages
+with the package manager of the system, as {x:bsd-systems} says.
 .h2 The Document Manager [msg-docmgr]
 .ix Messages, Document Manager
 .ix Document Manager, messages

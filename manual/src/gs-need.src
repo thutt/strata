@@ -23,10 +23,15 @@ chapter lists the software that they need, the desktops and the terminals that
 are known to work with the keys that each one keeps, and the alternative
 keybindings, which work in every one of them.
 .h2 Software prerequisites [software]
-Strata runs on Linux.  It was written and tested on Debian and Ubuntu on a PC
-with a 64-bit processor (x86-64), and it also runs on Windows 11 through WSL2
-with its Editor window.  Another distribution of Linux that has the same
-programs should work, but it has not been tested.
+Strata runs on Linux, on FreeBSD, on NetBSD and on OpenBSD.  It was written and
+tested on Debian and Ubuntu on a PC with a 64-bit processor (x86-64),
+and it also runs on Windows 11 through WSL2 with its Editor window.  The install
+tarball for Ubuntu is certified for Ubuntu 24.04, Ubuntu 26.04 and Debian 13
+on x86-64.  Under WSL2 use Ubuntu 24.04 or Ubuntu 26.04.  Strata was also
+tested on FreeBSD 15.0, NetBSD 11.1 and OpenBSD 8.0 on a PC with a 64-bit
+processor (amd64), and each of these systems has an install tarball of its own.
+Another distribution of Linux that has the same programs should work, but it
+has not been tested.
 .table 17 10 33
 Software | Required or optional | What needs it, and what is lost without it
 A terminal that reads UTF-8, or an X server | Required | The terminal version
@@ -111,6 +116,40 @@ The Printer | Prints a document through LaTeX, to a PDF file or to a printer
  of your system.  It is a program of its own, and the Editor starts it.
 The Viewer | Shows the pages of a Preview in a window of its own.
 .end
+.h2 The BSD systems [bsd-systems]
+The table above names the programs by their names on Debian and Ubuntu.  On the
+BSD systems the same programs come from the packages of the system, and the X
+Window System comes with the system.  The package names below are those of the
+versions that were tried.
+.h3 FreeBSD [bsd-freebsd]
+The packages of the window version are {c:libX11}, {c:libXft}, {c:freetype2},
+{c:fontconfig} and {c:png}.  The spell check needs the packages {c:hunspell} and
+{c:en-hunspell}.  The thesaurus data is the package {c:en-mythes}, which puts
+the files in {c:/usr/local/share/mythes}.  Install a package with
+{c:sudo pkg install}.
+.h3 NetBSD [bsd-netbsd]
+The X Window System is part of the installation sets and not of the packages:
+the set {c:xbase} is needed to run the window version.  The sets {c:xcomp} and
+{c:xserver} are needed only to build Strata and to run its tests.  The programs
+that Strata can use come from the packages {c:tex-latex-bin}, {c:dvipng},
+{c:poppler-utils}, {c:ghostscript-agpl}, {c:hunspell}, {c:hunspell-en_US},
+{c:cups-base} and {c:curl}, with one package for each style or font of TeX; the
+full list is the file {c:scripts/platform/netbsd.prereqs}.  The package
+{c:bash} is needed.  The English thesaurus is only in the package
+{c:libreoffice}, which is large.  Install a package with {c:sudo pkgin install},
+and note that {c:sudo} is a package on NetBSD.  The programs of the packages are
+in {c:/usr/pkg/bin}, which is the first directory that is searched for them.
+.h3 OpenBSD [bsd-openbsd]
+The X Window System is the set {c:xbase}, with {c:xfont} and {c:xserv}, that
+you choose when you install OpenBSD; it is not a package.  The programs that
+Strata can use come from the packages {c:texlive_base}, {c:texlive_texmf-full},
+{c:poppler-utils}, {c:ghostscript--}, {c:hunspell}, {c:cups}, {c:curl},
+{c:unzip--} and {c:bash}.  The American English dictionary is part of the
+package {c:hunspell}.  The English thesaurus data is in the package
+{c:libreoffice}, in the directory
+{c:/usr/local/lib/libreoffice/share/extensions/dict-en}.  Install a package
+with {c:doas pkg_add}; {c:doas} takes the place of {c:sudo} and is set in
+{c:/etc/doas.conf}.
 .h2 Desktops and window managers [desktops]
 A desktop or a window manager can keep some keys for itself, so that the Editor
 never receives them.  Every command that has a key can also be started in the
@@ -129,7 +168,9 @@ Reference Manual, and Print Preview work.  Writing files and the exchange
 between programs are slow under WSL2, most of all while the Printer writes its
 LaTeX file, so printing takes longer than on a Linux machine.  Keep your
 documents in the Linux file system, in your home directory, and not under
-{c:/mnt/c}.
+{c:/mnt/c}.  Install Ubuntu 24.04 or Ubuntu 26.04 under WSL2 and install Strata
+in it as on Ubuntu, with the tarball for Ubuntu.  The window version opens its
+window on the desktop of Windows.
 .h3 The X11 window with no window manager [desk-x11]
 The window version of the Editor, run with no window manager, receives every
 key of Strata.

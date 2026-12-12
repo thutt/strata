@@ -233,7 +233,7 @@ name {c:report} makes a new document called {c:report}.
 .ix Upper and lower case in names
 .ix File name, case
 The file system of the machine determines whether {c:Memo.doc} and {c:memo.doc}
-are the same name; on Linux they are two files.  Strata adds to this only two
+are the same name; on Linux and on the BSD systems they are two files.  Strata adds to this only two
 things.  The name of a template is looked for without regard to the case of
 its letters, so that {c:default.set} finds {c:DEFAULT.SET}
 ({n:file-templates-path}).  And the filters of the checklists and the test for a

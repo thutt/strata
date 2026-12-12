@@ -64,6 +64,9 @@ The spelling checker PROGRAM did not start for the language LANG: its
 The spelling checker stopped. | Spell Check, Spell Word | The checker ended in
  | | the middle of a check.  The check is ended; start it again.
 .end
+The package names in the messages are those of Debian and Ubuntu.  On the BSD
+systems the package of the dictionary has the name that the package manager of
+the system gives it, for example {c:en-hunspell} on FreeBSD.
 .h3 On the message line [msg-spell-line]
 .ix Message line, spell check
 .ix No misspelled word at the cursor
