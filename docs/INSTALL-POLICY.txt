@@ -501,6 +501,35 @@ strata-collect-release and strata-release-images read it from the names of
 the files.  The tests may set STRATA_TEST_IMAGE_ID (an id of the form above)
 and the variables of tests/imageid.py to make up a machine.
 
+A person who makes a tarball on a system that has no image id (Debian, for
+example), or who wants a tarball and its install text for another system than
+the one that makes them, names the OS and the revision with the options --os
+and --revision of strata-install-tarball, strata-release and strata-image
+(they set STRATA_IMAGE_OS and STRATA_IMAGE_REVISION, which
+scripts/platform/image-id reads):
+
+    scripts/strata-install-tarball --os ubuntu --revision 26.04 BUILD_DIR
+
+  --os OS         ubuntu, freebsd, netbsd or openbsd: the OS whose install
+                  text goes into the tarball.
+  --revision REV  the version of that OS, for example 26.04 or 15.0: digits
+                  and dots, starting with a digit.
+
+Either option replaces only its own part of the id; the architecture is
+always that of the machine.  On a machine that has no id both are needed, and
+a different OS needs its own revision too.  Nothing else is checked, and the
+tarball is not tested on the system that is named: if it does not work after
+it is installed, that is the responsibility of the person who chose the name
+(owner decision, 2026-12-11).  When the choice changes the id of the machine,
+the install text starts with a paragraph that says where the tarball was made
+and that it was not tested on the system that its name gives.  The tools of
+the release read the choice from the environment, so that strata-release and
+strata-image take the same two options.  The orchestrator strata-release-images
+needs no change for them: the builder line of a target of its targets file may
+carry the options (bash scripts/strata-image @VERSION@ --os ubuntu --revision
+26.04 --out @WORKDIR@/out --root @WORKDIR@/root), and the id of the image that
+comes back is read from its name, as for any other target.
+
 A RELEASE FOR SEVERAL SYSTEMS
 
 Strata is released for Ubuntu, FreeBSD, NetBSD and OpenBSD.  An install image
