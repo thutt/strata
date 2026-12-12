@@ -139,8 +139,11 @@ def start(dvi_dir, own=True, report=None):
         '--control', sock, '--ready-fd', str(wfd)]
     if own:
         args += ['--own', dvi_dir]
-    p = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL, pass_fds=(wfd,))
+    errname = os.path.join(dvi_dir, 'viewer.err')
+    with open(errname, 'w') as errf:
+        p = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL,
+            stderr=errf, pass_fds=(wfd,))
+    p.err_path = errname
     os.close(wfd)
     got = b''
     end = time.time() + LIMIT
@@ -158,6 +161,18 @@ def start(dvi_dir, own=True, report=None):
     return p, got == b'R\n'
 
 
+def why(p):
+    """What to show when a viewer did not start: whether it is running, its
+    exit status, what it wrote to the error output, and the window names."""
+    try:
+        with open(p.err_path) as f:
+            written = f.read()[-600:]
+    except OSError:
+        written = '(no error file)'
+
+    return 'status %s, error output: %s' % (p.poll(), written)
+
+
 def wait_title(win, part):
     return until(lambda: part in title(win))
 
@@ -171,7 +186,8 @@ try:
         f.write('this is not a DVI file\n')
 
     p, ready = start(a)
-    check('the viewer says R once its window is open and it listens', ready)
+    check('the viewer says R once its window is open and it listens', ready,
+          why(p))
     win = until(find_window)
     check('the window is open and shows page 1 of 3',
           bool(win) and wait_title(win, 'page 1/3'), title(win) if win else '')

@@ -871,7 +871,14 @@ check('install: a document that the build does not have is the committed one',
 # plain make is used.
 before_choice = set(os.listdir(build))
 arch = hostsys.IMAGE_ID.split('-', 2)[2]
-over_id = 'freebsd-15.0-' + arch
+# The chosen system must differ from the machine, else the choice changes
+# nothing and the paragraph is not added: FreeBSD 15.0 is the machine itself
+# on a FreeBSD 15.0 system, so NetBSD 11.1 is chosen there.
+if hostsys.IMAGE_ID.startswith('freebsd-15.0-'):
+    over_os, over_rev, over_name_text = 'netbsd', '11.1', 'NetBSD 11.1'
+else:
+    over_os, over_rev, over_name_text = 'freebsd', '15.0', 'FreeBSD 15.0'
+over_id = '%s-%s-%s' % (over_os, over_rev, arch)
 over_safe = re.sub(r'[^A-Za-z0-9._-]+', '-', version) + '-' + over_id
 if btype != 'release':
     over_safe += '-' + btype
@@ -903,7 +910,7 @@ def clean_over():
 
 clean_over()
 st, out = run([os.path.join(scripts, 'strata-install-tarball'), '--os',
-               'freebsd', '--revision', '15.0', build, btype], env, work)
+               over_os, '--revision', over_rev, build, btype], env, work)
 check('choice: --os and --revision name the tarball for that id (%s)' %
       os.path.basename(over_tar), st == 0 and os.path.isfile(over_tar) and
       sums_pass(over_tar + '.sha256', build), out)
@@ -913,12 +920,12 @@ check('choice: the install text beside the tarball is named for the chosen '
 inside = text_of(over_tar, over_name, over_text)
 check('choice: the tarball holds the one directory of that name with the '
       'install text of the chosen OS inside it',
-      inside is not None and 'FreeBSD 15.0 on %s' % arch in inside,
+      inside is not None and '%s on %s' % (over_name_text, arch) in inside,
       (inside or '')[:300])
 check('choice: the install text starts with the paragraph that says where '
       'the tarball was made and that it was not tested on the chosen system',
       inside is not None and inside.startswith('This tarball was made on ')
-      and 'not tested on FreeBSD 15.0' in inside.split('\n\n')[0],
+      and ('not tested on ' + over_name_text) in inside.split('\n\n')[0],
       (inside or '')[:300])
 check('choice: the paragraph is wrapped at 80 columns and has no space at '
       'the end of a line', inside is not None and
@@ -928,8 +935,8 @@ clean_over()
 
 # The environment variables are the way through the tools of a release.
 st, out = run([os.path.join(scripts, 'strata-install-tarball'), build,
-               btype], dict(env, STRATA_IMAGE_OS='freebsd',
-                            STRATA_IMAGE_REVISION='15.0'), work)
+               btype], dict(env, STRATA_IMAGE_OS=over_os,
+                            STRATA_IMAGE_REVISION=over_rev), work)
 check('choice: STRATA_IMAGE_OS and STRATA_IMAGE_REVISION do the same as the '
       'options', st == 0 and os.path.isfile(over_tar), out)
 clean_over()

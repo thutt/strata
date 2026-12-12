@@ -189,8 +189,16 @@ def one(number, name, preview):
               ed.screen.dump())
 
     ed.stall()
+    there = not ed.ended(0.2)
     check('%s: the Editor is there while its terminal does not read' % what,
-          not ed.ended(0.2))
+          there)
+
+    # An Editor that has ended already is reaped: there is no process to
+    # signal, and the failure above is the report.
+    if not there:
+        ed.close()
+        return
+
     os.kill(ed.pid, getattr(signal, name))
     ok = ed.ended(10)
     check('%s: the signal ends the Editor' % what, ok)

@@ -88,6 +88,35 @@ def process(pid):
     return fields[0], int(fields[1]), int(fields[2]), name
 
 
+def cpu_seconds(pid):
+    """The processor time that the process has used, in seconds, or None
+    when there is no such process.  Linux counts it in clock ticks in the
+    file stat; the BSD systems write it as M:SS.CC (H:MM:SS on a long one)
+    in the column time of ps."""
+    if os.path.isdir('/proc/self'):
+        try:
+            with open('/proc/%d/stat' % pid) as f:
+                fields = f.read().rsplit(')', 1)[1].split()
+        except (OSError, IndexError):
+            return None
+
+        return (int(fields[11]) + int(fields[12])) / os.sysconf('SC_CLK_TCK')
+
+    r = subprocess.run(['/bin/ps', '-o', 'time=', '-p', str(pid)],
+                       capture_output=True, text=True, timeout=60)
+    text = r.stdout.strip()
+
+    if text == '':
+        return None
+
+    seconds = 0.0
+
+    for part in text.replace('-', ':').split(':'):
+        seconds = seconds * 60 + float(part)
+
+    return seconds
+
+
 def processes():
     """Every process: its number, with what process() gives."""
     found = {}
