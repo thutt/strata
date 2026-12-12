@@ -187,8 +187,8 @@ function platform_package
         fontconfig/fontconfig.h) echo "fontconfig-devel" ;;
         png.h) echo "libpng-devel" ;;
         Xvfb) echo "xorg-x11-server-Xvfb" ;;
-        xwd) echo "xorg-x11-apps" ;;
-        xwininfo) echo "xorg-x11-utils" ;;
+        xwd) echo "xwd" ;;
+        xwininfo) echo "xwininfo" ;;
         pdftotext|pdfinfo|pdftoppm|pdffonts) echo "poppler-utils" ;;
         lp) echo "cups-client" ;;
         gs) echo "ghostscript" ;;
