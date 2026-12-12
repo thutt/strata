@@ -222,6 +222,8 @@ The layout under the prefix:
                                      them
   share/strata/templates/            the templates of New, in folders
                                      (envelopes, labels, letters)
+  share/strata/tex/                  the LaTeX package pmboxdraw, which the
+                                     Printer needs and several systems lack
   share/strata/manifest              every file and directory installed
   share/doc/strata/                  the licence, the README and the known
                                      issues
@@ -996,6 +998,7 @@ function install_from_tree
     local sample
     local tpl
     local tpl_rel
+    local tex
 
     if [ "${require_manuals}" = "yes" ]; then
         require_all_manuals
@@ -1064,6 +1067,15 @@ function install_from_tree
             put_file 644 "${tpl}" "${prefix}/share/strata/templates/${tpl_rel}"
         fi
     done < <(find "${tree_dir}/templates" -type f -name '*.doc' | sort)
+
+    # The LaTeX files that the Printer brings with it (the package
+    # pmboxdraw): strprint puts this folder first in its search path.
+    for tex in "${tree_dir}"/tex/*; do
+        if [ -f "${tex}" ]; then
+            put_file 644 "${tex}" \
+                     "${prefix}/share/strata/tex/$(basename "${tex}")"
+        fi
+    done
 
     # The manuals as PDF files, when the manual was built into the build
     # directory (the guides and cards, and the Reference Manual).
@@ -1387,6 +1399,7 @@ function show_installed
                   "share/strata/templates/envelopes|Templates of New, envelopes"
                   "share/strata/templates/labels/avery/us|Avery labels, US"
                   "share/strata/templates/labels/avery/a4|Avery labels, A4"
+                  "share/strata/tex|LaTeX files of the Printer"
                   "share/strata/tutorial|Documents of the Tutorial"
                   "share/strata/tutorial/pictures|Pictures of the Tutorial"
                   "share/strata|Help, version and the manifest"
