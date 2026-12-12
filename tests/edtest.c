@@ -1828,8 +1828,6 @@ title_page_tests(void)
     ed_layout(e);
     CHECK(doc_part_current(d, root, &part) != 0,
           "title page: a root without a block has no part");
-    ed_free(e);
-    doc_free(d);
 }
 
 

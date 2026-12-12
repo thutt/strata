@@ -231,15 +231,6 @@ function _strata_setup {
         _strata_asan_check "${sdir}" "${plat}" || return 1
     fi
 
-    # The leak detector of the sanitizer of NetBSD ends every program with a
-    # fatal error (it needs a way to stop the other threads that this system
-    # does not give it), so a test program fails at its exit.  A choice of
-    # the person who sets up is kept.
-    if [ "${btype}" = "asan" ] && [ "${plat}" = "netbsd" ] &&
-       [ -z "${ASAN_OPTIONS:-}" ]; then
-        export ASAN_OPTIONS="detect_leaks=0"
-    fi
-
     export STRATA_HOST_OS="${plat}" STRATA_DIR="${dir}" STRATA_ROOT="${root}"
     export STRATA_BUILD_TYPE="${btype}" STRATA_BUILD_ROOT="${target}"
     export STRATA_BUILD_DIR="${target}/${btype}"
