@@ -157,7 +157,9 @@ PRINT_ADMIN_DIR = {'linux': '/usr/sbin', 'netbsd': '/usr/pkg/sbin'}.get(
 VIEWER_DIR = {'linux': '/usr/bin', 'netbsd': '/usr/pkg/bin'}.get(
     NAME, '/usr/local/bin')
 EXAMPLE_VIEWER = VIEWER_DIR + '/evince'
-THESAURUS_PACKAGE = {'linux': 'mythes-en-us', 'netbsd': 'libreoffice',
+_LINUX_THESAURUS = ('mythes-en' if value('platform_family') == 'redhat'
+                    else 'mythes-en-us')
+THESAURUS_PACKAGE = {'linux': _LINUX_THESAURUS, 'netbsd': 'libreoffice',
                      'openbsd': 'libreoffice'}.get(NAME, 'en-mythes')
 SPELL_PACKAGES = {
     'linux': ('packages hunspell and hunspell-en-us', 'aspell and aspell-en'),

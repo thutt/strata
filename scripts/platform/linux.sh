@@ -111,8 +111,7 @@ if [ "${platform_family}" = "redhat" ]; then
     platform_install_command="sudo dnf install --setopt=install_weak_deps=False"
     platform_install_command="${platform_install_command} --setopt=strict=0"
     platform_install_failed="If a package is not found, run sudo dnf \
-makecache first; on Rocky Linux the repositories CRB and EPEL must be \
-enabled (see the install text)."
+makecache (Rocky: CRB, EPEL)."
     platform_include_dirs=(/usr/include /usr/local/include)
     platform_prereqs="platform/redhat.prereqs"
 fi
@@ -243,9 +242,10 @@ function platform_install_packages
 function platform_doctor_intro
 {
     if [ "${platform_family}" = "redhat" ]; then
-        echo "Optional programs, files and libraries that Strata can use"
-        echo "(Fedora and Rocky Linux package names).  What is missing is"
-        echo "listed below with the package and with what is lost without it."
+        echo "Optional programs, files and libraries that Strata can use" \
+             "(Fedora"
+        echo "and Rocky Linux package names).  What is missing is listed below"
+        echo "with the package and with what is lost without it."
 
         return 0
     fi

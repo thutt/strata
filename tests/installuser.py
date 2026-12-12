@@ -275,7 +275,9 @@ OPTIONAL = ('pdflatex latex dvipdfmx dvipng pdftoppm pdfinfo gs kpsewhich '
 # the one of this system, so its package names and sentences are expected.
 LINUX = hostsys.NAME == 'linux'
 FIRST = ('Optional programs, files and libraries that Strata can use '
-         '(%s' % ('Debian' if LINUX else hostsys.value('platform_system')))
+         '(%s' % ('Fedora' if hostsys.value('platform_family') == 'redhat'
+                   else 'Debian' if LINUX
+                   else hostsys.value('platform_system')))
 INSTALL = hostsys.value('platform_install_command')
 MYTHES = hostsys.value('platform_thesaurus_dir')
 mythes = os.path.isdir(MYTHES)
@@ -377,6 +379,8 @@ def only_block_lines(block):
     fixed = ('and Ubuntu package names; they are the same on Ubuntu 24.04 and',
              '26.04).  What is missing is listed below with the package and '
              'with', 'what is lost without it.',
+             'and Rocky Linux package names).  What is missing is listed '
+             'below', 'with the package and with what is lost without it.',
              'needs one reports that it is missing when the feature is used.',
              'An administrator installs the packages with:',
              'If it fails (404, or a package not found), run sudo apt-get '
