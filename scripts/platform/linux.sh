@@ -105,7 +105,11 @@ if [ "${platform_family}" = "redhat" ]; then
     platform_packages_of="Fedora and Rocky Linux"
     platform_installer="packages"
     platform_manager="dnf"
+    # The option strict=0 skips the packages that the repositories of the
+    # system do not have (the programs of the X11 tests on Rocky Linux), which
+    # check-tools tells in a note.
     platform_install_command="sudo dnf install --setopt=install_weak_deps=False"
+    platform_install_command="${platform_install_command} --setopt=strict=0"
     platform_install_failed="If a package is not found, run sudo dnf \
 makecache first; on Rocky Linux the repositories CRB and EPEL must be \
 enabled (see the install text)."
