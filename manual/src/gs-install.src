@@ -18,7 +18,8 @@
 Strata is installed with the install script.  The script puts the programs, the
 help and the manuals under one directory, which is called the
 {b:prefix directory}, and installs the programs that Strata needs to run.
-Strata runs on Linux, and has been tested on Debian and Ubuntu.
+Strata runs on Linux, on FreeBSD, on NetBSD and on OpenBSD, and has been tested
+on Debian and Ubuntu and on one version of each BSD system.
 .h2 In short [install-short]
 The install script is delivered with the programs and installs them.  Run it
 from the directory that holds it.
@@ -59,6 +60,27 @@ directory in front of the name:
 .code
 ${{HOME}}/usr/bin/str
 .end
+.h2 The install tarball [install-tarball]
+Strata is delivered as a tarball that holds the programs, the manuals and the
+install script.  Its name is {c:strata-VERSION-OS-OSVERSION-ARCH.tar.xz}, for
+example {c:strata-2.2.0-ubuntu-26.04-x86_64.tar.xz}.  The programs in the
+tarball were compiled on one version of one system, and the tarball is
+certified for that system and for the systems that its install text names.  It
+was not tried on any other system, version of a system or kind of processor:
+take the tarball that is made for yours.  The tarball for Ubuntu 26.04 is
+certified for Ubuntu 24.04, Ubuntu 26.04 and Debian 13 on x86-64.  Each tarball
+has a file with the same name and the extension {c:.sha256}, and a text file
+whose name starts with {c:INSTALL}, which gives the steps for the system.
+.h3 The BSD systems [install-bsd]
+The steps above are those of Linux.  On FreeBSD, NetBSD and OpenBSD the
+differences are these.  There is no {c:/bin/bash}, so the install script is run
+as {c:bash scripts/strata-install}, and the package {c:bash} is installed first.
+An administrator's install goes to {c:/usr/local} and not to {c:/usr}, so that
+the files of the tutorial are in {c:/usr/local/share/strata}.  Packages are
+installed with the package manager of the system, as the chapter of the
+requirements says.  On OpenBSD the {c:tar} program has no option for xz, so the
+tarball is unpacked with {c:xz -dc FILE | tar -xf -}, and the check of the
+download is {c:sha256 -c FILE.sha256}.
 .h2 The options of the install script [install-options]
 .table 24 52
 Option | What the option does
