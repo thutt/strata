@@ -179,7 +179,7 @@ function platform_package
 
     case "${1}" in
         "cc or gcc") echo "gcc" ;;
-        make|git|python3|curl|unzip|xdotool|bubblewrap|dvipng|hunspell)
+        make|git|python3|curl|unzip|xdotool|bubblewrap)
             echo "${1}" ;;
         X11/Xlib.h) echo "libX11-devel" ;;
         X11/Xft/Xft.h) echo "libXft-devel" ;;
@@ -200,6 +200,12 @@ function platform_package
         needspace.sty) echo "texlive-needspace" ;;
         extarticle.cls) echo "texlive-extsizes" ;;
         pmboxdraw.sty) echo "-" ;;
+        geometry.sty) echo "texlive-geometry" ;;
+        amsmath.sty) echo "texlive-amsmath" ;;
+        amssymb.sty) echo "texlive-amsfonts" ;;
+        8r.enc) echo "texlive-dvips" ;;
+        ecrm1095.tfm) echo "texlive-ec" ;;
+        preview.sty) echo "tex-preview" ;;
         standalone.cls) echo "texlive-standalone" ;;
         tikz.sty) echo "texlive-pgf" ;;
         ulem.sty) echo "texlive-ulem" ;;

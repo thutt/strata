@@ -365,6 +365,25 @@ function check_run
         need_tex_file required pmboxdraw.sty texlive-latex-extra "the Printer"
     fi
 
+    # The packages of the Red Hat family split LaTeX into many small packages,
+    # and a file that Debian has in texlive-latex-base has its own package.
+    if [ "${platform_family:-debian}" = "redhat" ]; then
+        need_tex_file required geometry.sty texlive-latex-base \
+                      "the page of a print"
+        need_tex_file required amsmath.sty texlive-latex-base \
+                      "equations in a print"
+        need_tex_file required amssymb.sty texlive-latex-base \
+                      "equations in a print"
+        need_tex_file required 8r.enc texlive-latex-base \
+                      "the encoding of the PostScript fonts of a print"
+        need_tex_file required ecrm1095.tfm texlive-latex-base \
+                      "the T1 fonts of a print"
+        need_tex_file required standalone.cls texlive-latex-extra \
+                      "equations, pictures and keycaps as images"
+        need_tex_file required preview.sty preview-latex-style \
+                      "equations and pictures as images"
+    fi
+
     need_tex_file required tikz.sty texlive-pictures "the Printer"
     need_tex_file required ulem.sty texlive-plain-generic "the Printer"
     need_tex_file required xcolor.sty texlive-latex-recommended "the Printer"
