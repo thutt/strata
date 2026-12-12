@@ -4024,13 +4024,16 @@ check('backups: ... and changes no backup and writes nothing',
     read(bdoc) == versions[4], bk_names(bkd))
 
 # The default is three backups; the old yes and no are not read.
-for text, want, what in ((None, 3, 'the default is three backups'),
-                         ('backup=yes\n', 3, 'the old yes is not read'),
-                         ('backup=no\n', 3, 'the old no is not read'),
-                         ('backups=0\n', 0, 'backups=0 makes none'),
-                         ('backup=no\nbackups=2\n', 2,
-                          'the number wins over the old key')):
-    pd = os.path.join(tmp, 'bk' + str(want) + str(abs(hash(what)) % 997))
+for case, (text, want, what) in enumerate((
+        (None, 3, 'the default is three backups'),
+        ('backup=yes\n', 3, 'the old yes is not read'),
+        ('backup=no\n', 3, 'the old no is not read'),
+        ('backups=0\n', 0, 'backups=0 makes none'),
+        ('backup=no\nbackups=2\n', 2,
+         'the number wins over the old key'))):
+    # The folder is named by the number of the case, so no two cases can
+    # share a name (the hash of a string changes at every run).
+    pd = os.path.join(tmp, 'bk' + str(want) + '-' + str(case))
     os.mkdir(pd)
     pdoc = os.path.join(pd, 'p.doc')
     shutil.copy(os.path.join(here, 'data', 'plain_text.doc'), pdoc)

@@ -514,8 +514,13 @@ child_load(const uint8_t *b, size_t n)
 {
     char err[160];
     Doc *d = doc_load_mem(b, n, err, sizeof err);
+    int rc = d == NULL ? 1 : 0;
 
-    return d == NULL ? 1 : 0;
+    if (d != NULL) {
+        doc_free(d);
+    }
+
+    return rc;
 }
 
 
@@ -525,8 +530,13 @@ child_recover(const uint8_t *b, size_t n)
     char err[160];
     DocRecovery r;
     Doc *d = doc_recover_mem(b, n, &r, err, sizeof err);
+    int rc = d == NULL ? 1 : 0;
 
-    return d == NULL ? 1 : 0;
+    if (d != NULL) {
+        doc_free(d);
+    }
+
+    return rc;
 }
 
 
@@ -576,6 +586,7 @@ run_child(const char *mode)
 
     printf("%ld\n", platform_peak_rss_kb());
     fflush(stdout);
+    free(b);
 
     return rc;
 }
