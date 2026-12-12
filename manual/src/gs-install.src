@@ -19,7 +19,7 @@ Strata is installed with the install script.  The script puts the programs, the
 help and the manuals under one directory, which is called the
 {b:prefix directory}, and installs the programs that Strata needs to run.
 Strata runs on Linux, on FreeBSD, on NetBSD and on OpenBSD, and has been tested
-on Debian and Ubuntu and on one version of each BSD system.
+on Debian, Ubuntu, Fedora and Rocky Linux and on one version of each BSD system.
 .h2 In short [install-short]
 The install script is delivered with the programs and installs them.  Run it
 from the directory that holds it.
@@ -176,8 +176,9 @@ install Strata alone, run the script again with {c:--no-prereqs}.  The option
 installed.  A script without a terminal must have {c:--yes}, or nothing is
 installed.  The packages of all the programs are up to about 700 MB on a system
 that has no TeX Live; your system may need fewer.
-The packages are installed with {c:apt}, into the system, and they are there
-for every user.  On a fresh system the package index may be old, so that the
+The packages are installed with {c:apt}, or with {c:dnf} on the Red Hat family,
+into the system, and they are there for every user.  On a fresh system the
+package index may be old, so that the
 mirrors no longer have some of the versions that the index names and the
 install fails with {c:404 Not Found}.  The script then offers to run
 {c:apt-get update} and to try again once; with {c:--yes} that is done without

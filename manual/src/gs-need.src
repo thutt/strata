@@ -30,6 +30,9 @@ tarball for Ubuntu is certified for Ubuntu 24.04, Ubuntu 26.04 and Debian 13
 on x86-64.  Under WSL2 use Ubuntu 24.04 or Ubuntu 26.04.  Strata was also
 tested on FreeBSD 15.0, NetBSD 11.1 and OpenBSD 8.0 on a PC with a 64-bit
 processor (amd64), and each of these systems has an install tarball of its own.
+It also runs on Fedora 45 and Rocky Linux 10.3, the Red Hat family, which have
+an install tarball of their own too and use {c:dnf} for the packages;
+{x:redhat-family} has the details.
 Another distribution of Linux that has the same programs should work, but it
 has not been tested.
 .table 17 10 33
@@ -59,14 +62,14 @@ A print queue of your system | Optional | Printing on paper.  Without a queue
  a document is printed to a PDF file.
 {c:aspell} or {c:hunspell}, and the dictionary of your language | Optional | The
  spell check.  The dictionary is a package of its own, such as {c:aspell-en} or
- {c:hunspell-en-us} on Debian and Ubuntu.  Without them a box shows that no
- spelling checker was found.
+ {c:hunspell-en-us} on Debian and Ubuntu, or {c:hunspell-en-US} on the Red Hat
+ family.  Without them a box shows that no spelling checker was found.
 Thesaurus data | Optional | Tools, Thesaurus and {k:Ctrl-T}.  The data is a pair
  of files in the MyThes format, one with the extension {c:.dat} and one with the
  extension {c:.idx}, for one language.  On Debian and Ubuntu the package
  {c:mythes-en-us} puts the American English pair {c:th_en_US_v2.dat} and
  {c:th_en_US_v2.idx} in the directory {c:/usr/share/mythes}, which is searched
- for the data.
+ for the data.  The Red Hat family has no package of it.
  Without the data a box shows that the thesaurus is not installed.
 {c:curl} and {c:unzip} | Optional | Install Now in the list of fonts, which
  fetches a font from the Internet and unpacks it.  Without them the font is
@@ -93,8 +96,9 @@ The program {c:strata-doctor} is installed with Strata, in the {c:bin}
 directory below the prefix directory, and can be run by anybody at any time.
 It lists the optional programs, files and libraries that Strata can use and
 that the system does not have.  The list gives, for each missing item, the
-package and the feature that is lost without it, and ends with the
-{c:apt-get} command that an administrator runs.  The directories that are
+package and the feature that is lost without it, and ends with the command
+of the package manager that an administrator runs ({c:apt-get} on Debian and
+Ubuntu, {c:dnf} on the Red Hat family).  The directories that are
 searched are the ones that the Editor searches, and nothing is installed.  The
 exit status is 0 when nothing is missing and 1 when something is.  The option
 {c:--all} lists what is present too, and {c:--quiet} prints only the items
@@ -150,6 +154,27 @@ package {c:hunspell}.  The English thesaurus data is in the package
 {c:/usr/local/lib/libreoffice/share/extensions/dict-en}.  Install a package
 with {c:doas pkg_add}; {c:doas} takes the place of {c:sudo} and is set in
 {c:/etc/doas.conf}.
+.h2 The Red Hat family [redhat-family]
+The table above names the programs by their names on Debian and Ubuntu.  On
+Fedora Linux and on Rocky Linux the same programs come from RPM packages, which
+{c:dnf} installs.  The package names below are those of Fedora 45 and Rocky
+Linux 10.3.  The window version needs the packages {c:libX11}, {c:libXft},
+{c:freetype} and {c:fontconfig}, and {c:libpng}.  LaTeX comes from the packages
+{c:texlive-latex}, {c:texlive-dvipdfmx} and {c:texlive-kpathsea}, with one
+package for each style or font of TeX; the full list is the file
+{c:scripts/platform/redhat.prereqs}.  The spell check needs the packages
+{c:hunspell} and {c:hunspell-en-US}.  There is no package of the thesaurus
+data.  The package of the LaTeX file {c:pmboxdraw.sty} does not exist either,
+and Strata brings its own copy.  On Rocky Linux the repositories CRB and EPEL
+must be enabled first, as an administrator:
+.code
+sudo dnf install -y epel-release dnf-plugins-core
+sudo dnf config-manager --set-enabled crb
+.end
+Fedora Linux needs no such step.  Install a package with
+{c:sudo dnf install --setopt=install_weak_deps=False}, which leaves out the
+packages that Strata does not use.  The programs of the X11 tests ({c:Xvfb},
+{c:xwd} and {c:xwininfo}) have packages on Fedora Linux, and not on Rocky Linux.
 .h2 Desktops and window managers [desktops]
 A desktop or a window manager can keep some keys for itself, so that the Editor
 never receives them.  Every command that has a key can also be started in the

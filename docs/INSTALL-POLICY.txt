@@ -534,7 +534,8 @@ comes back is read from its name, as for any other target.
 
 A RELEASE FOR SEVERAL SYSTEMS
 
-Strata is released for Ubuntu, FreeBSD, NetBSD and OpenBSD.  An install image
+Strata is released for Ubuntu, Fedora, Rocky Linux, FreeBSD, NetBSD and
+OpenBSD.  An install image
 is the tarball of one version of one system: it holds programs that were
 compiled for that system, so it is made on that system.  There is no image
 that is a disk or a virtual machine: the reader installs a system first, then
