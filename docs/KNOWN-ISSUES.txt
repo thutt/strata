@@ -50,34 +50,6 @@ KI-1.1  The tops of the accents widehat and widetilde touch the line above
   Fix:     A line of space above the cells of that one table.
 
 
-KI-1.2  OpenBSD: a print through a DVI file fails until /etc/paperspecs
-        exists
-
-  What:    On OpenBSD 8.0 the program dvipdfmx stops with "Unrecognized paper
-           format: a4" when the file /etc/paperspecs is missing.  The prints
-           that go through a DVI file (Preview, the DVI route of the Printer)
-           then fail.
-  Where:   OpenBSD 8.0, on a machine on which the file /etc/paperspecs does
-           not exist.  The full smoke run on an OpenBSD 8.0 builder that
-           lacked the file had 8 failures, all of them in the prints through
-           a DVI file; with the file in place dvipdfmx makes the PDF.
-  Why:     The package libpaper 2.3.0 of OpenBSD 8.0 installs no file in
-           /etc.  Its file list names the example
-           /usr/local/share/examples/libpaper/paperspecs and no other
-           paperspecs file.  The list of programs of Strata has no kind of
-           item that checks a file, so strata-doctor does not report the
-           missing file.  The install text for OpenBSD gives the command that
-           makes it.  It was not tried whether a fresh install of the
-           packages of the list leaves the file missing; the gate machine of
-           release 2.2.0 passed these prints.
-  See it:  Execute "ls -l /etc/paperspecs"; if the file is missing, execute
-           "dvipdfmx" on a DVI file.
-  Fix:     As root, execute
-           "cp /usr/local/share/examples/libpaper/paperspecs /etc/paperspecs".
-           A kind of item in the list of programs that checks a file would
-           let strata-doctor name it.
-
-
 ======================================================================
 KI-2  THE LABEL TEMPLATES (docs/LABELS.txt, task 50)
 ======================================================================
