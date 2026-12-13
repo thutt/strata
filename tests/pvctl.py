@@ -94,8 +94,10 @@ def request(sock, line, limit=10):
 
 
 dfd_r, dfd_w = os.pipe()
-xvfb = subprocess.Popen(['Xvfb', '-displayfd', str(dfd_w), '-screen', '0',
-    '1000x800x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+xerr = tempfile.TemporaryFile()
+xvfb = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(dfd_w),
+        '-screen', '0',
+    '1000x800x24'], stdout=subprocess.DEVNULL, stderr=xerr,
     pass_fds=(dfd_w,))
 os.close(dfd_w)
 num = b''
@@ -170,7 +172,11 @@ def why(p):
     except OSError:
         written = '(no error file)'
 
-    return 'status %s, error output: %s' % (p.poll(), written)
+    xerr.seek(0)
+    xwritten = xerr.read().decode(errors='replace')[-400:]
+
+    return 'status %s, error output: %s; Xvfb status %s, error output: %s' % (
+        p.poll(), written, xvfb.poll(), xwritten)
 
 
 def wait_title(win, part):
