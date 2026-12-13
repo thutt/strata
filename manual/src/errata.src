@@ -146,3 +146,17 @@ was run: the reading was checked against the documented codes.
 {b:What to do.}  If such a key does not act as the key tables say, use the
 alternate in {x:appterm-reach} and report what the terminal sends, which
 {c:cat -v} shows.
+
+.h2 The window version on Rocky Linux 10.3 [errata-rocky-window]
+{b:What is seen.}  Nothing is known to be wrong.  This entry states a limit of
+the checks.
+
+{b:What is known.}  On Rocky Linux 10.3 the repositories BaseOS, AppStream,
+Extras, CRB and EPEL have no packages for {c:Xvfb}, {c:xdotool}, {c:xwd} and
+{c:xwininfo}, so the window version (the Editor and the Viewer in a window)
+could not be tested there.  The terminal Editor, the Printer, the manuals and
+the install with {c:dnf} were tested on Rocky Linux 10.3.  The window version
+was tested on Fedora 45.
+
+{b:What to do.}  A user with a display who wants the window version installs
+the library {c:libXft} with {c:dnf install libXft}.
