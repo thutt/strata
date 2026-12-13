@@ -24,7 +24,7 @@ would fix it.
 
 Entries are numbered by the part of Strata that they concern: KI-1 is the
 Printer, KI-2 is the label templates, KI-3 is what the project cannot test in
-its own environment.
+its own environment, KI-4 is the install.
 
 
 ======================================================================
@@ -238,3 +238,25 @@ KI-3.6  The window of the X11 version on Rocky Linux 10.3
   Fix:     Run the tests of the window on Rocky Linux 10.3 when the four
            programs are available there.  A user with a display who wants
            the window installs libXft (dnf install libXft).
+
+
+======================================================================
+KI-4  THE INSTALL
+
+KI-4.1  The message about the thesaurus on Rocky Linux 10.3
+
+  What:    Rocky Linux 10.3 has no package for the thesaurus (mythes-en).
+           When the thesaurus is not installed, the Editor shows "The
+           thesaurus is not installed.  Install the package mythes-en; the
+           install script of Strata installs it."  On Rocky Linux 10.3 the
+           install script skips mythes-en (dnf reports "No match for
+           argument"), so the thesaurus stays missing and the message does
+           not hold there.
+  Why:     The message is one line of text.  Nothing is lost, and the other
+           functions of the Editor are not affected.  The owner decided on
+           2026-12-12 to list it and to fix it in the next release.
+  How it is checked:  On a new Rocky Linux 10.3 machine, "sudo bash
+           strata-install --yes" ends with status 0, skips mythes-en and
+           lists it as the only item left.
+  Fix:     Make the message name what the system has: on a system that
+           has no thesaurus package, it says so and does not name one.
