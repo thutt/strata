@@ -38,6 +38,8 @@ tex|phvb8t.tfm|texlive-helvetic|the font Helvetica of a print
 tex|pplr8t.tfm|texlive-palatino|the font Palatino of a print
 tex|tgtermes.sty|texlive-tex-gyre|the TeX Gyre fonts of the font list
 dir|/usr/share/mythes|mythes-en|the thesaurus (Tools, Thesaurus)
+dir|/usr/share/fonts/dejavu-sans-mono-fonts|dejavu-sans-mono-fonts|the X11 font
+dir|/usr/share/fonts/dejavu-sans-fonts|dejavu-sans-fonts|the X11 second font
 library|libX11.so|libX11|the X11 version of the Editor
 library|libXft.so|libXft|the X11 version of the Editor
 library|libfreetype.so|freetype|the X11 version of the Editor

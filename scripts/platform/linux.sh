@@ -223,6 +223,9 @@ function platform_package
         tgtermes.sty) echo "texlive-tex-gyre" ;;
         "aspell or hunspell") echo "hunspell hunspell-en-US" ;;
         "${platform_thesaurus_dir}") echo "mythes-en" ;;
+        /usr/share/fonts/dejavu-sans-mono-fonts)
+            echo "dejavu-sans-mono-fonts" ;;
+        /usr/share/fonts/dejavu-sans-fonts) echo "dejavu-sans-fonts" ;;
         libX11.so.*) echo "libX11" ;;
         libXft.so.*) echo "libXft" ;;
         *) echo "${2}" ;;
