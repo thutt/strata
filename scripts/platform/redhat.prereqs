@@ -28,6 +28,7 @@ tex|adjustbox.sty|texlive-adjustbox|tables of the Printer
 tex|standalone.cls|texlive-standalone|equations and LaTeX markers as images
 tex|needspace.sty|texlive-needspace|printing to a PDF file
 tex|extarticle.cls|texlive-extsizes|printing to a PDF file
+tex|ecrm1095.tfm|texlive-ec|the fonts of the text of a print
 tex|tikz.sty|texlive-pgf|borders and pictures
 tex|ulem.sty|texlive-ulem|underlined text in a print
 tex|xcolor.sty|texlive-xcolor|colours in a print
