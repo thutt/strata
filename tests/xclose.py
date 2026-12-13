@@ -87,7 +87,8 @@ def main():
     subprocess.run(['cc', '-o', helper, os.path.join(HERE, 'xclose.c'),
                     '-lX11'] + hostsys.X_FLAGS, check=True, timeout=600)
     disp = ':%d' % (700 + os.getpid() % 200)
-    xvfb = subprocess.Popen(['Xvfb', disp, '-screen', '0', '1024x768x24'],
+    xvfb = subprocess.Popen(['Xvfb', '-noreset', disp, '-screen', '0',
+                             '1024x768x24'],
                             stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
     env = dict(os.environ, DISPLAY=disp, HOME=tmp, STRATA_HOME=tmp)

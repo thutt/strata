@@ -213,7 +213,8 @@ def viewer_grey(dvi, level):
     if not (shutil.which('Xvfb') and shutil.which('import')):
         return -1
     rfd, wfd = os.pipe()
-    xs = subprocess.Popen(['Xvfb', '-displayfd', str(wfd), '-screen', '0',
+    xs = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(wfd),
+        '-screen', '0',
         '700x800x24'], pass_fds=(wfd,), stderr=subprocess.DEVNULL)
     os.close(wfd)
     try:

@@ -164,7 +164,8 @@ check('the part of a block after landscape and then portrait is not turned',
 if shutil.which('Xvfb') and shutil.which('xdotool') and \
    os.path.exists(dviview):
     r, w = os.pipe()
-    xv = subprocess.Popen(['Xvfb', '-displayfd', str(w), '-screen', '0',
+    xv = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(w),
+        '-screen', '0',
         '1280x1024x24'], pass_fds=(w,), stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL)
     os.close(w)
