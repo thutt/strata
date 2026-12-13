@@ -785,6 +785,11 @@ run_program(const char *const argv[], const char *out)
         }
 
         sp_child_env(av[0]);
+
+        if (strstr(av[0], "latex") != NULL) {
+            sp_tex_inputs();
+        }
+
         execv(av[0], av);
         _exit(127);
     }

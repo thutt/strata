@@ -157,7 +157,18 @@ def wrapper(path, body):
 def texinputs(keep):
     """The line of a wrapper that limits the search path of TeX files to
     the folders of the tree that keep names (all but the ones left out)."""
-    parts = ['.'] + [os.path.join(LATEX_TREE, d) + '//' for d in keep] + [
+    # The folder share/strata/tex of the build holds pmboxdraw, which the
+    # Red Hat family has in no installed tree.
+    bundled = os.path.join(os.path.dirname(bindir), 'share', 'strata', 'tex')
+    # Fedora has longtable in the tree latex-dev, beside the tree latex.
+    longtable = kpse('longtable.sty')
+    extra = []
+
+    if longtable and not longtable.startswith(LATEX_TREE + '/'):
+        extra = [os.path.dirname(longtable) + '//']
+
+    parts = ['.', bundled] + [os.path.join(LATEX_TREE, d) + '//'
+                              for d in keep] + extra + [
         os.path.join(TEX_TREE, 'generic') + '//', os.path.join(TEX_TREE,
         'plain') + '//', LM_TREE + '//']
     return 'TEXINPUTS=%s\nexport TEXINPUTS\n' % ':'.join(parts)
