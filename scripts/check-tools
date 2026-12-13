@@ -400,7 +400,7 @@ function check_run
                       "the T1 fonts of a print"
         need_tex_file required standalone.cls texlive-latex-extra \
                       "equations, pictures and keycaps as images"
-        need_tex_file required preview.sty preview-latex-style \
+        need_tex_file required preview.sty texlive-latex-extra \
                       "equations and pictures as images"
     fi
 
