@@ -142,6 +142,19 @@ BEFORE YOU START
    The graphical version (str-x11) needs the installation set xbase,
    which is chosen when OpenBSD is installed, and the package png.
 
+   Printing to a PDF file needs the file /etc/paperspecs.  The package
+   libpaper, which pkg_add installs with the TeX packages, does not
+   install that file; it holds an example of it.  If the file is
+   missing, dvipdfmx stops with "Unrecognized paper format: a4" and
+   every print that goes through a DVI file fails.  To see whether the
+   file is there, execute:
+
+       ls -l /etc/paperspecs
+
+   If it is missing, execute as root:
+
+       cp /usr/local/share/examples/libpaper/paperspecs /etc/paperspecs
+
    To see the report again, execute:
 
      User installed:
