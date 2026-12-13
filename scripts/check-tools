@@ -338,6 +338,8 @@ function check_tests
     need_program "${xneed}" xwd x11-apps "the X11 tests take screenshots"
     need_program "${xneed}" xwininfo x11-utils \
         "the install test finds the window of the installed X11 Editor"
+    need_program "${xneed}" xprop x11-utils \
+        "the test of long names reads the title of a window"
     if [ "${platform_has_bwrap}" = "yes" ]; then
         need_program required bwrap bubblewrap \
             "the install and temporary file tests run in a private view"
@@ -397,6 +399,22 @@ function check_run
                        fonts-dejavu-core "the second font of the X11 version"
         need_tex_file required geometry.sty texlive-latex-base \
                       "the page of a print"
+        need_tex_file required lineno.sty texlive-latex-base \
+                      "line numbers in a print"
+        need_tex_file required pcrr8t.tfm texlive-fonts-recommended \
+                      "the font Courier of a print"
+        need_tex_file required pagk8t.tfm texlive-fonts-recommended \
+                      "the font Avant Garde of a print"
+        need_tex_file required pbkl8t.tfm texlive-fonts-recommended \
+                      "the font Bookman of a print"
+        need_tex_file required pncr8t.tfm texlive-fonts-recommended \
+                      "the font New Century Schoolbook of a print"
+        need_tex_file required pzcmi8t.tfm texlive-fonts-recommended \
+                      "the font Zapf Chancery of a print"
+        need_tex_file required bchr8t.tfm texlive-fonts-recommended \
+                      "the font Charter of a print"
+        need_tex_file required putr8t.tfm texlive-fonts-recommended \
+                      "the font Utopia of a print"
         need_tex_file required amsmath.sty texlive-latex-base \
                       "equations in a print"
         need_tex_file required amssymb.sty texlive-latex-base \
