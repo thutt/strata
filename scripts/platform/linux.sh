@@ -231,10 +231,13 @@ function platform_package
 
 
 # Installs the packages ${@} on the Red Hat family, without the weak
-# dependencies, which would add many packages that Strata does not use.
+# dependencies, which would add many packages that Strata does not use.  The
+# option strict=0 skips the packages that the repositories of the system do
+# not have (the thesaurus mythes-en has no package on Rocky Linux 10): without
+# it dnf installs nothing at all.
 function platform_install_packages
 {
-    dnf install -y --setopt=install_weak_deps=False "${@}"
+    dnf install -y --setopt=install_weak_deps=False --setopt=strict=0 "${@}"
 }
 
 
