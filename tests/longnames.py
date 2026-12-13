@@ -549,7 +549,8 @@ def viewer_test():
         print('SKIP: the Viewer (Xvfb, xdotool or dviview is missing)')
         return
     rfd, wfd = os.pipe()
-    xvfb = subprocess.Popen(['Xvfb', '-displayfd', str(wfd), '-screen', '0',
+    xvfb = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(wfd),
+        '-screen', '0',
         '800x600x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         pass_fds=(wfd,))
     os.close(wfd)

@@ -94,7 +94,8 @@ def request(sock, line, limit=10):
 
 
 dfd_r, dfd_w = os.pipe()
-xvfb = subprocess.Popen(['Xvfb', '-displayfd', str(dfd_w), '-screen', '0',
+xvfb = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(dfd_w),
+        '-screen', '0',
     '1000x800x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     pass_fds=(dfd_w,))
 os.close(dfd_w)

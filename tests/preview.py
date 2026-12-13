@@ -472,6 +472,35 @@ if os.path.exists(twain):
         procs.stdout.strip() == '', procs.stdout)
 
 
+# ---- waiting for the Editor on a terminal ----------------------------------
+def quiet_pump(fd, feed, quiet=0.4, first=30.0):
+    """Reads what the Editor writes to the terminal and hands it to feed
+    until it has written something and then nothing for quiet seconds.  If it
+    writes nothing for first seconds the call ends too.  A fixed time is not
+    enough: on a slow machine the Editor needs longer to start, and a key
+    that is sent before it reads the keyboard is lost."""
+    got = False
+    last = time.time()
+    end = last + first
+    while True:
+        now = time.time()
+        if got and now - last >= quiet:
+            return
+        if not got and now >= end:
+            return
+        r, _, _ = select.select([fd], [], [], 0.05)
+        if r:
+            try:
+                data = os.read(fd, 65536)
+            except OSError:
+                return
+            if not data:
+                return
+            feed(data)
+            got = True
+            last = time.time()
+
+
 # ---- signals -------------------------------------------------------------
 def signal_test(name, sig, hold, when):
     """Start a preview, send sig while it is in the stage 'when' (latex or
@@ -497,10 +526,16 @@ def signal_test(name, sig, hold, when):
                     os.read(fd, 65536)
                 except OSError:
                     return
-    pump(0.6)
+    quiet_pump(fd, lambda data: None, 0.6)
     for k in ['\x1b[24~', 'P', 'P', '\r', '\x1b[2~']:
         os.write(fd, k.encode())
-        pump(0.15)
+
+        # The last key starts the preview, which writes to the terminal
+        # until it ends: wait for the quiet only after the keys before it.
+        if k == '\x1b[2~':
+            pump(0.15)
+        else:
+            quiet_pump(fd, lambda data: None, 0.25, 3.0)
     if when == 'viewer':
         for _ in range(60):
             pump(0.1)
@@ -556,10 +591,33 @@ def real_viewer_test():
         print('SKIP: real viewer (Xvfb, xdotool or dviview is missing)')
         return
     dfd_r, dfd_w = os.pipe()
-    xvfb = subprocess.Popen(['Xvfb', '-displayfd', str(dfd_w), '-screen', '0',
-        '1280x800x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    xerr = tempfile.TemporaryFile()
+    xvfb = subprocess.Popen(['Xvfb', '-noreset', '-displayfd', str(dfd_w),
+        '-screen', '0',
+        '1280x800x24'], stdout=subprocess.DEVNULL, stderr=xerr,
         pass_fds=(dfd_w,))
     os.close(dfd_w)
+
+    def xstate():
+        """What to show when a check fails: whether Xvfb still runs, its exit
+        status and what it wrote to its error output."""
+        xerr.seek(0)
+        written = xerr.read().decode(errors='replace')[-400:]
+        probe = subprocess.run(['xdotool', 'getmouselocation'],
+            env=dict(os.environ, DISPLAY=disp), capture_output=True,
+            text=True, timeout=600)
+        socks = []
+        for d in ('/tmp/.X11-unix', '/tmp'):
+            try:
+                socks += [d + '/' + n for n in sorted(os.listdir(d))
+                          if n.startswith('X') or n.startswith('.X')]
+            except OSError:
+                pass
+        return ('Xvfb status %s, display %s, probe status %s %s %s, '
+                'sockets %s, error output: %s' % (xvfb.poll(), disp,
+                probe.returncode, probe.stdout.strip(),
+                probe.stderr.strip(), socks, written))
+
     num = b''
     while not num.endswith(b'\n'):
         chunk = os.read(dfd_r, 16)
@@ -592,13 +650,19 @@ def real_viewer_test():
                         scr.feed(os.read(fd, 65536))
                     except OSError:
                         return
-        pump(0.6)
+        quiet_pump(fd, scr.feed, 0.6)
         for k in ['\x1b[24~', 'P', 'P', '\r', '\x1b[2~']:
             os.write(fd, k.encode())
-            pump(0.15)
+
+            # The last key starts the preview (see signal_test).
+            if k == '\x1b[2~':
+                pump(0.15)
+            else:
+                quiet_pump(fd, scr.feed, 0.25, 3.0)
         xenv = dict(os.environ, DISPLAY=disp)
         win = []
-        for _ in range(100):
+        end = time.time() + 60
+        while time.time() < end:
             pump(0.1)
             win = subprocess.run(['xdotool', 'search', '--name',
                 'preview.dvi'], env=xenv, capture_output=True,
@@ -609,7 +673,8 @@ def real_viewer_test():
             env=xenv, capture_output=True, text=True,
                 timeout=600).stdout if win else ''
         check('real viewer: dviview opens a window on the display, with the '
-            'pages of the DVI file', bool(win) and 'preview.dvi' in name, name)
+            'pages of the DVI file', bool(win) and 'preview.dvi' in name,
+            name + ' ' + xstate())
         check('real viewer: the files exist while it is open',
             any(n.startswith('strpv.') for n in os.listdir(t)),
             str(os.listdir(t)))
