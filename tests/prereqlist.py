@@ -110,7 +110,14 @@ thes_row = [i for i in items if i[0] == 'dir'][0]
 os.makedirs(thes)
 mylist = os.path.join(tmp, 'prereqs.list')
 with open(listfile) as f, open(mylist, 'w') as g:
-    g.write(f.read().replace(thes_row[1], thes))
+    text = f.read().replace(thes_row[1], thes)
+    # The other folders of the list (the fonts of the Red Hat family) are
+    # stand-ins that are there.
+    for k, row in enumerate([i for i in items if i[0] == 'dir'][1:]):
+        other = os.path.join(tmp, 'other%d' % k)
+        os.makedirs(other)
+        text = text.replace(row[1], other)
+    g.write(text)
 progs = []
 for kind, name, pk, what in items:
     if kind == 'prog':

@@ -66,7 +66,8 @@ def run(cmd, env):
 CORE = ('bash sh env dirname basename cat grep sed awk tr sort uniq printf '
         'date ls true false test head tail wc cut id uname').split()
 TEST_TOOLS = {'Xvfb': 'xvfb', 'xdotool': 'xdotool', 'xwd': 'x11-apps',
-              'xwininfo': 'x11-utils', 'bwrap': 'bubblewrap',
+              'xwininfo': 'x11-utils', 'xprop': 'x11-utils',
+              'bwrap': 'bubblewrap',
               'pdftotext': 'poppler-utils', 'pdfinfo': 'poppler-utils',
               'pdftoppm': 'poppler-utils', 'pdffonts': 'poppler-utils',
               'lp': 'cups-client', 'curl': 'curl', 'unzip': 'unzip'}
