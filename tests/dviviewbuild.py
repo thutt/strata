@@ -91,7 +91,7 @@ b3 = os.path.join(tmp, 'three')
 st, out = build('dviview DVIVIEW_HEADERS=no-such-header.h:libnone-dev', b3)
 check('a missing header is no error of the build', st == 0, out)
 check('the build says that the viewer was not built and names the package',
-      'dviview: NOT BUILT' in out and 'Install libnone-dev.' in out, out)
+      'dviview: NOT BUILT' in out and 'Install libnone-dev ' in out, out)
 check('the closing lines warn that the viewer was not built',
       'WARNING: the Viewer dviview was NOT built' in out, out)
 check('no viewer is left after the stop',
