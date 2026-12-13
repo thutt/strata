@@ -168,6 +168,11 @@ def run_one(name, root, quick, results):
             share = os.path.join(work, 'share', 'strata')
             os.makedirs(share, 0o700)
             os.symlink(tex, os.path.join(share, 'tex'))
+            # The scripts that run pdflatex on an exported file need the
+            # same folder; the colon at the end keeps the search path of
+            # the system after it.
+            env['TEXINPUTS'] = tex + ':' + (env.get('TEXINPUTS') or '') + \
+                ':'
 
     out = os.path.join(root, name.replace(' ', '-').replace('/', 'of') + '.out')
     t0 = time.time()
