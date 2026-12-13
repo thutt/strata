@@ -192,6 +192,7 @@ function platform_package
         Xvfb) echo "xorg-x11-server-Xvfb" ;;
         xwd) echo "xwd" ;;
         xwininfo) echo "xwininfo" ;;
+        xprop) echo "xprop" ;;
         pdftotext|pdfinfo|pdftoppm|pdffonts) echo "poppler-utils" ;;
         lp) echo "cups-client" ;;
         gs) echo "ghostscript" ;;
@@ -204,6 +205,7 @@ function platform_package
         extarticle.cls) echo "texlive-extsizes" ;;
         pmboxdraw.sty) echo "-" ;;
         geometry.sty) echo "texlive-geometry" ;;
+        lineno.sty) echo "texlive-lineno" ;;
         amsmath.sty) echo "texlive-amsmath" ;;
         amssymb.sty) echo "texlive-amsfonts" ;;
         8r.enc) echo "texlive-dvips" ;;
@@ -221,8 +223,18 @@ function platform_package
         phvb8t.tfm) echo "texlive-helvetic" ;;
         pplr8t.tfm) echo "texlive-palatino" ;;
         tgtermes.sty) echo "texlive-tex-gyre" ;;
+        pcrr8t.tfm) echo "texlive-courier" ;;
+        pagk8t.tfm) echo "texlive-avantgar" ;;
+        pbkl8t.tfm) echo "texlive-bookman" ;;
+        pncr8t.tfm) echo "texlive-ncntrsbk" ;;
+        pzcmi8t.tfm) echo "texlive-zapfchan" ;;
+        bchr8t.tfm) echo "texlive-charter" ;;
+        putr8t.tfm) echo "texlive-utopia" ;;
         "aspell or hunspell") echo "hunspell hunspell-en-US" ;;
         "${platform_thesaurus_dir}") echo "mythes-en" ;;
+        /usr/share/fonts/dejavu-sans-mono-fonts)
+            echo "dejavu-sans-mono-fonts" ;;
+        /usr/share/fonts/dejavu-sans-fonts) echo "dejavu-sans-fonts" ;;
         libX11.so.*) echo "libX11" ;;
         libXft.so.*) echo "libXft" ;;
         *) echo "${2}" ;;
@@ -231,10 +243,13 @@ function platform_package
 
 
 # Installs the packages ${@} on the Red Hat family, without the weak
-# dependencies, which would add many packages that Strata does not use.
+# dependencies, which would add many packages that Strata does not use.  The
+# option strict=0 skips the packages that the repositories of the system do
+# not have (the thesaurus mythes-en has no package on Rocky Linux 10): without
+# it dnf installs nothing at all.
 function platform_install_packages
 {
-    dnf install -y --setopt=install_weak_deps=False "${@}"
+    dnf install -y --setopt=install_weak_deps=False --setopt=strict=0 "${@}"
 }
 
 

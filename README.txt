@@ -371,7 +371,7 @@ need, in addition to the full set above:
 To install the programs of the tests as well:
 
     sudo apt-get install python3 xvfb xdotool x11-apps x11-utils bubblewrap \
-        poppler-utils dvipng curl unzip cups-client
+        poppler-utils dvipng curl unzip cups-client fonts-dejavu-core
 
 A test that is skipped reports why and which program is missing; a test that
 fails for a missing program is a fault of the list above and is to be

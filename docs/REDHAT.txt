@@ -11,6 +11,9 @@ details.
 You should have received a copy of the GNU General Public License along
 with Strata.  If not, see <https://www.gnu.org/licenses/>.
 
+Copyright (c) 2026 Logic Magicians Software
+
+
 STRATA ON THE RED HAT FAMILY: FEDORA 45 AND ROCKY LINUX 10.3
 
 This text records how Strata is supported on Fedora 45 and Rocky Linux

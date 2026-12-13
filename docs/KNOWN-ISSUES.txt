@@ -224,3 +224,17 @@ KI-3.5  The Control key held with xdotool --window
            because the test of the key did not give the same result as the
            key of a real keyboard.
   Fix:     Find out in a test that sends the key as the keyboard does.
+
+KI-3.6  The window of the X11 version on Rocky Linux 10.3
+
+  What:    On Rocky Linux 10.3 the repositories BaseOS, AppStream, Extras, CRB
+           and EPEL have no packages for Xvfb, xdotool, xwd and xwininfo.
+  Why:     The tests of the window of the X11 version (the X11 Editor and the
+           Viewer window) need these four programs, so they could not be run
+           on Rocky Linux 10.3.
+  How it is checked:  The terminal Editor, the Printer, the manuals and the
+           install with dnf were tested on Rocky Linux 10.3.  The window of
+           the X11 version was tested on Fedora 45.
+  Fix:     Run the tests of the window on Rocky Linux 10.3 when the four
+           programs are available there.  A user with a display who wants
+           the window installs libXft (dnf install libXft).

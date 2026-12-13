@@ -158,6 +158,22 @@ def run_one(name, root, quick, results):
             if env.get(var) and os.path.dirname(env[var]) == pdir:
                 env[var] = os.path.join(cbin, os.path.basename(env[var]))
 
+        # The Printer finds the LaTeX package pmboxdraw in share/strata/tex,
+        # beside the folder of its program.  A system without that package
+        # of its own (the Red Hat family) needs the folder next to the
+        # copies, so the copies get a link to the folder of the build.
+        tex = os.path.join(os.path.dirname(pdir), 'share', 'strata', 'tex')
+
+        if os.path.isdir(tex):
+            share = os.path.join(work, 'share', 'strata')
+            os.makedirs(share, 0o700)
+            os.symlink(tex, os.path.join(share, 'tex'))
+            # The scripts that run pdflatex on an exported file need the
+            # same folder; the colon at the end keeps the search path of
+            # the system after it.
+            env['TEXINPUTS'] = tex + ':' + (env.get('TEXINPUTS') or '') + \
+                ':'
+
     out = os.path.join(root, name.replace(' ', '-').replace('/', 'of') + '.out')
     t0 = time.time()
     cut = False

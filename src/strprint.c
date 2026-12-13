@@ -193,51 +193,6 @@ copy_n(char *dst, size_t cap, const char *src, size_t n)
 
 
 /*
- * Make the TeX programs find the files that Strata brings with it, in the
- * folder share/strata/tex next to the programs.  The package pmboxdraw is
- * in no package of several systems (Rocky Linux has none), so the same copy
- * is used on every system.  The folder is searched first; the colon that
- * ends the path adds the search path of the system after it, and a path that
- * the user has set stays in between.
- */
-static void
-set_tex_inputs(void)
-{
-    char self[PATH_MAX];
-    char own[PATH_MAX];
-    char path[PATH_MAX];
-    const char *old = getenv("TEXINPUTS");
-    char *slash;
-    size_t n;
-
-    if (platform_self_path(self, sizeof self) <= 0) {
-        return;
-    }
-
-    slash = strrchr(self, '/');
-
-    if (slash == NULL) {
-        return;
-    }
-
-    *slash = '\0';
-    path_join(own, sizeof own, self, "../share/strata/tex");
-    str_copy(path, sizeof path, own);
-    n = strlen(path);
-
-    if (old != NULL && old[0] != '\0') {
-        str_copy(path + n, sizeof path - n, ":");
-        n = strlen(path);
-        str_copy(path + n, sizeof path - n, old);
-        n = strlen(path);
-    }
-
-    str_copy(path + n, sizeof path - n, ":");
-    setenv("TEXINPUTS", path, 1);
-}
-
-
-/*
  * Run a program of the TeX system in dir on the file name and return its
  * exit status, or -1.  A TeX engine (pdflatex, latex) is started without
  * shell escape and with the options of nonstopmode; halt says that it stops
@@ -295,7 +250,7 @@ run_prog(const char *dir, const char *prog, char *name, int halt)
         sp_child_env(a_prog);
 
         if (strcmp(prog, "dvipdfmx") != 0) {
-            set_tex_inputs();
+            sp_tex_inputs();
         }
 
         argv[n++] = a_prog;

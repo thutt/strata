@@ -338,6 +338,8 @@ function check_tests
     need_program "${xneed}" xwd x11-apps "the X11 tests take screenshots"
     need_program "${xneed}" xwininfo x11-utils \
         "the install test finds the window of the installed X11 Editor"
+    need_program "${xneed}" xprop x11-utils \
+        "the test of long names reads the title of a window"
     if [ "${platform_has_bwrap}" = "yes" ]; then
         need_program required bwrap bubblewrap \
             "the install and temporary file tests run in a private view"
@@ -388,8 +390,31 @@ function check_run
     # The packages of the Red Hat family split LaTeX into many small packages,
     # and a file that Debian has in texlive-latex-base has its own package.
     if [ "${platform_family:-debian}" = "redhat" ]; then
+        # The X11 version asks for the font DejaVu Sans Mono, and the Red Hat
+        # family has no DejaVu font unless a package brings it.  Without it
+        # the cells are higher than the tests expect.
+        need_directory required /usr/share/fonts/dejavu-sans-mono-fonts \
+                       fonts-dejavu-core "the font of the X11 version"
+        need_directory required /usr/share/fonts/dejavu-sans-fonts \
+                       fonts-dejavu-core "the second font of the X11 version"
         need_tex_file required geometry.sty texlive-latex-base \
                       "the page of a print"
+        need_tex_file required lineno.sty texlive-latex-base \
+                      "line numbers in a print"
+        need_tex_file required pcrr8t.tfm texlive-fonts-recommended \
+                      "the font Courier of a print"
+        need_tex_file required pagk8t.tfm texlive-fonts-recommended \
+                      "the font Avant Garde of a print"
+        need_tex_file required pbkl8t.tfm texlive-fonts-recommended \
+                      "the font Bookman of a print"
+        need_tex_file required pncr8t.tfm texlive-fonts-recommended \
+                      "the font New Century Schoolbook of a print"
+        need_tex_file required pzcmi8t.tfm texlive-fonts-recommended \
+                      "the font Zapf Chancery of a print"
+        need_tex_file required bchr8t.tfm texlive-fonts-recommended \
+                      "the font Charter of a print"
+        need_tex_file required putr8t.tfm texlive-fonts-recommended \
+                      "the font Utopia of a print"
         need_tex_file required amsmath.sty texlive-latex-base \
                       "equations in a print"
         need_tex_file required amssymb.sty texlive-latex-base \
@@ -400,7 +425,7 @@ function check_run
                       "the T1 fonts of a print"
         need_tex_file required standalone.cls texlive-latex-extra \
                       "equations, pictures and keycaps as images"
-        need_tex_file required preview.sty preview-latex-style \
+        need_tex_file required preview.sty texlive-latex-extra \
                       "equations and pictures as images"
     fi
 

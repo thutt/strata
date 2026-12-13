@@ -21,8 +21,12 @@ PLATFORM_CPPFLAGS = -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=700
 # The terminal frontend uses ppoll, which is declared with this macro.
 %/term.o: PLATFORM_CPPFLAGS += -D_GNU_SOURCE
 
-# The list of what Strata can use, relative to the folder scripts.
-PLATFORM_PREREQS  = prereqs.list
+# The list of what Strata can use, relative to the folder scripts.  It is the
+# one that scripts/platform/linux.sh names for the family of the system: the
+# list of the Red Hat family names the packages of that family, and a build
+# in place on it must not ask for what only the Debian packages have.
+PLATFORM_PREREQS := $(shell bash -c '. $(SRCROOT)/scripts/platform/linux.sh; \
+    echo "$${platform_prereqs}"')
 
 # The options of every link that name folders of libraries.
 PLATFORM_LDFLAGS  =

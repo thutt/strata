@@ -45,6 +45,7 @@ and the words to a page are a data item.
 """
 import sys as _s; _s.dont_write_bytecode = True
 import atexit, importlib.util, os, re, shutil, subprocess, sys, tempfile
+import zlib
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, '..')
@@ -133,9 +134,41 @@ check('two runs of the generator make the same bytes (the document and %d '
           os.path.isfile(os.path.join(gen2, n)) and
           read(os.path.join(gen1, n)) == read(os.path.join(gen2, n))
           for n in names), names)
+
+
+def same_file(a, b):
+    """Whether two files are the same.  The bytes of a PNG file depend on
+    the version of zlib that compressed it (zlib-ng, which Fedora and Rocky
+    Linux have, makes other bytes of the same data), so a PNG file is
+    compared by its header and by its decompressed data."""
+    if not (os.path.isfile(a) and os.path.isfile(b)):
+        return False
+    if read(a) == read(b):
+        return True
+    if not a.endswith('.png'):
+        return False
+
+    def decoded(path):
+        d = read(path)
+        i = 8
+        head = b''
+        raw = b''
+        while i + 8 <= len(d):
+            n = int.from_bytes(d[i:i + 4], 'big')
+            kind = d[i + 4:i + 8]
+            body = d[i + 8:i + 8 + n]
+            if kind == b'IDAT':
+                raw += body
+            elif kind != b'IEND':
+                head += kind + body
+            i += 12 + n
+        return head, zlib.decompress(raw)
+
+    return decoded(a) == decoded(b)
+
+
 check('the committed document and pictures are what the generator makes',
-      all(os.path.isfile(os.path.join(SAMPLES, n)) and
-          read(os.path.join(SAMPLES, n)) == read(os.path.join(gen1, n))
+      all(same_file(os.path.join(SAMPLES, n), os.path.join(gen1, n))
           for n in names) and sorted(os.listdir(os.path.join(
               SAMPLES, 'pictures'))) == sorted(n[9:] for n in names[1:]),
       names)

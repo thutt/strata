@@ -81,4 +81,12 @@ sp_dirs_set(const char *const *dirs);
 void
 sp_child_env(const char *prog);
 
+/*
+ * To be called in a child process that starts a TeX program, after
+ * sp_child_env: the folder share/strata/tex next to the programs, which
+ * holds the LaTeX package pmboxdraw, is put first in TEXINPUTS.
+ */
+void
+sp_tex_inputs(void);
+
 #endif
