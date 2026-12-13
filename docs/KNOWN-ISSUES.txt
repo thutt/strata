@@ -24,7 +24,8 @@ would fix it.
 
 Entries are numbered by the part of Strata that they concern: KI-1 is the
 Printer, KI-2 is the label templates, KI-3 is what the project cannot test in
-its own environment.
+its own environment, KI-4 is the install, KI-5 is the speed on Rocky
+Linux 10.3.
 
 
 ======================================================================
@@ -238,3 +239,69 @@ KI-3.6  The window of the X11 version on Rocky Linux 10.3
   Fix:     Run the tests of the window on Rocky Linux 10.3 when the four
            programs are available there.  A user with a display who wants
            the window installs libXft (dnf install libXft).
+
+
+KI-3.7  The test of the window of the Viewer failed once in a full run on
+        OpenBSD 8.0
+
+  What:    In one full smoke run on OpenBSD 8.0, the test tests/preview.py
+           reported 3 FAIL for the Viewer (the window opens, the files
+           exist while it is open, closing the window returns to the
+           Editor).  The test's own program xdotool could not connect to
+           the running Xvfb ("Failed creating new xdo instance").  In 35
+           other runs of the same test on that system, nothing failed.
+  Why:     The failure is rare and test-side; no data is lost.  The owner
+           decided on 2026-12-13 to list it and to look at it in the next
+           release.  The same kind of failure on NetBSD was fixed by
+           starting Xvfb with the option -noreset; on OpenBSD the option is
+           in place and the failure appeared once more.
+  How it is checked:  Run "python3 -I -B tests/preview.py" on OpenBSD 8.0
+           many times; a failure shows as the three checks above.
+  Fix:     Find why the connection of xdotool to the running Xvfb fails
+           now and then, and make the test wait for a working connection.
+
+
+======================================================================
+KI-4  THE INSTALL
+
+KI-4.1  The message about the thesaurus on Rocky Linux 10.3
+
+  What:    Rocky Linux 10.3 has no package for the thesaurus (mythes-en).
+           When the thesaurus is not installed, the Editor shows "The
+           thesaurus is not installed.  Install the package mythes-en; the
+           install script of Strata installs it."  On Rocky Linux 10.3 the
+           install script skips mythes-en (dnf reports "No match for
+           argument"), so the thesaurus stays missing and the message does
+           not hold there.
+  Why:     The message is one line of text.  Nothing is lost, and the other
+           functions of the Editor are not affected.  The owner decided on
+           2026-12-12 to list it and to fix it in the next release.
+  How it is checked:  On a new Rocky Linux 10.3 machine, "sudo bash
+           strata-install --yes" ends with status 0, skips mythes-en and
+           lists it as the only item left.
+  Fix:     Make the message name what the system has: on a system that
+           has no thesaurus package, it says so and does not name one.
+
+
+======================================================================
+KI-5  THE SPEED ON ROCKY LINUX 10.3
+======================================================================
+
+KI-5.1  The command "join the blocks" takes about 1.3 seconds on a large
+        document on Rocky Linux 10.3
+
+  What:    On a document of 3.5 MB, the command that joins the blocks takes
+           1132 to 1376 ms on Rocky Linux 10.3 (4 of 4 runs).  The test
+           tests/bigtest.py allows 1000 ms, so it reports 2 FAIL there.  On
+           Fedora 45 the command takes 681 ms.  The result of the command
+           is correct.
+  Why:     Nothing is lost and nothing is wrong; the command is slower on
+           this system.  The same processor model runs the whole test in
+           about 12 s on Rocky and about 6.5 s on Fedora; the cause of the
+           difference is not known.  The owner decided on 2026-12-13 to
+           list it and to look at it in the next release.
+  How it is checked:  On Rocky Linux 10.3, run "python3 -I -B
+           tests/bigtest.py" in a debug build: the checks "join the blocks"
+           report 2 FAIL with a time over 1000 ms.
+  Fix:     Find why the command is slower on Rocky Linux 10.3, or give the
+           limit of the test a value for each system.
