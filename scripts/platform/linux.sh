@@ -65,6 +65,11 @@ platform_has_bwrap="yes"
 # stand in for a system of one family on a machine of the other.
 platform_family="debian"
 
+# Whether the system is Rocky Linux: it is yes when a word of ID or ID_LIKE in
+# the same file is rocky.  Only Rocky Linux needs the repositories CRB and
+# EPEL enabled by hand.
+platform_rocky="no"
+
 case "${STRATA_TEST_PLATFORM:-}" in
     linux)
         platform_family="debian"
@@ -84,7 +89,11 @@ case "${STRATA_TEST_PLATFORM:-}" in
 
                         for platform_word in ${platform_line}; do
                             case "${platform_word}" in
-                                rhel|fedora|centos|rocky|almalinux)
+                                rocky)
+                                    platform_family="redhat"
+                                    platform_rocky="yes"
+                                    ;;
+                                rhel|fedora|centos|almalinux)
                                     platform_family="redhat"
                                     ;;
                             esac
@@ -242,13 +251,31 @@ function platform_package
 }
 
 
+# Enables the repositories CRB and EPEL on Rocky Linux, where some of the
+# packages that Strata uses are found.  Rocky Linux does not enable them.  The
+# package dnf-plugins-core brings the command dnf config-manager.  Nothing is
+# done on the other systems of the Red Hat family.
+function platform_enable_repositories
+{
+    if [ "${platform_rocky}" != "yes" ]; then
+        return 0
+    fi
+
+    dnf install -y epel-release dnf-plugins-core || return 1
+    dnf config-manager --set-enabled crb || return 1
+}
+
+
 # Installs the packages ${@} on the Red Hat family, without the weak
 # dependencies, which would add many packages that Strata does not use.  The
 # option strict=0 skips the packages that the repositories of the system do
 # not have (the thesaurus mythes-en has no package on Rocky Linux 10): without
-# it dnf installs nothing at all.
+# it dnf installs nothing at all.  On Rocky Linux the repositories CRB and EPEL
+# are enabled first.
 function platform_install_packages
 {
+    platform_enable_repositories || return 1
+
     dnf install -y --setopt=install_weak_deps=False --setopt=strict=0 "${@}"
 }
 

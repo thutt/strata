@@ -34,12 +34,6 @@ WHAT YOU NEED
 
 BEFORE YOU START
 
-   Some packages that Strata uses are in the repositories CRB and EPEL,
-   which Rocky Linux does not enable.  As root, execute:
-
-       sudo dnf install -y epel-release dnf-plugins-core
-       sudo dnf config-manager --set-enabled crb
-
    The thesaurus of the Tools menu has no package on Rocky Linux, so it is
    not available.
 
