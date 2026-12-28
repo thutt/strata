@@ -43,10 +43,10 @@ survey and the result of the work W202 on the branch development-2.3-redhat.
 
 2. WHAT THE SYSTEMS NEED THAT UBUNTU DOES NOT
 
-  - Rocky Linux needs the repositories CRB and EPEL:
-        sudo dnf install -y epel-release dnf-plugins-core
-        sudo dnf config-manager --set-enabled crb
-    Fedora needs no repository to be enabled.
+  - Rocky Linux needs the repositories CRB and EPEL.  The install enables
+    them itself (it installs epel-release and dnf-plugins-core, then runs
+    dnf config-manager --set-enabled crb).  Fedora needs no repository to
+    be enabled.
   - texlive-latex does not bring geometry, amsmath, amssymb and dvips on
     Fedora: the packages texlive-geometry, texlive-amsmath,
     texlive-amsfonts and texlive-dvips are in the list.
