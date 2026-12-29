@@ -14,9 +14,10 @@
 # with Strata.  If not, see <https://www.gnu.org/licenses/>.
 #
 # What the scripts of Strata need to know of Linux: Debian and Ubuntu (apt),
-# and the Red Hat family (Fedora, Rocky Linux, AlmaLinux, CentOS Stream and
-# RHEL; dnf).  This file is sourced by scripts/setup, strata-build,
-# check-tools, strata-doctor and strata-install; it is installed as
+# and the Red Hat family (Fedora, AlmaLinux, CentOS Stream and RHEL; dnf).
+# Rocky Linux is not supported by Strata 2.3.0.  This file is sourced by
+# scripts/setup, strata-build, check-tools, strata-doctor and strata-install;
+# it is installed as
 # share/strata/platform.sh.  The names of other systems are in the files
 # next to this one.  The two families differ in their packages only: the
 # programs of Strata are the same.
@@ -60,15 +61,16 @@ platform_has_bwrap="yes"
 
 # The family of this system.  It is redhat when a word of ID or ID_LIKE in
 # the file /etc/os-release (or in the file that the variable STRATA_OS_RELEASE
-# names) is rhel, fedora, centos, rocky or almalinux, and debian for every
-# other system.  The tests set STRATA_TEST_PLATFORM to linux or to redhat to
-# stand in for a system of one family on a machine of the other.
+# names) is rhel, fedora, centos or almalinux, and debian for every other
+# system.  A system whose ID is rocky is not supported: platform_unsupported
+# names it, and the installer stops with a message.  The tests set
+# STRATA_TEST_PLATFORM to linux or to redhat to stand in for a system of one
+# family on a machine of the other.
 platform_family="debian"
 
-# Whether the system is Rocky Linux: it is yes when a word of ID or ID_LIKE in
-# the same file is rocky.  Only Rocky Linux needs the repositories CRB and
-# EPEL enabled by hand.
-platform_rocky="no"
+# The name of a system that Strata does not support, or "no".  It is the name
+# of Rocky Linux when a word of ID or ID_LIKE in the file is rocky.
+platform_unsupported="no"
 
 case "${STRATA_TEST_PLATFORM:-}" in
     linux)
@@ -90,8 +92,7 @@ case "${STRATA_TEST_PLATFORM:-}" in
                         for platform_word in ${platform_line}; do
                             case "${platform_word}" in
                                 rocky)
-                                    platform_family="redhat"
-                                    platform_rocky="yes"
+                                    platform_unsupported="Rocky Linux"
                                     ;;
                                 rhel|fedora|centos|almalinux)
                                     platform_family="redhat"
@@ -110,17 +111,16 @@ unset platform_os_release platform_line platform_word
 # The Red Hat family: the packages are RPM packages, installed with dnf by
 # the installer "packages" (the list of what Strata can use is its own).
 if [ "${platform_family}" = "redhat" ]; then
-    platform_system="Fedora or Rocky Linux"
-    platform_packages_of="Fedora and Rocky Linux"
+    platform_system="Fedora"
+    platform_packages_of="Fedora"
     platform_installer="packages"
     platform_manager="dnf"
     # The option strict=0 skips the packages that the repositories of the
-    # system do not have (the programs of the X11 tests on Rocky Linux), which
-    # check-tools tells in a note.
+    # system do not have, which check-tools tells in a note.
     platform_install_command="sudo dnf install --setopt=install_weak_deps=False"
     platform_install_command="${platform_install_command} --setopt=strict=0"
     platform_install_failed="If a package is not found, run sudo dnf \
-makecache (Rocky: CRB, EPEL)."
+makecache."
     platform_include_dirs=(/usr/include /usr/local/include)
     platform_prereqs="platform/redhat.prereqs"
 fi
@@ -251,31 +251,12 @@ function platform_package
 }
 
 
-# Enables the repositories CRB and EPEL on Rocky Linux, where some of the
-# packages that Strata uses are found.  Rocky Linux does not enable them.  The
-# package dnf-plugins-core brings the command dnf config-manager.  Nothing is
-# done on the other systems of the Red Hat family.
-function platform_enable_repositories
-{
-    if [ "${platform_rocky}" != "yes" ]; then
-        return 0
-    fi
-
-    dnf install -y epel-release dnf-plugins-core || return 1
-    dnf config-manager --set-enabled crb || return 1
-}
-
-
 # Installs the packages ${@} on the Red Hat family, without the weak
 # dependencies, which would add many packages that Strata does not use.  The
 # option strict=0 skips the packages that the repositories of the system do
-# not have (the thesaurus mythes-en has no package on Rocky Linux 10): without
-# it dnf installs nothing at all.  On Rocky Linux the repositories CRB and EPEL
-# are enabled first.
+# not have: without it dnf installs nothing at all.
 function platform_install_packages
 {
-    platform_enable_repositories || return 1
-
     dnf install -y --setopt=install_weak_deps=False --setopt=strict=0 "${@}"
 }
 
@@ -286,7 +267,7 @@ function platform_doctor_intro
     if [ "${platform_family}" = "redhat" ]; then
         echo "Optional programs, files and libraries that Strata can use" \
              "(Fedora"
-        echo "and Rocky Linux package names).  What is missing is listed below"
+        echo "package names).  What is missing is listed below"
         echo "with the package and with what is lost without it."
 
         return 0

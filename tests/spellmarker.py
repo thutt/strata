@@ -112,7 +112,7 @@ check('Tools, Spell, Word on a misspelled word opens the panel and it stays',
       d)
 empty = make('empty.doc', b'')
 d = run(empty, ['C-t', 'show'] + WAIT2 + ['show'])
-# Rocky Linux has no package of the thesaurus: Ctrl-T then says so.
+# Fedora has no package of the thesaurus: Ctrl-T then says so.
 if os.path.isdir('/usr/share/mythes'):
     check('Ctrl-T on an empty line gives the message on the message line',
           'No word selected' in d[0] and 'Press' not in d[0] and

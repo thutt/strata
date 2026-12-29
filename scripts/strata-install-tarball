@@ -40,7 +40,7 @@
 # The options name the OS and the revision of the tarball and of its install
 # text, for a person who makes the tarball on a system that has no image id
 # (for example Debian), or who wants the tarball for another system:
-#   --os OS            ubuntu, fedora, rocky, freebsd, netbsd or openbsd: the
+#   --os OS            ubuntu, fedora, freebsd, netbsd or openbsd: the
 #                      OS whose install text (scripts/INSTALL-USER-OS.txt)
 #                      goes into the tarball.
 #   --revision REV     the version of that OS, for example 26.04 or 15.0
@@ -193,7 +193,6 @@ image_version="${image_version%%-*}"
 case "${image_os}" in
     ubuntu)  image_os_name="Ubuntu" ;;
     fedora)  image_os_name="Fedora" ;;
-    rocky)   image_os_name="Rocky Linux" ;;
     freebsd) image_os_name="FreeBSD" ;;
     netbsd)  image_os_name="NetBSD" ;;
     openbsd) image_os_name="OpenBSD" ;;

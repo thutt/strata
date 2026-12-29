@@ -30,8 +30,8 @@ tarball for Ubuntu is certified for Ubuntu 24.04, Ubuntu 26.04 and Debian 13
 on x86-64.  Under WSL2 use Ubuntu 24.04 or Ubuntu 26.04.  Strata was also
 tested on FreeBSD 15.0, NetBSD 11.1 and OpenBSD 8.0 on a PC with a 64-bit
 processor (amd64), and each of these systems has an install tarball of its own.
-It also runs on Fedora 45 and Rocky Linux 10.3, the Red Hat family, which have
-an install tarball of their own too and use {c:dnf} for the packages;
+It also runs on Fedora 45, the Red Hat family, which has an install tarball of
+its own too and uses {c:dnf} for the packages;
 {x:redhat-family} has the details.
 Another distribution of Linux that has the same programs should work, but it
 has not been tested.
@@ -156,25 +156,19 @@ with {c:doas pkg_add}; {c:doas} takes the place of {c:sudo} and is set in
 {c:/etc/doas.conf}.
 .h2 The Red Hat family [redhat-family]
 The table above names the programs by their names on Debian and Ubuntu.  On
-Fedora Linux and on Rocky Linux the same programs come from RPM packages, which
-{c:dnf} installs.  The package names below are those of Fedora 45 and Rocky
-Linux 10.3.  The window version needs the packages {c:libX11}, {c:libXft},
-{c:freetype} and {c:fontconfig}, and {c:libpng}.  LaTeX comes from the packages
-{c:texlive-latex}, {c:texlive-dvipdfmx} and {c:texlive-kpathsea}, with one
-package for each style or font of TeX; the full list is the file
+Fedora Linux the same programs come from RPM packages, which {c:dnf} installs.
+The package names below are those of Fedora 45.  The window version needs the
+packages {c:libX11}, {c:libXft}, {c:freetype} and {c:fontconfig}, and
+{c:libpng}.  LaTeX comes from the packages {c:texlive-latex},
+{c:texlive-dvipdfmx} and {c:texlive-kpathsea}, with one package for each style
+or font of TeX; the full list is the file
 {c:scripts/platform/redhat.prereqs}.  The spell check needs the packages
 {c:hunspell} and {c:hunspell-en-US}.  The thesaurus data is the package
-{c:mythes-en} (Fedora only; Rocky Linux has none).  The package of the LaTeX file {c:pmboxdraw.sty} does not exist either,
-and Strata brings its own copy.  On Rocky Linux the repositories CRB and EPEL
-must be enabled first, as an administrator:
-.code
-sudo dnf install -y epel-release dnf-plugins-core
-sudo dnf config-manager --set-enabled crb
-.end
-Fedora Linux needs no such step.  Install a package with
+{c:mythes-en} (Fedora only).  The package of the LaTeX file {c:pmboxdraw.sty}
+does not exist either, and Strata brings its own copy.  Install a package with
 {c:sudo dnf install --setopt=install_weak_deps=False}, which leaves out the
 packages that Strata does not use.  The programs of the X11 tests ({c:Xvfb},
-{c:xwd} and {c:xwininfo}) have packages on Fedora Linux, and not on Rocky Linux.
+{c:xwd} and {c:xwininfo}) have packages on Fedora Linux.
 .h2 Desktops and window managers [desktops]
 A desktop or a window manager can keep some keys for itself, so that the Editor
 never receives them.  Every command that has a key can also be started in the

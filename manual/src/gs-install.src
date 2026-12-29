@@ -19,7 +19,7 @@ Strata is installed with the install script.  The script puts the programs, the
 help and the manuals under one directory, which is called the
 {b:prefix directory}, and installs the programs that Strata needs to run.
 Strata runs on Linux, on FreeBSD, on NetBSD and on OpenBSD, and has been tested
-on Debian, Ubuntu, Fedora and Rocky Linux and on one version of each BSD system.
+on Debian, Ubuntu and Fedora and on one version of each BSD system.
 .h2 In short [install-short]
 The install script is delivered with the programs and installs them.  Run it
 from the directory that holds it.

@@ -325,8 +325,8 @@ function check_tests
     say
     say "To run the TESTS:"
 
-    # The programs of the X11 tests have no package on some systems of the Red
-    # Hat family (Rocky Linux 10): there they are told in a note, not an error.
+    # The programs of the X11 tests may have no package on a system of the Red
+    # Hat family: there they are told in a note, not an error.
     local xneed="required"
 
     if [ "${platform_family:-debian}" = "redhat" ]; then
@@ -450,8 +450,8 @@ function check_run
     need_one_program required aspell hunspell "hunspell hunspell-en-us" \
         "the spell check (aspell with aspell-en does as well)"
 
-    # Rocky Linux has no package of the thesaurus, so on the Red Hat family
-    # the thesaurus is a note.
+    # The thesaurus has no package on Fedora, so on the Red Hat family the
+    # thesaurus is a note.
     local thes_need="required"
 
     if [ "${platform_family:-debian}" = "redhat" ]; then
