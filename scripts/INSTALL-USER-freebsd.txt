@@ -45,6 +45,15 @@ BEFORE YOU START
 
        pkg install bash
 
+   The install also needs the TeX tree, which is the largest package.  The
+   install program can take a long time to extract it, and it may seem to
+   stop while it does so.  Install it by hand first, as root:
+
+       pkg install -y texlive-texmf
+
+   Allow up to 90 minutes.  Wait for the command to finish before you go on.
+   The install program then finds the package installed.
+
 
 1. CHECK THE DOWNLOAD
 
