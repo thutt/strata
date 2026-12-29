@@ -48,6 +48,24 @@ USING WINDOWS 11 WITH WSL
   The settings of Strata are kept in your home directory of Ubuntu.
 
 
+DISK SPACE
+
+  The figures were measured with release 2.3.0 on a clean system.
+  They are the space in use when the install is complete.
+
+    Strata itself (the installed files) .................. 28 MB
+    Prerequisites (the packages) ........................ 800 MB
+    Total ............................................... 830 MB
+
+  The figures are for the disk that holds /.
+
+  During the install the tarball (12 MB) and the folder that it
+  unpacks to (31 MB) are also on disk.  The folder may be removed
+  after the install.
+
+  At its peak, the install needs about 1.2 GB of free space,
+  because the package cache is kept until it is cleaned.
+
 1. CHECK THE DOWNLOAD
 
    In the directory that holds the two files, execute:
@@ -91,6 +109,14 @@ USING WINDOWS 11 WITH WSL
 4. RUN THE INSTALL
 
    Do a or b.
+
+   If the install reports that a package is not found (404 Not
+   Found), the package list of this system is old.  Answer y to
+   the question "Run apt-get update and try again?", or run
+
+       sudo apt-get update
+
+   first and then the install again.
 
    a. INSTALLING STRATA WITHOUT ROOT PRIVILEGES
 
