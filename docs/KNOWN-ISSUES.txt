@@ -24,9 +24,7 @@ would fix it.
 
 Entries are numbered by the part of Strata that they concern: KI-1 is the
 Printer, KI-2 is the label templates, KI-3 is what the project cannot test in
-its own environment.  The entries KI-4 and KI-5 were about Rocky Linux 10.3:
-they are not used, because the support for Rocky Linux was dropped.
-
+its own environment. 
 
 ======================================================================
 KI-1  THE PRINTER
