@@ -251,8 +251,8 @@ KI-4.1  On FreeBSD the install of texlive-texmf may appear to stall
            3.17 GiB installed, with pkg.  On FreeBSD the install may appear
            to stall while that package is extracted: the install log stops
            growing and the pkg process waits in disk wait for a long time.
-           In one test run the whole install took 83 minutes and ended with
-           exit status 0.  In several other runs the install was stopped
+           In one test run the whole install took about 90 minutes and ended
+           with exit status 0.  In several other runs the install was stopped
            after it had made no progress for more than an hour.
   Why:     The cause is not known.  The FreeBSD base image of the farm does
            not contain open-vm-tools, which its notes say it should; no link
