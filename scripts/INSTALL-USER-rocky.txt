@@ -25,12 +25,27 @@ WHAT YOU NEED
 
   - The tarball strata-@NAME@.tar.xz and its checksum file
     strata-@NAME@.tar.xz.sha256, both in the same directory.
-  - Free disk space: Strata itself needs 30 MB and the tarball 12 MB.
-    The packages that Strata uses (LaTeX, the libraries and the like)
-    need about 1.1 GB more on a Rocky Linux that has none of them.
   - A terminal.  The graphical version of Strata also needs a graphical
     desktop.
 
+
+DISK SPACE
+
+  The figures were measured with release 2.3.0 on a clean system.
+  They are the space in use when the install is complete.
+
+    Strata itself (the installed files) .................. 28 MB
+    Prerequisites (the packages) ........................ 580 MB
+    Total ............................................... 610 MB
+
+  The figures are for the disk that holds /.
+
+  During the install the tarball (12 MB) and the folder that it
+  unpacks to (31 MB) are also on disk.  The folder may be removed
+  after the install.
+
+  At its peak, the install needs about 1.4 GB of free space,
+  because the package cache is kept until it is cleaned.
 
 BEFORE YOU START
 
