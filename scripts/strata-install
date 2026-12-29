@@ -2076,6 +2076,10 @@ function plan_prereqs
         [ ${#gpk[@]} -gt 0 ] || continue
 
         if ! closure="$(apt_closure "${gpk[@]}")"; then
+            warn "apt could not work out what to install for the group" \
+                 "${group} (${gpk[*]}); no package of that group is" \
+                 "installed, and the install of the packages fails."
+            plan_ok="no"
             closure=""
         fi
 
