@@ -358,7 +358,6 @@ with tarfile.open(tarball, 'r:xz') as tf:
 text = install_txt.decode('latin-1')
 _os, _version, _arch = hostsys.IMAGE_ID.split('-', 2)
 _system_text = '%s %s on %s' % ({'ubuntu': 'Ubuntu', 'fedora': 'Fedora',
-                                  'rocky': 'Rocky Linux',
                                   'freebsd': 'FreeBSD',
                                   'netbsd': 'NetBSD',
                                   'openbsd': 'OpenBSD'}[_os], _version, _arch)
@@ -408,7 +407,6 @@ check('install text: a copy is beside the tarball, for the reader who has not '
 COMMANDS = {
     'ubuntu': ('sha256sum -c ', 'tar -xJf ', 'sudo bash strata-install'),
     'fedora': ('sha256sum -c ', 'tar -xJf ', 'sudo bash strata-install'),
-    'rocky': ('sha256sum -c ', 'tar -xJf ', 'sudo bash strata-install'),
     'freebsd': ('sha256sum -c ', 'tar -xJf ', 'pkg install bash'),
     'netbsd': ('cksum -a sha256 -c ', 'tar -xJf ', 'pkgin install bash'),
     'openbsd': ('sha256 -c ', 'xz -dc ', 'doas bash strata-install')}

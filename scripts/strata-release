@@ -107,7 +107,7 @@ example: source scripts/setup -b release /tmp/strata).  The tarball and its
 checksum file are made in the directory release below it, and nowhere else.
   --jobs N            the number of jobs of the build (default: processors).
   --os OS             name the tarball and its install text for the OS
-                      ubuntu, fedora, rocky, freebsd, netbsd or openbsd
+                      ubuntu, fedora, freebsd, netbsd or openbsd
                       instead of the OS
                       of this machine (needed on a machine that is none of
                       them).
@@ -535,7 +535,7 @@ else
     echo "Next, by hand (the tool pushes nothing):";
     echo "  git push github v${version}";
     echo "  For each other system that has an install text (ubuntu, fedora,";
-    echo "  rocky, freebsd, netbsd, openbsd), in a clone of the tag on that";
+    echo "  freebsd, netbsd, openbsd), in a clone of the tag on that";
     echo "  system:";
     echo "    scripts/strata-release ${version} --rebuild";
     echo "  Then collect the files of all systems into one folder:";

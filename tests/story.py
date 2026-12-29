@@ -138,8 +138,8 @@ check('two runs of the generator make the same bytes (the document and %d '
 
 def same_file(a, b):
     """Whether two files are the same.  The bytes of a PNG file depend on
-    the version of zlib that compressed it (zlib-ng, which Fedora and Rocky
-    Linux have, makes other bytes of the same data), so a PNG file is
+    the version of zlib that compressed it (zlib-ng, which Fedora has, makes
+    other bytes of the same data), so a PNG file is
     compared by its header and by its decompressed data."""
     if not (os.path.isfile(a) and os.path.isfile(b)):
         return False

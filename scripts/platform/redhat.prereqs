@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Logic Magicians Software
 #
 # The list of the optional programs, files and libraries that Strata can use,
-# for the Red Hat family (Fedora, Rocky Linux, AlmaLinux, CentOS Stream and
-# RHEL), with the names of its packages (see scripts/prereqs.list for the
+# for the Red Hat family (Fedora, AlmaLinux, CentOS Stream and RHEL), with
+# the names of its packages (see scripts/prereqs.list for the
 # format; the items are the same).  It is installed as share/strata/
 # prereqs.list on these systems.  The thesaurus (the folder
-# /usr/share/mythes) has no package in the repositories of Fedora and Rocky
-# Linux, so it is not in this list.  The LaTeX package pmboxdraw is not in
+# /usr/share/mythes) has no package in the repositories of Fedora, so it is
+# not in this list.  The LaTeX package pmboxdraw is not in
 # the list either: the Printer brings its own copy.
 #
 prog|pdflatex|texlive-latex|printing to a PDF file or to a printer

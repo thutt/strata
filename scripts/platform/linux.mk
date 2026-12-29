@@ -42,13 +42,12 @@ PKG_FONTCONFIG_DEV = libfontconfig-dev
 PKG_FREETYPE_DEV  = libfreetype-dev
 PKG_PNG_DEV       = libpng-dev
 
-# The Red Hat family (Fedora, Rocky Linux, AlmaLinux, CentOS Stream, RHEL;
-# the words of ID and ID_LIKE in /etc/os-release) names the same packages
-# differently.
+# The Red Hat family (Fedora, AlmaLinux, CentOS Stream, RHEL; the words of ID
+# and ID_LIKE in /etc/os-release) names the same packages differently.
 PLATFORM_OS_WORDS := $(shell sed -n 's/^ID\(_LIKE\)\{0,1\}=//p' \
                        /etc/os-release 2> /dev/null | tr -d '"')
 
-ifneq ($(filter rhel fedora centos rocky almalinux,$(PLATFORM_OS_WORDS)),)
+ifneq ($(filter rhel fedora centos almalinux,$(PLATFORM_OS_WORDS)),)
 PKG_X11_DEV       = libX11-devel
 PKG_XFT_DEV       = libXft-devel
 PKG_FONTCONFIG_DEV = fontconfig-devel

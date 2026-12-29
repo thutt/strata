@@ -197,7 +197,7 @@ try:
     two = {'ubuntu': 'ok', 'freebsd': 'ok'}
     st, text = run(repo, targets_file('t3', two), out)
     check('two targets: exit 0, the others are named as left out',
-          st == 0 and 'left out: fedora, rocky, netbsd, openbsd' in text and
+          st == 0 and 'left out: fedora, netbsd, openbsd' in text and
           len(listing(out)) == 8, text)
 
     # Two targets of one OS, with two versions of it, are two images.

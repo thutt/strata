@@ -81,7 +81,7 @@ only.
                 strata-image-build-VERSION next to the clone).  It is removed
                 when the build succeeded, and it stays when the build failed.
   --jobs N      the number of jobs of the build (default: processors).
-  --os OS       name the image for the OS ubuntu, fedora, rocky, freebsd,
+  --os OS       name the image for the OS ubuntu, fedora, freebsd,
                 netbsd or openbsd instead of the OS of this machine
                 (needed on a machine that is none of them).
   --revision REV

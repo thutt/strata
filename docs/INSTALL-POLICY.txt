@@ -189,7 +189,7 @@ lists the target.  The script is scripts/strata-install-tarball:
      and INSTALL-IMAGEID.txt, made from the template of the system,
      scripts/INSTALL-USER-OS.txt; a copy is left beside the tarball.
      IMAGEID is the image id of the machine (see the section THE IMAGE ID) and
-     OS is its first part: ubuntu, fedora, rocky, freebsd, netbsd or openbsd.
+     OS is its first part: ubuntu, fedora, freebsd, netbsd or openbsd.
   2. The tarball BUILD_DIR/strata-NAME-IMAGEID.tar.xz holds that directory as
      its only top-level entry.
   3. The file BUILD_DIR/strata-NAME-IMAGEID.tar.xz.sha256 holds the checksum,
@@ -467,7 +467,7 @@ id, is made on the machine that builds the image by scripts/platform/image-id:
 
     OS-OSVERSION-ARCH       for example ubuntu-26.04-x86_64
 
-  OS         ubuntu, fedora, rocky, freebsd, netbsd or openbsd: the
+  OS         ubuntu, fedora, freebsd, netbsd or openbsd: the
              systems that have an install text, scripts/INSTALL-USER-OS.txt.
              On Linux it is the ID of /etc/os-release; any other Linux
              (debian, for example) is refused with a message that lists the
@@ -512,7 +512,7 @@ scripts/platform/image-id reads):
 
     scripts/strata-install-tarball --os ubuntu --revision 26.04 BUILD_DIR
 
-  --os OS         ubuntu, fedora, rocky, freebsd, netbsd or openbsd: the OS
+  --os OS         ubuntu, fedora, freebsd, netbsd or openbsd: the OS
                   whose install text goes into the tarball.
   --revision REV  the version of that OS, for example 26.04 or 15.0: digits
                   and dots, starting with a digit.
@@ -534,7 +534,7 @@ comes back is read from its name, as for any other target.
 
 A RELEASE FOR SEVERAL SYSTEMS
 
-Strata is released for Ubuntu, Fedora, Rocky Linux, FreeBSD, NetBSD and
+Strata is released for Ubuntu, Fedora, FreeBSD, NetBSD and
 OpenBSD.  An install image
 is the tarball of one version of one system: it holds programs that were
 compiled for that system, so it is made on that system.  There is no image

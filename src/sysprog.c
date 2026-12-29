@@ -367,8 +367,8 @@ sp_child_env(const char *prog)
 /*
  * Make the TeX programs find the files that Strata brings with it, in the
  * folder share/strata/tex next to the programs.  The package pmboxdraw is
- * in no package of several systems (Rocky Linux has none), so the same copy
- * is used on every system.  The folder is searched first; the colon that
+ * in no package of several systems, so the same copy is used on every
+ * system.  The folder is searched first; the colon that
  * ends the path adds the search path of the system after it, and a path that
  * the user has set stays in between.
  */

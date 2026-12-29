@@ -121,8 +121,8 @@ missing:
       missing  dvipng: equations, keycaps and pictures in the X11 version
       ...
 
-As an administrator on a Debian or Ubuntu machine (on Fedora and Rocky Linux the
-script uses dnf in the same way), if something is missing, the
+As an administrator on a Debian or Ubuntu machine (on Fedora the script uses
+dnf in the same way), if something is missing, the
 script queries apt for the packages that are needed and prints a table with
 every package that would be installed (name, version, estimated download size,
 estimated
@@ -158,7 +158,7 @@ The report can be made again at any time with bin/strata-doctor.
 
 Not installed by the script: the programs for the printer queue (cups-client
 needs a running CUPS server), a PDF viewer, and the C compiler.  A machine
-that has no apt or dnf (not Debian, Ubuntu, Fedora or Rocky Linux) gets a
+that has no apt or dnf (not Debian, Ubuntu or Fedora) gets a
 message, and the rest of the
 install is done; the Prerequisites below name what to
 install with its own package manager.
@@ -169,7 +169,7 @@ A developer who wants to know what building, testing and running need runs
 
 which lists the programs, headers and libraries that are present or missing,
 the package of each missing one (the Debian package, or the RPM package on
-Fedora and Rocky Linux), and one apt or dnf command that installs them all.
+Fedora), and one apt or dnf command that installs them all.
 Nothing is installed, and no build directory is needed.
 
 Errors of a document
@@ -266,8 +266,8 @@ The Editor also takes --preview FILE and -u (create new files unstructured).
 Prerequisites
 -------------
 
-Package names are Debian/Ubuntu names; the RPM names of Fedora and Rocky Linux
-are in scripts/platform/redhat.prereqs and scripts/platform/linux.sh.
+Package names are Debian/Ubuntu names; the RPM names of Fedora are in
+scripts/platform/redhat.prereqs and scripts/platform/linux.sh.
 Nothing outside this list is needed.
 
   - gcc (or any C11 compiler), make: building everything; yes

@@ -258,6 +258,12 @@ function load_platform
         if [ -n "${file}" ] && [ -r "${file}" ]; then
             . "${file}"
 
+            if [ "${platform_unsupported:-no}" != "no" ]; then
+                die "${platform_unsupported} is not supported by Strata" \
+                    "2.3.0: install it on Ubuntu, Fedora, FreeBSD, NetBSD" \
+                    "or OpenBSD."
+            fi
+
             return 0
         fi
     done

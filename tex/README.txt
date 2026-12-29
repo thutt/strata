@@ -3,9 +3,8 @@ LaTeX files that Strata brings with it
 
 This folder holds the LaTeX package pmboxdraw, which the Printer of Strata
 needs for the box drawing and block characters (U+2500 to U+259F).  Several
-systems have no package of it (Rocky Linux and the systems like it have
-none), and the same copy is used on every system, so that a print looks the
-same everywhere.
+systems have no package of it, and the same copy is used on every system, so
+that a print looks the same everywhere.
 
 The files:
 
