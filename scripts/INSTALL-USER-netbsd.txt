@@ -20,6 +20,22 @@ WHAT YOU NEED
     desktop.
 
 
+DISK SPACE
+
+  The figures were measured with release 2.3.0 on a clean system.
+  They are the space in use when the install is complete.
+
+    Strata itself (the installed files) .................. 28 MB
+    Prerequisites (the packages) ........................ 5.1 GB
+    Total ............................................... 5.1 GB
+
+  The prerequisites include LibreOffice, which is installed
+  with the TeX packages.
+
+  During the install the tarball (12 MB) and the folder that it
+  unpacks to (31 MB) are also on disk.  The folder may be removed
+  after the install.
+
 BEFORE YOU START
 
    The install needs the program bash, which is not part of NetBSD.  As

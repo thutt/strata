@@ -20,6 +20,23 @@ WHAT YOU NEED
     desktop.
 
 
+DISK SPACE
+
+  The figures were measured with release 2.3.0 on a clean system.
+  They are the space in use when the install is complete.
+
+    Strata itself (the installed files) .................. 29 MB
+    Prerequisites (the packages) ........................ 6.1 GB
+    Total ............................................... 6.2 GB
+
+  The packages go under /usr/local, which needs a disk with
+  6.2 GB free.  The file system /usr is 2.9 GB, so it is not
+  enough by itself.
+
+  During the install the tarball (12 MB) and the folder that it
+  unpacks to (31 MB) are also on disk.  The folder may be removed
+  after the install.
+
 BEFORE YOU START
 
    The install needs the programs bash and xz, which are not part of
