@@ -1649,13 +1649,22 @@ function missing_packages
 }
 
 
+# Returns 0 when apt has package lists, and 1 on a system that has none (a
+# fresh install has none until apt-get update has run).
+function apt_lists_present
+{
+    compgen -G "/var/lib/apt/lists/*Packages*" > /dev/null
+}
+
+
 # Prints the names and versions of the packages that apt would install, with
 # what they depend on and that this machine does not have, one per line.
 # Nothing is installed: apt only simulates the install.
 function apt_closure
 {
     apt-get -s --no-install-recommends install "${@}" 2>&1 |
-        awk '/^Inst /{v = $3; sub(/^\(/, "", v); print $2, v}'
+        awk '/^Inst /{v = $3; sub(/^\(/, "", v); print $2, v}
+             /^E: /{print substr($0, 4) > "/dev/stderr"}'
 
     return "${PIPESTATUS[0]}"
 }
@@ -2045,6 +2054,22 @@ function plan_prereqs
         fi
     done
 
+    # A fresh system has no package lists, and then no plan of the packages
+    # can be worked out, so the lists are made first.
+    if ! apt_lists_present; then
+        if [ "${dry_run}" = "yes" ] || [ "${list_only}" = "yes" ]; then
+            note "The package lists of apt are missing: a dry run does not" \
+                 "make them."
+        else
+            note "The package lists of apt are missing: running apt-get update."
+
+            if ! apt-get update; then
+                warn "apt-get update failed: the packages cannot be planned."
+                plan_ok="no"
+            fi
+        fi
+    fi
+
     while IFS= read -r pkg; do
         pkgs+=("${pkg}")
     done < <(missing_packages)
@@ -2076,6 +2101,10 @@ function plan_prereqs
         [ ${#gpk[@]} -gt 0 ] || continue
 
         if ! closure="$(apt_closure "${gpk[@]}")"; then
+            warn "apt could not work out what to install for the group" \
+                 "${group} (${gpk[*]}); no package of that group is" \
+                 "installed, and the install of the packages fails."
+            plan_ok="no"
             closure=""
         fi
 
