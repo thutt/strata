@@ -18,16 +18,14 @@ STRATA ON THE RED HAT FAMILY: FEDORA 45
 
 This text records how Strata is supported on Fedora 45, what the first native
 builds found, and what is still open.  It is the survey and the result of the
-work W202 on the branch development-2.3-redhat.  Rocky Linux is not supported
-by this release: section 5 gives the reason.
+work W202 on the branch development-2.3-redhat.
 
 
 1. HOW THE SUPPORT IS BUILT
 
   - The platform is linux.  The family (debian or redhat) is found in
     scripts/platform/linux.sh from the words ID and ID_LIKE of
-    /etc/os-release.  rhel, fedora, centos and almalinux give redhat.  A
-    system whose ID is rocky is refused by the installer (section 5).
+    /etc/os-release.  rhel, fedora, centos and almalinux give redhat.
     The variable STRATA_OS_RELEASE names another file, and
     STRATA_TEST_PLATFORM set to linux or to redhat forces the family.
   - The packages come from scripts/platform/redhat.prereqs, and
@@ -36,7 +34,7 @@ by this release: section 5 gives the reason.
     sudo dnf install --setopt=install_weak_deps=False --setopt=strict=0;
     strict=0 skips a package that the repositories do not have.
   - The image id is fedora-45-ARCH (scripts/platform/image-id).  CentOS
-    Stream, RHEL, AlmaLinux and Rocky Linux are refused.
+    Stream, RHEL and AlmaLinux are refused.
   - The install text is scripts/INSTALL-USER-fedora.txt; the build text is
     docs/BUILD-IMAGE-fedora.txt.
 
@@ -79,17 +77,3 @@ by this release: section 5 gives the reason.
     commit 5b126d0 of development-3 and is not ported.
   - The test of installtarball that sh refuses the install script is
     skipped on systems where sh is bash.
-
-
-5. ROCKY LINUX IS NOT SUPPORTED
-
-  - Owner decision of 2026-12-28: all support for Rocky Linux is dropped.
-  - Reason: Rocky Linux 10.3 has no X server and no X11 test tools in its
-    repositories, with CRB and EPEL enabled as well: no Xorg server, no
-    Xvfb, no xdotool, no xwd and no xwininfo.  So the window of the X11
-    Editor and the Viewer cannot be tested on it (KI-3.6 of the earlier
-    release).  The base repositories have libXft and Xwayland, but no
-    Xorg server.
-  - The installer stops on a Rocky Linux system with a message that names
-    the supported systems.  The installation texts and build texts for
-    Rocky Linux are removed.
