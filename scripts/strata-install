@@ -1655,7 +1655,8 @@ function missing_packages
 function apt_closure
 {
     apt-get -s --no-install-recommends install "${@}" 2>&1 |
-        awk '/^Inst /{v = $3; sub(/^\(/, "", v); print $2, v}'
+        awk '/^Inst /{v = $3; sub(/^\(/, "", v); print $2, v}
+             /^E: /{print substr($0, 4) > "/dev/stderr"}'
 
     return "${PIPESTATUS[0]}"
 }
