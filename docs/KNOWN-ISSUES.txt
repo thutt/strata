@@ -242,3 +242,30 @@ KI-3.7  The test of the window of the Viewer failed once in a full run on
            many times; a failure shows as the three checks above.
   Fix:     Find why the connection of xdotool to the running Xvfb fails
            now and then, and make the test wait for a working connection.
+
+KI-4  INSTALLING ON THE SYSTEMS
+
+KI-4.1  On FreeBSD the install of texlive-texmf may appear to stall
+
+  What:    The install program installs the package texlive-texmf, which is
+           3.17 GiB installed, with pkg.  On FreeBSD the install may appear
+           to stall while that package is extracted: the install log stops
+           growing and the pkg process waits in disk wait for a long time.
+           In one test run the whole install took 83 minutes and ended with
+           exit status 0.  In several other runs the install was stopped
+           after it had made no progress for more than an hour.
+  Why:     The cause is not known.  The FreeBSD base image of the farm does
+           not contain open-vm-tools, which its notes say it should; no link
+           between that and the stall has been shown.
+  How it is checked:  Install texlive-texmf alone on a fresh FreeBSD 15.0
+           VM, and watch /var/log/messages and the disk activity while it
+           runs (iostat -x).
+  Workaround: Install the package by hand before the install program runs:
+
+              sudo pkg update
+              sudo pkg install -y texlive-texmf
+
+           Allow up to 90 minutes.  The install program then finds the
+           package installed and does not install it again.
+  Fix:     Find the cause of the disk wait during the extraction, and let
+           the install program show progress while the package is extracted.
