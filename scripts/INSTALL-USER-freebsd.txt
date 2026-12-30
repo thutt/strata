@@ -24,15 +24,12 @@ DISK SPACE
   The figures were measured with release 2.3.0 on a clean system.
   They are the space in use when the install is complete.
 
-    Strata itself (the installed files) .................. 28 MB
-    Prerequisites (the packages, on /) .................. 610 MB
-    TeX tree (in /usr/local/share/texmf-dist) ........... 3.9 GB
-    Total ............................................... 4.6 GB
+    Strata itself (the installed files) .................. 29.9 MB
+    Prerequisites (the packages) ...................... 4131.1 MB
+    Total ............................................. 4161.0 MB
 
-  The TeX tree needs 3.9 GB of its own.  If the disk that
-  holds /usr/local has less free space than that, put the
-  tree on a disk with 4 GB free, for example with a link
-  from /usr/local/share/texmf-dist before the install.
+  Most of the prerequisites are the TeX packages, mainly texlive-texmf.
+  The root disk must hold the total above, with room for the base system.
 
   During the install the tarball (12 MB) and the folder that it
   unpacks to (31 MB) are also on disk.  The folder may be removed

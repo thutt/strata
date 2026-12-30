@@ -25,9 +25,9 @@ DISK SPACE
   The figures were measured with release 2.3.0 on a clean system.
   They are the space in use when the install is complete.
 
-    Strata itself (the installed files) .................. 28 MB
-    Prerequisites (the packages) ........................ 5.1 GB
-    Total ............................................... 5.1 GB
+    Strata itself (the installed files) .................. 29.8 MB
+    Prerequisites (the packages) ..................... 5090.6 MB
+    Total ............................................. 5120.4 MB
 
   The prerequisites include LibreOffice, which is installed
   with the TeX packages.
