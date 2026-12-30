@@ -265,7 +265,7 @@ KI-4.1  On FreeBSD the install of texlive-texmf may appear to stall
               sudo pkg update
               sudo pkg install -y texlive-texmf
 
-           Allow up to 90 minutes.  The install program then finds the
+           Allow up to two hours.  The install program then finds the
            package installed and does not install it again.
   Fix:     Find the cause of the disk wait during the extraction, and let
            the install program show progress while the package is extracted.
