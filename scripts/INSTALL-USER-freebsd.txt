@@ -48,7 +48,7 @@ BEFORE YOU START
 
        pkg install -y texlive-texmf
 
-   Allow up to 90 minutes.  Wait for the command to finish before you go on.
+   Allow up to two hours.  Wait for the command to finish before you go on.
    The install program then finds the package installed.
 
 
