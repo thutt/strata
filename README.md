@@ -91,11 +91,11 @@ These are the commands of Ubuntu. A tarball is for one version of one system
 on one kind of processor, which its name says, and the file
 `INSTALL-ubuntu-26.04-x86_64.txt` and its like give all the steps.
 The Ubuntu tarball is certified for Ubuntu 24.04, Ubuntu 26.04 and Debian 13
-on x86_64, and it has not been tried on other versions or systems. On
-FreeBSD and NetBSD install `bash` first, and on OpenBSD `bash` and `xz`. The
-check of the download is `cksum -a sha256 -c` on NetBSD (no output means that
-it passed) and `sha256 -c` on OpenBSD, where the tarball is unpacked with
-`xz -dc strata-X.Y.0-openbsd-8.0-amd64.tar.xz | tar -xf -`.
+on x86_64, and it has not been tried on other versions or systems.
+
+Release 2.3 provides tarballs for Ubuntu 26.04 and Fedora 45 only. The BSD
+systems are not part of this release. Their install texts and build notes
+remain in this repository.
 
 Run the script with `bash`, not with `sh`. An ordinary user installs in the
 directory `usr` of the home directory. An administrator installs in `/usr`
