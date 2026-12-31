@@ -58,6 +58,21 @@ def check(name, cond, extra=''):
     fails += 0 if cond else 1
 
 
+# A release build does not read STRATA_PROGRAM_DIRS, so the checks that need
+# the fake LaTeX and printer programs cannot pass there: a release run sets
+# STRATA_TEST_RELEASE=1 and these checks are reported as skipped.
+RELEASE = os.environ.get('STRATA_TEST_RELEASE') == '1'
+
+
+def fake_check(name, cond, extra=''):
+    if RELEASE:
+        print('SKIP: %s (needs a debug build)' % name)
+
+        return
+
+    check(name, cond, extra)
+
+
 def newdir(name):
     d = os.path.join(tmp, '%s%d' % (name, len(os.listdir(tmp))))
     os.makedirs(d)
@@ -420,10 +435,10 @@ path = fresh(run, cns)
 out = os.path.join(run, 's.pdf')
 d = edit(env, path, FINAL + ['text:' + out, 'INS', 'wait', 'show'] +
     ['wait'] * 6 + ['show'])
-check('panel: it shows Print, the stage, the page, the gauge and Esc',
+fake_check('panel: it shows Print, the stage, the page, the gauge and Esc',
     'Print' in d[0] and 'Running LaTeX (pass 1)' in d[0] and 'Page ' in d[0]
     and ' of about ' in d[0] and '%' in d[0] and 'Esc cancels' in d[0], d[0])
-check('panel: the run ends with the message of the pages shipped',
+fake_check('panel: the run ends with the message of the pages shipped',
     shows(d[1], 'Wrote ', out, ' (30 pages)'), d[1])
 check('panel: the PDF is in place and nothing is left', read(out)[:4] ==
     b'%PDF' and left_over(t) == [], left_over(t))
@@ -434,11 +449,11 @@ path = fresh(run, cns)
 out = os.path.join(run, 'x.pdf')
 d = edit(env, path, FINAL + ['text:' + out, 'INS', 'wait', 'show', 'ESC',
     'wait', 'show'])
-check('cancel: the panel was up while LaTeX ran', 'Running LaTeX' in d[0] and
+fake_check('cancel: the panel was up while LaTeX ran', 'Running LaTeX' in d[0] and
     'Esc cancels' in d[0], d[0])
-check('cancel: Esc returns to the editor with a message',
+fake_check('cancel: Esc returns to the editor with a message',
     'Print cancelled' in d[1] and 'Running LaTeX' not in d[1], d[1])
-check('cancel: no PDF is left', not os.path.exists(out) and
+fake_check('cancel: no PDF is left', not os.path.exists(out) and
     [n for n in os.listdir(run) if n.endswith('.pdf')] == [])
 check('cancel: nothing is left in the temporary directory', left_over(t) == [],
     left_over(t))
@@ -448,7 +463,7 @@ check('cancel: lp was not called', lines(log) == [])
 open(out, 'w').write('OLD')
 d = edit(env, path, FINAL + ['text:' + out, 'INS', 'wait', 'ENTER', 'wait',
     'wait', 'ESC', 'wait', 'show'])
-check('cancel: a file that was there before is left as it was',
+fake_check('cancel: a file that was there before is left as it was',
     read(out) == b'OLD' and 'Print cancelled' in d[0], read(out))
 
 # ---- cancel while lp runs --------------------------------------------------
@@ -473,10 +488,10 @@ run, t, log, env = setup('texerr', PATH=fpath, PVFAKE='error')
 path = fresh(run, cns)
 out = os.path.join(run, 'f.pdf')
 d = edit(env, path, FINAL + ['text:' + out, 'INS'] + WAIT + ['show'])
-check('error: the first line of the error of LaTeX is in a popup',
+fake_check('error: the first line of the error of LaTeX is in a popup',
     'LaTeX failed' in d[0] and '! Fake error.' in d[0] and
     'l.1 the fake line' in d[0], d[0])
-check('error: no PDF and no file are left', not os.path.exists(out) and
+fake_check('error: no PDF and no file are left', not os.path.exists(out) and
     left_over(t) == [], left_over(t))
 
 run, t, log, env = setup('lpfail', FAKELP_MODE='fail')
@@ -514,7 +529,7 @@ run, t, log, env = setup('nolatex', PATH=nopath)
 path = fresh(run, cns)
 out = os.path.join(run, 'j.pdf')
 d = edit(env, path, FINAL + ['text:' + out, 'INS', 'wait', 'show'])
-check('missing LaTeX: a popup says pdflatex is needed',
+fake_check('missing LaTeX: a popup says pdflatex is needed',
     'Print needs LaTeX' in d[0] and 'pdflatex' in d[0] and
     not os.path.exists(out), d[0])
 
@@ -659,11 +674,11 @@ rc, out, err = cli(dict(env, STRATA_STRPRINT='/no/such/strprint'),
 check('cli: no strprint gives status 1', rc == 1 and 'needs strprint' in err,
     (rc, out, err))
 rc, out, err = cli(dict(env, PATH=nopath), ['--print', doc])
-check('cli: no pdflatex gives status 1', rc == 1 and 'needs LaTeX' in err,
+fake_check('cli: no pdflatex gives status 1', rc == 1 and 'needs LaTeX' in err,
     (rc, out, err))
 rc, out, err = cli(dict(env, PATH=fpath, PVFAKE='error', PVPDF=tpl),
     ['--print', doc, '-o', o2])
-check('cli: an error of LaTeX gives status 1 and the PDF is not replaced',
+fake_check('cli: an error of LaTeX gives status 1 and the PDF is not replaced',
     rc == 1 and 'LaTeX failed' in err and '! Fake error.' in err and
     read(o2)[:4] == b'%PDF' and left_over(t) == [], (rc, err))
 
