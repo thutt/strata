@@ -37,6 +37,13 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 fails = 0
 
+# The test builds Strata from the source tree.  An installed build has no
+# such build, so a release run sets STRATA_TEST_RELEASE=1 and the test
+# says that it is skipped.
+if os.environ.get('STRATA_TEST_RELEASE') == '1':
+    print('SKIP: dviviewbuild needs the source tree (not an installed build)')
+    sys.exit(0)
+
 
 def check(label, ok, detail=''):
     global fails
